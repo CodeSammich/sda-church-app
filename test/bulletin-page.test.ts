@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { createElement, type ComponentType } from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -60,6 +60,14 @@ const openBulletin = async (language: SupportedLanguage = 'en') => {
   await settle();
 };
 
+// The bulletin row a piece of text is in: its nearest enclosing view.
+type Element = ReturnType<typeof screen.getByText>;
+const rowOf = (element: Element) => {
+  let row = element.parent;
+  while (row && row.type !== 'View') row = row.parent;
+  return row!;
+};
+
 describe('the week and church tabs (#840)', () => {
   it('give each label the rest of its button, so a pixel short can never wrap it', async () => {
     await openBulletin();
@@ -70,5 +78,39 @@ describe('the week and church tabs (#840)', () => {
         expect.objectContaining({ flexGrow: 1 }),
       );
     }
+  });
+});
+
+describe('empty slots and withheld names (#838)', () => {
+  it('says "Not assigned yet" for an empty slot, never TBD', async () => {
+    await openBulletin();
+    // The made-up Queens bulletin has no Youth Teacher or Flower Offering.
+    expect(screen.getAllByText('Not assigned yet')).toHaveLength(2);
+    expect(screen.queryByText('TBD')).toBeNull();
+  });
+
+  it.each([
+    ['en', 'Name withheld', 'Some names are not shown in the app, for privacy.'],
+    ['zh', '姓名保留', '為保護隱私，部分姓名不顯示。'],
+    ['zh-cn', '姓名保留', '为保护隐私，部分姓名不显示。'],
+  ] as const)('explains a withheld name once, under the first, in %s', async (language, withheld, note) => {
+    await openBulletin(language);
+    // Queens withholds three: the Chinese Teacher, the Offering Prayer and
+    // the Translation.
+    expect(screen.getAllByText(withheld)).toHaveLength(3);
+    expect(screen.getAllByText(note)).toHaveLength(1);
+    // The first is the Chinese Teacher's, in the Sabbath School.
+    expect(within(rowOf(screen.getByText(note))).getByText(withheld)).toBeTruthy();
+    expect(
+      within(rowOf(screen.getByText(note))).getByText(language === 'en' ? 'Chinese Teacher' : language === 'zh' ? '中文教師' : '中文教师'),
+    ).toBeTruthy();
+  });
+
+  it('explains it in Brooklyn too, whose one withheld name is in the roster', async () => {
+    await openBulletin();
+    await fireEvent.press(screen.getByText('Brooklyn'));
+    await settle();
+    expect(screen.getAllByText('Name withheld')).toHaveLength(1);
+    expect(screen.getAllByText('Some names are not shown in the app, for privacy.')).toHaveLength(1);
   });
 });

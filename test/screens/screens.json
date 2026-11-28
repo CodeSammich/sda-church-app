@@ -648,7 +648,7 @@
       "path": "home/bulletin",
       "variants": ["default", "zh", "large"],
       "ipadVariants": ["landscape-zh"],
-      "mustNotShowLines": ["^R\\.$", "^Mary C\\.$", "^Grace L\\.$"],
+      "mustNotShowLines": ["^R\\.$", "^Mary C\\.$", "^Grace L\\.$", "^TBD$"],
       "variantRules": {
         "default": {
           "mustShowLines": ["^Weekly Bulletin$", "^This Week$", "^Next Week$", "^Thanksgiving Sabbath\\b", "^Sabbath School$", "^Anna-Katharina R\\.$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
@@ -668,10 +668,11 @@
     {
       "name": "bulletin-program",
       "group": "worship-and-you",
-      "$comment": "The made-up bulletin's worship program, scrolled into view by section=program, in a key-screens build only (#456): its heading near the top, then the rows with a person and a hymn or prayer under them, and the hymns' and the Bible verses' buttons. The program's first hymn has a Chinese title, so the Chinese shot shows it, in Traditional although the hymnal keeps it in Simplified (#795), and the offering prayer's name is withheld, which shows in the reader's language. Its Doxology row is 頌讚, the Queens printed bulletin's word, not 讚美 right above 讚美詩 (#843). Vision reads each button's icon before its label, as • or a character.",
+      "$comment": "The made-up bulletin's worship program, scrolled into view by section=program, in a key-screens build only (#456): its heading near the top, then the rows with a person and a hymn or prayer under them, and the hymns' and the Bible verses' buttons. An empty slot says Not assigned yet, never TBD (#838). The program's first hymn has a Chinese title, so the Chinese shot shows it, in Traditional although the hymnal keeps it in Simplified (#795), and the offering prayer's name is withheld, which shows in the reader's language. Its Doxology row is 頌讚, the Queens printed bulletin's word, not 讚美 right above 讚美詩 (#843). Vision reads each button's icon before its label, as • or a character.",
       "path": "home/bulletin?section=program",
       "variants": ["default", "zh"],
       "ipadVariants": ["landscape"],
+      "mustNotShowLines": ["^TBD$"],
       "variantRules": {
         "default": {
           "mustShowLines": [{ "line": "^Worship Program$", "maxTop": 0.35 }, "^Doxology$", "^Jonathan P\\.$", "^12\\. Joyful, Joyful, We Adore Thee$", "^Psalms 46:1-3$", "\\bRead now$", "^Michael H\\.$"]
@@ -701,6 +702,7 @@
       "path": "home/bulletin?section=announcements",
       "variants": ["default", "zh"],
       "ipadVariants": ["landscape"],
+      "mustNotShowLines": ["^TBD$"],
       "variantRules": {
         "default": {
           "mustShowLines": ["^Announcements$", "^Fellowship lunch after the service\\.$"]

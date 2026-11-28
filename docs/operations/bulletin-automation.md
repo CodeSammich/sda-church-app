@@ -300,8 +300,8 @@ Rules:
   its Chinese title too (第5首 讚美上主, 第413首 教會基礎), and the app in Chinese
   shows hymns 5 and 413 of the Chinese hymnal.
   - **To show TBD instead,** type `TBD`. The API sends it out blank, so the app
-    shows its own TBD in the reader's language, with no YouTube search, and the
-    printed bulletin prints its bilingual TBD.
+    shows its own "Not set yet" (尚未確定) in the reader's language, with no
+    YouTube search, and the printed bulletin prints its bilingual TBD.
   - **A week with no row gets no default.**
   - **A location with nothing else filled in gets no default,** here or in the
     `Sabbath Calendar`, counted as the app counts it
@@ -703,8 +703,9 @@ app, with no print-only fallback (#622). The print dialog had a verse picker
 until 1.6.1, which saved a print-only verse in a `PRINTED_BIBLE_VERSE_*` Script
 Property; the next **Create Word Doc…** deletes any left.
 
-Blank content remains blank in the API and renders as `TBD` in the app or as the
-bilingual printed placeholder. There are two exceptions:
+Blank content remains blank in the API and renders in the app as "Not set yet",
+or "Not assigned yet" for a person (#838), or as the bilingual printed
+placeholder. There are two exceptions:
 - a blank `Bible Verses`: the printed bulletin isn't made until it's filled in;
 - a blank `Hymn of Praise` or `Hymn of Response`: it gets its default hymn when
   the location has anything else (see [`Weekly Data`](#3-weekly-data)).
@@ -716,7 +717,8 @@ Then:
 - **App 1.6.0 and later** send their version with each request
   (`appVersion=1.6.0`), and get the bulletin with every schedule field blank,
   `Weekly Data`'s content, and `scheduleNotSet: true`. The app shows "This
-  Sabbath's schedule isn't set yet" above the rest, which shows `TBD`. It
+  Sabbath's schedule isn't set yet" above the rest, which shows "Not assigned
+  yet". It
   doesn't store that bulletin, so a copy it stored earlier, with a schedule,
   is shown instead, and the next look asks again.
 - **Older apps, and the API checks** (`verify-bulletin-api` and the external
@@ -833,13 +835,13 @@ preview, not a release channel.
 - Both Sabbath School sections show the opening and closing hymns on one row,
   each hymn with its own button, and the week's lesson with a **Read lesson**
   button that opens it on the Sabbath School website. If the lesson catalog
-  can't be reached, the lesson row shows `TBD`.
+  can't be reached, the lesson row shows "Not set yet".
 - Brooklyn's digital Sabbath School section otherwise contains only Prayer,
   Sabbath Encouragement, and Sabbath School. Unplanned welcome, song/Bible
   verse, closing prayer, and Five Minutes Break rows are omitted.
 - The Special Music row shows the piece under its performer when the weekly
   sheet names one. Brooklyn, which has no performer column, shows the row only
-  then, with `TBD` for the performer.
+  then, with "Not assigned yet" for the performer.
 - A hymn links to whichever of the app's hymnals has it, and one that none has
   gets a **Search YouTube** button instead (see
   [Bulletin hymn resolution](../feature_designs/bulletin_hymn_resolution.md)).
@@ -852,9 +854,15 @@ preview, not a release channel.
   joint-service note.
 - The bulletin doesn't link to the master spreadsheet, which only church
   accounts can open (#553).
-- Every blank content field displays `TBD`, except the Hymn of Praise and Hymn
-  of Response, which the API fills with their defaults when the location has
-  anything else. A populated field suppresses the cautious joint-service
+- Every blank field displays "Not set yet", or "Not assigned yet" for a
+  person (尚未確定 and 尚未安排 in Chinese), in words rather than `TBD`, which
+  staff may type in a cell too (#838). The exceptions are the Hymn of Praise and
+  Hymn of Response, which the API fills with their defaults when the location
+  has anything else.
+- The first name the API withholds on the page ("Name withheld", 姓名保留) has
+  a note under its row, once: "Some names are not shown in the app, for
+  privacy." (為保護隱私，部分姓名不顯示。, in Simplified for a Simplified
+  reader; #838). A populated field suppresses the cautious joint-service
   fallback note for Brooklyn, and the defaults alone never do.
 
 ### Caching and refresh
@@ -1520,7 +1528,7 @@ changes the URL and requires a coordinated mobile-app update.
 
 | Symptom | Likely cause | Corrective action |
 | --- | --- | --- |
-| App shows `TBD` for worship content | No matching intake value | Add or correct the row in `Weekly Data`. The API caches for 120 seconds, and a phone keeps its copy for up to 30 minutes, checking only when the bulletin opens, the app comes back to the front, or the week is switched. **Refresh** gets the new copy once the API's cache has expired (see [Caching and refresh](#caching-and-refresh)) |
+| App shows "Not set yet" for worship content | No matching intake value | Add or correct the row in `Weekly Data`. The API caches for 120 seconds, and a phone keeps its copy for up to 30 minutes, checking only when the bulletin opens, the app comes back to the front, or the week is switched. **Refresh** gets the new copy once the API's cache has expired (see [Caching and refresh](#caching-and-refresh)) |
 | **Create Word Doc…** says Weekly Data has no Bible Verses, or can't read them | The Sabbath's `Weekly Data → Bible Verses` cell for that location is blank, `TBD`, or has a passage the parser can't read | Close the dialog, write each passage as `Book chapter:verse`, in English or Chinese, with `;` between them, then open the dialog again. The app shows the same verse |
 | A dialog says **PERMISSION DENIED** (or `PERMISSION_DENIED`), often on a phone | The browser is signed in to more than one Google account, and Google ran the dialog's request as its first account, not the one with the sheet open. The dialog puts this explanation above the error (#751) | Open the sheet in an incognito (private) window signed in only to the church account. Or sign out of every account and sign in to the church account first |
 | API returns `No schedule found for …`, or the app says the schedule isn't set | Missing `Sabbath Calendar` date row (a deleted tab returns `Schedule sheet not found` instead; a renamed one is still found by its tag, unless it was renamed before the spreadsheet was opened after the deploy). Apps from 1.6.0 get the bulletin without its schedule instead of the error | Restore the tab and a matching Date row |

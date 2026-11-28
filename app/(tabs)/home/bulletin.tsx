@@ -70,9 +70,11 @@ const LABELS = {
     refresh: 'Refresh',
     loadError: 'This bulletin could not be loaded.',
     retry: 'Try Again',
-    notAssigned: 'TBD',
-    notAvailable: 'TBD',
+    // In words, not "TBD", which staff may type in a cell too (#838).
+    notAssigned: 'Not assigned yet',
+    notAvailable: 'Not set yet',
     nameWithheld: 'Name withheld',
+    nameWithheldNote: 'Some names are not shown in the app, for privacy.',
     choir: 'Choir',
     sabbathSchoolProgram: 'Sabbath School',
     worshipProgram: 'Worship Program',
@@ -153,6 +155,7 @@ const LABELS = {
     notAssigned: '尚未安排',
     notAvailable: '尚未確定',
     nameWithheld: '姓名保留',
+    nameWithheldNote: '為保護隱私，部分姓名不顯示。',
     choir: '詩班',
     sabbathSchoolProgram: '安息日學',
     worshipProgram: '崇拜程序',
@@ -236,6 +239,7 @@ const LABELS = {
     notAssigned: '尚未安排',
     notAvailable: '尚未确定',
     nameWithheld: '姓名保留',
+    nameWithheldNote: '为保护隐私，部分姓名不显示。',
     choir: '诗班',
     sabbathSchoolProgram: '安息日学',
     worshipProgram: '崇拜程序',
@@ -316,6 +320,7 @@ const LABELS = {
     notAssigned: 'Por asignar',
     notAvailable: 'Por determinar',
     nameWithheld: 'Nombre reservado',
+    nameWithheldNote: 'Por privacidad, algunos nombres no se muestran en la app.',
     choir: 'Coro',
     sabbathSchoolProgram: 'Escuela Sabática',
     worshipProgram: 'Programa de Adoración',
@@ -417,6 +422,8 @@ type DataRowProps = {
     value: string;
   };
   action?: RowAction;
+  /** A line under the row's value, such as why a name is withheld (#838). */
+  note?: string;
 };
 
 type RowAction = {
@@ -441,7 +448,17 @@ const RowActionButton = ({ action }: { action: RowAction }) => (
   </View>
 );
 
-const DataRow = ({ label, value, emptyText, last, assignment, action }: DataRowProps) => (
+/** A short note under a row's value, in the page's quieter text colour. */
+const RowNote = ({ text }: { text: string }) => {
+  const theme = useAppTheme();
+  return (
+    <Text variant="bodySmall" style={[styles.rowNote, { color: theme.colors.onSurfaceVariant }]}>
+      {text}
+    </Text>
+  );
+};
+
+const DataRow = ({ label, value, emptyText, last, assignment, action, note }: DataRowProps) => (
   <View style={[styles.dataRow, !last && styles.dataRowBorder]}>
     <Text variant="labelLarge" style={styles.dataRowLabel}>
       {label}
@@ -455,6 +472,7 @@ const DataRow = ({ label, value, emptyText, last, assignment, action }: DataRowP
         <Text variant="bodyMedium">{assignment.value}</Text>
       </View>
     )}
+    {note && <RowNote text={note} />}
     {action && <RowActionButton action={action} />}
   </View>
 );
@@ -814,6 +832,19 @@ export default function WeeklyBulletinScreen() {
     } as any);
   };
 
+  // The first name the API withholds on the page says why, once, under its
+  // row (#838): unexplained, "Name withheld" looked like a lost entry. A
+  // plain variable, set again each time the page draws, as it draws its rows
+  // in order from the top.
+  let nameWithheldNoteShown = false;
+  const nameWithheldNote = (...values: Array<string | undefined>) => {
+    if (nameWithheldNoteShown || !values.some((value) => value?.trim() === 'Name withheld')) {
+      return undefined;
+    }
+    nameWithheldNoteShown = true;
+    return labels.nameWithheldNote;
+  };
+
   const getBulletinHymnAction = (
     presentation: BulletinHymnPresentation,
   ): DataRowProps['action'] => {
@@ -901,6 +932,7 @@ export default function WeeklyBulletinScreen() {
             label={labels.program.invocation}
             value={getRosterValue(location.sermon, labels)}
             emptyText={labels.notAssigned}
+            note={nameWithheldNote(location.sermon)}
           />
         )}
         <DataRow
@@ -939,7 +971,8 @@ export default function WeeklyBulletinScreen() {
             label={labels.program.pastoralPrayer}
             value={getRosterValue(location.chairPastoralPrayer, labels)}
             assignment={{ label: labels.program.hymn, value: pastoralPrayer.displayText }}
-            emptyText={labels.notAvailable}
+            emptyText={labels.notAssigned}
+            note={nameWithheldNote(location.chairPastoralPrayer)}
             action={getBulletinHymnAction(pastoralPrayer)}
           />
         )}
@@ -953,6 +986,7 @@ export default function WeeklyBulletinScreen() {
               labels,
             )}
             emptyText={labels.notAvailable}
+            note={nameWithheldNote(location.offeringPrayer)}
           />
         )}
         {(isQueens || hasBulletinValue(location.specialMusicTitle)) && (
@@ -968,6 +1002,7 @@ export default function WeeklyBulletinScreen() {
                 : undefined
             }
             emptyText={labels.notAssigned}
+            note={nameWithheldNote(location.specialMusic)}
           />
         )}
         {isQueens && (
@@ -975,6 +1010,7 @@ export default function WeeklyBulletinScreen() {
             label={labels.roles.flowerOffering}
             value={getRosterValue(location.flowerOffering, labels)}
             emptyText={labels.notAssigned}
+            note={nameWithheldNote(location.flowerOffering)}
           />
         )}
         <DataRow
@@ -985,6 +1021,7 @@ export default function WeeklyBulletinScreen() {
             value: getProgramValue(location.sermonTitle, language) || labels.notAvailable,
           }}
           emptyText={labels.notAssigned}
+          note={nameWithheldNote(location.sermon)}
         />
         <DataRow
           label={labels.program.hymnOfResponse}
@@ -998,6 +1035,7 @@ export default function WeeklyBulletinScreen() {
             label={labels.program.benediction}
             value={getRosterValue(location.sermon, labels)}
             emptyText={labels.notAssigned}
+            note={nameWithheldNote(location.sermon)}
           />
         )}
         {isQueens && (
@@ -1023,6 +1061,7 @@ export default function WeeklyBulletinScreen() {
           value={getRosterValue(value, labels)}
           emptyText={labels.notAssigned}
           last={last}
+          note={nameWithheldNote(value)}
         />
       ),
     });
@@ -1167,6 +1206,7 @@ export default function WeeklyBulletinScreen() {
             value={getRosterValue(value, labels)}
             emptyText={labels.notAssigned}
             last={index === rows.length - 1}
+            note={nameWithheldNote(value)}
           />
         ))}
       </View>
@@ -1622,6 +1662,9 @@ const styles = StyleSheet.create({
   },
   programAssignmentLabel: {
     opacity: 0.72,
+  },
+  rowNote: {
+    marginTop: 2,
   },
   programActionLine: {
     alignItems: 'stretch',
