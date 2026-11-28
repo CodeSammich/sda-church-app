@@ -240,3 +240,86 @@ describe('Bible scripture references', () => {
     });
   });
 });
+
+// Cases mutation testing (#600, area 4) showed unchecked: spacing, anchors, and the limits of a reference.
+describe('Bible scripture reference edge cases', () => {
+  it.each([
+    ['John3:16', { bookId: 'JHN', chapter: 3, verseStart: 16, verseEnd: 16 }],
+    ['John 3 : 16', { bookId: 'JHN', chapter: 3, verseStart: 16, verseEnd: 16 }],
+    ['John3:16-18', { bookId: 'JHN', chapter: 3, verseStart: 16, verseEnd: 18 }],
+    ['John 3 : 16 - 18', { bookId: 'JHN', chapter: 3, verseStart: 16, verseEnd: 18 }],
+    ['John3 16', { bookId: 'JHN', chapter: 3, verseStart: 16, verseEnd: 16 }],
+    ['John 3  16', { bookId: 'JHN', chapter: 3, verseStart: 16, verseEnd: 16 }],
+    ['John 3 16-18', { bookId: 'JHN', chapter: 3, verseStart: 16, verseEnd: 18 }],
+    ['John 3 16 - 18', { bookId: 'JHN', chapter: 3, verseStart: 16, verseEnd: 18 }],
+    ['John3 16-18', { bookId: 'JHN', chapter: 3, verseStart: 16, verseEnd: 18 }],
+    ['John 3:16 ; Mark 1:1', { bookId: 'JHN', chapter: 3, verseStart: 16, verseEnd: 16 }],
+    ['John 3:16(NIV)', { bookId: 'JHN', chapter: 3, verseStart: 16, verseEnd: 16 }],
+    ['John 3:16 (NIV) ', { bookId: 'JHN', chapter: 3, verseStart: 16, verseEnd: 16 }],
+  ])('reads %s', (text, expected) => {
+    expect(parseScriptureReference(text)).toEqual(expected);
+  });
+
+  it.each([
+    'John3:16-4:2',
+    'John 3:16-4:2',
+    'John 3 : 16 - 4 : 2',
+    'John 3:16 \u2013 4:2',
+    'John 3:16\u20144:2',
+    'John 10:5-11:2',
+  ])('opens only the first verse of a passage that crosses chapters: %s', (text) => {
+    const first = text.startsWith('John 10') ? { chapter: 10, verse: 5 } : { chapter: 3, verse: 16 };
+    expect(parseScriptureReference(text)).toEqual({
+      bookId: 'JHN',
+      chapter: first.chapter,
+      verseStart: first.verse,
+      verseEnd: first.verse,
+    });
+  });
+
+  it('reads book numbers with or without a space, and Roman numerals, whatever the case', () => {
+    expect(parseScriptureReference('1co 13:4')).toMatchObject({ bookId: '1CO', chapter: 13 });
+    expect(parseScriptureReference('1Co 13:4')).toMatchObject({ bookId: '1CO', chapter: 13 });
+    expect(parseScriptureReference('1 Co. 13:4')).toMatchObject({ bookId: '1CO', chapter: 13 });
+    expect(parseScriptureReference('I Co 13:4')).toMatchObject({ bookId: '1CO', chapter: 13 });
+    expect(parseScriptureReference('II Cor 1:1')).toMatchObject({ bookId: '2CO' });
+    expect(parseScriptureReference('iii john 4')).toEqual({ bookId: '3JN', chapter: 1, verseStart: 4, verseEnd: 4 });
+    expect(parseScriptureReference('Song  of   Solomon 2:1')).toMatchObject({ bookId: 'SNG', chapter: 2 });
+  });
+
+  it.each([
+    'John 3:16 extra',
+    'John (NIV) 3:16',
+    'John 0:5',
+    'John 3:0',
+    'John 3:16-5',
+    'John 0',
+    'John 3-5',
+    'Jude 9-5',
+    'Jude 0',
+    'Notabook 3',
+    'Notabook 3:16',
+    '',
+  ])('rejects %p', (text) => {
+    expect(parseScriptureReference(text)).toBeNull();
+  });
+
+  it('reads a range inside a one-chapter book, including a one-verse range', () => {
+    expect(parseScriptureReference('Jude 5-5')).toEqual({ bookId: 'JUD', chapter: 1, verseStart: 5, verseEnd: 5 });
+    expect(parseScriptureReference('Jude 5-9')).toEqual({ bookId: 'JUD', chapter: 1, verseStart: 5, verseEnd: 9 });
+    expect(parseScriptureReference('Jude 9')).toEqual({ bookId: 'JUD', chapter: 1, verseStart: 9, verseEnd: 9 });
+  });
+
+  it('has no name for a book it does not know', () => {
+    expect(formatScriptureReference({ bookId: 'XXX', chapter: 1 }, 'en')).toBeNull();
+  });
+
+  it('counts requests up, one at a time', () => {
+    jest.spyOn(Date, 'now').mockReturnValue(1);
+    const number = (token: string) => Number(token.split('-')[1]);
+    const first = createScriptureReferenceRequest();
+    const second = createScriptureReferenceRequest();
+    expect(number(second)).toBe(number(first) + 1);
+  });
+});
+
