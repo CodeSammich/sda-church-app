@@ -174,8 +174,10 @@ const TITLE_LINE_BREAK = /[^\S\u00a0]+|\u200b/u;
 /** A title's words, as its lines may break between them. */
 export const getPopupTitleWords = (title: string) => title.split(TITLE_LINE_BREAK).filter(Boolean);
 
-// Two points spare, since a line exactly as wide as its room broke on Android.
-const TITLE_SPARE = 2;
+// Four points spare: a line exactly as wide as its room broke on Android, and
+// a title drawn smaller than it was measured isn't quite in proportion: on
+// the web, "Psalms 23:2" fitted to the point broke after its colon.
+const TITLE_SPARE = 4;
 
 /**
  * The scale a title beside a title row's actions is drawn at (#870), given its

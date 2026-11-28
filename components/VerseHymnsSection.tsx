@@ -52,9 +52,16 @@ const ROW_LINE_HEIGHT = 24;
 const ARROW_SIZE = 20;
 const NUMBER_GAP = 12;
 const ARROW_GAP = 8;
-// Two points spare, since a line exactly as wide as its room broke on Android,
-// as with Home's cards' titles.
-const SPARE = 2;
+// Four points spare: a line exactly as wide as its room broke on Android, as
+// with Home's cards' titles, and text drawn smaller than it was measured
+// isn't quite in proportion (a web title fitted to the point broke).
+const SPARE = 4;
+
+/**
+ * The smallest the rows get to keep a title on its line: 80% of their size at
+ * the app's 100% on this phone, as Home's cards' (GRID_MENU_CARD_TEXT_MIN_SCALE).
+ */
+export const VERSE_HYMN_ROWS_MIN_SCALE = 0.8;
 
 /**
  * The hymn rows' text scale (#870). `scale` is the app's text size times the
@@ -62,17 +69,20 @@ const SPARE = 2;
  * the verse's hymns at that scale, in points. The rows grow with `scale` only
  * as far as every row's number, title and arrow still fit on one line
  * `rowWidth` points wide; past that they stop growing, as Home's cards do
- * (fitGridMenuCardTextScale), so a row never wraps. They never get smaller
- * than `floor`, the app's 100% on this phone, so a title too long for a line
- * even then, such as "When I Survey the Wondrous Cross (Rockingham Old)" on a
- * small phone, ends in "…"; screen readers and the hymn's page have it whole.
+ * (fitGridMenuCardTextScale), so a row never wraps. Where even 100% is too
+ * big, as on a 360-point phone, they're drawn smaller, down to `floor`,
+ * VERSE_HYMN_ROWS_MIN_SCALE of the app's 100% on this phone. A title too long
+ * for its line even then, such as "When I Survey the Wondrous Cross
+ * (Rockingham Old)", is cut short in its middle on a phone, so its end, which
+ * tells it from "… (Hamburg)", still shows; screen readers and the hymn's page
+ * have it whole. (The web can cut only its end.)
  */
 export const fitVerseHymnTextScale = (
   scale: number,
   rowWidth: number,
   numberWidth: number,
   titleWidth: number,
-  floor = 1,
+  floor = VERSE_HYMN_ROWS_MIN_SCALE,
 ) => {
   if (!(rowWidth > 0) || !(titleWidth > 0)) return scale;
   const room = rowWidth - NUMBER_GAP - ARROW_GAP - SPARE;
@@ -107,7 +117,13 @@ export function VerseHymnsSection({ hymns, labels, language, onOpenHymn }: Verse
   // Every hymn of the verse is measured, the hidden ones too, so the rows
   // keep their size when "Show all" adds the rest.
   const titles = hymns.map((hymn) => getHymnTitle(hymn.hymnalId, hymn.title, language));
-  const rowScale = fitVerseHymnTextScale(scale, rowWidth, numberWidth, titleWidth, Math.min(scale, phoneScale));
+  const rowScale = fitVerseHymnTextScale(
+    scale,
+    rowWidth,
+    numberWidth,
+    titleWidth,
+    Math.min(scale, VERSE_HYMN_ROWS_MIN_SCALE * phoneScale),
+  );
   const shown = getShownVerseHymnCount(hymns.length, expanded);
 
   // Once "Show all" is gone, a screen reader moves on to the first hymn it
@@ -187,7 +203,7 @@ export function VerseHymnsSection({ hymns, labels, language, onOpenHymn }: Verse
           </Text>
           <Text
             allowFontScaling={false}
-            ellipsizeMode="tail"
+            ellipsizeMode="middle"
             numberOfLines={1}
             style={[textStyle(rowScale), styles.title, { color: theme.colors.onSurface }]}
           >

@@ -9,6 +9,7 @@ import { SheetTitleButton, showsIconButtonTooltip } from '@/components/SheetTitl
 import {
   fitVerseHymnTextScale,
   getShownVerseHymnCount,
+  VERSE_HYMN_ROWS_MIN_SCALE,
   VerseHymnsSection,
 } from '@/components/VerseHymnsSection';
 import { customDarkTheme } from '@/constants/Themes';
@@ -118,13 +119,17 @@ describe('the hymn rows\' text size (#870)', () => {
     expect(scale).toBeGreaterThan(1);
     // At that size the number, title and arrow fill the room exactly.
     const drawn = ((40 + 400) * scale) / 2 + 20 * scale;
-    expect(drawn).toBeCloseTo(360 - 12 - 8 - 2, 5);
+    expect(drawn).toBeCloseTo(360 - 12 - 8 - 4, 5);
   });
 
-  it('never draws the rows smaller than 100%, ending a title too long even then in "…"', async () => {
-    expect(fitVerseHymnTextScale(1.25, 200, 40, 600)).toBe(1);
+  it('draws the rows at least 80% of their 100% size, cutting a title too long even then in its middle', async () => {
+    expect(fitVerseHymnTextScale(1.25, 200, 40, 600)).toBe(VERSE_HYMN_ROWS_MIN_SCALE);
     // The phone's own text size counts: 130% on the phone, 100% in the app.
-    expect(fitVerseHymnTextScale(1.3, 200, 40, 600, 1.3)).toBe(1.3);
+    expect(fitVerseHymnTextScale(1.3, 200, 40, 600, 0.8 * 1.3)).toBeCloseTo(1.04, 5);
+    // "When I Survey the Wondrous Cross (Rockingham Old)" keeps its tune's
+    // name, which tells it from "(Hamburg)".
+    const screen = await renderHymns(getHymnsForVerse('GAL', 6, 14, 'en'));
+    expect(screen.getByText('When I Survey the Wondrous Cross (Rockingham Old)').props.ellipsizeMode).toBe('middle');
   });
 
   it('measures the verse\'s titles, and draws every row at the fitted size', async () => {
@@ -142,7 +147,7 @@ describe('the hymn rows\' text size (#870)', () => {
       layout('verse-hymns-number-measure', 36);
       layout('verse-hymns-title-measure', 330);
     });
-    const fitted = fitVerseHymnTextScale(scale, 330, 36, 330, Math.min(scale, Dimensions.get('window').fontScale));
+    const fitted = fitVerseHymnTextScale(scale, 330, 36, 330, Math.min(scale, 0.8 * Dimensions.get('window').fontScale));
     expect(fitted).toBeLessThan(scale);
     expect(titleSize()).toBeCloseTo(16 * fitted, 1);
     // Every row the same size, and the numbers in a column as wide as the widest.
@@ -274,7 +279,7 @@ describe('a title beside actions (#870)', () => {
     expect(fitPopupTitleScale(150, 80, 200, 0.5)).toBe(1);
     // 200 points wide in 172: drawn at about 85%, on one line.
     const oneLine = fitPopupTitleScale(200, 120, 172, 0.5);
-    expect(oneLine).toBeCloseTo(170 / 200, 5);
+    expect(oneLine).toBeCloseTo(168 / 200, 5);
     expect(oneLine).toBeGreaterThanOrEqual(POPUP_TITLE_MIN_SCALE);
     // Not measured yet: its full size.
     expect(fitPopupTitleScale(0, 0, 172, 0.5)).toBe(1);
@@ -283,7 +288,7 @@ describe('a title beside actions (#870)', () => {
   it('wraps between its words past that, drawn smaller only where a word wouldn\'t fit whole', () => {
     // "Luke 2:14 (Lucas)" at 200%: 380 wide, its widest word 200, in 172.
     expect(fitPopupTitleScale(380, 160, 172, 0.5)).toBe(1);
-    expect(fitPopupTitleScale(380, 200, 172, 0.5)).toBeCloseTo(170 / 200, 5);
+    expect(fitPopupTitleScale(380, 200, 172, 0.5)).toBeCloseTo(168 / 200, 5);
     // Never below the floor, its size at 100%.
     expect(fitPopupTitleScale(900, 600, 172, 0.5)).toBe(0.5);
   });
@@ -308,7 +313,7 @@ describe('a title beside actions (#870)', () => {
       layout(screen.getByTestId('popup-title-words-measure', { includeHiddenElements: true }), 110);
     });
     expect(StyleSheet.flatten(screen.getByRole('header', { name: 'Luke 2:14' }).props.style).fontSize).toBeCloseTo(
-      (fullSize * 170) / 200,
+      (fullSize * 168) / 200,
       3,
     );
   });
