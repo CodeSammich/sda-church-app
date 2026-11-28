@@ -187,6 +187,7 @@ import {
   recordForScreenshot,
 } from '@/services/ScreenshotRoute';
 import { useNavigationStyles } from '@/styles/NavigationStyles';
+import { keepLeadingNumber } from '@/constants/LineBreaks';
 import { getHymnsForVerse } from '@/features/hymnal/HymnScripture';
 import { HYMNALS } from '@/features/hymnal/Hymnals';
 import { getPopupSurfaceStyle, getPopupWidthStyle, usePopupMaxHeight } from '@/styles/PopupStyles';
@@ -5121,7 +5122,11 @@ export default function BibleScreen() {
         title={
           sheetType === 'verse-detail'
             ? book
-              ? formatBookReference(book, supportedTranslation.lang, language, `${chapterNum}:${selectedVerseNum}`)
+              ? // A numbered book keeps its number: beside the title row's
+                // buttons, "1 Corinthians 15:5" left "1" alone on a line (#870).
+                keepLeadingNumber(
+                  formatBookReference(book, supportedTranslation.lang, language, `${chapterNum}:${selectedVerseNum}`),
+                )
               : `${chapterNum}:${selectedVerseNum}`
             : sheetType === 'translation'
               ? labels.translation

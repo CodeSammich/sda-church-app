@@ -12,6 +12,7 @@ import {
   VERSE_HYMN_ROWS_MIN_SCALE,
   VerseHymnsSection,
 } from '@/components/VerseHymnsSection';
+import { keepLeadingNumber } from '@/constants/LineBreaks';
 import { customDarkTheme } from '@/constants/Themes';
 import { getHymnsForVerse } from '@/features/hymnal/HymnScripture';
 import { act, fireEvent } from '@testing-library/react-native';
@@ -326,6 +327,13 @@ describe("the Bible's verse sheet (#870)", () => {
     expect(bible).toContain("icon={selectedVerseSaved ? 'bookmark' : 'bookmark-outline'}");
     expect(bible).toContain('selected={selectedVerseSaved}');
     expect(bible).toContain("headerActions={sheetType === 'verse-detail' ? verseSheetActions : undefined}");
+  });
+
+  it("keeps a numbered book's number with its name in the title", async () => {
+    expect(keepLeadingNumber('1 Corinthians 15:5')).toBe('1\u00a0Corinthians 15:5');
+    expect(getPopupTitleWords(keepLeadingNumber('1 Corinthians 15:5'))).toEqual(['1\u00a0Corinthians', '15:5']);
+    expect(keepLeadingNumber('Luke 2:14')).toBe('Luke 2:14');
+    expect(bible).toMatch(/keepLeadingNumber\(\s*formatBookReference\(book,/);
   });
 
   it('lists the hymns in the sheet itself, with no second view', async () => {
