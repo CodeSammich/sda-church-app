@@ -654,14 +654,14 @@
     {
       "name": "bulletin",
       "group": "worship-and-you",
-      "$comment": "The Weekly Bulletin (#456), its top: this week's date, the Special Remark banner, and the start of the Queens Sabbath School. A key-screens build shows a made-up bulletin of the Bulletin API's shape, through the same checks as a real one (services/KeyScreensFixtures.ts), so no member's name reaches the shots, and the rules can name exact lines. Its names are as the public API shortens them, with the worst cases on purpose: the Sabbath School chair has the longest first name, Anna-Katharina R., and the opening prayer three people, Grace L. / Peter W. / Mary C., each of which must stay whole on one line. At 150% on the iPhone only the chair's name is above the fold, and on the Android phone neither, while the iPad's landscape shot, at its 150%, has both. The iPad's shot is in Chinese: in English, with the second hymn's row behind the tab bar, Vision misses its You label every time, on the first run with these shots (https://github.com/CodeSammich/sda-church-app/actions/runs/42935088042), though it shows; the Chinese interface's one-character 您 isn't required. RapidOCR may drop the spaces around a slash. The date changes every week.",
+      "$comment": "The Weekly Bulletin (#456), its top: this week's date, the Special Remark banner, and the start of the Queens Sabbath School. A key-screens build shows a made-up bulletin of the Bulletin API's shape, through the same checks as a real one (services/KeyScreensFixtures.ts), so no member's name reaches the shots, and the rules can name exact lines. Its names are as the public API shortens them, with the worst cases on purpose: the Sabbath School chair has the longest first name, Anna-Katharina R., and the opening prayer three people, Grace L. / Peter W. / Mary C., each of which must stay whole on one line. Under the date, when the copy came, such as Updated 3:16 PM, or 最後更新：下午3:16 in Chinese (#836), a time that changes every run. At 150% on the iPhone only the chair's name is above the fold, and on the Android phone neither, while the iPad's landscape shot, at its 150%, has both. The iPad's shot is in Chinese: in English, with the second hymn's row behind the tab bar, Vision misses its You label every time, on the first run with these shots (https://github.com/CodeSammich/sda-church-app/actions/runs/42935088042), though it shows; the Chinese interface's one-character 您 isn't required. RapidOCR may drop the spaces around a slash. The date changes every week.",
       "path": "home/bulletin",
       "variants": ["default", "zh", "large"],
       "ipadVariants": ["landscape-zh"],
       "mustNotShowLines": ["^R\\.$", "^Mary C\\.$", "^Grace L\\.$", "^TBD$"],
       "variantRules": {
         "default": {
-          "mustShowLines": ["^Weekly Bulletin$", "^This Week$", "^Next Week$", "^Thanksgiving Sabbath\\b", "^Sabbath School$", "^Anna-Katharina R\\.$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
+          "mustShowLines": ["^Weekly Bulletin$", "^This Week$", "^Next Week$", "^Updated \\d{1,2}:\\d{2} ?[AP]M$", "^Thanksgiving Sabbath\\b", "^Sabbath School$", "^Anna-Katharina R\\.$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
         },
         "large": {
           "mustShowLines": [{ "line": "^Anna-Katharina R\\.$", "platforms": ["ios"] }]
@@ -670,7 +670,7 @@
           "mustShowLines": ["^每週週報$", "^感恩安息日", "^Anna-Katharina R\\.$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
         },
         "zh": {
-          "mustShowLines": ["^每週週報$", "^本週$", "^下週$", "^感恩安息日", "^Anna-Katharina R\\.$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
+          "mustShowLines": ["^每週週報$", "^本週$", "^下週$", "^最後更新[:：] ?[上下]午 ?\\d{1,2}:\\d{2}$", "^感恩安息日", "^Anna-Katharina R\\.$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
         }
       },
       "changesDaily": true

@@ -897,12 +897,23 @@ The app's side is in [`services/BulletinService.ts`](../../services/BulletinServ
   the Sabbath. Then each phone with the page open asks again at a random moment
   in the next 5 minutes, so they don't all ask in the same second. Until then,
   it keeps showing the week before.
-- A failed download keeps the stored copy, even an outdated one, and shows the
-  error. It doesn't make the copy any newer, so the next check asks again.
+- Under the date, the page says when the copy it shows was downloaded:
+  "Updated 3:16 PM", or "Updated Nov 26, 3:16 PM" for a copy from another day
+  (最後更新：下午3:16; #836).
+- A failed download keeps the stored copy, even an outdated one, and says so in
+  one line, with when that copy is from: "Couldn't update. Showing the copy
+  from 3:16 PM.", or "Couldn't update: no connection. …" when the phone has
+  none (#836). Only with no copy to show does it show the error, with **Try
+  Again**. It doesn't make the copy any newer, so the next check asks again.
 - Next Week loads lazily when opened.
 - **Refresh** downloads a new copy whatever the stored copy's age, then waits 2
   minutes before it can be tapped again. That matches the API's 120-second
-  cache, so a refresh after the wait can always get a newer copy.
+  cache, so a refresh after the wait can always get a newer copy. Then the page
+  says what it found, "Up to date. Changes are shown." or "Up to date. Nothing
+  has changed.", and counts down the wait in words, "Refresh again in 1:45",
+  also after the app is closed and opened again (#836). Staff checking an edit
+  who see "Nothing has changed" right after editing are within the API's 120
+  seconds: refresh again once the wait is over.
 - What this means for the API's limits is under
   [Bulletin API](service-limits-and-costs.md#bulletin-api-apps-script) in Service
   limits and costs.

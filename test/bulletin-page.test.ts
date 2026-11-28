@@ -5,6 +5,7 @@ import { StyleSheet } from 'react-native';
 
 import type { SupportedLanguage } from '@/constants/LanguageContext';
 import { customLightTheme } from '@/constants/Themes';
+import { cacheBulletin, setRefreshAvailableAt, type Bulletin } from '@/services/BulletinService';
 import { getKeyScreensBulletinResponse } from '@/services/KeyScreensFixtures';
 import { renderWithPreferences } from './helpers/render-preferences';
 
@@ -168,5 +169,82 @@ describe('the Sabbath School hymns (#841)', () => {
     expect(screen.getByText(opening)).toBeTruthy();
     expect(screen.getByText(closing)).toBeTruthy();
     expect(screen.getByText(same)).toBeTruthy();
+  });
+});
+
+describe('when the bulletin was updated, and what Refresh did (#836)', () => {
+  const MINUTE = 60 * 1000;
+  const madeUpBulletin = async (date: string): Promise<Bulletin> =>
+    (await getKeyScreensBulletinResponse(date).json()).bulletin;
+  const wait = async (ms: number) => {
+    await act(async () => {
+      jest.advanceTimersByTime(ms);
+    });
+    await settle();
+  };
+  const refresh = async () => {
+    await fireEvent.press(screen.getByLabelText('Refresh'));
+    await settle();
+  };
+
+  it('shows when the copy came, in the reader\'s language', async () => {
+    await openBulletin();
+    expect(screen.getByText('Updated 3:16 PM')).toBeTruthy();
+  });
+
+  it.each([
+    ['zh', '最後更新：下午3:16'],
+    ['zh-cn', '最后更新：下午3:16'],
+    ['es', 'Actualizado: 15:16'],
+  ] as const)('in %s too', async (language, updated) => {
+    await openBulletin(language);
+    expect(screen.getByText(updated)).toBeTruthy();
+  });
+
+  it('says Refresh found nothing new, and counts down the wait in words', async () => {
+    await openBulletin();
+    await wait(4 * MINUTE);
+    await refresh();
+    expect(screen.getByText('Updated 3:20 PM')).toBeTruthy();
+    expect(screen.getByText('Up to date. Nothing has changed.')).toBeTruthy();
+    expect(screen.getByText('Refresh again in 2:00')).toBeTruthy();
+    await wait(MINUTE + 15 * 1000);
+    expect(screen.getByText('Refresh again in 0:45')).toBeTruthy();
+    await wait(45 * 1000);
+    expect(screen.queryByText(/^Refresh again in/)).toBeNull();
+    expect(screen.getByLabelText('Refresh')).not.toBeDisabled();
+  });
+
+  it('says when Refresh brought changes', async () => {
+    await openBulletin();
+    jest.spyOn(global, 'fetch').mockImplementation(async (url) => {
+      const date = new URL(String(url)).searchParams.get('date')!;
+      const bulletin = await madeUpBulletin(date);
+      bulletin.queens.sermonTitle.english = 'A Made-Up Sermon Title';
+      return { ok: true, status: 200, json: async () => ({ ok: true, bulletin }) } as Response;
+    });
+    await refresh();
+    expect(screen.getByText('A Made-Up Sermon Title')).toBeTruthy();
+    expect(screen.getByText('Up to date. Changes are shown.')).toBeTruthy();
+  });
+
+  it('says it couldn\'t update for want of a connection, and when the copy shown is from', async () => {
+    // A copy from Monday, two days old.
+    await cacheBulletin(await madeUpBulletin('2026-11-28'), WEDNESDAY - 2 * 24 * 60 * MINUTE);
+    jest.spyOn(global, 'fetch').mockRejectedValue(new TypeError('Network request failed'));
+    await openBulletin();
+    expect(screen.getByText('Anna-Katharina R.')).toBeTruthy();
+    expect(screen.getByText('Updated Nov 23, 3:16 PM')).toBeTruthy();
+    expect(
+      screen.getByText("Couldn't update: no connection. Showing the copy from Nov 23, 3:16 PM."),
+    ).toBeTruthy();
+    expect(screen.queryByText('This bulletin could not be loaded.')).toBeNull();
+  });
+
+  it('shows the wait from a Refresh before the app was closed', async () => {
+    await setRefreshAvailableAt('2026-11-28', WEDNESDAY + 75 * 1000);
+    await openBulletin();
+    expect(screen.getByText('Refresh again in 1:15')).toBeTruthy();
+    expect(screen.queryByText(/^Up to date/)).toBeNull();
   });
 });

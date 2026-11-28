@@ -7,7 +7,7 @@ import {
   openURL,
   openYouTubeSearch,
 } from '@/constants/ExternalLinks';
-import { formatAppDate } from '@/constants/DateFormat';
+import { formatAppDate, formatAppTime } from '@/constants/DateFormat';
 import { LanguageContext } from '@/constants/LanguageContext';
 import { useAppTheme } from '@/constants/Themes';
 import { useGlobalHeaderHeight } from '@/hooks/useGlobalHeaderHeight';
@@ -40,7 +40,6 @@ import {
   BulletinMetadataTranslation,
   fetchBulletin,
   getBulletinAnnouncements,
-  getCachedBulletin,
   getNextBulletinRolloverAt,
   getRefreshAvailableAt,
   getUpcomingSabbathDates,
@@ -68,6 +67,14 @@ const LABELS = {
     nextWeek: 'Next Week',
     loading: 'Loading bulletin…',
     refresh: 'Refresh',
+    // What the page has, and what Refresh did (#836). {when} is a time, or a
+    // date and a time for a copy from another day.
+    updated: 'Updated {when}',
+    upToDateChanged: 'Up to date. Changes are shown.',
+    upToDateUnchanged: 'Up to date. Nothing has changed.',
+    couldNotUpdate: "Couldn't update. Showing the copy from {when}.",
+    couldNotUpdateOffline: "Couldn't update: no connection. Showing the copy from {when}.",
+    refreshAgainIn: 'Refresh again in {time}',
     loadError: 'This bulletin could not be loaded.',
     retry: 'Try Again',
     // In words, not "TBD", which staff may type in a cell too (#838).
@@ -158,6 +165,12 @@ const LABELS = {
     nextWeek: '下週',
     loading: '正在載入週報…',
     refresh: '重新整理',
+    updated: '最後更新：{when}',
+    upToDateChanged: '已是最新版本，已顯示更新內容。',
+    upToDateUnchanged: '已是最新版本，沒有變更。',
+    couldNotUpdate: '無法更新，現在顯示的是{when}的版本。',
+    couldNotUpdateOffline: '無法更新：沒有網路連線。現在顯示的是{when}的版本。',
+    refreshAgainIn: '{time} 後可再次重新整理',
     loadError: '無法載入本週週報。',
     retry: '重試',
     notAssigned: '尚未安排',
@@ -248,6 +261,12 @@ const LABELS = {
     nextWeek: '下周',
     loading: '正在加载周报…',
     refresh: '刷新',
+    updated: '最后更新：{when}',
+    upToDateChanged: '已是最新版本，已显示更新内容。',
+    upToDateUnchanged: '已是最新版本，没有变更。',
+    couldNotUpdate: '无法更新，现在显示的是{when}的版本。',
+    couldNotUpdateOffline: '无法更新：没有网络连接。现在显示的是{when}的版本。',
+    refreshAgainIn: '{time} 后可再次刷新',
     loadError: '无法加载本周周报。',
     retry: '重试',
     notAssigned: '尚未安排',
@@ -335,6 +354,12 @@ const LABELS = {
     nextWeek: 'Próxima Semana',
     loading: 'Cargando el boletín…',
     refresh: 'Actualizar',
+    updated: 'Actualizado: {when}',
+    upToDateChanged: 'Al día. Se muestran los cambios.',
+    upToDateUnchanged: 'Al día. No hay cambios.',
+    couldNotUpdate: 'No se pudo actualizar. Se muestra la copia guardada ({when}).',
+    couldNotUpdateOffline: 'No se pudo actualizar: sin conexión. Se muestra la copia guardada ({when}).',
+    refreshAgainIn: 'Puede actualizar de nuevo en {time}',
     loadError: 'No se pudo cargar este boletín.',
     retry: 'Intentar de Nuevo',
     notAssigned: 'Por asignar',
@@ -433,7 +458,13 @@ type Labels = (typeof LABELS)['en'];
 type WeekState = {
   date: string;
   bulletin?: Bulletin;
+  /** When the copy shown was downloaded (#836). */
+  updatedAt?: number;
   error?: string;
+  /** The last download failed for want of a connection, not the API. */
+  offline?: boolean;
+  /** What the member's last Refresh found (#836). */
+  refreshOutcome?: 'changed' | 'unchanged';
   loading: boolean;
 };
 type BulletinLocationTab = 'queens' | 'brooklyn';
@@ -648,6 +679,8 @@ export default function WeeklyBulletinScreen() {
   const lesson = lessons[lessonKey];
   const [selectedLocation, setSelectedLocation] = useState<BulletinLocationTab>('queens');
   const loadingWeeksRef = useRef(new Set<string>());
+  // Weeks whose Refresh is waiting on a download already under way.
+  const refreshRequestedRef = useRef(new Set<string>());
   const refreshAvailableAtRef = useRef<[number, number]>([0, 0]);
   const [refreshAvailableAt, setRefreshAvailableAt] = useState<[number, number]>([0, 0]);
   const [cooldownClock, setCooldownClock] = useState(() => Date.now());
@@ -712,40 +745,74 @@ export default function WeeklyBulletinScreen() {
         );
       };
 
+      // A Refresh tapped while this download was already under way waits
+      // for it, and hears what it found too.
+      const reportsRefresh = () => refresh || refreshRequestedRef.current.has(date);
       try {
         const stored = await readCachedBulletin(date);
         if (stored?.fresh && !refresh) {
-          updateWeek(() => ({ date, bulletin: stored.bulletin, error: undefined, loading: false }));
+          updateWeek((week) => ({
+            ...week,
+            date,
+            bulletin: stored.bulletin,
+            updatedAt: stored.fetchedAt,
+            error: undefined,
+            offline: undefined,
+            loading: false,
+          }));
           return;
         }
 
         updateWeek((week) => {
           const bulletin = stored?.bulletin ?? week.bulletin;
+          const updatedAt = stored?.fetchedAt ?? week.updatedAt;
           // A download that starts on its own keeps any error showing until
           // it succeeds, so the message doesn't flicker.
           return refresh || !bulletin
-            ? { ...week, bulletin, error: undefined, loading: true }
-            : { ...week, bulletin };
+            ? { ...week, bulletin, updatedAt, error: undefined, offline: undefined, refreshOutcome: undefined, loading: true }
+            : { ...week, bulletin, updatedAt };
         });
         const fetched = await fetchBulletin(date, signal, screenshotState);
         // A bulletin without its schedule (#580) gives way to a stored copy
         // that has one, as when the API fails.
-        const bulletin = fetched.scheduleNotSet
-          ? ((await getCachedBulletin(date, Date.now(), { allowStale: true })) ?? fetched)
-          : fetched;
-        updateWeek(() => ({ date, bulletin, error: undefined, loading: false }));
+        const fallback = fetched.scheduleNotSet ? await readCachedBulletin(date) : undefined;
+        const bulletin = fallback?.bulletin ?? fetched;
+        const updatedAt = fallback?.fetchedAt ?? Date.now();
+        const reported = reportsRefresh();
+        updateWeek((week) => ({
+          date,
+          bulletin,
+          updatedAt,
+          error: undefined,
+          offline: undefined,
+          // Whether a Refresh brought anything new: a member checking an
+          // edit to the sheet wants to know (#836).
+          refreshOutcome: reported
+            ? JSON.stringify(week.bulletin) === JSON.stringify(bulletin)
+              ? 'unchanged'
+              : 'changed'
+            : undefined,
+          loading: false,
+        }));
       } catch (error) {
         // Keep showing the last stored copy, even an outdated one, rather than
         // only an error when the bulletin API is busy or unreachable.
-        const stale = await getCachedBulletin(date, Date.now(), { allowStale: true });
+        const stale = await readCachedBulletin(date);
         updateWeek((week) => ({
           ...week,
-          bulletin: week.bulletin ?? stale,
+          bulletin: week.bulletin ?? stale?.bulletin,
+          updatedAt: week.bulletin ? week.updatedAt : stale?.fetchedAt,
           error: error instanceof Error ? error.message : LABELS.en.loadError,
+          // fetch fails with a TypeError when there's no connection; the API
+          // being down comes back as an answer, which fetchBulletin turns
+          // into an Error.
+          offline: error instanceof TypeError,
+          refreshOutcome: undefined,
           loading: false,
         }));
       } finally {
         loadingWeeksRef.current.delete(date);
+        refreshRequestedRef.current.delete(date);
       }
     },
     [screenshotState, weekDates],
@@ -771,10 +838,11 @@ export default function WeeklyBulletinScreen() {
       if (loadingWeeksRef.current.has(date)) {
         // A download that started on its own is already under way, so the
         // Refresh waits for it, with the spinner, rather than asking twice.
+        refreshRequestedRef.current.add(date);
         setWeeks((current) =>
           current.map((week, weekIndex) =>
             weekIndex === index && week.date === date
-              ? { ...week, error: undefined, loading: true }
+              ? { ...week, error: undefined, offline: undefined, refreshOutcome: undefined, loading: true }
               : week,
           ),
         );
@@ -856,6 +924,14 @@ export default function WeeklyBulletinScreen() {
 
   const formatDate = (date: string) =>
     formatAppDate(new Date(`${date}T12:00:00`), language, { year: true });
+  // When a copy was downloaded: the time today, or the day and the time.
+  const formatWhen = (time: number) => {
+    const at = new Date(time);
+    const clock = formatAppTime(at, language as SupportedLanguage);
+    if (at.toDateString() === new Date().toDateString()) return clock;
+    const day = formatAppDate(at, language as SupportedLanguage, { shortMonth: true });
+    return language === 'zh' || language === 'zh-cn' ? `${day} ${clock}` : `${day}, ${clock}`;
+  };
 
   const selectWeek = (index: number) => {
     setSelectedWeek(String(index));
@@ -1527,26 +1603,52 @@ export default function WeeklyBulletinScreen() {
                     },
                   ]}
                 >
-                  <View style={styles.weekDateGroup}>
-                    <Text
-                      variant="titleLarge"
-                      style={[styles.weekDate, { color: theme.colors.onSurface }]}
-                    >
-                      {formatDate(week.date)}
-                    </Text>
-                    {getCompactQuarterLabel(week.bulletin?.quarter) && (
+                  <View style={styles.weekHeaderText}>
+                    <View style={styles.weekDateGroup}>
                       <Text
-                        accessibilityLabel={`${labels.metadata.quarter}: ${week.bulletin?.quarter}`}
-                        variant="labelLarge"
-                        style={[
-                          styles.quarterBadge,
-                          {
-                            backgroundColor: theme.colors.primaryContainer,
-                            color: theme.colors.onPrimaryContainer,
-                          },
-                        ]}
+                        variant="titleLarge"
+                        style={[styles.weekDate, { color: theme.colors.onSurface }]}
                       >
-                        {getCompactQuarterLabel(week.bulletin?.quarter)}
+                        {formatDate(week.date)}
+                      </Text>
+                      {getCompactQuarterLabel(week.bulletin?.quarter) && (
+                        <Text
+                          accessibilityLabel={`${labels.metadata.quarter}: ${week.bulletin?.quarter}`}
+                          variant="labelLarge"
+                          style={[
+                            styles.quarterBadge,
+                            {
+                              backgroundColor: theme.colors.primaryContainer,
+                              color: theme.colors.onPrimaryContainer,
+                            },
+                          ]}
+                        >
+                          {getCompactQuarterLabel(week.bulletin?.quarter)}
+                        </Text>
+                      )}
+                    </View>
+                    {/* When this copy came, what Refresh found, and how long
+                        until it can ask again, in words, not only a grey
+                        button and a screen reader's countdown (#836). */}
+                    {week.bulletin && week.updatedAt !== undefined && (
+                      <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+                        {labels.updated.replace('{when}', formatWhen(week.updatedAt))}
+                      </Text>
+                    )}
+                    {week.refreshOutcome && !week.loading && (
+                      <Text
+                        accessibilityLiveRegion="polite"
+                        variant="bodyMedium"
+                        style={{ color: theme.colors.onSurfaceVariant }}
+                      >
+                        {week.refreshOutcome === 'changed'
+                          ? labels.upToDateChanged
+                          : labels.upToDateUnchanged}
+                      </Text>
+                    )}
+                    {cooldownSeconds > 0 && !week.loading && (
+                      <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+                        {labels.refreshAgainIn.replace('{time}', cooldownLabel)}
                       </Text>
                     )}
                   </View>
@@ -1573,7 +1675,24 @@ export default function WeeklyBulletinScreen() {
                   </View>
                 )}
 
-                {week.error && (
+                {/* A failed update with a copy to show says so in a line, and
+                    when that copy is from, not as a bulletin that couldn't
+                    load above one that did (#836, #805). */}
+                {week.error && week.bulletin && !week.loading && (
+                  <View
+                    accessibilityLiveRegion="polite"
+                    style={[styles.updateNotice, { backgroundColor: theme.colors.tertiaryContainer }]}
+                  >
+                    <Text variant="bodyMedium" style={{ color: theme.colors.onTertiaryContainer }}>
+                      {(week.offline ? labels.couldNotUpdateOffline : labels.couldNotUpdate).replace(
+                        '{when}',
+                        week.updatedAt !== undefined ? formatWhen(week.updatedAt) : '—',
+                      )}
+                    </Text>
+                  </View>
+                )}
+
+                {week.error && !week.bulletin && (
                   <Card
                     mode="outlined"
                     style={[
@@ -1632,7 +1751,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   weekHeader: {
-    alignItems: 'center',
+    alignItems: 'flex-start',
     borderBottomWidth: 2,
     flexDirection: 'row',
     gap: 12,
@@ -1644,6 +1763,17 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontWeight: 'bold',
     minWidth: 0,
+  },
+  weekHeaderText: {
+    flexGrow: 1,
+    flexShrink: 1,
+    gap: 2,
+    minWidth: 0,
+  },
+  updateNotice: {
+    borderRadius: 12,
+    marginBottom: 12,
+    padding: 12,
   },
   weekDateGroup: {
     alignItems: 'baseline',

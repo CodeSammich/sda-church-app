@@ -188,7 +188,10 @@ describe('bulletin page reloads (#702)', () => {
     await act(async () => requests[0].fail());
     await settle();
     expect(isShowing('Grace Abounds')).toBe(true);
-    expect(isShowing('Bulletin request failed (503)')).toBe(true);
+    // A line says so, and when the copy is from (#836), rather than a
+    // bulletin that couldn't load above one that did.
+    expect(isShowing("Couldn't update. Showing the copy from 9:29 AM.")).toBe(true);
+    expect(isShowing('This bulletin could not be loaded.')).toBe(false);
 
     // The failure didn't make the copy any newer.
     await wait(MINUTE);
