@@ -832,8 +832,10 @@ preview, not a release channel.
 - Queens has separate Sabbath School and Church at Worship sections.
 - Queens `Flower Offering` appears in the worship program, not under Church at
   Study.
-- Both Sabbath School sections show the opening and closing hymns on one row,
-  each hymn with its own button, and the week's lesson with a **Read lesson**
+- Both Sabbath School sections show the hymns on one row, **Opening Hymns**
+  (開會詩歌), each hymn with its own button, and under them **Closing Hymns**:
+  "Same as the opening hymns" (同開會詩歌), as the printed bulletin says it;
+  with one hymn, both in the singular (#841). Then the week's lesson with a **Read lesson**
   button that opens it on the Sabbath School website. If the lesson catalog
   can't be reached, the lesson row shows "Not set yet".
 - Brooklyn's digital Sabbath School section otherwise contains only Prayer,

@@ -116,7 +116,14 @@ const LABELS = {
       hymnOfResponse: 'Hymn of Response',
       benediction: 'Benediction',
       postlude: 'Postlude',
-      sabbathSchoolHymns: 'Opening & Closing Hymns',
+      // The closing repeats every opening hymn, so the closing says so
+      // rather than listing them twice, as the printed bulletin does (#841).
+      openingHymn: 'Opening Hymn',
+      openingHymns: 'Opening Hymns',
+      closingHymn: 'Closing Hymn',
+      closingHymns: 'Closing Hymns',
+      sameAsOpeningHymn: 'Same as the opening hymn',
+      sameAsOpeningHymns: 'Same as the opening hymns',
       lesson: 'Lesson',
       specialMusicTitle: 'Piece',
     },
@@ -200,7 +207,12 @@ const LABELS = {
       hymnOfResponse: '回應詩',
       benediction: '祝福',
       postlude: '後奏曲',
-      sabbathSchoolHymns: '開會及結會詩歌',
+      openingHymn: '開會詩歌',
+      openingHymns: '開會詩歌',
+      closingHymn: '結會詩歌',
+      closingHymns: '結會詩歌',
+      sameAsOpeningHymn: '同開會詩歌',
+      sameAsOpeningHymns: '同開會詩歌',
       lesson: '課程',
       specialMusicTitle: '曲目',
     },
@@ -283,7 +295,12 @@ const LABELS = {
       hymnOfResponse: '回应诗',
       benediction: '祝福',
       postlude: '后奏曲',
-      sabbathSchoolHymns: '开会及结会诗歌',
+      openingHymn: '开会诗歌',
+      openingHymns: '开会诗歌',
+      closingHymn: '结会诗歌',
+      closingHymns: '结会诗歌',
+      sameAsOpeningHymn: '同开会诗歌',
+      sameAsOpeningHymns: '同开会诗歌',
       lesson: '课程',
       specialMusicTitle: '曲目',
     },
@@ -365,7 +382,12 @@ const LABELS = {
       hymnOfResponse: 'Himno de Respuesta',
       benediction: 'Bendición',
       postlude: 'Postludio',
-      sabbathSchoolHymns: 'Himnos de apertura y clausura',
+      openingHymn: 'Himno de apertura',
+      openingHymns: 'Himnos de apertura',
+      closingHymn: 'Himno de clausura',
+      closingHymns: 'Himnos de clausura',
+      sameAsOpeningHymn: 'El mismo himno de apertura',
+      sameAsOpeningHymns: 'Los mismos himnos de apertura',
       lesson: 'Lección',
       specialMusicTitle: 'Pieza',
     },
@@ -481,17 +503,22 @@ const DataRow = ({ label, value, emptyText, last, assignment, action, note }: Da
   </View>
 );
 
-/** A row of several hymns, each with its own button, such as the Sabbath School's. */
+/**
+ * A row of several hymns, each with its own button, such as the Sabbath
+ * School's, and a line under them, such as what the closing sings.
+ */
 const HymnListRow = ({
   label,
   hymns,
   emptyText,
   last,
+  assignment,
 }: {
   label: string;
   hymns: Array<{ displayText: string; action?: RowAction; note?: string }>;
   emptyText: string;
   last?: boolean;
+  assignment?: { label: string; value: string };
 }) => (
   <View style={[styles.dataRow, !last && styles.dataRowBorder]}>
     <Text variant="labelLarge" style={styles.dataRowLabel}>
@@ -505,6 +532,14 @@ const HymnListRow = ({
         {hymn.action && <RowActionButton action={hymn.action} />}
       </View>
     ))}
+    {assignment && (
+      <View style={[styles.programAssignment, hymns.length > 0 && styles.hymnListItem]}>
+        <Text variant="labelMedium" style={styles.programAssignmentLabel}>
+          {assignment.label}
+        </Text>
+        <Text variant="bodyMedium">{assignment.value}</Text>
+      </View>
+    )}
   </View>
 );
 
@@ -1077,27 +1112,39 @@ export default function WeeklyBulletinScreen() {
         />
       ),
     });
-    // Each opening hymn is sung again to close, so one row names them for both.
+    // Each opening hymn is sung again to close (#841), so the row names them
+    // as the opening hymns, and says the closing sings the same, as the
+    // printed bulletin does. Not hymn 1 opening and hymn 2 closing: the sheet
+    // has no closing-hymn column.
+    const sabbathSchoolHymns = (location.sabbathSchoolHymns || [])
+      .filter(hasBulletinValue)
+      .map((value) => {
+        const presentation = resolveBulletinHymnPresentation(toBulletinHymnText(value), language);
+        return {
+          displayText: presentation.displayText,
+          action: getBulletinHymnAction(presentation),
+          note: hymnNote(presentation),
+        };
+      });
+    const oneHymn = sabbathSchoolHymns.length === 1;
     const hymns: Row = {
       render: (last) => (
         <HymnListRow
           key="hymns"
-          label={labels.program.sabbathSchoolHymns}
-          hymns={(location.sabbathSchoolHymns || [])
-            .filter(hasBulletinValue)
-            .map((value) => {
-              const presentation = resolveBulletinHymnPresentation(
-                toBulletinHymnText(value),
-                language,
-              );
-              return {
-                displayText: presentation.displayText,
-                action: getBulletinHymnAction(presentation),
-                note: hymnNote(presentation),
-              };
-            })}
+          label={oneHymn ? labels.program.openingHymn : labels.program.openingHymns}
+          hymns={sabbathSchoolHymns}
           emptyText={labels.notAvailable}
           last={last}
+          assignment={
+            sabbathSchoolHymns.length
+              ? {
+                  label: oneHymn ? labels.program.closingHymn : labels.program.closingHymns,
+                  value: oneHymn
+                    ? labels.program.sameAsOpeningHymn
+                    : labels.program.sameAsOpeningHymns,
+                }
+              : undefined
+          }
         />
       ),
     };

@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createElement, type ComponentType } from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -35,7 +36,9 @@ const WeeklyBulletinScreen: ComponentType = require('@/app/(tabs)/home/bulletin'
 // Wednesday, November 25, 2026, 3:16 PM: this Sabbath is November 28.
 const WEDNESDAY = new Date(2026, 10, 25, 15, 16).getTime();
 
-beforeEach(() => {
+beforeEach(async () => {
+  // Each test opens on Queens, not the church the last one chose.
+  await AsyncStorage.clear();
   jest.useFakeTimers({ now: WEDNESDAY });
   jest.spyOn(global, 'fetch').mockImplementation(async (url) => {
     const date = new URL(String(url)).searchParams.get('date')!;
@@ -131,5 +134,39 @@ describe('a hymn with no Chinese version (#839)', () => {
     await settle();
     expect(screen.getByText('100. Great Is Thy Faithfulness')).toBeTruthy();
     expect(screen.queryByText('No Chinese version')).toBeNull();
+  });
+});
+
+describe('the Sabbath School hymns (#841)', () => {
+  it('names them as the opening hymns, and says the closing sings the same', async () => {
+    await openBulletin();
+    const row = rowOf(screen.getByText('Opening Hymns'));
+    expect(within(row).getByText('1. Praise to the Lord')).toBeTruthy();
+    expect(within(row).getByText('530. It Is Well With My Soul')).toBeTruthy();
+    expect(within(rowOf(screen.getByText('Same as the opening hymns'))).getByText('Closing Hymns')).toBeTruthy();
+    expect(screen.queryByText('Opening & Closing Hymns')).toBeNull();
+  });
+
+  it("says one hymn in the singular, and leaves Brooklyn's other rows as they were", async () => {
+    await openBulletin();
+    await fireEvent.press(screen.getByText('Brooklyn'));
+    await settle();
+    expect(screen.getByText('Opening Hymn')).toBeTruthy();
+    expect(screen.getByText('Closing Hymn')).toBeTruthy();
+    expect(screen.getByText('Same as the opening hymn')).toBeTruthy();
+    for (const label of ['Prayer', 'Sabbath Encouragement', 'Chair / Pastoral Prayer', 'Encouragement']) {
+      expect(screen.getByText(label)).toBeTruthy();
+    }
+    expect(screen.getAllByText('Sabbath School')).toHaveLength(3);
+  });
+
+  it.each([
+    ['zh', '開會詩歌', '結會詩歌', '同開會詩歌'],
+    ['zh-cn', '开会诗歌', '结会诗歌', '同开会诗歌'],
+  ] as const)('uses the printed bulletin\'s words in %s', async (language, opening, closing, same) => {
+    await openBulletin(language);
+    expect(screen.getByText(opening)).toBeTruthy();
+    expect(screen.getByText(closing)).toBeTruthy();
+    expect(screen.getByText(same)).toBeTruthy();
   });
 });
