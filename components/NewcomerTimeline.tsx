@@ -246,8 +246,7 @@ export function NewcomerTimeline({ steps, visited, celebrate, labels, controlRef
     animation.start(() => {
       if (running.current === animation) running.current = null;
     });
-    // Only the saved steps and the steps to mark decide what moves.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Only the steps, the ones opened and the ones to mark decide what moves.
   }, [visitedKey, celebrateKey, steps]);
 
   useEffect(() => () => running.current?.stop(), []);

@@ -345,3 +345,23 @@ describe('step titles at the largest text (#828)', () => {
     await waitFor(() => expect(StyleSheet.flatten(title().props.style).fontSize).toBeCloseTo((36 * 200) / 250, 5));
   });
 });
+
+describe('Sabbath Worship, from the shared schedule (#823)', () => {
+  it('shows every time and floor as it did before the schedule moved to constants/ChurchData.ts', async () => {
+    const WorshipScreen: ComponentType = require('@/app/(tabs)/home/worship').default;
+    const view = await renderWithPreferences(createElement(WorshipScreen));
+    const described = (await view.findAllByText(/^Saturday, /)).map((text) => text.props.children);
+    expect(described).toEqual([
+      'Saturday, 10:00 AM • 3rd Floor',
+      'Saturday, 10:30 AM • 2nd Floor / 3rd Floor',
+      'Saturday, 10:30 AM • 2nd Floor',
+      'Saturday, 11:40 AM • 3rd Floor',
+      'Saturday, 1:00 PM • Basement',
+      'Saturday, 2:00 PM • 2nd Floor',
+      'Saturday, 3:00 - 6:00 PM • 2nd Floor',
+      'Saturday, 10:00 - 11:30 AM • 3rd Floor',
+      'Saturday, 11:40 AM - 12:30 PM • 3rd Floor',
+      'Saturday, 12:30 - 1:00 PM • 3rd Floor',
+    ]);
+  });
+});

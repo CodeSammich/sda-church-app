@@ -84,6 +84,9 @@ const save = (next: NewcomerProgress) => {
   return next;
 };
 
+/** The progress already read, if it has been, so the page can open on it at once. */
+export const peekNewcomerProgress = (): NewcomerProgress | undefined => progress;
+
 /** Reads the saved progress once; later calls get what's in memory. */
 export const loadNewcomerProgress = () => {
   if (progress) return Promise.resolve(progress);

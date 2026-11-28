@@ -28,6 +28,7 @@ import {
   type NewcomerPathId,
   type NewcomerProgress,
   type NewcomerStepId,
+  peekNewcomerProgress,
   takeUnseenNewcomerSteps,
 } from '@/services/NewcomerPath';
 import { getScreenshotState } from '@/services/ScreenshotRoute';
@@ -205,7 +206,7 @@ export default function DiscoverScreen() {
   const labels = DISCOVER_LABELS[language as keyof typeof DISCOVER_LABELS] || DISCOVER_LABELS.en;
 
   const [progress, setProgress] = useState<NewcomerProgress>(
-    screenshotState ? SCREENSHOT_PROGRESS : EMPTY_NEWCOMER_PROGRESS,
+    () => (screenshotState ? SCREENSHOT_PROGRESS : (peekNewcomerProgress() ?? EMPTY_NEWCOMER_PROGRESS)),
   );
   const [celebrate, setCelebrate] = useState<NewcomerStepId[]>([]);
   const timeline = useRef<NewcomerTimelineControl | null>(null);
