@@ -180,7 +180,9 @@ const LABELS = {
       pastorTravel: '牧師行程',
     },
     program: {
-      doxology: '讚美',
+      // Not 讚美 ("Praise"), right above 讚美詩, the Hymn of Praise (#843):
+      // the Queens printed bulletin's word for the Doxology.
+      doxology: '頌讚',
       invocation: '獻禱／開始禱告',
       hymnOfPraise: '讚美詩',
       sermonTitle: '講道題目',
@@ -204,7 +206,8 @@ const LABELS = {
       englishTeacher: '英文教師',
       youthTeacher: '青年教師',
       kidsTeacher: '兒童教師',
-      chairPastoralPrayer: '主席／牧禱',
+      // One word for the Pastoral Prayer, as in the program (#843).
+      chairPastoralPrayer: '主席／牧養禱告',
       specialMusic: '特別音樂',
       offeringPrayer: '奉獻禱告',
       pianist: '司琴',
@@ -260,7 +263,7 @@ const LABELS = {
       pastorTravel: '牧师行程',
     },
     program: {
-      doxology: '颂美',
+      doxology: '颂赞',
       invocation: '献祷／开始祷告',
       hymnOfPraise: '赞美诗',
       sermonTitle: '讲道题目',
@@ -284,7 +287,7 @@ const LABELS = {
       englishTeacher: '英文教师',
       youthTeacher: '青年教师',
       kidsTeacher: '儿童教师',
-      chairPastoralPrayer: '主席／牧祷',
+      chairPastoralPrayer: '主席／牧养祷告',
       specialMusic: '特别音乐',
       offeringPrayer: '奉献祷告',
       pianist: '司琴',
