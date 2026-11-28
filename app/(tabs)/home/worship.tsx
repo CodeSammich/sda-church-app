@@ -1,4 +1,5 @@
 import { MenuCard } from '@/components/MenuCard';
+import { formatSabbathEventTime, SABBATH_SCHEDULES } from '@/constants/ChurchData';
 import { LanguageContext } from '@/constants/LanguageContext';
 import { useAppTheme } from '@/constants/Themes';
 import { useGlobalHeaderHeight } from '@/hooks/useGlobalHeaderHeight';
@@ -116,75 +117,14 @@ export default function WorshipScreen() {
   const headerHeight = useGlobalHeaderHeight();
   const labels = allLabels[language as keyof typeof allLabels] || allLabels.en;
 
-  const createEvents = (type: 'elmhurst' | 'brooklyn') => {
-    if (type === 'elmhurst')
-      return [
-        {
-          title: labels.eventNames.song,
-          time: `${labels.saturday}, 10:00 AM`,
-          loc: labels.locations.f3,
-          icon: 'music-note',
-        },
-        {
-          title: labels.eventNames.ss,
-          time: `${labels.saturday}, 10:30 AM`,
-          loc: `${labels.locations.f2} / ${labels.locations.f3}`,
-          icon: 'forum',
-        },
-        {
-          title: labels.eventNames.youth,
-          time: `${labels.saturday}, 10:30 AM`,
-          loc: labels.locations.f2,
-          icon: 'account-group',
-        },
-        {
-          title: labels.eventNames.worship,
-          time: `${labels.saturday}, 11:40 AM`,
-          loc: labels.locations.f3,
-          icon: 'church',
-        },
-        {
-          title: labels.eventNames.lunch,
-          time: `${labels.saturday}, 1:00 PM`,
-          loc: labels.locations.basement,
-          icon: 'silverware-fork-knife',
-        },
-        {
-          title: labels.eventNames.choir,
-          time: `${labels.saturday}, 2:00 PM`,
-          loc: labels.locations.f2,
-          icon: 'microphone',
-        },
-        {
-          title: labels.eventNames.seminary,
-          time: `${labels.saturday}, 3:00 - 6:00 PM`,
-          loc: labels.locations.f2,
-          icon: 'school',
-        },
-      ];
-    if (type === 'brooklyn')
-      return [
-        {
-          title: labels.eventNames.brooklynSS,
-          time: `${labels.saturday}, 10:00 - 11:30 AM`,
-          loc: labels.locations.f3,
-          icon: 'music-note',
-        },
-        {
-          title: labels.eventNames.brooklynWorship,
-          time: `${labels.saturday}, 11:40 AM - 12:30 PM`,
-          loc: labels.locations.f3,
-          icon: 'church',
-        },
-        {
-          title: labels.eventNames.brooklynLunch,
-          time: `${labels.saturday}, 12:30 - 1:00 PM`,
-          loc: labels.locations.f3,
-          icon: 'silverware-fork-knife',
-        },
-      ];
-    return [];
-  };
+  // The times are SABBATH_SCHEDULES, which Your first visit reads too (#823).
+  const createEvents = (type: keyof typeof SABBATH_SCHEDULES) =>
+    SABBATH_SCHEDULES[type].map((event) => ({
+      title: labels.eventNames[event.name as keyof typeof labels.eventNames],
+      time: `${labels.saturday}, ${formatSabbathEventTime(event)}`,
+      loc: event.floors.map((floor) => labels.locations[floor]).join(' / '),
+      icon: event.icon,
+    }));
 
   const Section = ({ title, events }: { title: string; events: any[] }) => (
     <List.Section>
