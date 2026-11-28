@@ -18,6 +18,7 @@
     "test": "jest --runInBand",
     "test:integration:bulletin": "node test/integration/bulletin-api.mjs",
     "test:integration:external": "node test/integration/external-dependencies.mjs",
+    "update:verse-of-the-day": "node scripts/update-verse-of-the-day.mjs",
     "apps-script:push": "node scripts/deploy-apps-script.mjs --push-only",
     "apps-script:deploy": "node scripts/deploy-apps-script.mjs",
     "typecheck": "tsc --noEmit",
