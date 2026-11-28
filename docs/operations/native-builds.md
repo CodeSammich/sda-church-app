@@ -1726,9 +1726,26 @@ can't reach, so `package.json` has Android build expo-audio from source
 (`expo.autolinking.android.buildFromSource`).
 `scripts/build-android-native.mjs` runs the patch before every Android build,
 and stops if it no longer fits the installed expo-audio. `test/expo-audio-patch.test.ts`
-fails when an expo-audio or Media3 update needs the patch checked again. Delete the
-patch once expo-audio passes every call on itself. A build started another way, such as
+fails when an expo-audio or Media3 update needs the patch checked again. Delete that
+part once expo-audio passes every call on itself. A build started another way, such as
 `npx expo run:android`, needs `node scripts/patch-expo-audio.cjs` first.
+
+The same script lets a paused notice be swiped away. Android won't let anyone dismiss a
+media notification while its playback service runs in the foreground, and expo-audio's
+`AudioControlsService` never leaves it while paused. Media3 tells the service when a
+paused player's timeout has run out (`startInForegroundRequired` turns false), and the
+patch leaves the foreground then, as Media3's own service does. It keeps the notice and
+the media session, so Play on the earbuds still works. The timeout is
+`PAUSED_AUDIO_TIMEOUT_MS` in the script: 10 minutes, Media3's default and its upper
+limit. To try it without waiting, build a debug-signed APK with a shorter one, in
+milliseconds, such as a minute:
+
+```sh
+ANDROID_PAUSED_AUDIO_TIMEOUT_MS=60000 npm run build:android:apk:debug:intel
+```
+
+A store build stops if the variable is set, and the next build without it puts back
+10 minutes. Delete this part once expo-audio leaves the foreground itself.
 
 Phones stay in portrait on both platforms. On the iPhone, `"orientation": "portrait"` in
 `app.json` does it. The iPad turns every way (#324): its own
