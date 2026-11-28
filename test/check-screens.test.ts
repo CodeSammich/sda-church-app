@@ -48,8 +48,13 @@ describe('key-screen text checks on real screenshots', () => {
 });
 
 describe('popup shots (#372)', () => {
-  const verse = samples.clean['bible-verse-popup-default'] as Line[];
-  const footnote = samples.clean['bible-verse-footnote-default'] as Line[];
+  // The verse samples are from before #870, with wide Save, Share Verse and
+  // Hymns buttons at the foot, which Save and Share as icons in the title row
+  // and the hymns as a section replaced: here without those buttons' lines.
+  const oldButton = /^(\S )?(Save|Share Verse|Hymns)$/;
+  const verseBefore870 = samples.clean['bible-verse-popup-default'] as Line[];
+  const verse = verseBefore870.filter(({ text }) => !oldButton.test(text));
+  const footnote = (samples.clean['bible-verse-footnote-default'] as Line[]).filter(({ text }) => !oldButton.test(text));
   const textSize = samples.clean['text-size-xl'] as Line[];
 
   it("don't need the tab bar or the verse button, which the popup covers or dims", () => {
@@ -83,7 +88,6 @@ describe('popup shots (#372)', () => {
       line('Koine Greek (Original)', 0.45),
       line('Source: Statistical Restoration Greek New Testament. Edited by', 0.55),
       line('Licensed CC BY 4.0.', 0.6),
-      line('< Share Verse', 0.7),
     ];
     expect(checkShot(shot('bible-verse-footnote-default'), popup(0.36))).toEqual([]);
     expect(checkShot(shot('bible-verse-footnote-default'), popup(0.64))).toEqual([
@@ -100,9 +104,17 @@ describe('popup shots (#372)', () => {
     ]);
   });
 
+  it("catch the verse sheet's wide buttons coming back (#870)", () => {
+    expect(checkShot(shot('bible-verse-popup-default'), verseBefore870)).toEqual([
+      '"Share Verse" matches /\\b(Share Verse|Compartir Vers[ií]culo)$/, which must not show',
+      '"$ Hymns" matches /^(\\S )?(Hymns?|Himnos?)$/, which must not show',
+      '"* Save" matches /^(\\S )?(Save|Guardar)$/, which must not show',
+    ]);
+  });
+
   it('catch a Close or Apply button coming back', () => {
     expect(checkShot(shot('bible-verse-popup-default'), [...verse, line('Close', 0.8)])).toEqual([
-      '"Close" matches /^Close$/, which must not show',
+      '"Close" matches /^(Close|Cerrar)$/, which must not show',
     ]);
     expect(checkShot(shot('text-size-xl'), [...textSize, line('Apply', 0.9)])).toEqual([
       '"Apply" matches /^Apply$/, which must not show',
