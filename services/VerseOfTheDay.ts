@@ -7,12 +7,13 @@ import HELLOAO_VERSE_LIST from '@/assets/verse-of-the-day/verses.json';
  *
  * - **Most days:** the verse HelloAO's Verse of the Day Convention picks from
  *   its curated list (assets/verse-of-the-day, MIT License), so the app shows
- *   the same verse as every other app that follows it. On 14 Christian
- *   holidays, such as Christmas and Resurrection Sunday, that's one of the
- *   holiday's verses.
+ *   the same verse as every other app that follows it. On 11 of its 14
+ *   Christian holidays, such as Christmas and Resurrection Sunday, that's one
+ *   of the holiday's verses; the other three (HOLIDAYS_NOT_KEPT) get an
+ *   ordinary day's verse.
  * - **The Sabbath:** one of the church's own picks (SABBATH_VERSES), since
  *   HelloAO's list has no verse on the Sabbath and few on the Second Coming.
- *   A holiday that falls on a Saturday keeps its holiday verse.
+ *   A holiday the church keeps that falls on a Saturday keeps its holiday verse.
  * - **Fallback:** the app's own list (VERSES_OF_THE_DAY), as before #858, on
  *   a day whose verse a Bible lacks.
  *
@@ -104,19 +105,45 @@ export const VERSES_OF_THE_DAY: readonly string[] = [
  * creation, the three angels' messages and health, and more on the Sabbath
  * and the Second Coming. None is in HelloAO's list, so no verse shows twice
  * in a year, and there are at least 53, one for every Saturday of a year.
- * Each reads well alone in the BSB, CUV, CUVS and RVR 1909.
+ * Each reads well alone in the BSB, CUV, CUVS and RVR 1909, checked against
+ * Bible Hub's texts of all four.
+ *
+ * Left out on purpose: DEU 33:27, which ends "Destroy him!"; 2CH 16:9, which
+ * ends with a prophet's rebuke of King Asa; 1CO 13:8, whose "prophecies will
+ * cease" is answered only in verse 10; and 1TH 4:17 alone, whose "After that
+ * … with them" needs verse 16, so the two are one passage.
  */
 export const SABBATH_VERSES: readonly string[] = [
   'GEN 1:27', 'GEN 2:2', 'GEN 2:3', 'EXO 20:8', 'EXO 20:11', 'LEV 23:3', 'DEU 5:12',
-  'DEU 33:27', '2CH 16:9', 'PSA 18:1', 'PSA 18:30', 'PSA 33:4', 'PSA 57:10', 'PSA 86:15',
-  'PSA 91:11', 'PSA 111:10', 'PSA 119:18', 'PSA 124:8', 'PSA 138:8', 'PSA 145:3',
-  'PSA 145:8', 'PRO 3:9', 'PRO 14:26', 'ISA 53:6', 'ISA 66:13', 'ISA 66:23', 'JER 32:27',
-  'EZK 20:12', 'MAL 3:6', 'MAT 5:3', 'MAT 5:5', 'MAT 7:12', 'MAT 16:26', 'MAT 24:44',
-  'MRK 2:27', 'MRK 2:28', 'MRK 10:27', 'MRK 12:30', 'LUK 11:9', 'LUK 12:32', 'JHN 17:17',
-  '1CO 13:8', '1CO 15:51-52', '1TH 4:16', '1TH 4:17', '2TI 4:8', 'HEB 4:9', 'JAS 5:8',
+  'PSA 18:1', 'PSA 18:30', 'PSA 33:4', 'PSA 33:6', 'PSA 57:10', 'PSA 86:15', 'PSA 91:11',
+  'PSA 92:4', 'PSA 111:10', 'PSA 119:18', 'PSA 124:8', 'PSA 138:8', 'PSA 145:3',
+  'PSA 145:8', 'PRO 3:7-8', 'PRO 3:9', 'PRO 14:26', 'ISA 25:9', 'ISA 53:6', 'ISA 66:13',
+  'ISA 66:23', 'JER 32:27', 'EZK 20:12', 'MAL 3:6', 'MAT 5:3', 'MAT 5:5', 'MAT 7:12',
+  'MAT 16:26', 'MAT 24:44', 'MRK 2:27', 'MRK 2:28', 'MRK 10:27', 'MRK 12:30', 'LUK 11:9',
+  'LUK 12:32', 'JHN 17:17', '1CO 15:51-52', '1TH 4:16-17', '2TI 4:8', 'HEB 4:9', 'JAS 5:8',
   '2PE 3:13', '1JN 3:2', '1JN 4:8', '3JN 1:2', 'REV 1:7', 'REV 3:11', 'REV 14:6-7',
   'REV 14:12', 'REV 22:12',
 ];
+
+/**
+ * HelloAO's holidays the church doesn't keep: All Hallows' Eve, All Saints'
+ * Day and Ash Wednesday. On these days the app shows the day's ordinary
+ * verse, or a Sabbath pick on a Saturday. Their verses still stay out of the
+ * ordinary days, as the Convention has it, so every other day keeps the same
+ * verse as other apps.
+ */
+export const HOLIDAYS_NOT_KEPT: readonly string[] = ['all-hallows-eve', 'all-saints-day', 'ash-wednesday'];
+
+/**
+ * HelloAO's holidays as the app keeps them: one it doesn't keep stays in the
+ * list, so its verses stay out of the ordinary days, but with no date, so no
+ * day is that holiday.
+ */
+export function getKeptHolidays(holidays: readonly ConventionHoliday[]): ConventionHoliday[] {
+  return holidays.map((holiday) =>
+    HOLIDAYS_NOT_KEPT.includes(holiday.id) ? { id: holiday.id, name: holiday.name } : holiday,
+  );
+}
 
 /** A verse in HelloAO's list (DatasetCategorizedVerse in its docs). */
 export interface ConventionVerse {
@@ -381,7 +408,9 @@ export function getCuratedVerseOfTheDay(
 
 /**
  * The verse of the day: on the Sabbath, one of the church's picks; on other
- * days, and on a holiday that falls on the Sabbath, HelloAO's Convention's.
+ * days, and on a holiday the church keeps that falls on the Sabbath, HelloAO's
+ * Convention's. On a holiday it doesn't keep, it's the Convention's verse for
+ * an ordinary day, which no other day of the year shows.
  *
  * The Sabbath's pick follows the Convention's method with its own seed,
  * `sabbath`: each year shuffles SABBATH_VERSES, and the year's Saturdays walk
@@ -393,7 +422,7 @@ export function getVerseOfTheDay(
 ): VerseReference {
   const day = getVerseOfTheDayDate(now);
   const date = { year: day.getFullYear(), month: day.getMonth() + 1, day: day.getDate() };
-  const choice = chooseByConvention(list.verses, list.holidays, date, '', null);
+  const choice = chooseByConvention(list.verses, getKeptHolidays(list.holidays), date, '', null);
   if (day.getDay() === 6 && !choice.holiday) {
     const sabbath = pickByKey(
       SABBATH_CANDIDATES,
@@ -425,6 +454,7 @@ export const VERSE_OF_THE_DAY_EDITION = hashConventionKey(
   [
     HELLOAO_VERSES_OF_THE_DAY.dataset.sha256 ?? JSON.stringify(HELLOAO_VERSES_OF_THE_DAY.verses),
     SABBATH_VERSES.join(','),
+    HOLIDAYS_NOT_KEPT.join(','),
     VERSES_OF_THE_DAY.join(','),
   ].join('\n'),
 ).toString(16);

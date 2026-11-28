@@ -11,12 +11,14 @@ import {
   formatVerseReference,
   getCuratedVerseOfTheDay,
   getDayOfYear,
+  getKeptHolidays,
   getVerseOfTheDay,
   getVerseOfTheDayChoices,
   getVerseOfTheDayDateKey,
   getVerseOfTheDayStride,
   HELLOAO_VERSES_OF_THE_DAY,
   hashConventionKey,
+  HOLIDAYS_NOT_KEPT,
   pickConventionVerse,
   parseVerseReference,
   SABBATH_VERSES,
@@ -229,6 +231,17 @@ describe('the church’s Sabbath picks', () => {
       expect(SABBATH_VERSES).toContain(verse);
     }
   });
+
+  it('leave out the app’s old verses that read badly alone, and keep 1 Thessalonians 4:16-17 whole', () => {
+    // DEU 33:27 ends "Destroy him!", 2CH 16:9 rebukes King Asa, 1CO 13:8's
+    // "prophecies will cease" is answered only in verse 10, and 1TH 4:17
+    // begins "After that … with them".
+    const shownAlone = new Set(references.filter((r) => !r.endVerse).map(formatVerseReference));
+    for (const verse of ['DEU 33:27', '2CH 16:9', '1CO 13:8', '1TH 4:16', '1TH 4:17']) {
+      expect(shownAlone).not.toContain(verse);
+    }
+    expect(SABBATH_VERSES).toContain('1TH 4:16-17');
+  });
 });
 
 describe('the verse of the day', () => {
@@ -239,31 +252,73 @@ describe('the verse of the day', () => {
     }
     return days;
   };
-  const conventionPick = (day: Date) =>
-    pickConventionVerse(HELLOAO_VERSES, HELLOAO_HOLIDAYS, {
-      year: day.getFullYear(),
-      month: day.getMonth() + 1,
-      day: day.getDate(),
-    });
-  const isHoliday = (day: Date) =>
-    conventionPick(day)?.categories.some((c) => HOLIDAY_IDS.has(c)) ?? false;
+  const calendarDate = (day: Date) => ({ year: day.getFullYear(), month: day.getMonth() + 1, day: day.getDate() });
+  // The Convention's own pick, as every app that follows it shows it.
+  const conventionPick = (day: Date) => pickConventionVerse(HELLOAO_VERSES, HELLOAO_HOLIDAYS, calendarDate(day));
+  // The Convention's pick with the holidays the church keeps.
+  const keptPick = (day: Date) =>
+    pickConventionVerse(HELLOAO_VERSES, getKeptHolidays(HELLOAO_HOLIDAYS), calendarDate(day));
+  const holidayOf = (day: Date) => {
+    const { year, month, day: dayOfMonth } = calendarDate(day);
+    const text = `${year}-${String(month).padStart(2, '0')}-${String(dayOfMonth).padStart(2, '0')}`;
+    return HELLOAO_HOLIDAYS.find((h) => (h.month === month && h.day === dayOfMonth) || h.dates?.includes(text))?.id ?? null;
+  };
+  const isKeptHoliday = (day: Date) => {
+    const holiday = holidayOf(day);
+    return holiday !== null && !HOLIDAYS_NOT_KEPT.includes(holiday);
+  };
 
-  it('is HelloAO’s Convention’s verse on every day but the Sabbath', () => {
-    for (const day of daysOf(2026).filter((d) => !isSaturday(d))) {
-      expect(formatVerseReference(getVerseOfTheDay(day))).toBe(shown(conventionPick(day)));
+  it('is HelloAO’s Convention’s verse on every day but the Sabbath and the holidays the church doesn’t keep', () => {
+    for (const year of [2026, 2027]) {
+      for (const day of daysOf(year).filter((d) => !isSaturday(d))) {
+        const holiday = holidayOf(day);
+        if (holiday && HOLIDAYS_NOT_KEPT.includes(holiday)) continue;
+        expect(formatVerseReference(getVerseOfTheDay(day))).toBe(shown(conventionPick(day)));
+      }
     }
   });
 
-  it('is one of the church’s Sabbath picks on a Saturday, unless it’s a holiday', () => {
+  it('is an ordinary day’s verse on All Hallows’ Eve, All Saints’ Day and Ash Wednesday', () => {
+    expect([...HOLIDAYS_NOT_KEPT].sort()).toEqual(['all-hallows-eve', 'all-saints-day', 'ash-wednesday']);
+    const notKept = new Set(HOLIDAYS_NOT_KEPT);
+    let days = 0;
+    for (const year of [2026, 2027, 2028]) {
+      for (const day of daysOf(year)) {
+        const holiday = holidayOf(day);
+        if (!holiday || !notKept.has(holiday)) continue;
+        days += 1;
+        const verse = getVerseOfTheDay(day);
+        const pick = keptPick(day);
+        // Not one of any holiday's verses: the Convention's verse for an ordinary day.
+        expect(pick?.categories.some((c) => HOLIDAY_IDS.has(c))).toBe(false);
+        if (isSaturday(day)) expect(SABBATH_VERSES).toContain(formatVerseReference(verse));
+        else expect(formatVerseReference(verse)).toBe(shown(pick));
+      }
+    }
+    expect(days).toBe(9);
+    // All Saints' Day and Ash Wednesday 2026: HelloAO's holiday verses there,
+    // the Convention's ordinary verses for those days of the year here.
+    expect(shown(conventionPick(new Date(2026, 10, 1, 12)))).toBe('EPH 2:19');
+    expect(formatVerseReference(getVerseOfTheDay(new Date(2026, 10, 1, 12)))).toBe('JER 31:3');
+    expect(shown(conventionPick(new Date(2026, 1, 18, 12)))).toBe('2CO 5:20');
+    expect(formatVerseReference(getVerseOfTheDay(new Date(2026, 1, 18, 12)))).toBe('MAT 25:40');
+  });
+
+  it('is one of the church’s Sabbath picks on a Saturday, unless it’s a holiday the church keeps', () => {
     for (const year of [2026, 2027, 2028]) {
       for (const day of daysOf(year).filter(isSaturday)) {
         const verse = formatVerseReference(getVerseOfTheDay(day));
-        if (isHoliday(day)) expect(verse).toBe(shown(conventionPick(day)));
+        if (isKeptHoliday(day)) expect(verse).toBe(shown(conventionPick(day)));
         else expect(SABBATH_VERSES).toContain(verse);
       }
     }
-    // All Hallows' Eve 2026 was a Saturday: it kept its holiday's verse.
-    expect(formatVerseReference(getVerseOfTheDay(new Date(2026, 9, 31, 12)))).toBe('EPH 5:8');
+    // All Hallows' Eve 2026 was a Saturday: the church doesn't keep it, so it
+    // had a Sabbath pick, not HelloAO's EPH 5:8.
+    expect(SABBATH_VERSES).toContain(formatVerseReference(getVerseOfTheDay(new Date(2026, 9, 31, 12))));
+    // Christmas 2027 is a Saturday: it keeps its holiday's verse.
+    const christmas = new Date(2027, 11, 25, 12);
+    expect(conventionPick(christmas)?.categories).toContain('christmas');
+    expect(formatVerseReference(getVerseOfTheDay(christmas))).toBe(shown(conventionPick(christmas)));
   });
 
   it('never repeats within a year', () => {
