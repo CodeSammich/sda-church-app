@@ -91,6 +91,7 @@ const LABELS = {
     readNow: 'Read now',
     openHymn: 'Open hymn',
     openHymnInHymnal: 'Open {hymn} in the hymnal',
+    noChineseVersion: 'No Chinese version',
     searchYouTube: 'Search YouTube',
     searchYouTubeFor: 'Search YouTube for {hymn}',
     readLesson: 'Read lesson',
@@ -172,6 +173,7 @@ const LABELS = {
     readNow: '立即閱讀',
     openHymn: '開啟詩歌',
     openHymnInHymnal: '在詩歌本中開啟{hymn}',
+    noChineseVersion: '無中文版',
     searchYouTube: '在 YouTube 搜尋',
     searchYouTubeFor: '在 YouTube 搜尋{hymn}',
     readLesson: '閱讀課程',
@@ -256,6 +258,7 @@ const LABELS = {
     readNow: '立即阅读',
     openHymn: '打开诗歌',
     openHymnInHymnal: '在诗歌本中打开{hymn}',
+    noChineseVersion: '无中文版',
     searchYouTube: '在 YouTube 搜索',
     searchYouTubeFor: '在 YouTube 搜索{hymn}',
     readLesson: '阅读课程',
@@ -337,6 +340,7 @@ const LABELS = {
     readNow: 'Leer ahora',
     openHymn: 'Abrir himno',
     openHymnInHymnal: 'Abrir {hymn} en el himnario',
+    noChineseVersion: 'Sin versión en chino',
     searchYouTube: 'Buscar en YouTube',
     searchYouTubeFor: 'Buscar {hymn} en YouTube',
     readLesson: 'Leer lección',
@@ -485,7 +489,7 @@ const HymnListRow = ({
   last,
 }: {
   label: string;
-  hymns: Array<{ displayText: string; action?: RowAction }>;
+  hymns: Array<{ displayText: string; action?: RowAction; note?: string }>;
   emptyText: string;
   last?: boolean;
 }) => (
@@ -497,6 +501,7 @@ const HymnListRow = ({
     {hymns.map((hymn, index) => (
       <View key={`${index}:${hymn.displayText}`} style={index > 0 && styles.hymnListItem}>
         <Text variant="bodyMedium">{hymn.displayText}</Text>
+        {hymn.note && <RowNote text={hymn.note} />}
         {hymn.action && <RowActionButton action={hymn.action} />}
       </View>
     ))}
@@ -845,6 +850,11 @@ export default function WeeklyBulletinScreen() {
     return labels.nameWithheldNote;
   };
 
+  // In the Chinese bulletin, an English hymn with no Chinese version says so
+  // (#839), so no one wonders whether its Chinese number was left out.
+  const hymnNote = (presentation: BulletinHymnPresentation) =>
+    presentation.noChineseVersion ? labels.noChineseVersion : undefined;
+
   const getBulletinHymnAction = (
     presentation: BulletinHymnPresentation,
   ): DataRowProps['action'] => {
@@ -939,6 +949,7 @@ export default function WeeklyBulletinScreen() {
           label={labels.program.hymnOfPraise}
           value={praiseHymn.displayText}
           emptyText={labels.notAvailable}
+          note={hymnNote(praiseHymn)}
           action={getBulletinHymnAction(praiseHymn)}
         />
         <View style={[styles.dataRow, styles.dataRowBorder]}>
@@ -1027,6 +1038,7 @@ export default function WeeklyBulletinScreen() {
           label={labels.program.hymnOfResponse}
           value={responseHymn.displayText}
           emptyText={labels.notAvailable}
+          note={hymnNote(responseHymn)}
           action={getBulletinHymnAction(responseHymn)}
           last={!isQueens}
         />
@@ -1081,6 +1093,7 @@ export default function WeeklyBulletinScreen() {
               return {
                 displayText: presentation.displayText,
                 action: getBulletinHymnAction(presentation),
+                note: hymnNote(presentation),
               };
             })}
           emptyText={labels.notAvailable}

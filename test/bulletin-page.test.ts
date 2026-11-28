@@ -114,3 +114,22 @@ describe('empty slots and withheld names (#838)', () => {
     expect(screen.getAllByText('Some names are not shown in the app, for privacy.')).toHaveLength(1);
   });
 });
+
+describe('a hymn with no Chinese version (#839)', () => {
+  it('says so in the Chinese bulletin, under its English title', async () => {
+    await openBulletin('zh');
+    await fireEvent.press(screen.getByText('布魯克林'));
+    await settle();
+    // Brooklyn's Sabbath School hymn, 100, has none.
+    expect(within(rowOf(screen.getByText('無中文版'))).getByText('100. Great Is Thy Faithfulness')).toBeTruthy();
+    expect(screen.getAllByText('無中文版')).toHaveLength(1);
+  });
+
+  it('says nothing in the English bulletin', async () => {
+    await openBulletin();
+    await fireEvent.press(screen.getByText('Brooklyn'));
+    await settle();
+    expect(screen.getByText('100. Great Is Thy Faithfulness')).toBeTruthy();
+    expect(screen.queryByText('No Chinese version')).toBeNull();
+  });
+});

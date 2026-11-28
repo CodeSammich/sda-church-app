@@ -16,6 +16,7 @@ import type { HymnalBookId } from './HymnalLabels';
 import type { HymnNumber } from './HymnalNumberMappings';
 import {
   getHymnCrossReferences,
+  hasNoChineseVersion,
   HYMNALS,
   type HymnalHymn,
 } from './Hymnals';
@@ -40,6 +41,8 @@ export type HymnRowLabels = Readonly<{
   /** What a screen reader says for the chip, such as "Chinese Hymnal — 505 Edition, hymn 23". */
   crossReferenceLabel: (hymnalId: HymnalBookId, hymnNumber: HymnNumber) => string;
   crossReferenceHint: string;
+  /** Said under an English hymn the cross-reference marks as having no Chinese version (#839). */
+  noChineseVersion: string;
 }>;
 
 type HymnRowProps = Readonly<{
@@ -75,6 +78,7 @@ export const HymnRow = memo(function HymnRow({
   const hymnal = HYMNALS[hymnalId];
   const crossReferences = getHymnCrossReferences(hymnalId, hymn.number);
   const scriptureReference = getHymnScriptureReference(hymnalId, hymn.number);
+  const noChineseVersion = hasNoChineseVersion(hymnalId, hymn.number);
   const accompanimentUrl = hymnal.getAccompanimentUrl?.(hymn);
   const chipStyle = [styles.chip, { borderColor: theme.colors.outline }];
   const pressableChipStyle = ({ pressed }: { pressed: boolean }) => [
@@ -134,7 +138,7 @@ export const HymnRow = memo(function HymnRow({
         </TouchableRipple>
 
         {/* Outside the link above, so a screen reader reaches each chip. */}
-        {(scriptureReference || crossReferences.length > 0) && (
+        {(scriptureReference || crossReferences.length > 0 || noChineseVersion) && (
           <View style={styles.chips}>
             {scriptureReference && (
               <Pressable
@@ -194,6 +198,16 @@ export const HymnRow = memo(function HymnRow({
                 </View>
               );
             })}
+            {/* Where the Chinese chip would be: words, with no border, since
+                there's nothing to open (#839). */}
+            {noChineseVersion && (
+              <View accessible style={styles.chipNote}>
+                <AppIcon name="translate-off" size={16} color={theme.colors.onSurfaceVariant} />
+                <Text style={[styles.chipText, { color: theme.colors.onSurfaceVariant }]}>
+                  {labels.noChineseVersion}
+                </Text>
+              </View>
+            )}
           </View>
         )}
 
@@ -314,6 +328,14 @@ export const createHymnRowStyles = (
       maxWidth: '100%',
       minHeight: Math.ceil(32 + Math.max(0, effectiveTextScale - 1) * 12),
       paddingHorizontal: 12,
+      paddingVertical: 4,
+    },
+    chipNote: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: 6,
+      maxWidth: '100%',
+      minHeight: Math.ceil(32 + Math.max(0, effectiveTextScale - 1) * 12),
       paddingVertical: 4,
     },
     chipText: {
