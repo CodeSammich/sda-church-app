@@ -24,6 +24,32 @@ describe('dates in the app language', () => {
   // On Android, Hermes formats Intl dates for zh-TW, zh-CN, and zh-cn in
   // English, which Node, running these tests, doesn't. So app code formats
   // dates through formatAppDate; only an English-only Intl call may stay.
+  it('combines year and weekday, and leaves both out by default', () => {
+    expect(formatAppDate(sabbath, 'zh', { year: true, weekday: true })).toBe('2026年11月7日星期六');
+    expect(formatAppDate(sabbath, 'zh-cn', { year: true, weekday: true })).toBe('2026年11月7日星期六');
+    expect(formatAppDate(sabbath, 'en', { year: true, weekday: true })).toBe('Saturday, November 7, 2026');
+    expect(formatAppDate(sabbath, 'en')).toBe('November 7');
+    expect(formatAppDate(sabbath, 'es')).toBe('7 de noviembre');
+    expect(formatAppDate(sabbath, 'es', { year: true, weekday: true })).toBe('sábado, 7 de noviembre de 2026');
+  });
+
+  it('counts months from 1 and names every Chinese weekday', () => {
+    expect(formatAppDate(new Date(2027, 0, 1, 12), 'zh', { year: true })).toBe('2027年1月1日');
+    expect(formatAppDate(new Date(2026, 11, 31, 12), 'zh-cn', { year: true })).toBe('2026年12月31日');
+    const names = [1, 2, 3, 4, 5, 6, 7].map((day) =>
+      formatAppDate(new Date(2026, 10, day, 12), 'zh', { weekday: true }),
+    );
+    expect(names).toEqual([
+      '11月1日星期日',
+      '11月2日星期一',
+      '11月3日星期二',
+      '11月4日星期三',
+      '11月5日星期四',
+      '11月6日星期五',
+      '11月7日星期六',
+    ]);
+  });
+
   it('keeps Intl.DateTimeFormat out of app code, except for fixed English', () => {
     let found = '';
     try {

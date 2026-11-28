@@ -27,4 +27,28 @@ describe('sun times service', () => {
   it('returns null when the sun does not set', () => {
     expect(getSunTimes(80, 0, new Date(2026, 5, 21))).toBeNull();
   });
+
+  it('returns a sunrise before the sunset, with a daylight length that fits the season', () => {
+    const hours = (date: Date) => {
+      const times = getSunTimes(CHURCH_LATITUDE, CHURCH_LONGITUDE, date)!;
+      return (times.sunset.getTime() - times.sunrise.getTime()) / 3_600_000;
+    };
+    expect(hours(new Date(2026, 5, 19))).toBeGreaterThan(14.8);
+    expect(hours(new Date(2026, 5, 19))).toBeLessThan(15.4);
+    expect(hours(new Date(2026, 11, 20))).toBeGreaterThan(9);
+    expect(hours(new Date(2026, 11, 20))).toBeLessThan(9.5);
+  });
+
+  it('returns null in polar night as well as polar day', () => {
+    expect(getSunTimes(80, 0, new Date(2026, 11, 21))).toBeNull();
+  });
+
+  it('anchors the date to the location, east and west of Greenwich', () => {
+    // Tokyo, October 2: sunset about 17:30 local, 08:30 UTC.
+    const tokyo = getSunTimes(35.68, 139.69, new Date(2026, 9, 2))!;
+    expect(Math.abs(tokyo.sunset.getTime() - Date.parse('2026-10-02T08:30:00Z'))).toBeLessThan(10 * 60_000);
+    // Los Angeles, October 2: sunset about 18:35 local PDT, 01:35 UTC the next day.
+    const la = getSunTimes(34.05, -118.24, new Date(2026, 9, 2))!;
+    expect(Math.abs(la.sunset.getTime() - Date.parse('2026-10-03T01:35:00Z'))).toBeLessThan(10 * 60_000);
+  });
 });
