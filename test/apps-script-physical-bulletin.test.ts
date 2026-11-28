@@ -3393,6 +3393,74 @@ describe('printed bulletin Apps Script helpers', () => {
     expect(output.warningChinese).toContain('200 个英文单词');
   });
 
+  describe('HelloAO v1.16.0 chapters', () => {
+    // Real HelloAO responses, trimmed to a few verses each.
+    const HELLOAO_CHAPTERS: Record<string, unknown> = JSON.parse(
+      readFileSync(join(process.cwd(), 'test/fixtures/helloao/simple-chapters-v1.16.json'), 'utf8'),
+    );
+    const fetchVerses = (translation: string, bookId: string, chapter: number) => {
+      const urls: string[] = [];
+      const context = loadAppsScript({
+        CacheService: {
+          getScriptCache: () => ({ get: () => null, put: () => undefined }),
+        },
+        UrlFetchApp: {
+          fetch: (url: string) => {
+            urls.push(url);
+            const key = url.replace('https://bible.helloao.org/api/', '').replace('.simple.json', '');
+            return {
+              getResponseCode: () => (HELLOAO_CHAPTERS[key] ? 200 : 404),
+              getContentText: () => JSON.stringify(HELLOAO_CHAPTERS[key]),
+            };
+          },
+        },
+      });
+      const verses = JSON.parse(
+        runInContext(
+          `JSON.stringify(fetchPhysicalBibleChapter_(${JSON.stringify(translation)}, { bookId: ${JSON.stringify(bookId)}, chapter: ${chapter} }))`,
+          context,
+        ) as string,
+      ) as Record<string, string>;
+      expect(urls).toEqual([`https://bible.helloao.org/api/${translation}/${bookId}/${chapter}.simple.json`]);
+      return verses;
+    };
+
+    it('puts back the space HelloAO dropped beside the Words of Jesus and poetry', () => {
+      // Each communion bulletin prints 1 Corinthians 11:23–26 and John 13:1–10.
+      expect(fetchVerses('BSB', 'JHN', 13)).toEqual({
+        7: 'Jesus replied, “You do not realize now what I am doing, but later you will understand.”',
+        8: '“Never shall You wash my feet!” Peter told Him.\nJesus answered, “Unless I wash you, you have no part with Me.”',
+        10: 'Jesus told him, “Whoever has already bathed needs only to wash his feet, and he will be completely clean. And you are clean, though not all of you.”',
+      });
+      expect(fetchVerses('BSB', '1CO', 11)[24]).toBe(
+        'and when He had given thanks, He broke it and said, “This is My body, which is for you; do this in remembrance of Me.”',
+      );
+      // After the Words of Jesus, and after a line of poetry.
+      expect(fetchVerses('BSB', 'MAT', 3)[15]).toBe(
+        '“Let it be so now,” Jesus replied. “It is fitting for us to fulfill all righteousness in this way.” Then John permitted Him.',
+      );
+      expect(fetchVerses('BSB', 'PSA', 3)[4]).toBe(
+        'To the LORD I cry aloud,\nand He answers me from His holy mountain. Selah',
+      );
+      expect(fetchVerses('eng_kjv', 'JHN', 3)[3]).toBe(
+        'Jesus answered and said unto him, Verily, verily, I say unto thee, Except a man be born again, he cannot see the kingdom of God.',
+      );
+    });
+
+    it('leaves Chinese and already-spaced verses as HelloAO wrote them', () => {
+      expect(fetchVerses('cmn_cuv', 'JHN', 13)).toEqual({
+        8: '彼得說：「你永不可洗我的腳！」耶穌說：「我若不洗你，你就與我無分了。」',
+      });
+      expect(fetchVerses('cmn_cuv', 'PSA', 23)).toEqual({
+        1: '耶和華是我的牧者，\n我必不致缺乏。',
+        2: '他使我躺臥在青草地上，\n領我在可安歇的水邊。',
+      });
+      expect(fetchVerses('BSB', 'PSA', 23)[2]).toBe(
+        'He makes me lie down in green pastures;\nHe leads me beside quiet waters.',
+      );
+    });
+  });
+
   it('formats Bible labels using the selected HelloAO translations', () => {
     const context = loadAppsScript({});
     const output = JSON.parse(

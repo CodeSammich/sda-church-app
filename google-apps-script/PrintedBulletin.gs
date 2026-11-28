@@ -2113,9 +2113,11 @@ function normalizePhysicalBibleBookName_(value) {
 function fetchPhysicalBibleChapter_(translation, passage) {
   // This is the single authoritative Bible-text fetch path for printed
   // bulletins and Sabbath Encouragement. The endpoint is HelloAO; callers must
-  // never machine-translate Bible text after it is returned.
+  // never machine-translate Bible text after it is returned. The key names
+  // the text's format, so a change to getPhysicalBibleVerseText_ isn't hidden
+  // by chapters cached before it.
   var cacheKey =
-    'physical-bible:' + translation + ':' + passage.bookId + ':' + passage.chapter;
+    'physical-bible-v2:' + translation + ':' + passage.bookId + ':' + passage.chapter;
   var cache = CacheService.getScriptCache();
   var cached = cache.get(cacheKey);
   if (cached) {
@@ -2148,11 +2150,46 @@ function fetchPhysicalBibleChapter_(translation, passage) {
     if (!item || item.type !== 'verse' || !item.number) {
       return;
     }
-    verses[String(item.number)] = String(item.text || '').trim();
+    verses[String(item.number)] = getPhysicalBibleVerseText_(item);
   });
 
   cache.put(cacheKey, JSON.stringify(verses), PRINTED_BULLETIN_CONFIG.bibleCacheSeconds);
   return verses;
+}
+
+// A verse's text from a HelloAO simple chapter. Since HelloAO re-parsed its
+// translations for API v1.16.0, the space before or after the Words of Jesus
+// and some poetry is often gone: "Jesus answered,“Unless I wash you", "He
+// broke it and said,“This is My body", "His holy mountain.Selah". The verse
+// gives those places as the edges of its wordsOfJesus and poem ranges, so a
+// space goes back at an edge where English text meets on both sides. An edge
+// beside a space, a line break, an opening quote before or a closing quote
+// after, or Chinese is left as it is.
+function getPhysicalBibleVerseText_(item) {
+  var text = String(item.text || '');
+  var edges = [];
+  ['wordsOfJesus', 'poem'].forEach(function (key) {
+    (Array.isArray(item[key]) ? item[key] : []).forEach(function (range) {
+      edges.push(Number(range && range.start), Number(range && range.end));
+    });
+  });
+  edges
+    .filter(function (offset, index) {
+      return offset > 0 && offset < text.length && edges.indexOf(offset) === index;
+    })
+    // From the end, so each space leaves the offsets before it as they were.
+    .sort(function (left, right) {
+      return right - left;
+    })
+    .forEach(function (offset) {
+      if (
+        /[A-Za-z0-9,.;:!?’”)\]]/.test(text.charAt(offset - 1)) &&
+        /[A-Za-z0-9“‘(\[]/.test(text.charAt(offset))
+      ) {
+        text = text.slice(0, offset) + ' ' + text.slice(offset);
+      }
+    });
+  return text.trim();
 }
 
 function selectPhysicalBibleVerses_(chapter, passage) {
