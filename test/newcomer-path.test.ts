@@ -322,6 +322,14 @@ describe('step titles at the largest text (#828)', () => {
     expect(fitNewcomerTitle(216, 0)).toBe(1);
   });
 
+  it('work out the title’s room from the timeline’s width where the title’s own layout is missing, as on the web', () => {
+    const { getNewcomerTitleRoom } = require('@/components/NewcomerTimeline');
+    // 352 points of timeline at 200%: a 60-point circle, a 12-point gap,
+    // 16 points of padding and the border each side, a 48-point arrow and its gap.
+    expect(getNewcomerTitleRoom(352, 60, 48)).toBeCloseTo(352 - 60 - 12 - 2 * (16 + StyleSheet.hairlineWidth) - 48 - 8, 5);
+    expect(getNewcomerTitleRoom(0, 60, 48)).toBe(0);
+  });
+
   it('measure each word as it is drawn, then fit the title to the widest', async () => {
     const view = await renderWithPreferences(
       createElement(NewcomerTimeline, { steps: STEPS, visited: [], celebrate: [], labels: LABELS }),

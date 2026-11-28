@@ -66,6 +66,8 @@ const CARD_PADDING = 16;
 const TITLE_FONT_SIZE = 18;
 const TITLE_LINE_HEIGHT = 24;
 const RAIL_GAP = 12;
+const CHEVRON_SIZE = 24;
+const CHEVRON_GAP = 8;
 // Two points spare, since a word exactly as wide as its line broke on Android.
 const SPARE = 2;
 const FILL = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
@@ -108,6 +110,15 @@ export const fitNewcomerTitle = (titleWidth: number, widestWord: number) => {
 };
 
 /**
+ * A step title's room in a timeline `width` points wide: what's left of a
+ * card beside the circle once its padding, border and arrow are taken.
+ */
+export const getNewcomerTitleRoom = (width: number, circle: number, chevron: number) =>
+  width > 0
+    ? Math.max(0, width - circle - RAIL_GAP - 2 * (CARD_PADDING + StyleSheet.hairlineWidth) - chevron - CHEVRON_GAP)
+    : 0;
+
+/**
  * New Member & Visitor's path (#823): its steps top to bottom, joined by a
  * line, each a numbered circle beside a card that opens the step's page. An
  * opened step's circle fills with a check mark, and the line fills down to the
@@ -137,7 +148,6 @@ export function NewcomerTimeline({ steps, visited, celebrate, labels, controlRef
     [textScale, titleFontSize],
   );
   const { widest: widestWord, measure } = useWidestWord(words, measureStyle, `${titleFontSize}x${fontScale}`);
-  const titleFit = fitNewcomerTitle(titleWidth, widestWord);
 
   // The circle grows with the text, as the title beside it does, and stays
   // within a sixth of the row.
@@ -145,6 +155,13 @@ export function NewcomerTimeline({ steps, visited, celebrate, labels, controlRef
   const circle = Math.round(
     Math.min(scaleTypographyMetric(CIRCLE_SIZE, textScale) * Math.min(fontScale, 1.5), windowWidth / 6),
   );
+  // The title's room, as laid out, or else worked out from the timeline's
+  // width: the web didn't report the title's own layout.
+  const [timelineWidth, setTimelineWidth] = useState(0);
+  const titleRoom =
+    titleWidth ||
+    getNewcomerTitleRoom(timelineWidth, circle, scaleTypographyMetric(CHEVRON_SIZE, textScale));
+  const titleFit = fitNewcomerTitle(titleRoom, widestWord);
   const titleLineHeight = scaleTypographyMetric(TITLE_LINE_HEIGHT, textScale) * fontScale * titleFit;
   // The circle sits level with the title's first line.
   const circleTop = Math.max(0, Math.round(CARD_PADDING + titleLineHeight / 2 - circle / 2));
@@ -236,7 +253,11 @@ export function NewcomerTimeline({ steps, visited, celebrate, labels, controlRef
   useEffect(() => () => running.current?.stop(), []);
 
   return (
-    <View testID="newcomer-timeline" onTouchStart={finish}>
+    <View
+      testID="newcomer-timeline"
+      onTouchStart={finish}
+      onLayout={(event) => setTimelineWidth(event.nativeEvent.layout.width)}
+    >
       {/* Every word of the titles, measured at the size they're drawn. */}
       {measure}
       {steps.map((step, index) => {
@@ -363,7 +384,7 @@ export function NewcomerTimeline({ steps, visited, celebrate, labels, controlRef
                 >
                   <Text style={[styles.title, { color: theme.colors.onSurface }]}>{keepWordsWhole(step.title)}</Text>
                 </View>
-                <AppIcon name="chevron-right" size={24} color={theme.colors.primary} style={styles.chevron} />
+                <AppIcon name="chevron-right" size={CHEVRON_SIZE} color={theme.colors.primary} style={styles.chevron} />
               </View>
               <Text style={[styles.description, { color: theme.colors.onSurfaceVariant }]}>{step.description}</Text>
               {chip ? (
@@ -466,7 +487,7 @@ const createStyles = (
       lineHeight: scaleTypographyMetric(TITLE_LINE_HEIGHT, textScale) * titleFit,
     },
     chevron: {
-      marginLeft: 8,
+      marginLeft: CHEVRON_GAP,
     },
     // The card's other words keep in proportion to its title.
     description: {
