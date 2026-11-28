@@ -140,14 +140,14 @@ export function VerseHymnsSection({ hymns, labels, language, onOpenHymn }: Verse
         pointerEvents="none"
         style={styles.measure}
       >
-        <View onLayout={measured(setNumberWidth)}>
+        <View onLayout={measured(setNumberWidth)} testID="verse-hymns-number-measure">
           {hymns.map((hymn) => (
             <Text allowFontScaling={false} key={`${hymn.hymnalId}:${hymn.number}`} style={textStyle(scale, true)}>
               {hymn.number}
             </Text>
           ))}
         </View>
-        <View onLayout={measured(setTitleWidth)}>
+        <View onLayout={measured(setTitleWidth)} testID="verse-hymns-title-measure">
           {titles.map((title, index) => (
             <Text allowFontScaling={false} key={`${hymns[index].hymnalId}:${hymns[index].number}`} style={textStyle(scale)}>
               {title}
