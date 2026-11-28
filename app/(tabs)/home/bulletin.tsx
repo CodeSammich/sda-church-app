@@ -1522,14 +1522,26 @@ export default function WeeklyBulletinScreen() {
     );
   };
 
+  // Once the page scrolls, the floating title says which church and which
+  // Sabbath it is, such as "Queens · Nov 28" (#837): "Weekly Bulletin" alone
+  // left someone checking both churches and both weeks unsure which page
+  // they were on. The hero above says "Weekly Bulletin". The header shrinks
+  // a title that doesn't fit, then wraps it between words, at 200% too.
+  const headerTitle = `${selectedLocation === 'queens' ? labels.queens : labels.brooklyn} · ${formatAppDate(
+    new Date(`${selectedDate}T12:00:00`),
+    language as SupportedLanguage,
+    { shortMonth: true },
+  )}`;
+
   return (
     <>
       <Stack.Screen
-        options={{ title: labels.title, showTitleChip: showHeaderTitle } as any}
+        options={{ title: headerTitle, showTitleChip: showHeaderTitle } as any}
       />
       <ScrollView
         ref={scrollRef}
         style={DocumentStyles.container}
+        testID="bulletin-scroll"
         onScroll={handleHeroScroll}
         scrollEventThrottle={16}
         contentContainerStyle={styles.scrollContent}

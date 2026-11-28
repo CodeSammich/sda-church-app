@@ -829,6 +829,10 @@ preview, not a release channel.
 
 ### Sections and location-specific rules
 
+- Once the page scrolls past its picture, the floating title names the church
+  and the Sabbath shown, such as `Queens · Nov 28` (`皇后區 · 11月28日`), so
+  someone checking both churches and both weeks can tell which page they're on
+  (#837).
 - Queens has separate Sabbath School and Church at Worship sections.
 - Queens `Flower Offering` appears in the worship program, not under Church at
   Study.

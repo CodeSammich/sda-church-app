@@ -17,9 +17,16 @@ jest.mock('expo-constants', () => ({
   default: { expoConfig: { version: '1.10.0' } },
 }));
 
+// The options the page gives its header, last first.
+const mockScreenOptions: Array<{ title: string; showTitleChip: boolean }> = [];
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), replace: jest.fn() },
-  Stack: { Screen: () => null },
+  Stack: {
+    Screen: ({ options }: { options: { title: string; showTitleChip: boolean } }) => {
+      mockScreenOptions.unshift(options);
+      return null;
+    },
+  },
   useLocalSearchParams: () => ({}),
 }));
 
@@ -246,5 +253,36 @@ describe('when the bulletin was updated, and what Refresh did (#836)', () => {
     await openBulletin();
     expect(screen.getByText('Refresh again in 1:15')).toBeTruthy();
     expect(screen.queryByText(/^Up to date/)).toBeNull();
+  });
+});
+
+describe('the floating title, once the page scrolls (#837)', () => {
+  const scrollTo = async (y: number) => {
+    await fireEvent.scroll(screen.getByTestId('bulletin-scroll'), {
+      nativeEvent: { contentOffset: { x: 0, y }, contentSize: { height: 4000, width: 400 }, layoutMeasurement: { height: 800, width: 400 } },
+    });
+    await settle();
+  };
+
+  it('names the church and the Sabbath, and follows the tabs', async () => {
+    await openBulletin();
+    expect(mockScreenOptions[0]).toEqual({ title: 'Queens · Nov 28', showTitleChip: false });
+    await scrollTo(400);
+    expect(mockScreenOptions[0]).toEqual({ title: 'Queens · Nov 28', showTitleChip: true });
+    await fireEvent.press(screen.getByText('Brooklyn'));
+    await settle();
+    expect(mockScreenOptions[0].title).toBe('Brooklyn · Nov 28');
+    await fireEvent.press(screen.getByText('Next Week'));
+    await settle();
+    expect(mockScreenOptions[0].title).toBe('Brooklyn · Dec 5');
+  });
+
+  it.each([
+    ['zh', '皇后區 · 11月28日'],
+    ['zh-cn', '皇后区 · 11月28日'],
+    ['es', 'Queens · 28 nov'],
+  ] as const)('in %s too', async (language, title) => {
+    await openBulletin(language);
+    expect(mockScreenOptions[0].title).toBe(title);
   });
 });
