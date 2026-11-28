@@ -1,4 +1,10 @@
-import { PopupHeader, POPUP_HEADER_CLOSE_GAP } from '@/components/PopupHeader';
+import {
+  fitPopupTitleScale,
+  getPopupTitleWords,
+  PopupHeader,
+  POPUP_HEADER_CLOSE_GAP,
+  POPUP_TITLE_MIN_SCALE,
+} from '@/components/PopupHeader';
 import { SheetTitleButton, showsIconButtonTooltip } from '@/components/SheetTitleButton';
 import {
   fitVerseHymnTextScale,
@@ -255,6 +261,56 @@ describe("a title row with actions (#870)", () => {
     expect(close).toBeLessThan(title);
     expect(title).toBeLessThan(share);
     expect(screen.getByText('Luke 2:14')).toHaveStyle({ textAlign: 'center' });
+  });
+});
+
+describe('a title beside actions (#870)', () => {
+  it('breaks only where a line may: never inside "Luke 2:14" of "Luke 2:14 (Lucas)"', () => {
+    expect(getPopupTitleWords('Luke\u00a02:14 (Lucas)')).toEqual(['Luke\u00a02:14', '(Lucas)']);
+    expect(getPopupTitleWords('1 Corinthians 15:5')).toEqual(['1', 'Corinthians', '15:5']);
+  });
+
+  it('stays its size where it fits, and on one line down to 80%, as a page title does', () => {
+    expect(fitPopupTitleScale(150, 80, 200, 0.5)).toBe(1);
+    // 200 points wide in 172: drawn at about 85%, on one line.
+    const oneLine = fitPopupTitleScale(200, 120, 172, 0.5);
+    expect(oneLine).toBeCloseTo(170 / 200, 5);
+    expect(oneLine).toBeGreaterThanOrEqual(POPUP_TITLE_MIN_SCALE);
+    // Not measured yet: its full size.
+    expect(fitPopupTitleScale(0, 0, 172, 0.5)).toBe(1);
+  });
+
+  it('wraps between its words past that, drawn smaller only where a word wouldn\'t fit whole', () => {
+    // "Luke 2:14 (Lucas)" at 200%: 380 wide, its widest word 200, in 172.
+    expect(fitPopupTitleScale(380, 160, 172, 0.5)).toBe(1);
+    expect(fitPopupTitleScale(380, 200, 172, 0.5)).toBeCloseTo(170 / 200, 5);
+    // Never below the floor, its size at 100%.
+    expect(fitPopupTitleScale(900, 600, 172, 0.5)).toBe(0.5);
+  });
+
+  it('is drawn at the fitted size', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const screen = await renderWithPreferences(
+      createElement(PopupHeader, {
+        actions: createElement(SheetTitleButton, { icon: 'share-variant', label: 'Share Verse', onPress: jest.fn() }),
+        closeLabel: 'Close',
+        onClose: jest.fn(),
+        title: 'Luke 2:14',
+      }),
+    );
+    const title = screen.getByRole('header', { name: 'Luke 2:14' });
+    const fullSize = StyleSheet.flatten(title.props.style).fontSize;
+    const layout = (element: Parameters<typeof fireEvent>[0], width: number) =>
+      fireEvent(element, 'layout', { nativeEvent: { layout: { width, height: 0, x: 0, y: 0 } } });
+    await act(async () => {
+      layout(title, 172);
+      layout(screen.getByTestId('popup-title-measure', { includeHiddenElements: true }), 200);
+      layout(screen.getByTestId('popup-title-words-measure', { includeHiddenElements: true }), 110);
+    });
+    expect(StyleSheet.flatten(screen.getByRole('header', { name: 'Luke 2:14' }).props.style).fontSize).toBeCloseTo(
+      (fullSize * 170) / 200,
+      3,
+    );
   });
 });
 
