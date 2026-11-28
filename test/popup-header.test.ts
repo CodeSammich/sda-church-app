@@ -31,10 +31,12 @@ describe('popup close buttons', () => {
   it('gives every Bible popup without its own buttons the X', () => {
     const source = readFileSync('app/(tabs)/bible/index.tsx', 'utf8');
     // Audio settings, the sleep timer, and the selection sheet (the pickers,
-    // a verse's details and its hymns) are sheets, whose X AppSheet draws.
-    for (const title of ['labels.audioSettings', 'labels.sleepTimer', 'labels.verseHymnsTitle']) {
-      expect(source).toMatch(new RegExp(`title=\\{\\s*(sheetType === 'verse-hymns'\\s*\\? )?${title.replace('.', '\\.')}`));
+    // and a verse's details, with its hymns at the foot since #870) are
+    // sheets, whose X AppSheet draws.
+    for (const title of ['labels.audioSettings', 'labels.sleepTimer']) {
+      expect(source).toMatch(new RegExp(`title=\\{\\s*${title.replace('.', '\\.')}`));
     }
+    expect(source).toMatch(/title=\{\s*sheetType === 'verse-detail'/);
     expect(source.match(/\{\.\.\.bibleSheetHeader\}/g)).toHaveLength(3);
     // Saved verses fill the screen, with the X in their own title row (#750).
     expect(source.match(/\{renderPopupHeader\(/g)).toHaveLength(1);

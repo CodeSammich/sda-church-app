@@ -162,9 +162,9 @@ describe('popup scroll hints', () => {
     // Only the reader itself and the chapter controls aren't popups.
     expect(bible.match(/<ScrollView\b/g)).toHaveLength(2);
     expect(bible.match(/<FlatList\b/g)).toBeNull();
-    // Audio settings, the background-audio note, the sleep timer, a verse's
-    // hymns, and the verse popup; saved verses and the pickers.
-    expect(bible.match(/<PopupScrollView\b/g)).toHaveLength(5);
+    // Audio settings, the background-audio note, the sleep timer, and the
+    // verse popup, with its hymns (#870); saved verses and the pickers.
+    expect(bible.match(/<PopupScrollView\b/g)).toHaveLength(4);
     expect(bible.match(/<PopupFlatList\b/g)).toHaveLength(2);
   });
 });

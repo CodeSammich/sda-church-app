@@ -2,13 +2,14 @@ import { AppIcon } from '@/components/AppIcon';
 import { UIStateContext } from '@/components/GlobalHeader';
 import { PinyinRubyText } from '@/components/PinyinRubyText';
 import { PopupHeader } from '@/components/PopupHeader';
+import { SheetTitleButton } from '@/components/SheetTitleButton';
 import { SwitchRow } from '@/components/SwitchRow';
 import { WrappingButton as Button } from '@/components/WrappingButton';
 import { AppSheet } from '@/components/AppSheet';
 import { PopupFlatList, PopupScrollView, RevealIfSelected } from '@/components/PopupScrollView';
+import { VerseHymnsSection } from '@/components/VerseHymnsSection';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setIsAudioActiveAsync } from 'expo-audio';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { addNetworkStateListener } from 'expo-network';
 import {
@@ -186,8 +187,7 @@ import {
   recordForScreenshot,
 } from '@/services/ScreenshotRoute';
 import { useNavigationStyles } from '@/styles/NavigationStyles';
-import { formatHymnScriptureReference, getHymnsForVerse } from '@/features/hymnal/HymnScripture';
-import { getHymnalShortLabel, getHymnTitle } from '@/features/hymnal/HymnalLabels';
+import { getHymnsForVerse } from '@/features/hymnal/HymnScripture';
 import { HYMNALS } from '@/features/hymnal/Hymnals';
 import { getPopupSurfaceStyle, getPopupWidthStyle, usePopupMaxHeight } from '@/styles/PopupStyles';
 import { getVerseNumberColumnWidth } from '@/styles/ReaderStyles';
@@ -304,6 +304,8 @@ const uiLabels = {
     hymnsAction: (count: number) => (count === 1 ? 'Hymn' : 'Hymns'),
     verseHymnsTitle: 'Hymns on this verse',
     verseHymnHint: 'Opens the hymn in the hymnal',
+    // Only a verse with 5 or more hymns has it (#870).
+    showAllHymns: (count: number) => `Show all ${count} hymns`,
     audioPlayer: 'Bible audio',
     audio: 'Audio',
     narrator: 'Narrator',
@@ -388,6 +390,7 @@ const uiLabels = {
     hymnsAction: () => '詩歌',
     verseHymnsTitle: '這節經文的詩歌',
     verseHymnHint: '在詩歌本中開啟這首詩歌',
+    showAllHymns: (count: number) => `顯示全部 ${count} 首詩歌`,
     audioPlayer: '聖經有聲書',
     audio: '有聲書',
     narrator: '朗讀者',
@@ -470,6 +473,7 @@ const uiLabels = {
     hymnsAction: () => '诗歌',
     verseHymnsTitle: '这节经文的诗歌',
     verseHymnHint: '在诗歌本中打开这首诗歌',
+    showAllHymns: (count: number) => `显示全部 ${count} 首诗歌`,
     audioPlayer: '圣经有声书',
     audio: '有声书',
     narrator: '朗读者',
@@ -554,6 +558,7 @@ const uiLabels = {
     hymnsAction: (count: number) => (count === 1 ? 'Himno' : 'Himnos'),
     verseHymnsTitle: 'Himnos de este versículo',
     verseHymnHint: 'Abre el himno en el himnario',
+    showAllHymns: (count: number) => `Ver los ${count} himnos`,
     audioPlayer: 'Audio de la Biblia',
     audio: 'Audio',
     narrator: 'Narrador',
@@ -864,7 +869,6 @@ export default function BibleScreen() {
     | 'chapter'
     | 'verse'
     | 'verse-detail'
-    | 'verse-hymns'
     | 'saved'
     | null
   >(null);
@@ -3868,6 +3872,31 @@ export default function BibleScreen() {
     headerVariant: 'titleLarge' as const,
   };
 
+  // A verse's Save and Share, as icons in its sheet's title row (#870), so
+  // the verse and its original language get the room the buttons took. Save
+  // shows whether the verse is saved, by a filled or outline bookmark.
+  const selectedVerseSaved = isVerseSaved(selectedVerseNum || 0);
+  const verseSheetActions = (
+    <>
+      <SheetTitleButton
+        icon={selectedVerseSaved ? 'bookmark' : 'bookmark-outline'}
+        label={labels.saveAction}
+        onPress={() => toggleSavedVerses([selectedVerseNum || 0])}
+        selected={selectedVerseSaved}
+        testID="verse-save"
+        textScale={bibleUiTextScale}
+      />
+      <SheetTitleButton
+        icon="share-variant"
+        label={labels.share}
+        onPress={handleShare}
+        testID="verse-share"
+        textScale={bibleUiTextScale}
+        variant="filled"
+      />
+    </>
+  );
+
   // Saved verses' title row, in its full-screen popup.
   const renderPopupHeader = (title: string, onClose: () => void) => (
     <PopupHeader
@@ -5080,7 +5109,7 @@ export default function BibleScreen() {
       </AppSheet>
 
       {/* The sheets for picking a translation, book, chapter or verse, and a
-          verse's details and its hymns, which take turns in one sheet. */}
+          verse's details, which take turns in one sheet. */}
       <AppSheet
         testID="bible-selection-sheet"
         visible={!!modalType && modalType !== 'saved'}
@@ -5090,70 +5119,22 @@ export default function BibleScreen() {
         // verse's details open at half, with the current one in view.
         height={sheetType === 'translation' ? 'large' : 'auto'}
         title={
-          sheetType === 'verse-hymns'
-            ? labels.verseHymnsTitle
-            : sheetType === 'verse-detail'
-              ? book
-                ? formatBookReference(book, supportedTranslation.lang, language, `${chapterNum}:${selectedVerseNum}`)
-                : `${chapterNum}:${selectedVerseNum}`
-              : sheetType === 'translation'
-                ? labels.translation
-                : sheetType === 'book'
-                  ? labels.book
-                  : sheetType === 'verse'
-                    ? labels.verse
-                    : labels.chapter
+          sheetType === 'verse-detail'
+            ? book
+              ? formatBookReference(book, supportedTranslation.lang, language, `${chapterNum}:${selectedVerseNum}`)
+              : `${chapterNum}:${selectedVerseNum}`
+            : sheetType === 'translation'
+              ? labels.translation
+              : sheetType === 'book'
+                ? labels.book
+                : sheetType === 'verse'
+                  ? labels.verse
+                  : labels.chapter
         }
+        headerActions={sheetType === 'verse-detail' ? verseSheetActions : undefined}
         {...bibleSheetHeader}
       >
-        {sheetType === 'verse-hymns' ? (
-          <>
-            <Divider />
-            <PopupScrollView contentContainerStyle={{ paddingVertical: 4 }}>
-              {verseHymns.map((hymn) => (
-                <TouchableOpacity
-                  key={`${hymn.hymnalId}:${hymn.number}`}
-                  accessibilityHint={labels.verseHymnHint}
-                  accessibilityRole="button"
-                  onPress={() => openVerseHymn(hymn)}
-                  style={styles.savedVerseMainAction}
-                >
-                  <AppIcon
-                    pointerEvents="none"
-                    name="music-clef-treble"
-                    size={24}
-                    textScale={bibleUiTextScale}
-                    color={theme.colors.primary}
-                  />
-                  <View pointerEvents="none" style={styles.savedVerseText}>
-                    <Text
-                      style={[
-                        styles.pressRowText,
-                        { color: theme.colors.onSurface, fontWeight: '700' },
-                      ]}
-                    >
-                      {hymn.number}. {getHymnTitle(hymn.hymnalId, hymn.title, language)}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.savedVerseDescription,
-                        { color: theme.colors.onSurfaceVariant },
-                      ]}
-                    >
-                      {formatHymnScriptureReference(
-                        hymn.hymnalId,
-                        hymn.scriptureReference,
-                        language,
-                      )}
-                      {' · '}
-                      {getHymnalShortLabel(hymn.hymnalId, language)}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-              ))}
-            </PopupScrollView>
-          </>
-        ) : sheetType === 'verse-detail' ? (
+        {sheetType === 'verse-detail' ? (
           <>
             <Divider />
             <PopupScrollView style={ReaderStyles.modalScroll}>
@@ -5388,111 +5369,25 @@ export default function BibleScreen() {
                   </Text>
                 </View>
               ) : null}
-            </PopupScrollView>
-            <View
-              style={[
-                styles.detailActions,
-              ]}
-            >
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel={
-                  isVerseSaved(selectedVerseNum || 0)
-                    ? labels.removeAction
-                    : labels.saveAction
-                }
-                onPress={() => toggleSavedVerses([selectedVerseNum || 0])}
-                style={[
-                  styles.detailActionButton,
-                  styles.detailOutlinedAction,
-                  { borderColor: theme.colors.outline },
-                ]}
-              >
-                <AppIcon
-                  pointerEvents="none"
-                  name={
-                    isVerseSaved(selectedVerseNum || 0)
-                      ? 'bookmark-remove'
-                      : 'bookmark-plus'
-                  }
-                  size={22}
-                  textScale={bibleUiTextScale}
-                  color={theme.colors.primary}
-                />
-                <Text
-                  style={[styles.detailActionText, { color: theme.colors.primary }]}
-                >
-                  {isVerseSaved(selectedVerseNum || 0)
-                    ? labels.removeAction
-                    : labels.saveAction}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel={labels.share}
-                onPress={handleShare}
-                style={[
-                  styles.detailActionButton,
-                  theme.dark ? null : { backgroundColor: theme.colors.primary },
-                ]}
-              >
-                {theme.dark ? (
-                  <LinearGradient
-                    pointerEvents="none"
-                    colors={theme.gradients.metallicGold}
-                    locations={[0, 0.38, 0.62, 1]}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    style={StyleSheet.absoluteFill}
-                  />
-                ) : null}
-                <AppIcon
-                  pointerEvents="none"
-                  name="share-variant"
-                  size={22}
-                  textScale={bibleUiTextScale}
-                  color={theme.colors.onPrimary}
-                />
-                <Text
-                  style={[styles.detailActionText, { color: theme.colors.onPrimary }]}
-                >
-                  {labels.share}
-                </Text>
-              </TouchableOpacity>
-              {/* One hymn opens on the hymnal page; several open a list. */}
+              {/* The verse's hymns, at the foot, like its notes (#870). */}
               {verseHymns.length > 0 && (
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    verseHymns.length === 1
-                      ? `${labels.hymnsAction(1)}: ${verseHymns[0].number}. ${getHymnTitle(verseHymns[0].hymnalId, verseHymns[0].title, language)}`
-                      : labels.verseHymnsTitle
-                  }
-                  accessibilityHint={verseHymns.length === 1 ? labels.verseHymnHint : undefined}
-                  onPress={() =>
-                    verseHymns.length === 1
-                      ? openVerseHymn(verseHymns[0])
-                      : setModalType('verse-hymns')
-                  }
-                  style={[
-                    styles.detailActionButton,
-                    styles.detailOutlinedAction,
-                    { borderColor: theme.colors.outline },
-                  ]}
-                >
-                  <AppIcon
-                    pointerEvents="none"
-                    name="music-clef-treble"
-                    size={22}
-                    textScale={bibleUiTextScale}
-                    color={theme.colors.primary}
+                <>
+                  <Divider style={{ marginBottom: 16 }} />
+                  <VerseHymnsSection
+                    key={`${book?.id}:${chapterNum}:${selectedVerseNum}`}
+                    hymns={verseHymns}
+                    labels={{
+                      title: labels.verseHymnsTitle,
+                      hymn: labels.hymnsAction(1),
+                      hint: labels.verseHymnHint,
+                      showAll: labels.showAllHymns,
+                    }}
+                    language={language}
+                    onOpenHymn={openVerseHymn}
                   />
-                  <Text style={[styles.detailActionText, { color: theme.colors.primary }]}>
-                    {labels.hymnsAction(verseHymns.length)}
-                  </Text>
-                </TouchableOpacity>
+                </>
               )}
-            </View>
+            </PopupScrollView>
           </>
         ) : sheetType ? (
           <>
@@ -6039,46 +5934,6 @@ const createStyles = (textScale: TextScale, uiTextScale: TextScale) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-    },
-    detailActions: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: 8,
-      padding: 16,
-    },
-    stackedDetailActions: {
-      flexDirection: 'column',
-      alignItems: 'stretch',
-    },
-    detailActionButton: {
-      flexGrow: 1,
-      flexBasis: 140,
-      minWidth: 0,
-      minHeight: 44,
-      borderRadius: 24,
-      paddingHorizontal: 16,
-      paddingVertical: 10,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: 8,
-      overflow: 'hidden',
-    },
-    detailOutlinedAction: {
-      borderWidth: 1,
-    },
-    stackedDetailActionButton: {
-      width: '100%',
-      flexBasis: 'auto',
-      flexGrow: 0,
-    },
-    detailActionText: {
-      flexShrink: 1,
-      minWidth: 0,
-      fontSize: scaleTypographyMetric(14, uiTextScale),
-      lineHeight: scaleTypographyMetric(20, uiTextScale),
-      fontWeight: '700',
-      textAlign: 'center',
     },
     pressRow: {
       width: '100%',
