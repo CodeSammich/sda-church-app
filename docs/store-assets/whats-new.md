@@ -8,13 +8,17 @@ Each store and language has its own block of plain text, with no Markdown inside
 GitHub's **Copy** button on a block copies exactly what goes into the store. The notes
 stay outside the blocks.
 
-## Since 1.9.0 (1.9.1 and 1.9.2), for 1.10.0's store submission
+## 1.10.0 store submission: everything since 1.9.0
 
-Not submitted to the stores: 1.9.1 and 1.9.2 went to testers only. Extend this for
-1.10.0's store submission.
+Not submitted to the stores yet: 1.9.1 and 1.9.2 went to testers only. The blocks below
+cover what changed from 1.9.0 through the 1.9.2 work and what has merged into
+`release-candidate` since (Home's card titles at large text sizes, and the Android audio
+notification fix, which Play's "other fixes" and the App Store's "other fixes and
+improvements" cover). 1.10.0's own features are listed under
+[To add when merged](#to-add-when-merged) and are **not** in the blocks yet.
 
 The App Store and Google Play stay at 1.9.0 until 1.10.0, so this covers what changed
-from 1.9.0 to 1.9.2, 1.9.1's changes merged into 1.9.2's list. Before pasting, check
+from 1.9.0 to 1.10.0's work so far, 1.9.1's changes merged into 1.9.2's list. Before pasting, check
 that each store's public version is 1.9.0; if one is older, its text needs that
 version's changes too.
 
@@ -28,8 +32,8 @@ Hymns for Worship (诗歌本目录, 詩歌本目錄, el índice del himnario).
 
 The two stores' texts differ:
 - **The App Store** gets the full list.
-- **Google Play's** is shorter, to stay under 500 characters: en-US 484, zh-TW 256,
-  zh-CN 256, es-US 458. Its "other fixes" cover the smaller items, and also the
+- **Google Play's** is shorter, to stay under 500 characters: en-US 490, zh-TW 300,
+  zh-CN 300, es-US 477 (zh-HK as zh-TW, es-419 as es-US). Its "other fixes" cover the smaller items, and also the
   Android-only fix the App Store leaves out: the Bible stays on its chapter while
   audio retries offline, where it jumped to another book for a few seconds (#811).
   The iPhone plays without a native playlist, so it never had that bug. Play's Spanish
@@ -37,6 +41,24 @@ The two stores' texts differ:
   large text among the clearer pages, to fit.
 - **Only the Chinese texts** say that the Fellowship page calls the Saturday service
   安息日崇拜 (#854). The other languages never showed 主日崇拜.
+
+### To add when merged
+
+1.10.0's features are not built yet. When each merges, add a plain line for it to every
+block above (App Store: all three languages and Spanish; Play: all six tags, within 500
+characters each, dropping smaller items first) and delete it from this list. Drafts in
+English, with no issue numbers:
+
+- New Member & Visitor: a guided path for people new to the church, with your progress shown.
+- Bible verses: new buttons on the verse sheet.
+- The printed bulletin: polish.
+- Verse of the day.
+- Greek and Hebrew in the Bible.
+- Bible book list: Testament and section headings in colour (built, on its own branch,
+  merge pending).
+
+Also check before pasting that the Worship time on the Home and Fellowship pages
+reads 11:30 (the 11:30 fix is its own branch and may be merged first).
 
 ### App Store
 
@@ -59,6 +81,7 @@ language.
 • At large text sizes, words stay whole and text stays in view.
 • Offline Bible Audio says what isn't downloaded yet, and its delete buttons say Delete.
 • About Denomination: the three pillars show their words whole and no longer look like buttons.
+• Home: the card titles grow with your text size, two to a row.
 • Other fixes and improvements.
 ```
 
@@ -78,6 +101,7 @@ language.
 • 大字体时，字词不再被拆开，文字也不会被遮住。
 • “离线圣经音频”会显示尚未下载的部分，删除按钮也标明“删除”。
 • 关于教派：“以圣经为中心”等三项的文字完整显示，也不再像按钮。
+• 主页：卡片标题会随文字大小放大，每行两张。
 • 团契页面上星期六的崇拜现在称为“安息日崇拜”，不再是“主日崇拜”。
 • 其他修复与改进。
 ```
@@ -98,6 +122,7 @@ language.
 • 大字體時，字詞不再被拆開，文字也不會被遮住。
 • 「離線聖經音訊」會顯示尚未下載的部分，刪除按鈕也標明「刪除」。
 • 關於教派：「以聖經為中心」等三項的文字完整顯示，也不再像按鈕。
+• 主頁：卡片標題會隨文字大小放大，每列兩張。
 • 團契頁面上星期六的崇拜現在稱為「安息日崇拜」，不再是「主日崇拜」。
 • 其他修正與改進。
 ```
@@ -118,6 +143,7 @@ language.
 • Con texto grande, las palabras quedan enteras y el texto se mantiene a la vista.
 • Audio bíblico sin conexión indica lo que aún no se ha descargado, y sus botones de borrar dicen Borrar.
 • Sobre la Denominación: los tres pilares muestran sus palabras enteras y ya no parecen botones.
+• Inicio: los títulos de las tarjetas crecen con el tamaño del texto, de dos en dos por fila.
 • Otras correcciones y mejoras.
 ```
 
@@ -141,7 +167,7 @@ Paste it into the Play Console's release notes as it is, tags included.
 • A hymn with no score page opens the hymnal's index.
 • Tablets: Library book cards in a row are the same height.
 • The "more below" arrow now scrolls.
-• Clearer large text, Offline Bible Audio and About Denomination.
+• Clearer large text, Home, Offline Bible Audio and About Denomination.
 • Other fixes and improvements.
 </en-US>
 
@@ -155,6 +181,8 @@ Paste it into the Play Console's release notes as it is, tags included.
 • 平板：精選書庫中同一行的書卡現在高度一致。
 • 彈出視窗中的向下箭頭現在會捲動清單。
 • 大字體、「離線聖經音訊」與「關於教派」更清楚。
+• 主頁卡片標題隨文字大小放大。
+• Android：有聲書通知在換章時仍可正常使用。
 • 團契頁面的星期六崇拜改稱「安息日崇拜」。
 • 其他修正與改進。
 </zh-TW>
@@ -169,6 +197,8 @@ Paste it into the Play Console's release notes as it is, tags included.
 • 平板：精選書庫中同一行的書卡現在高度一致。
 • 彈出視窗中的向下箭頭現在會捲動清單。
 • 大字體、「離線聖經音訊」與「關於教派」更清楚。
+• 主頁卡片標題隨文字大小放大。
+• Android：有聲書通知在換章時仍可正常使用。
 • 團契頁面的星期六崇拜改稱「安息日崇拜」。
 • 其他修正與改進。
 </zh-HK>
@@ -183,6 +213,8 @@ Paste it into the Play Console's release notes as it is, tags included.
 • 平板：精选书库中同一行的书卡现在高度一致。
 • 弹出窗口中的向下箭头现在会滚动列表。
 • 大字体、“离线圣经音频”与“关于教派”更清楚。
+• 主页卡片标题随文字大小放大。
+• Android：有声书通知在换章时仍可正常使用。
 • 团契页面的星期六崇拜改称“安息日崇拜”。
 • 其他修复与改进。
 </zh-CN>
@@ -195,7 +227,7 @@ Paste it into the Play Console's release notes as it is, tags included.
 • Un himno sin partitura abre el índice del himnario.
 • Tabletas: tarjetas de la Biblioteca de igual altura en cada fila.
 • La flecha «más abajo» ahora desplaza la lista.
-• Texto grande más claro.
+• Texto grande más claro, también en Inicio.
 • Otras correcciones y mejoras.
 </es-US>
 
@@ -207,7 +239,7 @@ Paste it into the Play Console's release notes as it is, tags included.
 • Un himno sin partitura abre el índice del himnario.
 • Tabletas: tarjetas de la Biblioteca de igual altura en cada fila.
 • La flecha «más abajo» ahora desplaza la lista.
-• Texto grande más claro.
+• Texto grande más claro, también en Inicio.
 • Otras correcciones y mejoras.
 </es-419>
 ```
