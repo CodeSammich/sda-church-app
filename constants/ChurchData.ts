@@ -99,23 +99,51 @@ export const formatSabbathEventTime = ({ start, end }: Pick<SabbathEvent, 'start
   return startHalf === endHalf ? `${startClock} - ${end}` : `${start} - ${end}`;
 };
 
+const isChinese = (language: string) => language === 'zh' || language === 'zh-cn';
+
+// 上午, 中午, 下午 or 晚上, before a Chinese time, from its English clock.
+const chineseDayPart = (time: string, pm: boolean) => {
+  const hour = Number(time.split(':')[0]);
+  if (!pm) return '上午';
+  if (hour === 12) return '中午';
+  return hour >= 6 ? '晚上' : '下午';
+};
+
 /**
  * A time such as '10:30 AM' in the reader's language: 10:30 AM in English,
- * 上午10:30 in Chinese (中午12:30 for the noon hour) and 10:30 a. m. in
- * Spanish, with no-break spaces, so it never splits across lines. Written out
- * by hand, not with Intl, which Hermes writes in English for Chinese
- * (constants/DateFormat.ts).
+ * 上午10:30 in Chinese (中午 for the noon hour, 晚上 from 6 PM) and
+ * 10:30 a. m. in Spanish, with no-break spaces, so it never splits across
+ * lines. Written out by hand, not with Intl, which Hermes writes in English
+ * for Chinese (constants/DateFormat.ts).
  */
 export const formatClockTime = (clock: string, language: string) => {
   const [time, half] = clock.split(' ');
   const pm = half === 'PM';
-  if (language === 'zh' || language === 'zh-cn') {
-    const noon = pm && time.startsWith('12:');
-    return `${noon ? '中午' : pm ? '下午' : '上午'}${time}`;
-  }
-  if (language === 'es') return `${time} ${pm ? 'p. m.' : 'a. m.'}`;
-  return `${time} ${half}`;
+  if (isChinese(language)) return `${chineseDayPart(time, pm)}${time}`;
+  if (language === 'es') return `${time}\u00a0${pm ? 'p.\u00a0m.' : 'a.\u00a0m.'}`;
+  return `${time}\u00a0${half}`;
 };
+
+/**
+ * From one time to another, naming the part of the day once where both share
+ * it: 6:30 – 9:00 PM, 晚上6:30–9:00, or 6:30 – 9:00 p. m.
+ */
+export const formatClockSpan = (start: string, end: string, language: string) => {
+  const [startTime, startHalf] = start.split(' ');
+  const [endTime, endHalf] = end.split(' ');
+  const sameHalf = startHalf === endHalf;
+  if (isChinese(language)) {
+    const samePart = chineseDayPart(startTime, startHalf === 'PM') === chineseDayPart(endTime, endHalf === 'PM');
+    return `${formatClockTime(start, language)}–${samePart ? endTime : formatClockTime(end, language)}`;
+  }
+  return `${sameHalf ? startTime : formatClockTime(start, language)} – ${formatClockTime(end, language)}`;
+};
+
+/**
+ * The Flushing Fellowship's Thursday evening, as Fellowships gives it: the
+ * gathering, with its dinner first.
+ */
+export const THURSDAY_GATHERING = { start: '6:30 PM', end: '9:00 PM' } as const;
 
 /** The first event of a church's Saturday of the given kind. */
 export const findSabbathEvent = (church: keyof typeof SABBATH_SCHEDULES, kind: SabbathEventKind) =>
