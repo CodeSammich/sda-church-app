@@ -30,8 +30,8 @@ type SheetTitleButtonProps = Readonly<{
   testID?: string;
 }>;
 
-// How long a tooltip stays after the finger lifts, as Material's plain
-// tooltips do (1.5 seconds).
+// How long a tooltip stays after the finger lifts, as Android's own do
+// (ViewConfiguration's LONG_PRESS_TOOLTIP_HIDE_TIMEOUT, 1.5 seconds).
 const TOOLTIP_LINGER_MS = 1500;
 // The tooltip's gap below the button, and its widest, in points.
 const TOOLTIP_GAP = 4;

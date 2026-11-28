@@ -47,6 +47,13 @@ also follows the phone's text size. The two multiply:
   with the app's text size, so at 200% the icons were big and the titles small.
   This is a design rule, [Grid Menu Card Text Size](../UI_UX.md#grid-menu-card-text-size):
   never stack the cards one per row, and never break a word.
+- A verse's hymns (#870), at the foot of its details, grow the same way: their
+  numbers and titles follow both settings up to the largest size at which every
+  row of the verse's hymns, measured on the device, still fits on one line, and
+  stop there (`fitVerseHymnTextScale` in `components/VerseHymnsSection.tsx`). Where
+  even 100% doesn't fit, as on a 360-point phone, they're drawn down to 80% of it;
+  a title too long even then is cut short in its middle, and screen readers hear
+  it whole.
 - Words stay whole at every size, in Chinese too (#797). Chinese has no spaces
   between its words, so a phone may break a line between any two characters: at
   150%, Home's 分享經文 broke as 分享經 / 文, and the hymnal page's 中文讚美詩 — 505 版
@@ -68,8 +75,8 @@ also follows the phone's text size. The two multiply:
   `fontSize` or `lineHeight` numbers in `app/`, `components/`, `features/`, and
   `styles/`, except the Android home screen widget's, which Android draws at the
   phone's own text size; on any `maxFontSizeMultiplier` cap other than the
-  header's; on `allowFontScaling` outside the grid cards, which apply the
-  phone's text size themselves; and on a new fixed limit on the text size, a
+  header's; on `allowFontScaling` outside the grid cards and a verse's hymn rows
+  (#870), which apply the phone's text size themselves; and on a new fixed limit on the text size, a
   constant named with `TEXT` or `FONT` and `MAX` or `CAP`, in those folders: the
   fixed limits above live in `constants/AppPreferences.ts` and
   `hooks/useGlobalHeaderHeight.ts`. A limit worked out from what fits, as the

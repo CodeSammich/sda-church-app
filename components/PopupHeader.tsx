@@ -150,10 +150,10 @@ export function PopupHeader({
 
 /**
  * The room between a title row's actions and its X on Android and the web, in
- * points, beyond their 48-point targets (#870). Material asks for at least 8
- * between targets; the verse sheet's Share sits beside the X there, so it gets
- * twice that, and a slip off Share doesn't close the sheet. On iOS the X is at
- * the other end.
+ * points, beyond their 48-point targets (#870). Google asks for at least 8
+ * between targets (https://support.google.com/accessibility/android/answer/7101858);
+ * the verse sheet's Share sits beside the X there, so it gets twice that, and a
+ * slip off Share doesn't close the sheet. On iOS the X is at the other end.
  */
 export const POPUP_HEADER_CLOSE_GAP = 16;
 

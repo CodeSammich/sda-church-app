@@ -473,8 +473,9 @@ each platform, what's backed up, and what the store policies say.
 
 - **Mechanism:** React Native `Share.share` on iOS and Android. On web, the Web Share API
   when the browser has it.
-- **Implementation:** **Share Verse** in the verse details sheet, and **Share** in the
-  bar that appears while verses are selected (press and hold a verse to start).
+- **Implementation:** the share button in the verse details sheet's title row ("Share
+  Verse" to screen readers, #870), and **Share** in the bar that appears while verses
+  are selected (press and hold a verse to start).
 - **Payload:** Plain text only: the verse text in quotes, then a line with the reference
   and translation, such as `— John 3:16 (BSB)`. Several selected verses are joined, and the
   reference lists their ranges (for example `John 3:1-4, 16`). The text has no link back to
