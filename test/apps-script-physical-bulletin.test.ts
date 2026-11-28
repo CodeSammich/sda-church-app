@@ -3459,6 +3459,15 @@ describe('printed bulletin Apps Script helpers', () => {
         'He makes me lie down in green pastures;\nHe leads me beside quiet waters.',
       );
     });
+
+    it("leaves out a BSB psalm's title, which now opens verse 1", () => {
+      expect(fetchVerses('BSB', 'PSA', 23)[1]).toBe('The LORD is my shepherd;\nI shall not want.');
+      // The Chinese psalm never had it, and a line before a poem elsewhere stays.
+      expect(fetchVerses('cmn_cuv', 'PSA', 23)[1]).toBe('耶和華是我的牧者，\n我必不致缺乏。');
+      expect(fetchVerses('BSB', 'ACT', 1)[20]).toBe(
+        '“For it is written in the book of Psalms:\n‘May his place be deserted;\nlet there be no one to dwell in it,’\nand,\n‘May another take his position.’',
+      );
+    });
   });
 
   it('formats Bible labels using the selected HelloAO translations', () => {

@@ -181,6 +181,59 @@
       ]
     }
   },
+  "BSB/ACT/1": {
+    "chapter": {
+      "number": 1,
+      "content": [
+        {
+          "type": "verse",
+          "number": 20,
+          "text": "“For it is written in the book of Psalms:\n‘May his place be deserted;\nlet there be no one to dwell in it,’\nand,\n‘May another take his position.’",
+          "footnotes": [
+            {
+              "noteId": 3,
+              "offset": 106,
+              "text": "Psalm 69:25|PSA 69:25",
+              "caller": "+"
+            },
+            {
+              "noteId": 4,
+              "offset": 144,
+              "text": "Psalm 109:8|PSA 109:8",
+              "caller": "+"
+            }
+          ],
+          "paragraphs": [
+            {
+              "offset": 107,
+              "style": "p"
+            }
+          ],
+          "poem": [
+            {
+              "start": 42,
+              "end": 69,
+              "level": 1
+            },
+            {
+              "start": 70,
+              "end": 106,
+              "level": 2
+            },
+            {
+              "start": 112,
+              "end": 144,
+              "level": 1
+            }
+          ]
+        },
+        {
+          "type": "line_break",
+          "paragraph": "p"
+        }
+      ]
+    }
+  },
   "eng_kjv/JHN/3": {
     "chapter": {
       "number": 3,

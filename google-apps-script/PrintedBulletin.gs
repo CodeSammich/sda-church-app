@@ -2150,7 +2150,7 @@ function fetchPhysicalBibleChapter_(translation, passage) {
     if (!item || item.type !== 'verse' || !item.number) {
       return;
     }
-    verses[String(item.number)] = getPhysicalBibleVerseText_(item);
+    verses[String(item.number)] = getPhysicalBibleVerseText_(item, passage.bookId);
   });
 
   cache.put(cacheKey, JSON.stringify(verses), PRINTED_BULLETIN_CONFIG.bibleCacheSeconds);
@@ -2165,8 +2165,9 @@ function fetchPhysicalBibleChapter_(translation, passage) {
 // space goes back at an edge where English text meets on both sides. An edge
 // beside a space, a line break, an opening quote before or a closing quote
 // after, or Chinese is left as it is.
-function getPhysicalBibleVerseText_(item) {
+function getPhysicalBibleVerseText_(item, bookId) {
   var text = String(item.text || '');
+  var psalmTitle = isPhysicalPsalmTitleVerse_(item, bookId);
   var edges = [];
   ['wordsOfJesus', 'poem'].forEach(function (key) {
     (Array.isArray(item[key]) ? item[key] : []).forEach(function (range) {
@@ -2189,7 +2190,32 @@ function getPhysicalBibleVerseText_(item) {
         text = text.slice(0, offset) + ' ' + text.slice(offset);
       }
     });
+  if (psalmTitle) {
+    text = text.slice(text.indexOf('\n') + 1);
+  }
   return text.trim();
+}
+
+// The same re-parse moved a BSB psalm's title, such as "A Psalm of David.",
+// from before the psalm into the start of verse 1's text. The bulletin
+// printed verse 1 without it before, as its Chinese column still does, so
+// the title is left out. It's verse 1's first line, outside the poem that
+// starts on the next line: on 2026-11-28, exactly the 116 BSB psalms with a
+// title, and no verse of the KJV or the Chinese Union Version.
+function isPhysicalPsalmTitleVerse_(item, bookId) {
+  if (bookId !== 'PSA' || Number(item.number) !== 1) {
+    return false;
+  }
+  var text = String(item.text || '');
+  var newline = text.indexOf('\n');
+  var starts = (Array.isArray(item.poem) ? item.poem : [])
+    .map(function (range) {
+      return Number(range && range.start);
+    })
+    .filter(function (start) {
+      return isFinite(start);
+    });
+  return newline > 0 && starts.length > 0 && Math.min.apply(null, starts) === newline + 1;
 }
 
 function selectPhysicalBibleVerses_(chapter, passage) {
