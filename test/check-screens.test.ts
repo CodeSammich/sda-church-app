@@ -747,21 +747,6 @@ describe('card titles that grow with the text size (1.9.2)', () => {
   // where the cards' titles stopped at 1.25× while their icons grew (#387).
   const androidShots = planChecks(loadConfig(), 'android');
   const androidShot = (name: string) => androidShots.find((candidate: { name: string }) => candidate.name === name);
-  const discoverAt3x: Line[] = [
-    {text: "9:41", box: [0.033, 0.000, 0.143, 0.030]},
-    {text: "New Member", box: [0.028, 0.143, 0.872, 0.076]},
-    {text: "& Visitor", box: [0.037, 0.220, 0.554, 0.062]},
-    {text: "About", box: [0.081, 0.360, 0.153, 0.028]},
-    {text: "Locations &", box: [0.554, 0.362, 0.269, 0.023]},
-    {text: "Denomination", box: [0.085, 0.391, 0.317, 0.024]},
-    {text: "History", box: [0.550, 0.390, 0.179, 0.031]},
-    {text: "Meet Our", box: [0.085, 0.637, 0.215, 0.023]},
-    {text: "Joining the", box: [0.550, 0.635, 0.264, 0.030]},
-    {text: "Home", box: [0.096, 0.922, 0.139, 0.024]},
-    {text: "Bible", box: [0.325, 0.919, 0.124, 0.028]},
-    {text: "Explore", box: [0.529, 0.922, 0.168, 0.026]},
-    {text: "You", box: [0.787, 0.921, 0.099, 0.027]},
-  ];
   const homeZhAt150: Line[] = [
     {text: "今日經文", box: [0.268, 0.050, 0.468, 0.063]},
     {text: "分享經文", box: [0.436, 0.289, 0.239, 0.032]},
@@ -780,28 +765,8 @@ describe('card titles that grow with the text size (1.9.2)', () => {
     lines.map((each) => (each.text === text ? { ...each, box: [each.box[0], each.box[1], width, each.box[3]] } : each));
   const moveLeft = (lines: Line[], text: string, left: number) =>
     lines.map((each) => (each.text === text ? { ...each, box: [left, each.box[1], each.box[2], each.box[3]] } : each));
-  // What it read with the titles growing to the largest size that fits two
-  // cards a row (https://github.com/CodeSammich/sda-church-app/actions/runs/46087123574).
-  const grown = widen(discoverAt3x, 'Denomination', 0.364);
-
-  it('catch a title that stayed small at 3.2× text', () => {
-    expect(checkShot(androidShot('discover-xl-android-font-max'), discoverAt3x)).toEqual([
-      '/\\bDenomination$/ is 32% of the width wide, not at least 34%',
-    ]);
-    expect(checkShot(androidShot('discover-xl-android-font-max'), grown)).toEqual([]);
-  });
-
-  it('catch the cards no longer two a row at 3.2× text', () => {
-    // A card a row puts "Locations" at the left, under "Denomination".
-    expect(checkShot(androidShot('discover-xl-android-font-max'), moveLeft(grown, 'Locations &', 0.085))).toEqual([
-      '/^Locations\\b/ starts 9% of the way across, not at least 50%',
-    ]);
-    expect(checkShot(shot('discover-xl-ios-large-text'), moveLeft(grown, 'Locations &', 0.085))).toEqual([
-      '/^Locations\\b/ starts 9% of the way across, not at least 50%',
-    ]);
-    expect(checkShot(shot('discover-xl-ios-large-text'), grown)).toEqual([]);
-  });
-
+  // New Member & Visitor's grid, which these checks also watched until 1.10.0,
+  // became a list of steps (#823); Home's grid is the one left.
   it("catch Home's Chinese card titles held small, or no longer two a row, at 150% on the Android phone", () => {
     expect(checkShot(androidShot('home-zh-large'), homeZhAt150)).toEqual([
       '/^觀看直播$/ is 16% of the width wide, not at least 20%',

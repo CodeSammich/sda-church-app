@@ -1,4 +1,5 @@
 import { AppIcon, type MaterialCommunityIconName } from '@/components/AppIcon';
+import { useWidestWord } from '@/components/WidestWord';
 import { scaleTypographyMetric } from '@/constants/AppPreferences';
 import { keepWordsWhole } from '@/constants/LineBreaks';
 import { useTextSize } from '@/constants/TextSizeContext';
@@ -24,15 +25,6 @@ const GAP = 10;
  */
 export const newcomerChoicesFitSideBySide = (rowWidth: number, widestWord: number) =>
   !(rowWidth > 0) || !(widestWord > 0) || widestWord <= (rowWidth - GAP) / 2 - 2 * CHOICE_PADDING - 4;
-
-const measureWebWords = (words: readonly string[], fontSize: number) => {
-  if (Platform.OS !== 'web' || typeof document === 'undefined') return 0;
-  const context = document.createElement('canvas').getContext?.('2d');
-  if (!context) return 0;
-  const family = getComputedStyle(document.body).fontFamily || 'sans-serif';
-  context.font = `700 ${fontSize}px ${family}`;
-  return Math.max(0, ...words.map((word) => context.measureText(word).width));
-};
 
 /**
  * New Member & Visitor's two paths (#823): I'm visiting, chosen to begin with,
@@ -60,9 +52,7 @@ export function NewcomerPathPicker<T extends string>({
     [choices],
   );
   const [rowWidth, setRowWidth] = useState(0);
-  const [measuredWord, setMeasuredWord] = useState(0);
-  const widestWord =
-    measuredWord || measureWebWords(words, scaleTypographyMetric(LABEL_FONT_SIZE, textScale) * fontScale);
+  const { widest: widestWord, measure } = useWidestWord(words, styles.label, `${textScale}x${fontScale}`);
   const sideBySide = newcomerChoicesFitSideBySide(rowWidth, widestWord);
 
   return (
@@ -73,20 +63,7 @@ export function NewcomerPathPicker<T extends string>({
       onLayout={(event) => setRowWidth(event.nativeEvent.layout.width)}
       style={[styles.row, !sideBySide && styles.stacked]}
     >
-      <View
-        accessibilityElementsHidden
-        aria-hidden
-        importantForAccessibility="no-hide-descendants"
-        pointerEvents="none"
-        style={styles.measure}
-      >
-        <Text
-          onTextLayout={(event) => setMeasuredWord(Math.max(0, ...event.nativeEvent.lines.map((line) => line.width)))}
-          style={styles.label}
-        >
-          {words.join('\n')}
-        </Text>
-      </View>
+      {measure}
       {choices.map((choice) => {
         const isSelected = choice.id === selected;
         return (
@@ -138,13 +115,6 @@ const createStyles = (textScale: Parameters<typeof scaleTypographyMetric>[1]) =>
     },
     stacked: {
       flexDirection: 'column',
-    },
-    measure: {
-      left: 0,
-      opacity: 0,
-      position: 'absolute',
-      top: 0,
-      width: 4000,
     },
     choice: {
       alignItems: 'center',

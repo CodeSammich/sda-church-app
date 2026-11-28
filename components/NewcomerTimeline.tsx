@@ -1,4 +1,5 @@
 import { AppIcon } from '@/components/AppIcon';
+import { useWidestWord } from '@/components/WidestWord';
 import { scaleTypographyMetric } from '@/constants/AppPreferences';
 import { keepWordsWhole } from '@/constants/LineBreaks';
 import { useTextSize } from '@/constants/TextSizeContext';
@@ -86,25 +87,19 @@ const watchReduceMotion = () => {
   });
 };
 
-/**
- * The widest of `words`, bold, at `fontSize`, measured with the browser's
- * canvas: the web has no onTextLayout, which measures them on a phone.
- */
-const measureWebWords = (words: readonly string[], fontSize: number) => {
-  if (Platform.OS !== 'web' || typeof document === 'undefined') return 0;
-  const context = document.createElement('canvas').getContext?.('2d');
-  if (!context) return 0;
-  const family = getComputedStyle(document.body).fontFamily || 'sans-serif';
-  context.font = `700 ${fontSize}px ${family}`;
-  return Math.max(0, ...words.map((word) => context.measureText(word).width));
+/** Forgets the Reduce Motion setting read, for tests. */
+export const resetNewcomerTimelineMotionForTests = () => {
+  reduceMotion = false;
+  watchingReduceMotion = false;
 };
 
 /**
- * How much of its size a step's title keeps so that the widest word of the
- * path's titles fits its line whole: all of it, unless the text is so large,
- * as at Android's largest font, that a word such as "Denomination" would break
- * inside. A fit worked out from what fits, not a fixed limit, as the grid
- * cards' is (components/GridMenuCard.tsx).
+ * How much of its size a step's card text keeps so that the widest word of
+ * the path's titles fits its line whole: all of it, unless the text is so
+ * large, as at Android's largest font, that a word such as "Denomination"
+ * would break inside. The card's other words keep in proportion. A fit worked
+ * out from what fits, not a fixed limit, as the grid cards' is
+ * (components/GridMenuCard.tsx).
  */
 export const fitNewcomerTitle = (titleWidth: number, widestWord: number) => {
   const room = titleWidth - SPARE;
@@ -137,8 +132,11 @@ export function NewcomerTimeline({ steps, visited, celebrate, labels, controlRef
     [steps],
   );
   const [titleWidth, setTitleWidth] = useState(0);
-  const [measuredWord, setMeasuredWord] = useState(0);
-  const widestWord = measuredWord || measureWebWords(words, titleFontSize * fontScale);
+  const measureStyle = useMemo(
+    () => ({ fontSize: titleFontSize, fontWeight: '700' as const, lineHeight: scaleTypographyMetric(TITLE_LINE_HEIGHT, textScale) }),
+    [textScale, titleFontSize],
+  );
+  const { widest: widestWord, measure } = useWidestWord(words, measureStyle, `${titleFontSize}x${fontScale}`);
   const titleFit = fitNewcomerTitle(titleWidth, widestWord);
 
   // The circle grows with the text, as the title beside it does, and stays
@@ -239,23 +237,8 @@ export function NewcomerTimeline({ steps, visited, celebrate, labels, controlRef
 
   return (
     <View testID="newcomer-timeline" onTouchStart={finish}>
-      {/* Every word of the titles, one a line, measured at the size they're drawn. */}
-      <View
-        accessibilityElementsHidden
-        aria-hidden
-        importantForAccessibility="no-hide-descendants"
-        pointerEvents="none"
-        style={styles.measure}
-      >
-        <Text
-          onTextLayout={(event) =>
-            setMeasuredWord(Math.max(0, ...event.nativeEvent.lines.map((line) => line.width)))
-          }
-          style={styles.measureText}
-        >
-          {words.join('\n')}
-        </Text>
-      </View>
+      {/* Every word of the titles, measured at the size they're drawn. */}
+      {measure}
       {steps.map((step, index) => {
         const isVisited = visited.includes(step.id);
         const isNext = index === nextIndex;
@@ -346,7 +329,7 @@ export function NewcomerTimeline({ steps, visited, celebrate, labels, controlRef
                       },
                     ]}
                   >
-                    <AppIcon name="check-bold" size={CIRCLE_SIZE * 0.55} scaleWithText={false} textScale={textScale} color={theme.colors.onPrimary} />
+                    <AppIcon name="check-bold" size={Math.round(circle * 0.55)} scaleWithText={false} color={theme.colors.onPrimary} />
                   </Animated.View>
                 ) : null}
               </View>
@@ -374,6 +357,7 @@ export function NewcomerTimeline({ steps, visited, celebrate, labels, controlRef
             >
               <View style={styles.titleRow}>
                 <View
+                  testID={index === 0 ? 'newcomer-title-room' : undefined}
                   style={styles.titleBox}
                   onLayout={index === 0 ? (event) => setTitleWidth(event.nativeEvent.layout.width) : undefined}
                 >
@@ -402,18 +386,6 @@ const createStyles = (
   titleFit: number,
 ) =>
   StyleSheet.create({
-    measure: {
-      left: 0,
-      opacity: 0,
-      position: 'absolute',
-      top: 0,
-      width: 4000,
-    },
-    measureText: {
-      fontSize: scaleTypographyMetric(TITLE_FONT_SIZE, textScale),
-      fontWeight: '700',
-      lineHeight: scaleTypographyMetric(TITLE_LINE_HEIGHT, textScale),
-    },
     row: {
       flexDirection: 'row',
       alignItems: 'stretch',
@@ -496,9 +468,10 @@ const createStyles = (
     chevron: {
       marginLeft: 8,
     },
+    // The card's other words keep in proportion to its title.
     description: {
-      fontSize: scaleTypographyMetric(15, textScale),
-      lineHeight: scaleTypographyMetric(21, textScale),
+      fontSize: scaleTypographyMetric(15, textScale) * titleFit,
+      lineHeight: scaleTypographyMetric(21, textScale) * titleFit,
       marginTop: 4,
     },
     chip: {
@@ -510,8 +483,8 @@ const createStyles = (
       paddingVertical: 4,
     },
     chipText: {
-      fontSize: scaleTypographyMetric(14, textScale),
+      fontSize: scaleTypographyMetric(14, textScale) * titleFit,
       fontWeight: '700',
-      lineHeight: scaleTypographyMetric(20, textScale),
+      lineHeight: scaleTypographyMetric(20, textScale) * titleFit,
     },
   });

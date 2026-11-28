@@ -35,7 +35,7 @@ import { useDocumentStyles } from '@/styles/DocumentStyles';
 import { useNavigationStyles } from '@/styles/NavigationStyles';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { type ComponentRef, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Text as PaperText } from 'react-native-paper';
 
@@ -159,7 +159,8 @@ const PATH_ICONS = { visiting: 'hand-wave', 'new-here': 'account-heart-outline' 
 /**
  * A key-screens build's `state=visited`: the new member's path with its first
  * two steps opened, so a shot shows the check marks, the filled line, the
- * count and the Next chip (#828). Never saved.
+ * count and the Next chip (#828). Never saved, and never outside a
+ * key-screens build.
  */
 const SCREENSHOT_PROGRESS: NewcomerProgress = { path: 'new-here', visited: ['fellowship', 'bible'] };
 
@@ -178,8 +179,28 @@ export default function DiscoverScreen() {
   const NavigationStyles = useNavigationStyles();
   const headerHeight = useGlobalHeaderHeight();
   const { showHeaderTitle, handleHeroScroll } = useHeroHeaderTitle();
-  const { state: paramState } = useLocalSearchParams();
+  const { state: paramState, section: paramSection } = useLocalSearchParams();
   const screenshotState = getScreenshotState(paramState, ['visited'] as const);
+  // A key-screens build's section=steps scrolls to the path's title, so a
+  // shot at the largest text shows its steps (#828). Android ignores a scroll
+  // while the page slides in, so it's tried again once the page has settled,
+  // as the bulletin does.
+  const screenshotSection = getScreenshotState(paramSection, ['steps'] as const);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const stepsRef = useRef<ComponentRef<typeof View>>(null);
+  const scrollToScreenshotSection = () => {
+    const content = scrollRef.current?.getInnerViewRef();
+    if (!screenshotSection || !content || !stepsRef.current) return;
+    stepsRef.current.measureLayout(
+      content,
+      (_left, top) => {
+        const scroll = () => scrollRef.current?.scrollTo({ y: Math.max(0, top - headerHeight - 12), animated: false });
+        scroll();
+        setTimeout(scroll, 500);
+      },
+      () => undefined,
+    );
+  };
   const styles = useMemo(() => createStyles(textScale), [textScale]);
   const labels = DISCOVER_LABELS[language as keyof typeof DISCOVER_LABELS] || DISCOVER_LABELS.en;
 
@@ -244,6 +265,7 @@ export default function DiscoverScreen() {
     <>
       <Stack.Screen options={{ title: labels.title, showTitleChip: showHeaderTitle } as any} />
       <ScrollView
+        ref={scrollRef}
         style={DocumentStyles.container}
         onScroll={handleHeroScroll}
         onScrollBeginDrag={() => timeline.current?.finish()}
@@ -290,7 +312,7 @@ export default function DiscoverScreen() {
             onSelect={choosePath}
           />
 
-          <View style={styles.pathHeading}>
+          <View ref={stepsRef} onLayout={scrollToScreenshotSection} style={styles.pathHeading}>
             <Text accessibilityRole="header" style={[styles.pathTitle, { color: theme.colors.onBackground }]}>
               {labels.pathTitles[path]}
             </Text>
