@@ -51,8 +51,9 @@ also follows the phone's text size. The two multiply:
   wrap at any size. A step's title keeps its size until the widest word of the path's
   titles would break inside, then shrinks just enough to keep it whole, with the
   card's other words in proportion (`fitNewcomerTitle` in
-  `components/NewcomerTimeline.tsx`). Its two path choices stack where their words
-  wouldn't fit side by side. See
+  `components/NewcomerTimeline.tsx`). Its two path choices stay two a row at every
+  size, their labels and icons stopping together where the widest word fills a
+  half-width choice (`fitNewcomerChoices` in `components/NewcomerPathPicker.tsx`). See
   [New Member & Visitor](../UI_UX.md#new-member--visitor-two-short-paths).
 - Words stay whole at every size, in Chinese too (#797). Chinese has no spaces
   between its words, so a phone may break a line between any two characters: at

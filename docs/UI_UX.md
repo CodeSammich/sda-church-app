@@ -109,9 +109,11 @@ the cards one per row, never break a word, and never let the icon outgrow the ti
 - `components/GridMenuCard.tsx` enforces it (`fitGridMenuCardTextScale`). It measures
   the grid's words on the device, at the app's text size times the phone's.
   `test/grid-menu-card-text-scale.test.ts` and the Home key screens check it.
-  New Member & Visitor had such a grid until 1.10.0; its steps are full-width rows now
-  ([New Member & Visitor](#new-member--visitor-two-short-paths)), so the rule doesn't
-  apply there.
+  New Member & Visitor had such a grid until 1.10.0. Its steps are full-width rows now,
+  and its two path choices, I'm visiting and I'm new here, keep the rule: two a row at
+  every size, label and icon capped together (`fitNewcomerChoices` in
+  `components/NewcomerPathPicker.tsx`; see
+  [New Member & Visitor](#new-member--visitor-two-short-paths)).
 - Long Chinese titles mark their words with a zero-width space, as 本週 / 安息日學 /
   課程, so they break only between words and grow further before they stop (#797).
 - Why: two cards a row is the church's choice for these pages (#387). Until 1.9.2 the
@@ -822,8 +824,11 @@ ask) had no answer anywhere (#815, #816, #817).
     card's other words keep in proportion (`fitNewcomerTitle` in
     `components/NewcomerTimeline.tsx`), as Home's cards do.
   - The circle grows with the text, up to a sixth of the screen's width.
-  - The two path choices sit side by side while their words fit, and stack, one
-    full-width choice above the other, past that.
+  - The two path choices stay two a row at every size, as the church wants for this
+    page's cards. Their labels and icons grow with the text until the widest word of
+    the two labels no longer fits a half-width choice, then stop there, together
+    (`fitNewcomerChoices` in `components/NewcomerPathPicker.tsx`), as Home's cards do.
+    Words wrap between them and never break, and the choices never stack.
 - **Colours and screen readers:** the cards and choices are white in the light theme and
   night blue in the dark, as the floating bars are, with the check marks, line and chip
   in the theme's blue or gold. Each step is one button, read as "Step 3 of 4, Meet Our

@@ -8,7 +8,7 @@ import {
   type NewcomerTimelineControl,
   resetNewcomerTimelineMotionForTests,
 } from '@/components/NewcomerTimeline';
-import { newcomerChoicesFitSideBySide } from '@/components/NewcomerPathPicker';
+import { fitNewcomerChoices, NewcomerPathPicker } from '@/components/NewcomerPathPicker';
 import {
   chooseNewcomerPath,
   clearNewcomerSteps,
@@ -302,12 +302,56 @@ describe('Your first visit (#815)', () => {
 });
 
 describe('the path picker (#823)', () => {
-  it('stacks its two choices only when a word wouldn’t fit side by side', () => {
-    // 384-point phone, 16 points each side: 352 for the row.
-    expect(newcomerChoicesFitSideBySide(352, 90)).toBe(true);
-    expect(newcomerChoicesFitSideBySide(352, 170)).toBe(false);
-    // Unmeasured, it starts side by side.
-    expect(newcomerChoicesFitSideBySide(0, 0)).toBe(true);
+  it('keeps its two choices two a row, shrinking only as much as the widest word needs', () => {
+    // 384-point phone, 16 points each side: 352 for the row; each choice's
+    // line is (352 - 10) / 2 - 2 × (12 + 2) - 2 = 141 points.
+    expect(fitNewcomerChoices(352, 120, 2)).toBe(1);
+    expect(fitNewcomerChoices(352, 170, 2)).toBeCloseTo(141 / 170, 5);
+    // Never below 80% of the size at 100%, as Home's cards.
+    expect(fitNewcomerChoices(352, 1000, 2)).toBeCloseTo(0.4, 5);
+    // Unmeasured: full size.
+    expect(fitNewcomerChoices(0, 170, 2)).toBe(1);
+    expect(fitNewcomerChoices(352, 0, 2)).toBe(1);
+  });
+
+  const renderPicker = (language: 'en' | 'es') =>
+    renderWithPreferences(
+      createElement(NewcomerPathPicker, {
+        label: 'Paths',
+        selected: 'visiting',
+        onSelect: jest.fn(),
+        choices: [
+          { id: 'visiting', label: language === 'es' ? 'Estoy de visita' : "I'm visiting", icon: 'hand-wave' },
+          { id: 'new-here', label: language === 'es' ? 'Soy nuevo aquí' : "I'm new here", icon: 'account-heart-outline' },
+        ],
+      }),
+      { language, textScale: 2 },
+    );
+
+  it('stays a row at 200%, and fits the label and its icon together to the widest word', async () => {
+    const view = await renderPicker('en');
+    const row = view.getByTestId('newcomer-path-picker');
+    expect(StyleSheet.flatten(row.props.style).flexDirection).toBe('row');
+    const label = () => view.getByText("I'm visiting");
+    expect(StyleSheet.flatten(label().props.style).fontSize).toBe(34);
+    await fireEvent(row, 'layout', { nativeEvent: { layout: { width: 352 } } });
+    const [visiting] = view.getAllByText('visiting', { includeHiddenElements: true, exact: true });
+    await fireEvent(visiting, 'layout', { nativeEvent: { layout: { width: 170 } } });
+    await waitFor(() => expect(StyleSheet.flatten(label().props.style).fontSize).toBeCloseTo((34 * 141) / 170, 5));
+    expect(StyleSheet.flatten(row.props.style).flexDirection).toBe('row');
+  });
+
+  it('keeps Spanish two a row at 200% at full size, its words fitting a half-width choice', async () => {
+    const view = await renderPicker('es');
+    const row = view.getByTestId('newcomer-path-picker');
+    await fireEvent(row, 'layout', { nativeEvent: { layout: { width: 352 } } });
+    // Its widest words, visita and nuevo, measure about 110 points at 200%.
+    for (const word of ['Estoy', 'de', 'visita', 'Soy', 'nuevo', 'aquí']) {
+      const [measured] = view.getAllByText(word, { includeHiddenElements: true, exact: true });
+      await fireEvent(measured, 'layout', { nativeEvent: { layout: { width: word.length * 20 } } });
+    }
+    expect(StyleSheet.flatten(view.getByText('Estoy de visita').props.style).fontSize).toBe(34);
+    expect(StyleSheet.flatten(row.props.style).flexDirection).toBe('row');
   });
 });
 
