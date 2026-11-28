@@ -72,6 +72,15 @@ describe("reading CHTV's titles", () => {
     expect(readChineseMissionSpotlightTitle('【聖工剪影】特別節目')).toBeNull();
   });
 
+  it('trims the story, and rejects a day past the month even when it lands on a Sabbath', () => {
+    expect(readChineseMissionSpotlightTitle('【聖工剪影】2026 第四季 10月31日 三扇窗 ')).toEqual({
+      sabbath: '2026-10-31',
+      story: '三扇窗',
+    });
+    // 10月38日 rolls over to November 7, a Sabbath.
+    expect(readChineseMissionSpotlightTitle('【聖工剪影】2026 第四季 10月38日 沒有這天')).toBeNull();
+  });
+
   it('keeps an untitled story empty', () => {
     expect(readChineseMissionSpotlightTitle('【聖工剪影】2026 第四季 11月7日')).toEqual({ sabbath: '2026-11-07', story: '' });
   });
@@ -132,6 +141,39 @@ describe('the video a phone offers', () => {
     await expect(findChineseMissionSpotlight(sabbath(10, 24, 2026), answering(feed(OCT_31)))).resolves.toBeNull();
   });
 
+  it('does not look again once the remembered video is this Sabbath’s', async () => {
+    await remember({ sabbath: '2028-01-01', id: 'Hk98GzA4qPE', story: '三扇窗的視野' });
+    const fetchText = answering(feed(OCT_24));
+
+    await expect(findChineseMissionSpotlight(sabbath(1, 1, 2028), fetchText)).resolves.toMatchObject({ id: 'Hk98GzA4qPE' });
+    expect(fetchText).not.toHaveBeenCalled();
+  });
+
+  it('picks the newest video that is not for a later Sabbath, from a feed that has later ones', async () => {
+    const early = entry('earlyearly1', '【聖工剪影】2025 第四季 10月25日 先來的');
+    const late = entry('latelatelat', '【聖工剪影】2025 第四季 11月1日 後來的');
+    await expect(findChineseMissionSpotlight(sabbath(10, 25, 2025), answering(feed(late, early)))).resolves.toMatchObject({
+      id: 'earlyearly1',
+    });
+    expect(await remembered()).toMatchObject({ id: 'earlyearly1' });
+  });
+
+  it('replaces an older remembered video with a newer one, and keeps one for the same Sabbath', async () => {
+    await remember({ sabbath: '2026-10-17', id: 'olderolder1', story: '舊' });
+    await findChineseMissionSpotlight(sabbath(11, 13, 2027), answering(feed(OCT_24)));
+    expect(await remembered()).toMatchObject({ id: 'SV8mL9YrrFo' });
+
+    await remember({ sabbath: '2026-10-24', id: 'keepkeep111', story: '舊' });
+    await findChineseMissionSpotlight(sabbath(11, 27, 2027), answering(feed(OCT_24)));
+    expect(await remembered()).toMatchObject({ id: 'keepkeep111' });
+  });
+
+  it('offers no remembered video for an earlier Sabbath than its own', async () => {
+    await remember({ sabbath: '2026-11-14', id: 'Hk98GzA4qPE', story: '三扇窗的視野' });
+    await expect(readRememberedChineseMissionSpotlight(sabbath(11, 7))).resolves.toBeNull();
+    await expect(readRememberedChineseMissionSpotlight(sabbath(11, 14))).resolves.toMatchObject({ id: 'Hk98GzA4qPE' });
+  });
+
   it('offers a remembered video for four weeks, then the English page', async () => {
     await remember({ sabbath: '2026-10-03', id: 'mdHfFp0mask', story: '手機箱子的實驗' });
 
@@ -185,6 +227,12 @@ describe("the card's words for a Chinese video", () => {
       title: '10月24日圣工剪影',
       description: '城堡里的学校（普通话）。本周的视频出来后会换上。',
     });
+  });
+
+  it('names the language of an older video that has no story', () => {
+    expect(describeChineseMissionSpotlight({ ...lastWeek, story: '' }, sabbath(10, 31), 'zh').description).toBe(
+      '普通話。本週的影片出來後會換上。',
+    );
   });
 
   it('still says what it is when the title names no story', () => {

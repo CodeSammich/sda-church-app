@@ -32,6 +32,29 @@ describe('adult Sabbath School lesson for a bulletin', () => {
     ]);
   });
 
+  it('matches a lesson only by well-formed dates, inclusive at both ends', async () => {
+    const fetchJson = (async () =>
+      catalog([
+        // Not usable: a missing start, a missing end, a start or end with extra text, ISO dates.
+        { id: '90', title: 'No start', end_date: '30/10/2026' },
+        { id: '91', title: 'No end', start_date: '24/10/2026' },
+        { id: '92', title: 'Text before', start_date: 'x24/10/2026', end_date: '30/10/2026' },
+        { id: '93', title: 'Text after', start_date: '24/10/2026x', end_date: '30/10/2026' },
+        { id: '94', title: 'ISO', start_date: '2026-10-24', end_date: '2026-10-30' },
+        { id: '95', title: 'Text after end', start_date: '24/10/2026', end_date: '30/10/2026x' },
+        // Later and earlier weeks come before the right one.
+        { id: '06', title: 'The Prophetic Writings', start_date: '31/10/2026', end_date: '06/11/2026' },
+        { id: '04', title: 'Earlier', start_date: '17/10/2026', end_date: '23/10/2026' },
+        { id: '05', title: 'Revelation and Inspiration', start_date: '24/10/2026', end_date: '30/10/2026' },
+      ])) as unknown as typeof fetch;
+
+    // The Friday is the lesson's first day, and, a week on, its last day.
+    await expect(findAdultLesson('2026-10-25', 'en', fetchJson)).resolves.toMatchObject({ number: 5 });
+    await expect(findAdultLesson('2026-10-31', 'en', fetchJson)).resolves.toMatchObject({ number: 5 });
+    // The Friday between two lessons' dates is the first day of the next one.
+    await expect(findAdultLesson('2026-11-01', 'en', fetchJson)).resolves.toMatchObject({ number: 6 });
+  });
+
   it("uses Adventech's Traditional Chinese issue for Traditional Chinese", async () => {
     const requested: string[] = [];
     const fetchJson = (async (url: string) => {

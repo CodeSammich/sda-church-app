@@ -33,6 +33,16 @@ describe('dates in the app language', () => {
     expect(formatAppDate(sabbath, 'es', { year: true, weekday: true })).toBe('sábado, 7 de noviembre de 2026');
   });
 
+  it('never asks Intl for Chinese, which Hermes on Android writes in English', () => {
+    const intl = jest.spyOn(Intl, 'DateTimeFormat');
+    for (const language of ['zh', 'zh-cn'] as const) {
+      formatAppDate(sabbath, language, { year: true, weekday: true });
+    }
+    expect(intl).not.toHaveBeenCalled();
+    formatAppDate(sabbath, 'en');
+    expect(intl).toHaveBeenCalledTimes(1);
+  });
+
   it('counts months from 1 and names every Chinese weekday', () => {
     expect(formatAppDate(new Date(2027, 0, 1, 12), 'zh', { year: true })).toBe('2027年1月1日');
     expect(formatAppDate(new Date(2026, 11, 31, 12), 'zh-cn', { year: true })).toBe('2026年12月31日');
