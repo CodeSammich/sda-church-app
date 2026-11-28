@@ -1,4 +1,5 @@
 import type { SupportedLanguage } from '@/constants/LanguageContext';
+import type { AppTheme } from '@/constants/Themes';
 
 /**
  * The Bible's sections, in canonical order, each book in exactly one: how
@@ -151,5 +152,19 @@ export function getBookListRows<Book extends Readonly<{ id: string }>>(
   }
   return rows;
 }
+
+/**
+ * The colour of a book list heading (#866), so both stand out from the book
+ * names. A Testament's is the theme's primary colour, as the selected book's
+ * is: blue in the light theme, gold in the dark. A section's is the theme's
+ * Discover colour: indigo, or lavender in the dark, which neither the blue
+ * nor the gold can be taken for. Both are theme tokens, and both meet WCAG AA
+ * (4.5:1) on the book list sheet's surface, in both contrast settings
+ * (test/bible-sections.test.ts).
+ */
+export const getBookListHeadingColor = (
+  colors: AppTheme['colors'],
+  heading: BookListHeading['heading'],
+): string => (heading === 'testament' ? colors.primary : colors.iconColors.discover);
 
 export const isBookListHeading = (row: object): row is BookListHeading => 'heading' in row;
