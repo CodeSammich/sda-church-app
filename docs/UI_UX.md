@@ -597,8 +597,10 @@ simple, blended colors.
     ([Android 14 behavior changes](https://developer.android.com/about/versions/14/behavior-changes-all#non-dismissable-notifications)).
     Media3's own service leaves the foreground 10 minutes after a pause
     ([`DEFAULT_FOREGROUND_SERVICE_TIMEOUT_MS`](https://developer.android.com/reference/androidx/media3/session/MediaSessionService#DEFAULT_FOREGROUND_SERVICE_TIMEOUT_MS())),
-    and a patch to expo-audio 58, which never did, makes it do the same
-    (`scripts/patch-expo-audio.cjs`). The media session isn't ended, so Play on the
+    and a patch to expo-audio 58, which never did, makes it do the same once the listener
+    has paused (`scripts/patch-expo-audio.cjs`). A chapter waiting for a connection, or
+    paused by a phone call, keeps its controls, since it plays again by itself after. The
+    media session isn't ended, so Play on the
     controls or the earbuds still picks up where the chapter paused, and brings the
     controls back, while the phone keeps the app in memory. Once Android has closed the
     app, Play does nothing until the app is opened: expo-audio has no playback resumption.

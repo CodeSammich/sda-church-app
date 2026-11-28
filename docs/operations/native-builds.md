@@ -1734,8 +1734,10 @@ The same script lets a paused notice be swiped away. Android won't let anyone di
 media notification while its playback service runs in the foreground, and expo-audio's
 `AudioControlsService` never leaves it while paused. Media3 tells the service when a
 paused player's timeout has run out (`startInForegroundRequired` turns false), and the
-patch leaves the foreground then, as Media3's own service does. It keeps the notice and
-the media session, so Play on the earbuds still works. The timeout is
+patch leaves the foreground then, as Media3's own service does, if the listener paused.
+A player that still wants to play, through a dead zone or an error, or that a phone call
+paused, keeps the foreground it needs to play again from the background. The patch keeps
+the notice and the media session, so Play on the earbuds still works. The timeout is
 `PAUSED_AUDIO_TIMEOUT_MS` in the script: 10 minutes, Media3's default and its upper
 limit. To try it without waiting, build a debug-signed APK with a shorter one, in
 milliseconds, such as a minute:

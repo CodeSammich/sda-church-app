@@ -27,8 +27,9 @@
  * paused: its `onUpdateNotification` posts the notice but ignores Media3's
  * `startInForegroundRequired`, which turns false once a paused player's
  * timeout runs out. The patch leaves the foreground then, as Media3's own
- * service does, keeping the notice and the media session, so the earbuds' Play
- * still reaches the player. It sets the timeout from PAUSED_AUDIO_TIMEOUT_MS,
+ * service does, if the listener paused (not a dead zone or a phone call),
+ * keeping the notice and the media session, so the earbuds' Play still reaches
+ * the player. It sets the timeout from PAUSED_AUDIO_TIMEOUT_MS,
  * and clears the notice where leaving the foreground stopped clearing it. When
  * expo-audio does this itself, delete this part.
  *
@@ -197,11 +198,12 @@ const serviceEdits = (timeoutMs) => [
   }
 
   private fun leaveForegroundIfPaused(session: MediaSession) {
-    val player = currentPlayable?.player ?: return
-    val engaged = player.playWhenReady &&
-      (player.playbackState == Player.STATE_READY || player.playbackState == Player.STATE_BUFFERING)
-    // Only for the live session: a replaced one's last update isn't a pause.
-    if (session == mediaSession && isSessionAdded(session) && !engaged) {
+    val playable = currentPlayable ?: return
+    // Only once the listener has paused. A player waiting out a dead zone or an error
+    // still wants to play, and one a call paused (isPaused) plays again after it: both
+    // keep the foreground they'll need to. A replaced session's last update isn't a pause.
+    val listenerPaused = !playable.player.playWhenReady && !playable.isPaused
+    if (session == mediaSession && isSessionAdded(session) && listenerPaused) {
       stopForeground(STOP_FOREGROUND_DETACH)
     }
   }
@@ -229,6 +231,13 @@ const serviceEdits = (timeoutMs) => [
   // service never left the foreground.
   override fun onTaskRemoved(rootIntent: Intent?) {
     super.onTaskRemoved(rootIntent)
+    // Queued behind the updates super just made, which can leave the foreground first.
+    appContext?.let {
+      it.mainQueue.launch { hideNotificationUnlessPlaying() }
+    } ?: hideNotificationUnlessPlaying()
+  }
+
+  private fun hideNotificationUnlessPlaying() {
     if (currentPlayable?.player?.isPlaying != true) hideNotification()
   }
 

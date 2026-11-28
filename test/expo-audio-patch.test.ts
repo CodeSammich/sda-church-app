@@ -182,9 +182,11 @@ describe('a paused Bible audio notice can be swiped away after a while (#804)', 
     expect(leave).toContain('stopForeground(STOP_FOREGROUND_DETACH)');
     expect(leave).not.toContain('STOP_FOREGROUND_REMOVE');
     // Only for the session the service holds now, not one a new recording replaced,
-    // and never while the player plays or is about to.
-    expect(leave).toContain('session == mediaSession && isSessionAdded(session) && !engaged');
-    expect(leave).toMatch(/player\.playWhenReady &&\s+\(player\.playbackState == Player\.STATE_READY \|\| player\.playbackState == Player\.STATE_BUFFERING\)/);
+    // and only once the listener has paused: not while the player still wants to
+    // play through a dead zone or an error (Media3 counts those as stopped), nor
+    // while a call has paused it and will resume it.
+    expect(leave).toContain('session == mediaSession && isSessionAdded(session) && listenerPaused');
+    expect(leave).toContain('val listenerPaused = !playable.player.playWhenReady && !playable.isPaused');
     // The media session isn't released on the way: that would stop the earbuds' Play.
     expect(leave).not.toMatch(/release\(\)|clearSessionInternal|unregisterPlayable/);
   });
@@ -194,9 +196,14 @@ describe('a paused Bible audio notice can be swiped away after a while (#804)', 
     const clear = body(patched, 'private fun clearSessionInternal()');
     expect(clear.indexOf('hideNotification()')).toBeGreaterThan(0);
     expect(clear.indexOf('hideNotification()')).toBeLessThan(clear.indexOf('currentPlayable = null'));
+    // Closing the app: Media3's onTaskRemoved ends the timeout, which queues one last
+    // update that can leave the foreground. The notice is cleared after it, or it would
+    // stay behind.
     const taskRemoved = body(patched, 'override fun onTaskRemoved(rootIntent: Intent?)');
-    expect(taskRemoved).toContain('super.onTaskRemoved(rootIntent)');
-    expect(taskRemoved).toContain('if (currentPlayable?.player?.isPlaying != true) hideNotification()');
+    expect(taskRemoved).toMatch(/super\.onTaskRemoved\(rootIntent\)[\s\S]*mainQueue\.launch \{ hideNotificationUnlessPlaying\(\) \}/);
+    expect(body(patched, 'private fun hideNotificationUnlessPlaying()')).toContain(
+      'if (currentPlayable?.player?.isPlaying != true) hideNotification()',
+    );
     const destroy = body(patched, 'override fun onDestroy()');
     expect(destroy.indexOf('hideNotification()')).toBeLessThan(destroy.indexOf('currentPlayable = null'));
   });
