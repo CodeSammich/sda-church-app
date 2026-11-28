@@ -1,6 +1,6 @@
 import { AppIcon } from '@/components/AppIcon';
 import { useWidestWord } from '@/components/WidestWord';
-import { scaleTypographyMetric } from '@/constants/AppPreferences';
+import { scaleTypographyMetric, type TextScale } from '@/constants/AppPreferences';
 import { keepWordsWhole } from '@/constants/LineBreaks';
 import { useTextSize } from '@/constants/TextSizeContext';
 import { useAppTheme } from '@/constants/Themes';
@@ -384,7 +384,13 @@ export function NewcomerTimeline({ steps, visited, celebrate, labels, controlRef
                 >
                   <Text style={[styles.title, { color: theme.colors.onSurface }]}>{keepWordsWhole(step.title)}</Text>
                 </View>
-                <AppIcon name="chevron-right" size={CHEVRON_SIZE} color={theme.colors.primary} style={styles.chevron} />
+                <AppIcon
+                  name="chevron-right"
+                  size={CHEVRON_SIZE}
+                  textScale={(textScale * titleFit) as TextScale}
+                  color={theme.colors.primary}
+                  style={styles.chevron}
+                />
               </View>
               <Text style={[styles.description, { color: theme.colors.onSurfaceVariant }]}>{step.description}</Text>
               {chip ? (

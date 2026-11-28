@@ -294,7 +294,7 @@ export default function FirstVisitScreen() {
                 {labels.getDirections}
               </Button>
               <View style={[styles.transit, { borderTopColor: theme.colors.outlineVariant }]}>
-                {transit?.subway ? line('subway-variant', labelled(labels.subway, transit.subway.join(' · '))) : null}
+                {transit?.subway ? line('subway-variant', labelled(labels.subway, transit.subway.join('\n'))) : null}
                 {transit?.bus.length ? line('bus', labelled(labels.bus, transit.bus.join(' · '))) : null}
                 {transit?.train ? line('train', labelled(labels.train, transit.train)) : null}
                 {parking ? line('car', labelled(labels.parking, parking)) : null}
@@ -317,7 +317,17 @@ export default function FirstVisitScreen() {
         </Text>
         <View style={styles.expectList}>
           {labels.expect(youth ? clock(youth.start) : '').map((item) => (
-            <View key={item.title} style={styles.expectItem}>
+            <View
+              key={item.title}
+              style={[
+                styles.expectItem,
+                // What the church most wants a guest to know stands out:
+                // newcomers go first at lunch.
+                item.strong
+                  ? [styles.highlight, { backgroundColor: theme.colors.floatingSurface, borderColor: theme.colors.primary }]
+                  : null,
+              ]}
+            >
               <View style={[styles.expectIcon, { backgroundColor: theme.colors.floatingSelected }]}>
                 <AppIcon name={item.icon} size={22} color={theme.colors.primary} />
               </View>
@@ -413,6 +423,12 @@ const createStyles = (textScale: Parameters<typeof scaleTypographyMetric>[1]) =>
     },
     expectItem: {
       flexDirection: 'row',
+    },
+    highlight: {
+      borderRadius: 16,
+      borderWidth: 2,
+      marginHorizontal: -4,
+      padding: 12,
     },
     expectIcon: {
       alignItems: 'center',

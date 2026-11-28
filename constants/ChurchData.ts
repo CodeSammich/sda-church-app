@@ -153,17 +153,18 @@ export const findSabbathEvent = (church: keyof typeof SABBATH_SCHEDULES, kind: S
  * The nearest subway stations and lines, buses, and train to each place in
  * CHURCH_LOCATIONS, in its order, from the MTA's own schedules (#823). Station
  * and route names are the MTA's, in English in every language, as on the
- * signs. Only service that runs when the place meets: the M stops at Jackson
- * Heights on weekdays only, so it's left out of a Saturday.
+ * signs, each station on a line of its own, its lines never split. Only
+ * service that runs when the place meets: the M stops at Jackson Heights on
+ * weekdays only, so it's left out of a Saturday.
  */
 export const CHURCH_TRANSIT: readonly { subway?: readonly string[]; bus: readonly string[]; train?: string }[] = [
   {
-    subway: ['74 St–Broadway (7)', 'Jackson Hts–Roosevelt Av (E, F, R)'],
+    subway: ['74 St–Broadway (7)', 'Jackson Hts–Roosevelt Av (E,\u00a0F,\u00a0R)'],
     bus: ['Q32', 'Q33', 'Q47', 'Q49', 'Q53-SBS', 'Q70-SBS'],
     train: 'LIRR Woodside',
   },
   {
-    subway: ['53 St (R)', '59 St (N, R)'],
+    subway: ['53 St (R)', '59 St (N,\u00a0R)'],
     bus: ['B11', 'B37', 'B63'],
   },
   {
