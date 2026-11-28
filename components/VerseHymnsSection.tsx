@@ -8,6 +8,7 @@ import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   type LayoutChangeEvent,
+  Platform,
   StyleSheet,
   TouchableOpacity,
   useWindowDimensions,
@@ -110,9 +111,11 @@ export function VerseHymnsSection({ hymns, labels, language, onOpenHymn }: Verse
   const shown = getShownVerseHymnCount(hymns.length, expanded);
 
   // Once "Show all" is gone, a screen reader moves on to the first hymn it
-  // added, rather than losing its place.
+  // added, rather than losing its place. The web has no such event.
   useEffect(() => {
-    if (expanded && firstRevealed.current) AccessibilityInfo.sendAccessibilityEvent(firstRevealed.current, 'focus');
+    if (expanded && firstRevealed.current && Platform.OS !== 'web') {
+      AccessibilityInfo.sendAccessibilityEvent(firstRevealed.current, 'focus');
+    }
   }, [expanded]);
 
   if (hymns.length === 0) return null;

@@ -10,7 +10,7 @@ import { getHymnsForVerse } from '@/features/hymnal/HymnScripture';
 import { act, fireEvent } from '@testing-library/react-native';
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
-import { Dimensions, Platform, StyleSheet } from 'react-native';
+import { AccessibilityInfo, Dimensions, Platform, StyleSheet } from 'react-native';
 import { renderWithPreferences } from './helpers/render-preferences';
 import { getRenderedNodes } from './helpers/sheets';
 
@@ -47,11 +47,25 @@ describe("a verse's hymns, at the foot of its sheet (#870)", () => {
     const showAll = screen.getByRole('button', { name: 'Show all 8 hymns' });
     expect(showAll.props.accessibilityState).toEqual({ expanded: false });
 
+    const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent');
     await fireEvent.press(showAll);
+    // A screen reader moves on to the first hymn it added.
+    expect(focus).toHaveBeenCalledWith(expect.anything(), 'focus');
+    focus.mockRestore();
     // The English hymns and their 505 twins keep a row each, one tap to one hymn.
     expect(rowLabels(screen)).toHaveLength(8);
     expect(rowLabels(screen)[5]).toMatch(/^Hymn 61, Chinese 505: /);
     expect(screen.queryByText('Show all 8 hymns')).toBeNull();
+  });
+
+  it('opens the rest on the web, which has no screen-reader focus event', async () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+    const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent');
+    const screen = await renderHymns();
+    await fireEvent.press(screen.getByRole('button', { name: 'Show all 8 hymns' }));
+    expect(rowLabels(screen)).toHaveLength(8);
+    expect(focus).not.toHaveBeenCalled();
+    focus.mockRestore();
   });
 
   it('shows a short list whole, with no "Show all"', async () => {
