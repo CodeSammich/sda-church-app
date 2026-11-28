@@ -1315,6 +1315,7 @@ export default function WeeklyBulletinScreen() {
             accessibilityRole="tab"
             accessibilityState={{ selected: isQueens }}
             mode={isQueens ? 'contained' : 'outlined'}
+            labelStyle={styles.tabLabel}
             onPress={() => selectLocation('queens')}
             style={styles.locationTab}
           >
@@ -1324,6 +1325,7 @@ export default function WeeklyBulletinScreen() {
             accessibilityRole="tab"
             accessibilityState={{ selected: !isQueens }}
             mode={!isQueens ? 'contained' : 'outlined'}
+            labelStyle={styles.tabLabel}
             onPress={() => selectLocation('brooklyn')}
             style={styles.locationTab}
           >
@@ -1382,6 +1384,7 @@ export default function WeeklyBulletinScreen() {
             accessibilityState={{ selected: selectedWeek === '0' }}
             mode={selectedWeek === '0' ? 'contained' : 'outlined'}
             icon="calendar-today"
+            labelStyle={styles.tabLabel}
             onPress={() => selectWeek(0)}
             style={styles.weekTab}
           >
@@ -1392,6 +1395,7 @@ export default function WeeklyBulletinScreen() {
             accessibilityState={{ selected: selectedWeek === '1' }}
             mode={selectedWeek === '1' ? 'contained' : 'outlined'}
             icon="calendar-arrow-right"
+            labelStyle={styles.tabLabel}
             onPress={() => selectWeek(1)}
             style={styles.weekTab}
           >
@@ -1514,6 +1518,15 @@ const styles = StyleSheet.create({
   weekTab: {
     flex: 1,
     minWidth: 0,
+  },
+  // A tab's label fills the rest of its button rather than being exactly as
+  // wide as its words (#840). Android drew "This Week" as "This", its second
+  // word on a line the label had no height for, after tapping Next Week moved
+  // the label by the outline's pixel: a label measured to its words' width can
+  // round a pixel short of them and wrap. With room to spare it can't, and a
+  // label too long for the button, at 200% text, still wraps to two lines.
+  tabLabel: {
+    flexGrow: 1,
   },
   weekHeader: {
     alignItems: 'center',
