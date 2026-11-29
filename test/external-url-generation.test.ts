@@ -98,6 +98,24 @@ describe('generated external dependency URLs', () => {
     );
   });
 
+  it('moves to next year’s first quarter in the last days of December', () => {
+    // The 2027 first quarter starts on Sabbath, December 26, 2026.
+    expect(getCurrentSabbathSchoolUrl('en', new Date(2026, 11, 28))).toBe(
+      'https://sabbath-school.adventech.io/en/2027-01/01',
+    );
+    expect(getCurrentSabbathSchoolUrl('en', new Date(2026, 11, 25))).toBe(
+      'https://sabbath-school.adventech.io/en/2026-04/13',
+    );
+  });
+
+  it('names the Sabbath ending the week, Sabbath itself included', () => {
+    for (const day of [22, 23, 25, 27, 28]) {
+      expect(getMissionSpotlightSabbath(new Date(2026, 10, day, 15)).toDateString()).toBe(
+        new Date(2026, 10, 28).toDateString(),
+      );
+    }
+  });
+
   it('links directly to the lesson containing the requested Sabbath School week', () => {
     expect(getCurrentSabbathSchoolUrl('en', new Date(2026, 7, 23))).toBe(
       'https://sabbath-school.adventech.io/en/2026-03/09',
