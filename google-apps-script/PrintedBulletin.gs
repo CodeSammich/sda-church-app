@@ -2150,7 +2150,7 @@ function fetchPhysicalBibleChapter_(translation, passage) {
     if (!item || item.type !== 'verse' || !item.number) {
       return;
     }
-    verses[String(item.number)] = getPhysicalBibleVerseText_(item, passage.bookId);
+    verses[String(item.number)] = getPhysicalBibleVerseText_(item, translation, passage.bookId);
   });
 
   cache.put(cacheKey, JSON.stringify(verses), PRINTED_BULLETIN_CONFIG.bibleCacheSeconds);
@@ -2165,9 +2165,9 @@ function fetchPhysicalBibleChapter_(translation, passage) {
 // space goes back at an edge where English text meets on both sides. An edge
 // beside a space, a line break, an opening quote before or a closing quote
 // after, or Chinese is left as it is.
-function getPhysicalBibleVerseText_(item, bookId) {
+function getPhysicalBibleVerseText_(item, translation, bookId) {
   var text = String(item.text || '');
-  var psalmTitle = isPhysicalPsalmTitleVerse_(item, bookId);
+  var psalmTitle = translation === 'BSB' && isPhysicalPsalmTitleVerse_(item, bookId);
   var edges = [];
   ['wordsOfJesus', 'poem'].forEach(function (key) {
     (Array.isArray(item[key]) ? item[key] : []).forEach(function (range) {
