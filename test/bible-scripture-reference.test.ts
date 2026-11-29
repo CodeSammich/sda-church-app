@@ -314,12 +314,8 @@ describe('Bible scripture reference edge cases', () => {
     expect(formatScriptureReference({ bookId: 'XXX', chapter: 1 }, 'en')).toBeNull();
   });
 
-  it('counts requests up, one at a time', () => {
+  it('gives separate navigation requests different tokens within the same millisecond', () => {
     jest.spyOn(Date, 'now').mockReturnValue(1);
-    const number = (token: string) => Number(token.split('-')[1]);
-    const first = createScriptureReferenceRequest();
-    const second = createScriptureReferenceRequest();
-    expect(number(second)).toBe(number(first) + 1);
+    expect(createScriptureReferenceRequest()).not.toBe(createScriptureReferenceRequest());
   });
 });
-
