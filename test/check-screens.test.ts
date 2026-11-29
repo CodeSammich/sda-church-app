@@ -293,13 +293,14 @@ describe('screen rules', () => {
     const read = ['Old Testament', 'Law', '(Genesis)', '(Exodus)', '(Leviticus)', '(Numbers)', 'History', '(Joshua)'];
     const list = (names: string[]) => names.map((name, index) => line(name, 0.6 + index * 0.04));
     expect(checkShot(iphone, list(read))).toEqual([]);
+    expect(checkShot(iphone, list(read.slice(1)))).toEqual(['no line matches /Old Testament/']);
     // The Spanish names, kept after the link.
-    expect(checkShot(iphone, list(['Law', 'Génesis (Genesis)', 'Éxodo (Exodus)', 'Levítico (Leviticus)']))).toEqual([
+    expect(checkShot(iphone, list(['Old Testament', 'Law', 'Génesis (Genesis)', 'Éxodo (Exodus)', 'Levítico (Leviticus)']))).toEqual([
       '"Éxodo (Exodus)" matches /^[EÉ]xodo\\b/, which must not show',
       '"Levítico (Leviticus)" matches /^Lev[ií]tico\\b/, which must not show',
     ]);
     // Law below Genesis.
-    expect(checkShot(iphone, list(['(Genesis)', 'Law', '(Exodus)', '(Leviticus)']))).toEqual([
+    expect(checkShot(iphone, list(['Old Testament', '(Genesis)', 'Law', '(Exodus)', '(Leviticus)']))).toEqual([
       '/\\bLaw\\b/ is not above /[(（]Genesis\\b/',
     ]);
   });
