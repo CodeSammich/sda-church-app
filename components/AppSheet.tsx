@@ -173,6 +173,7 @@ function NativeSheet(props: AppSheetProps) {
   const [mounted, setMounted] = useState(visible);
   const [detents, setDetents] = useState<SheetDetents>(initialDetents);
   const [detentIndex, setDetentIndex] = useState(0);
+  const [didAppear, setDidAppear] = useState(false);
   const held = useRef(false);
   // Open, or still closing: not yet said to have closed.
   const presented = useRef(false);
@@ -196,6 +197,7 @@ function NativeSheet(props: AppSheetProps) {
   const closed = useCallback(() => {
     if (!presented.current) return;
     presented.current = false;
+    setDidAppear(false);
     setMounted(false);
     onClosedRef.current?.();
   }, []);
@@ -263,10 +265,11 @@ function NativeSheet(props: AppSheetProps) {
   const sheetContext = useMemo<SheetContextValue>(
     () => ({
       nestedScrollEnabled: android,
+      canRevealSelection: android || (visible && didAppear),
       reportScroll,
       surfaceColor: theme.colors.floatingSurface,
     }),
-    [android, reportScroll, theme.colors.floatingSurface],
+    [android, didAppear, reportScroll, theme.colors.floatingSurface, visible],
   );
 
   if (!mounted) return null;
@@ -312,6 +315,9 @@ function NativeSheet(props: AppSheetProps) {
       nativeContainerStyle={{ backgroundColor: theme.colors.floatingSurface }}
       onNativeDismiss={onDismiss}
       onDetentChanged={(event) => setDetentIndex(Math.max(0, event.nativeEvent.index))}
+      // UIKit can move the scroll view during presentation even when its
+      // measured size does not change. Wait until it is on screen (#876).
+      onDidAppear={() => setDidAppear(true)}
       onDidDisappear={() => {
         if (!visible) closed();
       }}

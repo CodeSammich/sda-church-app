@@ -257,8 +257,7 @@ describe('screen rules', () => {
     // The book list, which names the CUV's books with the app's English in
     // parentheses since #723; the pill names the book in English whichever
     // names are loaded. Since #867 it's a sheet that opens with the current
-    // book, Psalms, in the middle, under its section heading (#807): on
-    // Android so far, so these are Android's rules.
+    // book, Psalms, in the middle, under its section heading (#807).
     const after = planChecks(loadConfig(), 'android').find(
       (candidate: { name: string }) => candidate.name === 'bible-cuv-after-spanish-default',
     );
@@ -286,37 +285,19 @@ describe('screen rules', () => {
     ]);
   });
 
-  it('checks the top of the iPhone\'s book list, which still opens there (#876)', () => {
-    // What Vision read on release PR #861's run 46129151454: the sheet opened
-    // at the top of the list, as the popup did before #867.
-    const iphone = shot('bible-cuv-after-spanish-default');
-    const read = ['Old Testament', 'Law', '(Genesis)', '(Exodus)', '(Leviticus)', '(Numbers)', 'History', '(Joshua)'];
-    const list = (names: string[]) => names.map((name, index) => line(name, 0.6 + index * 0.04));
-    expect(checkShot(iphone, list(read))).toEqual([]);
-    // The Spanish names, kept after the link.
-    expect(checkShot(iphone, list(['Law', 'Génesis (Genesis)', 'Éxodo (Exodus)', 'Levítico (Leviticus)']))).toEqual([
-      '"Éxodo (Exodus)" matches /^[EÉ]xodo\\b/, which must not show',
-      '"Levítico (Leviticus)" matches /^Lev[ií]tico\\b/, which must not show',
-    ]);
-    // Law below Genesis.
-    expect(checkShot(iphone, list(['(Genesis)', 'Law', '(Exodus)', '(Leviticus)']))).toEqual([
-      '/\\bLaw\\b/ is not above /[(（]Genesis\\b/',
-    ]);
-  });
-
-  it("checks the iPad's book list by its History heading, since Vision misses the short Law there (#807, #876)", () => {
-    const ipad = planChecks(loadConfig(), 'ipad').find(
-      (candidate: { name: string }) => candidate.name === 'bible-cuv-after-spanish-landscape',
-    );
-    // What Vision read on release PR #861's run 46129151454.
-    const read = ['Old Testament', '(Genesis)', '(Exodus)', '(Leviticus)', '(Numbers)', '(Deuteronomy)', 'History', '(Joshua)'];
-    const list = (names: string[]) => names.map((name, index) => line(name, 0.27 + index * 0.05));
-    expect(checkShot(ipad, list(read))).toEqual([]);
-    expect(checkShot(ipad, list(read.filter((name) => name !== 'History')))).toEqual(['no line matches /\\bHistory\\b/']);
-    expect(checkShot(ipad, list([...read.slice(0, 6), '(Joshua)', 'History']))).toEqual([
-      '/\\bHistory\\b/ is not above /[(（]Joshua\\b/',
-    ]);
-  });
+  it.each([['ios', 'default'], ['ipad', 'landscape']])(
+    'checks that the %s book list opens at the selected book (#876)',
+    (platform, variant) => {
+      const book = planChecks(loadConfig(), platform).find(
+        (candidate: { name: string }) => candidate.name === `bible-cuv-after-spanish-${variant}`,
+      );
+      const list = (names: string[]) => names.map((name, index) => line(name, 0.6 + index * 0.04));
+      expect(checkShot(book, list(['Poetry and Wisdom', '(Job)', '(Psalms)', '(Proverbs)']))).toEqual([]);
+      expect(checkShot(book, list(['Old Testament', 'Law', '(Genesis)', '(Exodus)']))).toContain(
+        'no line matches /[(（]Psalms\\b/',
+      );
+    },
+  );
 
   it('checks the linked hymn\'s 505 chip at 200% on the page scrolled to it, below the tab bar unscrolled (#810)', () => {
     // On release PR #861's run 46025141242, the title and the note under it

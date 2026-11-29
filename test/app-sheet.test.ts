@@ -1,5 +1,5 @@
 import { AppSheet } from '@/components/AppSheet';
-import { getRevealOffset } from '@/components/PopupScrollView';
+import { getRevealOffset, PopupFlatList } from '@/components/PopupScrollView';
 import {
   ANDROID_DRAG_HANDLE_HEIGHT,
   DEFAULT_SHEET_DETENTS,
@@ -16,7 +16,7 @@ import { act, fireEvent } from '@testing-library/react-native';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement, useState } from 'react';
-import { Dimensions, Platform, StyleSheet, Text } from 'react-native';
+import { Dimensions, FlatList, Platform, StyleSheet, Text } from 'react-native';
 import { renderWithPreferences } from './helpers/render-preferences';
 import { getSheetHosts } from './helpers/sheets';
 
@@ -154,6 +154,40 @@ describe('AppSheet (#867)', () => {
     const screen = await renderSheet(onDismiss);
     await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
     expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('reveals the selected row after iOS presents the sheet, even if its layout did not change', async () => {
+    jest.useFakeTimers();
+    try {
+      jest.replaceProperty(Platform, 'OS', 'ios');
+      const scrollToIndex = jest.spyOn(FlatList.prototype, 'scrollToIndex').mockImplementation(() => {});
+      const screen = await renderWithPreferences(
+        createElement(AppSheet, {
+          children: createElement(PopupFlatList<number>, {
+            data: [1, 2, 3],
+            selectedIndex: 2,
+            renderItem: ({ item }) => createElement(Text, null, item),
+            testID: 'chapter-picker',
+          }),
+          closeLabel: 'Close',
+          onDismiss: jest.fn(),
+          title: 'Chapter',
+          visible: true,
+        }),
+      );
+      const list = screen.getByTestId('chapter-picker');
+      await fireEvent(list, 'layout', { nativeEvent: { layout: { height: 300, width: 300 } } });
+      await fireEvent(list, 'contentSizeChange', 300, 900);
+      await act(() => { jest.advanceTimersByTime(200); });
+      expect(scrollToIndex).not.toHaveBeenCalled();
+
+      const [sheet] = getSheetHosts(screen);
+      await act(() => { (sheet.props.onDidAppear as () => void)(); });
+      await act(() => { jest.advanceTimersByTime(200); });
+      expect(scrollToIndex).toHaveBeenCalledWith({ animated: false, index: 2, viewPosition: 0.5 });
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it.each(['auto', 'content', 'large'] as const)(

@@ -172,12 +172,12 @@
     {
       "name": "bible-cuv-after-spanish",
       "group": "bible-text",
-      "$comment": "The Spanish Bible was open with the CUV underneath, then a link opens the CUV. Its book names must replace the Spanish ones, which once stayed until a restart (#373). The interface is English, as when the bug showed. The book pill names the book in the app's language since #723, Psalms whichever translation's names are loaded, so the shot opens the book list instead, by popup=book in the preview build, where the CUV's names show with the app's in parentheses: 創世記 (Genesis). A stale list would read Génesis (Genesis), Éxodo (Exodus). Vision reads an English shot in English first and may miss the Chinese, so the rules need only the English after its parenthesis, which the list showed none of before #723; the text readers may drop an accent. The books sit under Testament and section headings (#807), in the app's language, so Law must show above Genesis. On the iPad, Vision may read the dimmed page beside the popup into a line, so the headings aren't anchored, and it missed the short, grey Law there, though it shows (run 46025141242), so there History must show above Joshua instead. Since #867 the book list is a sheet that opens at half height with the current book, Psalms, in the middle, so the rules check the books around it, with Poetry and Wisdom above Job, and that no Spanish name shows there (Proverbios, Eclesiastés, Ester). On the iPhone and iPad the sheet still opens at the top of the list (#876), as the popup did before #867, so there the rules check the top as they did: Law above Genesis on the iPhone, and History above Joshua on the iPad, where Vision misses the short, grey Law. When #876 is fixed, give them Android's rules.",
+      "$comment": "The Spanish Bible was open with the CUV underneath, then a link opens the CUV. The book picker must replace the old Spanish names with the CUV names and show their English names in parentheses (#373, #723). The sheet opens scrolled to the current book (#876), Psalms, with Poetry and Wisdom above Job. The OCR can miss the Chinese and some accents, so the required text uses the English names. On iPad, OCR can join nearby dimmed page text to a heading.",
       "path": "bible?bookId=PSA&chapter=23&translationId=cmn_cuv&popup=book",
       "settings": { "translation": "spa_r09", "dualLanguage": true, "supportingTranslation": "cmn_cuv", "pinyin": false },
       "variants": ["default"],
       "ipadVariants": ["landscape"],
-      "mustShowLines": [{ "line": "\\bWisdom\\b", "above": "[(（]Job\\b", "platforms": ["android"] }, { "line": "[(（]Job\\b", "platforms": ["android"] }, { "line": "[(（]Psalms\\b", "platforms": ["android"] }, { "line": "[(（]Proverbs\\b", "platforms": ["android"] }, { "line": "\\bLaw\\b", "above": "[(（]Genesis\\b", "platforms": ["ios"] }, { "line": "\\bHistory\\b", "above": "[(（]Joshua\\b", "platforms": ["ipad"] }, { "line": "[(（]Genesis\\b", "platforms": ["ios", "ipad"] }, { "line": "[(（]Exodus\\b", "platforms": ["ios", "ipad"] }, { "line": "[(（]Leviticus\\b", "platforms": ["ios", "ipad"] }],
+      "mustShowLines": [{"line": "\\bWisdom\\b", "above": "[(（]Job\\b"}, "[(（]Job\\b", "[(（]Psalms\\b", "[(（]Proverbs\\b"],
       "mustNotShowLines": ["Salmos", "^[EÉ]xodo\\b", "^Lev[ií]tico\\b", "^N[uú]meros\\b", "^Proverbios\\b", "^Eclesiast[eé]s\\b", "^Ester\\b"]
     },
     {
@@ -253,12 +253,12 @@
     {
       "name": "bible-chapter-picker",
       "group": "bible-reading",
-      "$comment": "The chapter list, opened by popup=chapter, as the chapter pill would (#456): its title beside an X, then a row for each chapter. It's a bottom sheet (#867) that opens at half the screen, so on the iPhone and the Android phone its title must be at least 40% of the way down; the iPad shows a centred form sheet. An English app reading the CUV names each chapter in both, 第 1 章 (Chapter 1) (#723). Vision reads an English shot in English first and may miss the Chinese, so the rules need only the English after its parenthesis. It opens with the current chapter, Psalm 23, in the middle (#867), so chapters 22 and 23 must show. On the iPhone and iPad the sheet still opens at the top of the list (#876), so there chapters 1 and 2 must show, as before #867; Android checks 22 and 23. When #876 is fixed, give them Android's rules.",
+      "$comment": "The chapter list, opened by popup=chapter, as the chapter pill would (#456): its title beside an X, then a row for each chapter. It's a bottom sheet (#867) that opens at half the screen, so on the iPhone and the Android phone its title must be at least 40% of the way down; the iPad shows a centred form sheet. An English app reading the CUV names each chapter in both, 第 1 章 (Chapter 1) (#723). Vision reads an English shot in English first and may miss the Chinese, so the rules need only the English after its parenthesis. It opens with the current chapter, Psalm 23, in the middle (#867), so chapters 22 and 23 must show. Check the current chapter on both iOS devices and on Android (#876).",
       "path": "bible?bookId=PSA&chapter=23&translationId=cmn_cuv&popup=chapter",
       "settings": { "dualLanguage": false, "pinyin": false },
       "variants": ["default"],
       "ipadVariants": ["landscape"],
-      "mustShowLines": [{ "line": "^Chapter$", "minTop": 0.4, "platforms": ["ios", "android"] }, { "line": "^Chapter$", "platforms": ["ipad"] }, { "line": "[(（]Chapter 22[)）]$", "platforms": ["android"] }, { "line": "[(（]Chapter 23[)）]$", "platforms": ["android"] }, { "line": "[(（]Chapter 1[)）]$", "platforms": ["ios", "ipad"] }, { "line": "[(（]Chapter 2[)）]$", "platforms": ["ios", "ipad"] }],
+      "mustShowLines": [{"line": "^Chapter$", "minTop": 0.4, "platforms": ["ios", "android"]}, {"line": "^Chapter$", "platforms": ["ipad"]}, "[(（]Chapter 22[)）]$", "[(（]Chapter 23[)）]$"],
       "mustNotShowLines": ["^Close$"]
     },
     {
@@ -1008,7 +1008,7 @@
     {
       "name": "theme",
       "group": "worship-and-you",
-      "$comment": "The Theme dialog, opened by popup=theme: each theme a card with a picture of a page and its tab bar in it, light and dark side by side for System and Sunrise/Sunset (#681), with an X beside its title. Its title is also on the You screen behind it, so the rules require System's description, which only the dialog shows. xl-dark is the dark theme at 200% text: the sheet opens with Dark, the last option and the current one, scrolled into view with its description, which shows that a full-height sheet scrolls (#867). Before that fix it didn't, and Dark was cut off. On the iPhone the sheet doesn't scroll to its current choice yet (#876), as with the Bible's lists, so there xl-dark checks the options that show at its top, down to Light. At 200% the description can wrap after \"Always use the\", which the text readers read as a line of its own, so its rule matches either the start or the end (\"dark theme\"; \"light theme\" on iOS).",
+      "$comment": "The Theme dialog, opened by popup=theme: each theme a card with a picture of a page and its tab bar in it, light and dark side by side for System and Sunrise/Sunset (#681), with an X beside its title. Its title is also on the You screen behind it, so the rules require System's description, which only the dialog shows. xl-dark is the dark theme at 200% text: the sheet opens with Dark, the last option and the current one, scrolled into view with its description, which shows that a full-height sheet scrolls (#867). Before that fix it didn't, and Dark was cut off. Check Dark on both phones (#876). At 200% the description can wrap after \"Always use the\", which the text readers read as a line of its own, so its rule matches either the start or the end (\"dark theme\").",
       "path": "you?popup=theme",
       "variants": [
         "default",
@@ -1033,10 +1033,8 @@
         },
         "xl-dark": {
           "mustShowLines": [
-            { "line": "^Dark$", "platforms": ["android"] },
-            { "line": "(^Always use the dark|\\bdark theme)\\b", "platforms": ["android"] },
-            { "line": "^Light$", "platforms": ["ios"] },
-            { "line": "(^Always use the light|\\blight theme)\\b", "platforms": ["ios"] }
+            "^Dark$",
+            "(^Always use the dark|\\bdark theme)\\b"
           ]
         }
       }

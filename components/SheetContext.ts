@@ -13,6 +13,8 @@ import { createContext } from 'react';
 export type SheetContextValue = Readonly<{
   surfaceColor?: string;
   nestedScrollEnabled?: boolean;
+  /** Reveal the current choice after UIKit finishes presenting the sheet. */
+  canRevealSelection?: boolean;
   reportScroll?: (viewport: number, content: number) => void;
 }>;
 
