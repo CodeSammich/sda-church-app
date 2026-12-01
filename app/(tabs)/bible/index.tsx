@@ -1,4 +1,5 @@
 import { AppIcon } from '@/components/AppIcon';
+import { BibleBookList } from '@/components/BibleBookList';
 import { UIStateContext } from '@/components/GlobalHeader';
 import { PinyinRubyText } from '@/components/PinyinRubyText';
 import { PopupHeader } from '@/components/PopupHeader';
@@ -44,7 +45,6 @@ import {
   type TextScale,
 } from '@/constants/AppPreferences';
 import { useBottomTabHeight } from '@/constants/BottomTabHeightContext';
-import { type BookListHeading, getBookListRows, isBookListHeading } from '@/constants/BibleSections';
 import {
   CAPSULE_STACK_GAP,
   getCapsuleBottomGap,
@@ -141,7 +141,6 @@ import {
   formatBookReference,
   formatChapterTitle,
   formatTwoLanguageName,
-  getBookListName,
   getBookPillName,
   getPickerItemName,
   getSearchBooks,
@@ -3832,24 +3831,16 @@ export default function BibleScreen() {
   const closeModal = () => setModalType(null);
 
   // The selection sheet's list, and which row is the current choice, which
-  // shows when it opens (#867).
-  const selectionRows: (
-    | (typeof BibleService.SUPPORTED_TRANSLATIONS)[number]
-    | BibleService.TranslationBook
-    | BookListHeading
-    | number
-  )[] =
+  // shows when it opens (#867). The books have their own, BibleBookList.
+  const selectionRows: ((typeof BibleService.SUPPORTED_TRANSLATIONS)[number] | number)[] =
     sheetType === 'translation'
       ? BibleService.SUPPORTED_TRANSLATIONS.filter(
           (translation) =>
             translationSelectionRole === 'primary' || translation.id !== supportedTranslation.id,
         )
-      : sheetType === 'book'
-        ? // Under Testament and section headings (#807).
-          getBookListRows(books, language)
-        : sheetType === 'verse'
-          ? Array.from({ length: chapterData?.numberOfVerses || 0 }, (_, i) => i + 1)
-          : Array.from({ length: book?.numberOfChapters || 0 }, (_, i) => i + 1);
+      : sheetType === 'verse'
+        ? Array.from({ length: chapterData?.numberOfVerses || 0 }, (_, i) => i + 1)
+        : Array.from({ length: book?.numberOfChapters || 0 }, (_, i) => i + 1);
   const isCurrentSelection = (item: (typeof selectionRows)[number]) =>
     (sheetType === 'translation' &&
       typeof item === 'object' &&
@@ -3857,7 +3848,6 @@ export default function BibleScreen() {
         (translationSelectionRole === 'primary'
           ? supportedTranslation.id
           : selectedSupportingTranslation.id)) ||
-    (sheetType === 'book' && typeof item === 'object' && item.id === book?.id) ||
     (sheetType === 'chapter' && item === chapterNum);
 
   // Every Bible sheet's title row: centred, at the Bible's own text size.
@@ -5494,15 +5484,29 @@ export default function BibleScreen() {
               )}
             </View>
           </>
+        ) : sheetType === 'book' ? (
+          <>
+            <Divider />
+            <BibleBookList
+              books={books}
+              language={language}
+              onSelect={(nextBook) => {
+                // Audio keeps playing, in the new chapter.
+                if (isPlaying) setShouldAutoPlay(true);
+                forgetPendingScrolls();
+                setBook(nextBook);
+                setChapterNum(1);
+                closeModal();
+              }}
+              selectedId={book?.id}
+              textScale={bibleUiTextScale}
+              translationLanguage={supportedTranslation.lang}
+            />
+          </>
         ) : sheetType ? (
           <>
             <Divider />
-            <PopupFlatList<
-              | (typeof BibleService.SUPPORTED_TRANSLATIONS)[number]
-              | BibleService.TranslationBook
-              | BookListHeading
-              | number
-            >
+            <PopupFlatList<(typeof BibleService.SUPPORTED_TRANSLATIONS)[number] | number>
               data={selectionRows}
               selectedIndex={selectionRows.findIndex(isCurrentSelection)}
               keyExtractor={(item) =>
@@ -5628,34 +5632,11 @@ export default function BibleScreen() {
                 ) : undefined
               }
               renderItem={({ item }) => {
-                // The book list's headings (#807): small, and no tap
-                // target, so the list stays quick to scroll. A
-                // Testament's is a little stronger than its sections'.
-                if (typeof item === 'object' && isBookListHeading(item)) {
-                  const isTestament = item.heading === 'testament';
-                  return (
-                    <Text
-                      accessibilityRole="header"
-                      style={[
-                        isTestament ? styles.bookListTestament : styles.bookListSection,
-                        {
-                          color: isTestament
-                            ? theme.colors.onSurface
-                            : theme.colors.onSurfaceVariant,
-                        },
-                      ]}
-                    >
-                      {item.name}
-                    </Text>
-                  );
-                }
-                // A book, chapter, or verse in the translation's language,
-                // then the app's, when they differ (#723).
+                // A chapter or verse in the translation's language, then the
+                // app's, when they differ (#723).
                 const itemName: TwoLanguageName =
                   typeof item === 'object'
-                    ? 'lang' in item
-                      ? { name: getTranslationLabel(item) }
-                      : getBookListName(item, supportedTranslation.lang, language)
+                    ? { name: getTranslationLabel(item) }
                     : getPickerItemName(
                         sheetType === 'verse' ? 'verse' : 'chapter',
                         item,
@@ -5672,7 +5653,6 @@ export default function BibleScreen() {
                     accessibilityState={{ selected: isSelectedItem }}
                     onPress={() => {
                       const changesChapter =
-                        sheetType === 'book' ||
                         sheetType === 'chapter' ||
                         (sheetType === 'translation' &&
                           translationSelectionRole === 'primary');
@@ -5714,10 +5694,6 @@ export default function BibleScreen() {
                         } else {
                           setSelectedSupportingTranslation(translation);
                         }
-                      } else if (sheetType === 'book') {
-                        forgetPendingScrolls();
-                        setBook(item as any);
-                        setChapterNum(1);
                       } else if (sheetType === 'chapter') {
                         forgetPendingScrolls();
                         setChapterNum(item as any);
@@ -6116,24 +6092,6 @@ const createStyles = (textScale: TextScale, uiTextScale: TextScale) =>
       maxWidth: '100%',
       fontSize: scaleTypographyMetric(16, uiTextScale),
       lineHeight: scaleTypographyMetric(22, uiTextScale),
-    },
-    // The book list's headings (#807), smaller than its 16-point names and
-    // with little space around them. A section's sits close above its first
-    // book; a Testament's, a point larger and bold, has a little more above.
-    bookListTestament: {
-      paddingHorizontal: 16,
-      paddingTop: 12,
-      paddingBottom: 2,
-      fontSize: scaleTypographyMetric(14, uiTextScale),
-      lineHeight: scaleTypographyMetric(19, uiTextScale),
-      fontWeight: '700',
-    },
-    bookListSection: {
-      paddingHorizontal: 16,
-      paddingTop: 6,
-      fontSize: scaleTypographyMetric(13, uiTextScale),
-      lineHeight: scaleTypographyMetric(18, uiTextScale),
-      fontWeight: '600',
     },
     pressRowTitle: {
       fontSize: scaleTypographyMetric(16, uiTextScale),
