@@ -46,6 +46,14 @@ translation's text from any of them:
   HelloAO also hosts WordProject's Spanish recording of the Reina-Valera 1909 (listed
   in [its API](https://bible.helloao.org/api/spa_r09/JHN/3.json)), which the app plays
   from HelloAO first too ([#770](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/770)). HelloAO has no verse times for it yet.
+  HelloAO's Free Use Bible API also publishes a curated list of verses of the day
+  (v1.16.0, [MIT License](https://github.com/HelloAOLab/bible-api/blob/main/LICENSE), "A
+  curated list of well-known verses by AO Lab", per its
+  [`available_datasets.json`](https://bible.helloao.org/api/available_datasets.json)).
+  The app ships the list (`assets/verse-of-the-day`), not any verse text from it: the list
+  holds references only, and the text comes from the Bibles the app already ships. The
+  MIT License's notice is under [Open-source software notices](#open-source-software-notices)
+  and in the app ([#858](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/858)).
 - [fetch(bible)](https://fetch.bible/) is the source of Reina-Valera 1909, bundled the
   same way from its public-domain `spa_rv`, whose normalized resource keeps the
   edition's translation footnotes. It's also the source of the original-language
@@ -798,7 +806,9 @@ notices. Unlike the disclaimer, they stay in the app, under **You → Open-Sourc
 Licenses** (`app/(tabs)/you/licenses.tsx`), which shows the same text from
 [`constants/OpenSourceNotices.ts`](../constants/OpenSourceNotices.ts). SunCalc's BSD
 license asks that binary copies reproduce its notice in materials provided with them,
-and a web page the app links to is a weaker fit for that than the app itself.
+and a web page the app links to is a weaker fit for that than the app itself. The MIT
+License of HelloAO's verse of the day list asks the same of "all copies or substantial
+portions", and the app ships the whole list.
 
 **[SunCalc](https://github.com/mourner/suncalc)**, which calculates the Sabbath sunset
 times and the sunrise/sunset theme:
@@ -813,3 +823,16 @@ times and the sunrise/sunset theme:
 > 2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
 >
 > THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+**[HelloAO's verse of the day list](https://github.com/HelloAOLab/bible-api)** (AO Lab's Free Use Bible API),
+which the app ships to choose Today's Verse (`assets/verse-of-the-day`, #858):
+
+> MIT License
+>
+> Copyright (c) 2022 AO Lab
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

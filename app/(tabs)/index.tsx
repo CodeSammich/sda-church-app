@@ -22,11 +22,11 @@ import {
 import { useTextSize } from '@/constants/TextSizeContext';
 import { useAppTheme } from '@/constants/Themes';
 import * as BibleService from '@/services/BibleService';
-import { getVerseOfTheDay, getVerseOfTheDayDateKey } from '@/services/VerseOfTheDay';
+import { getVerseOfTheDayDateKey, VERSE_OF_THE_DAY_EDITION } from '@/services/VerseOfTheDay';
 import {
   formatVerseOfTheDayShare,
   getTranslationName,
-  loadVerseOfTheDayText,
+  loadTodaysVerse,
 } from '@/services/VerseOfTheDayText';
 import { updateVerseOfTheDayWidget } from '@/services/VerseOfTheDayWidget';
 import { getSunTimes } from '@/services/SunTimesService';
@@ -181,7 +181,9 @@ export default function HomeScreen() {
     bookId: string;
     chapter: number;
     verse: number;
+    endVerse?: number;
     dateKey: string;
+    edition?: string;
   } | null>(null);
 
   const [isSabbath, setIsSabbath] = useState(false);
@@ -297,34 +299,33 @@ export default function HomeScreen() {
 
   const loadVerseOfTheDay = async (isCurrent: () => boolean) => {
     try {
-      // Every language shows the same curated verse, which changes at 6 AM.
+      // Every language shows the same verse, which changes at 6 AM (#858).
       const now = new Date();
       const dateKey = getVerseOfTheDayDateKey(now);
-      const selection = getVerseOfTheDay(now);
       const transId =
         BibleService.DEFAULT_TRANSLATION_MAP[language as SupportedLanguage] || 'BSB';
 
       // Show today's verse from the cache straight away, even offline, then
-      // refresh its text from the chapter.
+      // refresh its text from the chapter. A copy an earlier version of the
+      // app saved, from other lists of verses, waits for the chapter.
       const cached = await readCachedText(VOTD_CACHE);
       if (cached) {
         const parsed = JSON.parse(cached);
         if (
           isCurrent() &&
           parsed.dateKey === dateKey &&
-          parsed.bookId === selection.bookId &&
-          parsed.chapter === selection.chapter &&
-          parsed.verse === selection.verse &&
+          parsed.edition === VERSE_OF_THE_DAY_EDITION &&
           typeof parsed.text === 'string'
         ) {
           setVerseOfTheDay(parsed);
         }
       }
 
-      const loaded = await loadVerseOfTheDayText(transId, selection);
+      const loaded = await loadTodaysVerse(transId, now);
       if (!loaded || !isCurrent()) return;
 
-      const verse = { ...loaded, dateKey };
+      const { numberedText: _numbered, ...shown } = loaded;
+      const verse = { ...shown, dateKey, edition: VERSE_OF_THE_DAY_EDITION };
       setVerseOfTheDay(verse);
       await writeCachedText(VOTD_CACHE, JSON.stringify(verse));
       // The Android home screen widget gets this week's verses too (#235).
@@ -382,7 +383,7 @@ export default function HomeScreen() {
             bookId: verseOfTheDay.bookId,
             chapter: verseOfTheDay.chapter,
             verseStart: verseOfTheDay.verse,
-            verseEnd: verseOfTheDay.verse,
+            verseEnd: verseOfTheDay.endVerse ?? verseOfTheDay.verse,
           },
           language as SupportedLanguage,
         ),

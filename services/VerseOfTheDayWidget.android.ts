@@ -8,15 +8,15 @@ import {
 } from '@/features/verse-of-the-day/VerseOfTheDayWidgetLayout';
 import { redrawVerseWidget } from '@/modules/verse-widget';
 import { readCachedText, writeCachedText } from '@/services/CacheStore';
-import { getVerseOfTheDayDateKey } from '@/services/VerseOfTheDay';
+import { getVerseOfTheDayDateKey, VERSE_OF_THE_DAY_EDITION } from '@/services/VerseOfTheDay';
 import {
   loadVerseWidgetWeek,
   type VerseWidgetLabels,
   type VerseWidgetWeek,
 } from '@/services/VerseOfTheDayWidgetData';
 
-// The week of verses the widget last got, and the day, language, and labels
-// it was made for.
+// The week of verses the widget last got, and the day, language, labels, and
+// lists of verses it was made for.
 const LAST_WEEK = { folder: 'verse-of-the-day', name: 'widget.json', key: 'votd_widget' };
 
 let latestUpdate = 0;
@@ -28,7 +28,8 @@ let storedThisRun = false;
  * a widget that isn't on the home screen just keeps them.
  *
  * - Reading a week of verses can open seven books of the Bible, so it's done
- *   once a day, or again when the language changes. Otherwise the app hands
+ *   once a day, or again when the language changes or a new version of the
+ *   app brings new lists of verses (VERSE_OF_THE_DAY_EDITION). Otherwise the app hands
  *   the widget the week it last made, once each time the app runs, which also
  *   gives the widget the layout and colors of a new version of the app.
  * - The week goes in as the widget's initial props, with the theme's colors,
@@ -44,7 +45,13 @@ export async function updateVerseOfTheDayWidget(
 ): Promise<void> {
   const update = ++latestUpdate;
   try {
-    const made = [getVerseOfTheDayDateKey(new Date()), language, labels.title, labels.share].join('\n');
+    const made = [
+      getVerseOfTheDayDateKey(new Date()),
+      language,
+      labels.title,
+      labels.share,
+      VERSE_OF_THE_DAY_EDITION,
+    ].join('\n');
     const last = parseLastWeek(await readCachedText(LAST_WEEK));
     let week: VerseWidgetWeek;
     if (last?.made === made) {

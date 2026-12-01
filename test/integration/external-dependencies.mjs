@@ -819,6 +819,33 @@ await record('Bible text API, as the printed bulletins read it', 'HelloAO', asyn
   return 'BSB and CUV John 3';
 });
 
+// Today's Verse comes from HelloAO's verse of the day list, which ships with
+// the app (assets/verse-of-the-day, #858). HelloAO only changes a year that
+// hasn't started, so a new list needs a refresh before that year: run
+// `npm run update:verse-of-the-day`, then the tests. Its MIT License is
+// reproduced in the app, so a new license needs a person to review it.
+await record('verse of the day list, as the app ships it', 'HelloAO', async () => {
+  const live = await getJson('https://bible.helloao.org/api/d/verse-of-the-day/verses.json');
+  const bundled = JSON.parse(await readFile('assets/verse-of-the-day/verses.json', 'utf8'));
+  const { licenseUrl, licenseNotes } = live?.dataset ?? {};
+  if (licenseUrl !== bundled.dataset.licenseUrl || !/\bMIT License\b/.test(licenseNotes ?? '')) {
+    throw new Error(`HelloAO's verse of the day list has a new license: ${licenseUrl} (${licenseNotes})`);
+  }
+  const key = (verse) => JSON.stringify(verse);
+  const liveVerses = new Set((live.verses ?? []).map(key));
+  const bundledVerses = new Set(bundled.verses.map(key));
+  const added = [...liveVerses].filter((verse) => !bundledVerses.has(verse)).length;
+  const dropped = [...bundledVerses].filter((verse) => !liveVerses.has(verse)).length;
+  const holidaysChanged = JSON.stringify(live.holidays) !== JSON.stringify(bundled.holidays);
+  if (added || dropped || holidaysChanged) {
+    throw new Error(
+      `HelloAO's verse of the day list changed (${added} entries new or changed, ${dropped} gone` +
+        `${holidaysChanged ? ', holidays changed' : ''}): run npm run update:verse-of-the-day`,
+    );
+  }
+  return `${bundled.verses.length} verses and ${bundled.holidays.length} holidays, as shipped`;
+});
+
 const navigationLinks = [
   ['church building image', 'https://assets.adventistconnect.org/newyork2/2026/07/13221703/church_building.jpg', true],
   ['pastor image', 'https://assets.adventistconnect.org/newyork2/2026/07/13221020/moses_fang-1536x1024.jpg', true],

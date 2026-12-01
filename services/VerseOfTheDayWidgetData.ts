@@ -1,7 +1,6 @@
 import type { SupportedLanguage } from '@/constants/LanguageContext';
 import { DEFAULT_TRANSLATION_MAP, getScriptureReaderParams } from '@/services/BibleService';
 import {
-  getVerseOfTheDay,
   getVerseOfTheDayDate,
   getVerseOfTheDayDateKey,
   type VerseReference,
@@ -9,7 +8,7 @@ import {
 import {
   formatVerseOfTheDayShare,
   getTranslationName,
-  loadVerseOfTheDayText,
+  loadTodaysVerse,
 } from '@/services/VerseOfTheDayText';
 
 /**
@@ -29,9 +28,10 @@ export const APP_LINK_SCHEME = 'sdachurchapp';
 export interface VerseWidgetDay {
   /** The verse's day, as getVerseOfTheDayDateKey gives it, such as `2026-11-2`. */
   day: string;
+  /** The verse, or a passage with the number of each verse after the first, as `[6]`. */
   text: string;
   reference: string;
-  /** The verse's number, which the widget shows before the text, as `[16]`. */
+  /** The (first) verse's number, which the widget shows before the text, as `[16]`. */
   verse: number;
   /** Opens the verse in the Bible reader, as the home page's Read button does. */
   url: string;
@@ -73,7 +73,7 @@ export function getVerseWidgetUrl(verse: VerseReference, language: SupportedLang
         bookId: verse.bookId,
         chapter: verse.chapter,
         verseStart: verse.verse,
-        verseEnd: verse.verse,
+        verseEnd: verse.endVerse ?? verse.verse,
       },
       language,
     ),
@@ -113,11 +113,11 @@ export async function loadVerseWidgetWeek(
   for (let offset = 0; offset < VERSE_WIDGET_DAYS; offset += 1) {
     // Noon keeps each day clear of the 6 AM change and of daylight saving.
     const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset, 12);
-    const verse = await loadVerseOfTheDayText(translationId, getVerseOfTheDay(date));
+    const verse = await loadTodaysVerse(translationId, date);
     if (!verse) continue;
     days.push({
       day: getVerseOfTheDayDateKey(date),
-      text: verse.text,
+      text: verse.numberedText,
       reference: verse.reference,
       verse: verse.verse,
       url: getVerseWidgetUrl(verse, language),

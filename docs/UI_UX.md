@@ -720,6 +720,22 @@ of cards for **Watch Livestream**, **Weekly Bulletin**, **Tithe & Offering**, **
 & Visitor**. Giving, the hymnals, and the staff list (**Meet Our Team**, under New Member &
 Visitor) live here.
 
+**Today's Verse (#858):** the same verse for every reader on a day, new at 6 AM. Most
+days it's the one HelloAO's [Verse of the Day Convention](https://bible.helloao.org/docs/reference/datasets/verse-of-the-day-convention.html)
+picks from AO Lab's curated list, so it matches other apps that follow the Convention;
+on Christian holidays such as Christmas, that's one of the holiday's verses. The church
+doesn't keep three of HelloAO's 14 holidays, All Hallows' Eve, All Saints' Day and Ash
+Wednesday (`HOLIDAYS_NOT_KEPT`), so those days get an ordinary day's verse instead. On
+the Sabbath it's one of the church's own picks (`SABBATH_VERSES`), since HelloAO's list
+has none on the Sabbath, unless that Saturday is Christmas or another holiday the church
+keeps. Each pick was checked against Bible Hub's texts of all four Bibles and reads well
+on its own. Some are passages of two or three
+verses, run together on Home and numbered in the widget. The list ships with the app,
+and the text comes from the app's own Bibles, so it needs no network; a Bible that lacks
+the day's verse shows the app's older list's verse for the day.
+`npm run update:verse-of-the-day` refreshes the list when the daily dependency monitor
+reports a change.
+
 **Cards at large text sizes:** the cards stay two a row at every text size. Their
 title, icon and card grow with the text size and stop together where the longest word
 of their titles fills a half-width card. They never stack one per row, and no word
