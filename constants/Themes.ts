@@ -175,6 +175,10 @@ export const customLightTheme = {
     // it (#669). See docs/UI_UX.md.
     floatingSurface: '#FFFFFF',
     floatingSelected: '#E3F2FD',
+    // A sheet, and the choice cards on it: the same two, except in the dark
+    // theme's high contrast.
+    sheetSurface: '#FFFFFF',
+    sheetControl: '#E3F2FD',
 
     // UI Variants & Boundaries
     surfaceVariant: '#F1F3F4', // Secondary UI / Top Search Bar BG
@@ -320,6 +324,11 @@ export const customDarkTheme: AppTheme = {
     // like the light theme's white, clearly not the page, for older eyes.
     floatingSurface: '#00405C',
     floatingSelected: '#0B2C3D',
+    // A sheet covers half the screen or more, and all of that in night blue
+    // was too much blue. So it's a neutral dark grey, and the choice cards on
+    // it are night blue.
+    sheetSurface: '#242426',
+    sheetControl: '#00405C',
 
     // UI Variants & Boundaries
     surfaceVariant: '#211F18',
@@ -392,8 +401,18 @@ export const customDarkTheme: AppTheme = {
  * gold 6.0 on its pills.
  */
 export const STANDARD_FLOATING_COLORS = {
-  light: { floatingSurface: '#FAF4EF', floatingSelected: '#E3F2FD' },
-  dark: { floatingSurface: '#211F18', floatingSelected: '#3B3423' },
+  light: {
+    floatingSurface: '#FAF4EF',
+    floatingSelected: '#E3F2FD',
+    sheetSurface: '#FAF4EF',
+    sheetControl: '#E3F2FD',
+  },
+  dark: {
+    floatingSurface: '#211F18',
+    floatingSelected: '#3B3423',
+    sheetSurface: '#211F18',
+    sheetControl: '#3B3423',
+  },
 } as const;
 
 /**

@@ -56,10 +56,10 @@ import { FormSheet } from 'react-native-screens/experimental';
  *   tap, so dragging is never needed; on Android a double tap on it closes it.
  *   `onClosed` says when a sheet has finished closing, for whatever opens
  *   next and is native, such as Quick Look (hooks/useAfterSheetCloses.ts).
- * - **Look:** the platform's own corners, and the colour of the app's floating
- *   bars (`floatingSurface`: white or the warm off-white in the light theme,
- *   night blue or near-black in the dark, by Contrast), so a sheet stands out
- *   from the dimmed page as the tab bar does (#593, #669).
+ * - **Look:** the platform's own corners, and `sheetSurface`: the floating
+ *   bars' colour (#593, #669), except in the dark theme's high contrast. There
+ *   it's a neutral dark grey, since a whole sheet of the bars' night blue was
+ *   too much blue.
  * - **iPad:** Apple's centred form sheet, which the system sizes. **The web:**
  *   no native sheets, so it keeps the centred popup.
  *
@@ -319,9 +319,9 @@ function NativeSheet(props: AppSheetProps) {
     () => ({
       nestedScrollEnabled: android,
       reportScroll,
-      surfaceColor: theme.colors.floatingSurface,
+      surfaceColor: theme.colors.sheetSurface,
     }),
-    [android, reportScroll, theme.colors.floatingSurface],
+    [android, reportScroll, theme.colors.sheetSurface],
   );
 
   if (!mounted) return null;
@@ -378,7 +378,7 @@ function NativeSheet(props: AppSheetProps) {
       detents={[...fractions]}
       prefersGrabberVisible
       preferredCornerRadius="systemDefault"
-      nativeContainerStyle={{ backgroundColor: theme.colors.floatingSurface }}
+      nativeContainerStyle={{ backgroundColor: theme.colors.sheetSurface }}
       onNativeDismiss={() => {
         if (!isShown()) return;
         // In the same update as the owner closing it.

@@ -163,7 +163,7 @@ function Choice({
       style={({ pressed }) => [
         styles.choice,
         { borderTopColor: theme.colors.outlineVariant },
-        pressed && [styles.pressed, { backgroundColor: theme.colors.floatingSelected }],
+        pressed && [styles.pressed, { backgroundColor: theme.colors.sheetControl }],
         !unavailable && Platform.OS === 'web' && styles.webPressable,
       ]}
       testID={`bulletin-hymn-${choice.id}`}
