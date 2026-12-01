@@ -158,17 +158,18 @@ describe('grid menu card text size', () => {
     expect(getGridMenuCardTitleWords(marked('本週', '安息日學'))[1]).toBe(['安', '息', '日', '學'].join(JOINER));
   });
 
-  it("keeps every Chinese word of Home's and New Member & Visitor's cards to 4 characters", () => {
+  it("keeps every Chinese word of Home's cards to 4 characters", () => {
     // So Chinese titles grow to 200% on the 384-point phone, 120 points a word
-    // (#797). A longer title marks its words with a zero-width space.
-    const keys = /\b(livestream|discover|bulletin|give|sabbathSchool|hymnal|aboutSDA|aboutHistory|meetTeam|join|fellowship|bible): '([^']*)'/gu;
+    // (#797). A longer title marks its words with a zero-width space. New
+    // Member & Visitor's grid became a list of steps in 1.10.0 (#823).
+    const keys = /\b(livestream|discover|bulletin|give|sabbathSchool|hymnal): '([^']*)'/gu;
     const escapedMark = `${String.fromCharCode(92)}u200b`;
-    const titles = ['app/(tabs)/index.tsx', 'app/(tabs)/home/discover.tsx'].flatMap((file) =>
+    const titles = ['app/(tabs)/index.tsx'].flatMap((file) =>
       [...readFileSync(file, 'utf8').matchAll(keys)].map((match) => match[2].split(escapedMark).join(WORD_MARK)),
     );
     const chinese = titles.filter((title) => /\p{Script=Han}/u.test(title));
-    // Six cards in each of two Chinese scripts on each of the two pages.
-    expect(chinese).toHaveLength(24);
+    // Six cards in each of two Chinese scripts.
+    expect(chinese).toHaveLength(12);
     for (const title of chinese) {
       for (const word of getGridMenuCardTitleWords(title)) {
         expect([title, [...word.split(JOINER).join('')].length <= 4]).toEqual([title, true]);
@@ -176,17 +177,15 @@ describe('grid menu card text size', () => {
     }
   });
 
-  it('keeps the cards on Home and New Member & Visitor two a row at every size', () => {
+  it("keeps Home's cards two a row at every size", () => {
     const home = readFileSync('app/(tabs)/index.tsx', 'utf8');
     expect(home).toMatch(/const useStackedLayout = false;/);
     expect(home).toMatch(/flexBasis: useStackedLayout \? '100%' : '47\.5%',/);
-    const discover = readFileSync('app/(tabs)/home/discover.tsx', 'utf8');
-    expect(discover).toMatch(/gridCell: \{\s*flexBasis: '47\.5%',\s*flexGrow: 1,\s*\}/);
-    for (const source of [home, discover]) {
-      // Every card measures the grid's words, so the cards keep one size.
-      expect(source.match(/<GridMenuCard\b/gu)).toHaveLength(6);
-      expect(source.match(/fitTitles=\{gridTitles\}/gu)).toHaveLength(6);
-    }
+    // Every card measures the grid's words, so the cards keep one size.
+    expect(home.match(/<GridMenuCard\b/gu)).toHaveLength(6);
+    expect(home.match(/fitTitles=\{gridTitles\}/gu)).toHaveLength(6);
+    // New Member & Visitor's steps are full-width rows now (#823), with no grid.
+    expect(readFileSync('app/(tabs)/home/discover.tsx', 'utf8')).not.toMatch(/GridMenuCard/);
   });
 
   it("measures the grid's words at the reader's size", async () => {

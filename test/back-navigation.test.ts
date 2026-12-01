@@ -59,6 +59,8 @@ describe('global header back navigation', () => {
     ['/home/team', '/home/discover'],
     ['/home/baptism', '/home/discover'],
     ['/home/fellowship', '/home/discover'],
+    ['/home/first-visit', '/home/discover'],
+    ['/home/sabbath-and-name', '/home/discover'],
     ['/home/worship', '/home/fellowship'],
     // Each hymnal's own route is the hymnal page with that hymnal picked.
     ['/home/english-hymnal', '/'],
