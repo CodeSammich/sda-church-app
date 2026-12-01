@@ -356,8 +356,9 @@ simple, blended colors.
         new language should approve its titles. The styles use start and end, not left
         and right, so the list can flip for a right-to-left language.
       - **Colors:** titles and panels are neutral. Of the books and titles, only the
-        selected book uses the primary color, with its check mark just after its name.
-        Testament headings use it too, on their own lines above the boxes. On the light
+        selected book uses the primary color. Its check mark is part of its name's text,
+        joined to the last word, so it isn't left alone on the next line. Testament
+        headings use the color too, on their own lines above the boxes. On the light
         theme's white sheet, the box is `surface` and the panel is `background`.
         Elsewhere, either one may be too close to the sheet's own color, or near black or
         brown on the dark theme's blue. There, `onSurface` is mixed into the sheet's
@@ -373,9 +374,11 @@ simple, blended colors.
       - **Large text or long names:** if a title's word doesn't fit on one line, a
         vertical title is taller than its group (with each book on one line), or a book
         name's word doesn't fit beside the panel, every title goes across the top of its
-        box, in a band of the panel's color. The text is measured as drawn, and
-        nothing measured depends on where the titles are, so they can't move back and
-        forth. Words never break to make a title fit, and text is never made smaller.
+        box, in a band of the panel's color. The text is measured as drawn, and nothing
+        measured depends on where the titles are, so they can't move back and forth. A
+        phone measures it before it draws the list, and again if the size changes; a
+        browser, just after. Words never break to make a title fit, and text is never
+        made smaller.
       - **Screen readers** read each title once, whole, as a heading before its books.
         Beside its books, a thin, unseen heading above the first one says it, and the
         title itself is hidden from them.

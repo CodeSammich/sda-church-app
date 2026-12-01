@@ -14,12 +14,22 @@ import { type AppTheme, useAppTheme } from '@/constants/Themes';
 import { formatTwoLanguageName, getBookListName, type TwoLanguageName } from '@/services/BibleNames';
 import { getPopupSurfaceStyle } from '@/styles/PopupStyles';
 import { MIN_TAP_TARGET } from '@/styles/ReaderStyles';
-import { Fragment, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import {
+  type ComponentRef,
+  Fragment,
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   Animated,
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
+  Platform,
   StyleSheet,
   TouchableOpacity,
   View,
@@ -156,6 +166,15 @@ const getWords = (texts: readonly string[]) => [
 
 const nameParts = ({ appName, name }: TwoLanguageName) => (appName ? [name, `(${appName})`] : [name]);
 
+type HostView = ComponentRef<typeof View>;
+type Size = Readonly<{ width: number; height: number }>;
+
+/** A view's size now, as a phone knows it in a layout effect, once it has one. */
+const measureNow = (view: HostView | null, onSize: (size: Size) => void) =>
+  view?.measure((_x, _y, width, height) => {
+    if (width > 0 && height > 0) onSize({ width, height });
+  });
+
 type ListBook = Readonly<{ id: string; name: string }>;
 type Styles = ReturnType<typeof createStyles>;
 type Colors = ReturnType<typeof getBookListColors>;
@@ -198,8 +217,11 @@ function BookRow({
       )}
       {/* Each name moves to a second line whole when both don't fit on one,
           rather than breaking inside it: 帖撒羅尼迦前書, then
-          (1 Thessalonians), at the largest text sizes. */}
-      {nameParts(name).map((part) => (
+          (1 Thessalonians), at the largest text sizes. The check mark is
+          part of the text, joined to its last word by a no-break space, so
+          it's just after the name, clear of the panel, and isn't left alone
+          on the next line. */}
+      {nameParts(name).map((part, index, parts) => (
         <Text
           key={part}
           style={[
@@ -209,19 +231,20 @@ function BookRow({
           ]}
         >
           {part}
+          {selected && index === parts.length - 1 && (
+            <>
+              {'\u00a0'}
+              <AppIcon
+                color={colors.selected}
+                name="check"
+                size={22}
+                testID="book-list-check"
+                textScale={textScale}
+              />
+            </>
+          )}
         </Text>
       ))}
-      {/* Just after the name, clear of the panel. */}
-      {selected && (
-        <AppIcon
-          color={colors.selected}
-          name="check"
-          pointerEvents="none"
-          size={22}
-          testID="book-list-check"
-          textScale={textScale}
-        />
-      )}
     </TouchableOpacity>
   );
 }
@@ -270,14 +293,23 @@ export function BibleBookList<Book extends ListBook>({
   const [boxWidth, setBoxWidth] = useState(0);
   const [title, setTitle] = useState(NOT_MEASURED);
   const [book, setBook] = useState(NOT_MEASURED);
-  const measureWords =
-    (words: readonly string[], set: typeof setTitle) =>
-    ({ nativeEvent: { layout } }: LayoutChangeEvent) => {
-      const line = layout.height / Math.max(1, words.length);
-      set((current) =>
-        current.width === layout.width && current.line === line ? current : { width: layout.width, line },
-      );
-    };
+  const setWords = (words: readonly string[], set: typeof setTitle, { width, height }: Size) => {
+    const line = height / Math.max(1, words.length);
+    set((current) => (current.width === width && current.line === line ? current : { width, line }));
+  };
+  // On a phone, they're measured before the list is drawn, so no title is
+  // drawn beside its books and then moved, which would also change the list's
+  // height. onLayout comes later, once JavaScript is free (#888), and reports
+  // the changes after that, such as a new width. A browser measures only later.
+  const titleWordsView = useRef<HostView>(null);
+  const bookWordsView = useRef<HostView>(null);
+  const firstBox = useRef<HostView>(null);
+  useLayoutEffect(() => {
+    if (Platform.OS === 'web') return;
+    measureNow(titleWordsView.current, (size) => setWords(titleWords, setTitle, size));
+    measureNow(bookWordsView.current, (size) => setWords(bookWords, setBook, size));
+    measureNow(firstBox.current, ({ width }) => setBoxWidth(width));
+  }, [bookWords, textScale, titleWords]);
   const beside = titlesFitBeside({ book, boxWidth, direction, groups, textScale, title });
 
   // Each title beside its books moves by a transform, which changes no layout.
@@ -328,23 +360,27 @@ export function BibleBookList<Book extends ListBook>({
         pointerEvents="none"
         style={styles.measure}
       >
-        <Text
-          onLayout={measureWords(titleWords, setTitle)}
-          style={[titleText, styles.measuredWords]}
+        <View
+          collapsable={false}
+          onLayout={({ nativeEvent: { layout } }) => setWords(titleWords, setTitle, layout)}
+          ref={titleWordsView}
+          style={styles.measuredWords}
           testID="book-list-title-words"
         >
-          {titleWords.join('\n')}
-        </Text>
+          <Text style={titleText}>{titleWords.join('\n')}</Text>
+        </View>
         {/* Bold, as the selected book's name is. */}
-        <Text
-          onLayout={measureWords(bookWords, setBook)}
-          style={[styles.nameText, styles.selectedName, styles.measuredWords]}
+        <View
+          collapsable={false}
+          onLayout={({ nativeEvent: { layout } }) => setWords(bookWords, setBook, layout)}
+          ref={bookWordsView}
+          style={styles.measuredWords}
           testID="book-list-book-words"
         >
-          {bookWords.join('\n')}
-        </Text>
+          <Text style={[styles.nameText, styles.selectedName]}>{bookWords.join('\n')}</Text>
+        </View>
       </View>
-      {groups.map((group) => {
+      {groups.map((group, index) => {
         const besideTitle = beside ? group.title : undefined;
         const place = getPlace(group.id);
         return (
@@ -361,6 +397,7 @@ export function BibleBookList<Book extends ListBook>({
                 setBoxWidth(layout.width);
                 moveTitles();
               }}
+              ref={index === 0 ? firstBox : undefined}
               style={[styles.box, besideTitle !== undefined && styles.boxBeside, { backgroundColor: colors.box }]}
               testID={`book-group-${group.id}`}
             >

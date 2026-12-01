@@ -9,7 +9,7 @@ import { MIN_TAP_TARGET } from '@/styles/ReaderStyles';
 import { act, fireEvent } from '@testing-library/react-native';
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
-import { ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { renderWithPreferences } from './helpers/render-preferences';
 import { getRenderedNodes } from './helpers/sheets';
 
@@ -218,22 +218,29 @@ describe('the book list’s groups (#866)', () => {
     expect(readFileSync('components/BibleBookList.tsx', 'utf8')).not.toContain('rotate');
   });
 
-  it('put the check mark just after the selected book’s name, and nowhere else', async () => {
+  it('join the check mark to the end of the selected book’s name, and nowhere else', async () => {
     const inRow = async (options: Parameters<typeof renderList>[0], label: string) => {
       const { screen } = await renderList(options);
       expect(screen.getAllByTestId('book-list-check', hidden)).toHaveLength(1);
       const row = getRenderedNodes(screen).find(({ props }) => props.accessibilityLabel === label)!;
       expect(row.props.accessibilityState).toMatchObject({ selected: true });
-      return (row.children as Node[])
-        .filter(({ props }) => props.testID !== 'book-list-current')
-        .map((child) => (child.type === 'Text' ? textOf(child) : child.props.testID));
+      const drawn = (node: Node): string =>
+        (node.children ?? [])
+          .map((child) => {
+            if (typeof child === 'string') return child;
+            return (child as Node).props.testID === 'book-list-check' ? '✓' : drawn(child as Node);
+          })
+          .join('');
+      return (row.children as Node[]).filter(({ props }) => props.testID !== 'book-list-current').map(drawn);
     };
-    expect(await inRow({}, 'Psalms')).toEqual(['Psalms', 'book-list-check']);
+    // Part of the name's text, after a no-break space, so a line can't break
+    // between its last word and the check mark.
+    expect(await inRow({}, 'Psalms')).toEqual(['Psalms\u00a0✓']);
+    expect(await inRow({ selectedId: '1TH' }, '1 Thessalonians')).toEqual(['1 Thessalonians\u00a0✓']);
     // After both of its names, in an English app reading the CUV.
     expect(await inRow({ selectedId: 'GEN', translationLanguage: 'zh' }, '創世記 (Genesis)')).toEqual([
       '創世記',
-      '(Genesis)',
-      'book-list-check',
+      '(Genesis)\u00a0✓',
     ]);
   });
 
@@ -427,7 +434,47 @@ describe('titles too large to go beside their books (#866)', () => {
     expect(words('book-list-book-words')).toEqual(expect.arrayContaining(['Thessalonians)', '創']));
     expect(words('book-list-book-words')).not.toContain('創世記');
     // As bold as the selected book, which is wider than the others.
-    expect(StyleSheet.flatten(get('book-list-book-words').props.style)).toMatchObject({ fontSize: 16, fontWeight: '700' });
+    const bookWords = getRenderedNodes({ toJSON: () => get('book-list-book-words').toJSON() }).find(({ type }) => type === 'Text')!;
+    expect(StyleSheet.flatten(bookWords.props.style as ViewStyle)).toMatchObject({ fontSize: 16, fontWeight: '700' });
+  });
+});
+
+describe('where the titles go before the list is first drawn (#866)', () => {
+  // With no layout event: those come later, once JavaScript is free (#888).
+  const measureAs = (sizes: Record<string, [width: number, height: number]>) =>
+    jest.spyOn(View.prototype as any, 'measure').mockImplementation(function (this: unknown, ...args: unknown[]) {
+      const [width, height] = sizes[(this as View).props.testID ?? ''] ?? [0, 0];
+      (args[0] as (...size: number[]) => void)(0, 0, width, height, 0, 0);
+    });
+  // It's React Native's own mock, not a spy, so restoreMocks would leave it.
+  afterEach(() => {
+    (View.prototype as any).measure.mockReset();
+  });
+  const wide = { 'book-list-title-words': [300, 330], 'book-list-book-words': [120, 1500], 'book-group-law': [372, 230] };
+
+  it('is measured on a phone', async () => {
+    measureAs(wide as Parameters<typeof measureAs>[0]);
+    expect((await renderList({ language: 'es' })).titles()).toEqual({ beside: [], across: TITLED });
+    measureAs({ ...wide, 'book-list-title-words': [100, 330] });
+    expect((await renderList({ language: 'es' })).titles()).toEqual({ beside: TITLED, across: [] });
+  });
+
+  it('is beside their books if a phone can’t measure them yet, until a layout event does', async () => {
+    measureAs({ ...wide, 'book-list-title-words': [0, 0] });
+    const { layOut, titles } = await renderList({ language: 'es' });
+    expect(titles()).toEqual({ beside: TITLED, across: [] });
+    await layOut('book-list-title-words', { width: 300, height: 330 });
+    expect(titles()).toEqual({ beside: [], across: TITLED });
+  });
+
+  it('waits for a layout event in a browser, which measures only later', async () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+    const measure = measureAs(wide as Parameters<typeof measureAs>[0]);
+    const { layOut, titles } = await renderList({ language: 'es' });
+    expect(measure).not.toHaveBeenCalled();
+    expect(titles()).toEqual({ beside: TITLED, across: [] });
+    for (const [testID, [width, height]] of Object.entries(wide)) await layOut(testID, { width, height });
+    expect(titles()).toEqual({ beside: [], across: TITLED });
   });
 });
 
