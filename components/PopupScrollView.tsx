@@ -378,6 +378,7 @@ export function PopupFlatList<ItemT>({
   }, [givenOnContentSizeChange]);
   const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
     lastScroll.current = e.nativeEvent.contentOffset.y;
+    T(`scroll event y=${e.nativeEvent.contentOffset.y.toFixed(1)} says list h=${e.nativeEvent.layoutMeasurement.height.toFixed(1)} w=${e.nativeEvent.layoutMeasurement.width.toFixed(1)}`);
     givenOnScroll?.(e);
   }, [givenOnScroll]);
   const flash = useCallback(() => listRef.current?.flashScrollIndicators(), []);
