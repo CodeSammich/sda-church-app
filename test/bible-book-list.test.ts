@@ -17,7 +17,7 @@ import { getPopupSurfaceStyle } from '@/styles/PopupStyles';
 import { MIN_TAP_TARGET } from '@/styles/ReaderStyles';
 import { act, fireEvent } from '@testing-library/react-native';
 import { readFileSync } from 'node:fs';
-import { createElement } from 'react';
+import { createElement, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, type TextStyle, View, type ViewStyle } from 'react-native';
 import { renderWithPreferences } from './helpers/render-preferences';
 import { getRenderedNodes } from './helpers/sheets';
@@ -681,6 +681,34 @@ describe('where the titles go before the list is first drawn (#866)', () => {
     expect(titles()).toEqual({ beside: TITLED, across: [] });
     await layOut('book-list-title-words', { width: 300, height: 330 });
     expect(titles()).toEqual({ beside: [], across: TITLED });
+  });
+
+  it('keeps what it measured if a phone then can’t, as when the text size changes', async () => {
+    let setTextScale: (textScale: TextScale) => void = () => undefined;
+    const books = Object.entries(BIBLE_BOOK_NAMES).map(([id, names]) => ({ id, name: names.es }));
+    const List = () => {
+      const [textScale, set] = useState<TextScale>(1);
+      setTextScale = set;
+      return createElement(BibleBookList<(typeof books)[number]>, {
+        books,
+        language: 'es',
+        onSelect: jest.fn(),
+        selectedId: 'PSA',
+        textScale,
+        translationLanguage: 'es',
+      });
+    };
+    const measure = measureAs(wide);
+    const screen = await renderWithPreferences(createElement(List), { language: 'es' });
+    const across = () => TITLED.filter((id) => screen.queryByTestId(`book-group-band-${id}`, hidden));
+    expect(across()).toEqual(TITLED);
+
+    // Nothing has changed that a layout event would report.
+    measureAs({});
+    const calls = measure.mock.calls.length;
+    await act(() => setTextScale(1.05));
+    expect(measure.mock.calls.length).toBeGreaterThan(calls);
+    expect(across()).toEqual(TITLED);
   });
 
   it('waits for a layout event in a browser, which measures only later', async () => {
