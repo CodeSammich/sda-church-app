@@ -389,7 +389,8 @@ export function PopupFlatList<ItemT>({
     if (memberScrolled.current || selectedIndex === undefined || selectedIndex < 1) return;
     if (!(metrics.viewport > 0) || !(metrics.content > 0)) return;
     // And at a new width, where names wrap differently and the rows above
-    // move, though the list's height may not change (#888).
+    // move. Its height can miss that: a scroll event sent before the list's
+    // new size can come after it, with the height it had (#888).
     const key = `${width}x${metrics.viewport}:${selectedIndex}`;
     if (revealedFor.current === key) return;
     const timer = setTimeout(() => {
