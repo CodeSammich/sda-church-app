@@ -183,6 +183,33 @@ describe('an icon, words, and an icon at the end', () => {
     expect(words.paddingTop).toBeUndefined();
   });
 
+  it('puts every row under its icons where they would leave the words under 60% of it', async () => {
+    // On a 320-point phone at 200%, "694. Praise God, …" was a column of
+    // single words, though each of them fitted.
+    const words = [{ width: 110, lineHeight: 40 }];
+    const narrow = await show(2, [line('694. Praise God, From Whom All Blessings')]);
+    await layOut(narrow, { rowWidth: 254, words });
+    expect(order(narrow)[1]).toBe('›');
+    await act(async () => narrow.unmount());
+
+    const wide = await show(2, [line('694. Praise God, From Whom All Blessings')]);
+    await layOut(wide, { rowWidth: 318, words });
+    expect(order(wide)[2]).toBe('›');
+  });
+
+  it('measures the words in a box with no height of its own, which would make them 0 tall on a phone', async () => {
+    const screen = await show(2, [line('Psalms 46:1-3')]);
+    const box = screen.getByTestId('icon-text-row-measure', { includeHiddenElements: true });
+    for (const words of screen.getAllByTestId('icon-text-row-words', { includeHiddenElements: true })) {
+      // Directly in the box, with nothing between them to limit their height.
+      expect(words.parent).toBe(box);
+    }
+    const { height, maxHeight, bottom, opacity, position, width } = StyleSheet.flatten(box.props.style);
+    expect([height, maxHeight, bottom]).toEqual([undefined, undefined, undefined]);
+    expect({ opacity, position }).toEqual({ opacity: 0, position: 'absolute' });
+    expect(width).toBeGreaterThanOrEqual(1000);
+  });
+
   it('gives a list one layout: a long word in another row puts these words underneath too', async () => {
     const screen = await show(2, [line('Cantado')], [line('Acompañamiento')]);
     await layOut(screen, {

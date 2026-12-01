@@ -38,6 +38,9 @@ export const ROW_CHEVRON_SIZE = 22;
 const GAP = 10;
 // Two points spare, since a word exactly as wide as its line broke on Android.
 const SPARE = 2;
+// The least of the row the words keep beside the icons. In less, such as on a
+// 320-point phone at 200%, they were a column of single words.
+const LEAST_WORDS_SHARE = 0.6;
 
 // Chinese characters, which a line may break between, so they only need
 // room for one. Any other run without a space must stay whole.
@@ -88,10 +91,11 @@ type IconTextRowProps = Readonly<{
  * Sizes come from the words as drawn, measured out of sight, not worked out
  * from the text size: Android 14 and later enlarge small text more than
  * large, so a size worked out from the phone's text size can be far off
- * (#823). The words wrap between them. Where the icons would leave a word too
- * little room, as with a long book name at 200%, the words go under the icons
- * and take the whole width, so no word breaks. What's measured doesn't depend
- * on which layout shows, so it can't go back and forth between the two.
+ * (#823). The words wrap between them. Where the icons would leave them less
+ * than 60% of the row, or a word too little room, as with a long book name at
+ * 200%, the words go under the icons and take the whole width, so no word
+ * breaks. What's measured doesn't depend on which layout shows, so it can't
+ * go back and forth between the two.
  */
 export function IconTextRow({
   lines,
@@ -135,7 +139,8 @@ export function IconTextRow({
     [alongside, lines],
   );
   const widestWord = Math.max(0, ...measured.map((_each, index) => sizes[index]?.width ?? 0));
-  const stacked = rowWidth > 0 && widestWord + SPARE > rowWidth - leadingBox - trailingBox - 2 * gap;
+  const room = rowWidth - leadingBox - trailingBox - 2 * gap;
+  const stacked = rowWidth > 0 && (room < LEAST_WORDS_SHARE * rowWidth || widestWord + SPARE > room);
 
   const icons = [leading(leadingBox), trailing(trailingBox)].map((icon, index) => (
     <View
@@ -164,20 +169,19 @@ export function IconTextRow({
         importantForAccessibility="no-hide-descendants"
         pointerEvents="none"
         style={styles.measure}
+        testID="icon-text-row-measure"
       >
-        <View style={styles.measureRoom}>
-          {measured.map(({ fontWeight, variant, words }, index) => (
-            <Text
-              key={index}
-              onLayout={onWordsLayout(index, words.length)}
-              style={[styles.measuredWords, fontWeight ? { fontWeight } : null]}
-              testID="icon-text-row-words"
-              variant={variant}
-            >
-              {words.join('\n')}
-            </Text>
-          ))}
-        </View>
+        {measured.map(({ fontWeight, variant, words }, index) => (
+          <Text
+            key={index}
+            onLayout={onWordsLayout(index, words.length)}
+            style={[styles.measuredWords, fontWeight ? { fontWeight } : null]}
+            testID="icon-text-row-words"
+            variant={variant}
+          >
+            {words.join('\n')}
+          </Text>
+        ))}
       </View>
       {stacked ? (
         <>
@@ -283,21 +287,20 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     justifyContent: 'center',
   },
+  // Out of sight, and wide enough that no word wraps. It has no height of its
+  // own: on a phone, though not in a browser, the layout limits what's in a box
+  // to the box's height, so in one 0 tall the words measured 0 tall. The icons
+  // then took their size from the phone's text size, and at Android's largest
+  // font they were drawn 1.6 times too big.
   measure: {
-    height: 0,
     left: 0,
     opacity: 0,
-    overflow: 'hidden',
     position: 'absolute',
     top: 0,
-    width: 0,
+    width: 4000,
   },
   measuredWords: {
     alignSelf: 'flex-start',
-  },
-  // Wide enough that no word wraps.
-  measureRoom: {
-    width: 4000,
   },
   pressed: {
     opacity: 0.7,

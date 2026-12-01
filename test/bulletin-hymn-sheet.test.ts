@@ -161,6 +161,11 @@ describe('the sheet', () => {
     expect(screen.queryByTestId('bulletin-hymn-hymnal')).toBeNull();
   });
 
+  it('draws its names in bold in English', async () => {
+    await show();
+    expect(StyleSheet.flatten(screen.getByText('Piano only').props.style).fontWeight).toBe('700');
+  });
+
   it("never draws Chinese heavier than semibold", async () => {
     await show('zh');
     for (const text of ['詩歌本', '鋼琴伴奏', '演唱', '16. 快樂頌']) {
