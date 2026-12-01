@@ -372,14 +372,15 @@ simple, blended colors.
         part of its panel that shows, and never leaves the panel. Only a transform moves
         it, so no row does.
       - **Large text or long names:** if a title's word doesn't fit on one line, a
-        vertical title is taller than its group (with each book on one line), or a book
-        name's word doesn't fit beside the panel, every title goes across the top of its
-        box, in a band of the panel's color. The text is measured as drawn, and nothing
-        measured depends on where the titles are, so they can't move back and forth. A
-        phone measures it before it draws the list, and again if the size changes; a
-        browser, just after. Words never break to make a title fit, and text is never
-        made smaller. If a word still doesn't fit with the titles across the top, the
-        space beside it narrows, to no less than 4 points; a still wider word breaks.
+        vertical title is taller than its group (with each book on one line), or a word
+        in a book's name doesn't fit beside the panel, every title goes across the top of
+        its box, in a band of the panel's color. A Chinese name counts as one word. The
+        text is measured as drawn, and nothing measured depends on where the titles are,
+        so they can't move back and forth. A phone measures it before it draws the list,
+        and again if the size changes; a browser, just after. Words never break to make a
+        title fit. If a word still doesn't fit with the titles across the top, the
+        padding narrows from 16 points to no less than 6. With the box's margin of 10,
+        that leaves a book's name as much room as it would have with no box.
       - **Screen readers** read each title once, whole, as a heading before its books.
         Beside its books, a thin, unseen heading above the first one says it, and the
         title itself is hidden from them.

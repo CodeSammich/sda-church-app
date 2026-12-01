@@ -421,8 +421,9 @@ describe('titles too large to go beside their books (#866)', () => {
 
   it('narrows the padding for a word that still doesn’t fit across the top, and only there', async () => {
     const padding = (widest: number, beside = false) => getRowPadding({ beside, boxWidth: 382, widest });
-    // 350 points between 16 at each end, 2 of them spare, and then down to 4.
-    expect([100, 348, 349, 350, 360, 372, 400].map((widest) => padding(widest))).toEqual([16, 16, 15, 15, 10, 4, 4]);
+    // 350 points between 16 at each end, 2 of them spare, and then down to 6:
+    // with the box's 10-point margin, the 16 a name would have with no box.
+    expect([100, 348, 349, 350, 360, 368, 369, 400].map((widest) => padding(widest))).toEqual([16, 16, 15, 15, 10, 6, 6, 6]);
     // Beside their books, every word fits as it is.
     expect(padding(400, true)).toBe(16);
   });
@@ -451,8 +452,9 @@ describe('titles too large to go beside their books (#866)', () => {
     // A name's word, then a title's: the same for both, so they stay in line.
     expect(await measure(18, 360)).toEqual([10, -10, 10, 20]);
     expect(await measure(titleWidth, 300)).toEqual([10, -10, 10, 20]);
-    // Far too wide: the least padding, and no less.
-    expect(await measure(titleWidth, 600)).toEqual([4, -4, 4, 14]);
+    // Far too wide: the least padding, and no less. With the box's margin,
+    // the headings are 16 points from the edge, as with no boxes.
+    expect(await measure(titleWidth, 600)).toEqual([6, -6, 6, 16]);
     // Everything fits with the usual padding again.
     expect(await measure(18, 300)).toEqual([16, -16, 16, 26]);
     await layOut('book-list-title-words', { width: 18, height: 22 });

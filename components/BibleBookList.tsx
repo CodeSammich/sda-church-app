@@ -81,10 +81,12 @@ export const getBookListColors = ({ colors, dark }: Pick<AppTheme, 'colors' | 'd
 };
 
 const ROW_PADDING_HORIZONTAL = 16;
-// The least it's ever narrowed to (getRowPadding).
-const ROW_PADDING_LEAST = 4;
 const ROW_PADDING_VERTICAL = 12;
 const BOX_MARGIN = 10;
+// The least it's narrowed to (getRowPadding). With the box's margin, it's the
+// usual padding, so a name has as much room as it would with no box around
+// it. At 4, the box cut off the left of each J at the iPhone's largest text.
+const ROW_PADDING_LEAST = ROW_PADDING_HORIZONTAL - BOX_MARGIN;
 const PANEL_PADDING = 8;
 const TITLE_PADDING = 8;
 // A vertical title's panel, unless its characters need more.
