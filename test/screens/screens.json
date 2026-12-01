@@ -223,39 +223,41 @@
     {
       "name": "bible-verse-popup",
       "group": "bible-reading",
-      "$comment": "The popup a tapped verse opens, opened by popup=verse in the preview build (#372): the reference as its title, with Save and Share as round icon buttons beside it and the X apart (#870), and no Close button (#464). A popup covers or dims the tab bar and chapter controls, so those aren't checked. The original-language Greek ships with the app, so its credit must show, with the license CC BY 4.0 requires (it may wrap onto its own line). Luke 2:14, not John 3:16, which no hymn names: eight hymns are on this verse, so the popup's Hymns on this verse section shows at its foot, below the credit (#870). The buttons have no words, so neither the old Share Verse, Save and Hymns buttons' words, which Vision read after an icon it took for * or $, nor Close may show, in English or Spanish; Vision may read the share icon beside the title as <, so the title's rule isn't anchored at its end. Since #867 it's a sheet that opens at half height on a phone, where the Greek's source and license and the hymns are below the fold, a scroll away; the phones check its Greek label, and the iPad's form sheet, which shows more, the credit and the hymns' heading. standard-contrast-dark shows a sheet in the dark theme at standard contrast, the near-black of the floating bars (#867). es-default-text is the Spanish app reading the BSB, whose title, Luke 2:14 (Lucas), wraps beside the buttons on the Android phone (#870): the whole of it must show, the X still in its row.",
+      "$comment": "The popup a tapped verse opens, opened by popup=verse in the preview build (#372): the reference as its title, with Save and Share as round icon buttons beside it and the X apart (#870), and no Close button (#464). A popup covers or dims the tab bar and chapter controls, so those aren't checked. The original-language Greek ships with the app, so its credit must show, with the license CC BY 4.0 requires (it may wrap onto its own line). Luke 2:14, not John 3:16, which no hymn names: eight hymns are on this verse, so the popup's Hymns on this verse section shows at its foot, below the credit (#870). The buttons have no words, so a shot can't show them by their text: it shows that the title, whole beside them, and the content under it still do. Neither the old Share Verse, Save and Hymns buttons' words, which Vision read after an icon it took for *, $ or § (§Hymns, with no space), nor Close may show, in English or Spanish; Vision may read the share icon beside the title as <, so the title's rule isn't anchored at its end. Since #867 it's a sheet that opens at half height on a phone. On the iPhone the verse and the Greek, down to the first line of its credit, show there (release PR #861's run 46204108412); its license wraps between BY and 4.0. On the Android phone the credit, and on both phones the hymns, may be a scroll away, so the Android phone checks the Greek's label. The iPad's form sheet, which shows more, checks the credit, its license and the hymns' heading, found anywhere in its line: Vision may read the clef before it, or the dimmed page beside the sheet, into it. standard-contrast-dark shows a sheet in the dark theme at standard contrast, the near-black of the floating bars (#867). es-default-text is the Spanish app reading the BSB, whose title, Luke 2:14 (Lucas), wraps beside the buttons on the Android phone (#870): the whole of it must show, the X still in its row.",
       "path": "bible?bookId=LUK&chapter=2&translationId=BSB&verseStart=14&verseEnd=14&popup=verse",
       "settings": { "dualLanguage": false, "pinyin": false },
       "variants": ["default", "standard-contrast-dark", "es-default-text"],
       "ipadVariants": ["landscape"],
       "mustShowLines": ["^Luke 2:14\\b", { "line": "Glory to God in the highest", "platforms": ["ios"] }],
-      "mustNotShowLines": ["^(Close|Cerrar)$", "\\b(Share Verse|Compartir Vers[ií]culo)$", "^(\\S )?(Hymns?|Himnos?)$", "^(\\S )?(Save|Guardar)$"],
+      "mustNotShowLines": ["^(Close|Cerrar)$", "\\b(Share Verse|Compartir Vers[ií]culo)$", "^(\\S ?)?(Hymns?|Himnos?)$", "^(\\S ?)?(Save|Guardar)$"],
       "variantRules": {
-        "default": { "mustShowLines": [{ "line": "^Koine Greek\\b", "platforms": ["ios", "android"] }] },
-        "standard-contrast-dark": { "mustShowLines": [{ "line": "^Koine Greek\\b", "platforms": ["ios", "android"] }] },
-        "es-default-text": { "mustShowLines": ["\\(Lucas\\)", "^Griego koin[ée]\\b"] },
+        "default": { "mustShowLines": [{ "line": "^Koine Greek\\b", "platforms": ["ios", "android"] }, { "line": "^Source: Statistical Restoration\\b", "platforms": ["ios"] }] },
+        "standard-contrast-dark": { "mustShowLines": [{ "line": "^Koine Greek\\b", "platforms": ["ios", "android"] }, { "line": "^Source: Statistical Restoration\\b", "platforms": ["ios"] }] },
+        "es-default-text": { "mustShowLines": ["\\(Lucas\\)", "^Griego koin[ée]"] },
         "landscape": {
-          "mustShowLines": ["^Source: Statistical Restoration Greek\\b", "\\bCC BY 4\\.0\\b", "^Hymns on this verse$"]
+          "mustShowLines": ["^Source: Statistical Restoration Greek\\b", "\\bCC BY 4\\.0\\b", "Hymns on this verse"]
         }
       }
     },
     {
       "name": "bible-verse-footnote",
       "group": "bible-reading",
-      "$comment": "A verse with a footnote in the popup a tapped verse opens, opened by popup=verse (#745): the footnote comes before the Greek. 1 Corinthians 15:5 is short, with a short footnote (\"That is, Peter\"), and no hymn names it, so it has no Hymns on this verse section. bible-verse-popup checks the hymns on Luke 2:14, which has no footnote: one verse with both, John 20:16, filled the popup to its height limit on every device, with the credit below the fold (fork runs 45110485284 and 45110488597). The original-language Greek ships with the app, so its credit must show, with the license CC BY 4.0 requires (it may wrap onto its own line). Vision once read Greek in the credit as Graok, so the rule stops before it. Android's OCR drops spaces, reading 1Corinthians and Footnote1 (fork run 44996503813), and on the iPad, over the reader's text, Vision joins the Greek's label to the verse behind it (\"10 But by 1 Koine Greek (Original)\"), so that rule isn't anchored (fork run 44996349297). Beside Save and Share (#870), the title may wrap after 1 Corinthians, never after the 1, so its rule asks only for the first line, which must start with the 1. Since #867, on a phone the half-height sheet keeps the Greek's credit a scroll away, so only the iPad checks it.",
+      "$comment": "A verse with a footnote in the popup a tapped verse opens, opened by popup=verse (#745): the footnote comes before the Greek. 1 Corinthians 15:5 is short, with a short footnote (\"That is, Peter\"), and no hymn names it, so it has no Hymns on this verse section. bible-verse-popup checks the hymns on Luke 2:14, which has no footnote: one verse with both, John 20:16, filled the popup to its height limit on every device, with the credit below the fold (fork runs 45110485284 and 45110488597). The original-language Greek ships with the app, so its credit must show, with the license CC BY 4.0 requires (it may wrap onto its own line). Vision once read Greek in the credit as Graok, so the rule stops before it. Android's OCR drops spaces, reading 1Corinthians and Footnote1 (fork run 44996503813), and on the iPad, over the reader's text, Vision joins the Greek's label to the verse behind it (\"10 But by 1 Koine Greek (Original)\"), so that rule isn't anchored (fork run 44996349297). With Save and Share as icons in the title row (#870), nothing's left below the credit to fall under the iPhone's fold, where the Share Verse button was (#861's run 46129151454): the iPhone checks the whole title, which fits on one line beside them, the footnote, the Greek, and the first line of its credit, which showed at half height already (run 46204108412). Its license wraps between BY and 4.0 there, so only the iPad checks that. On the narrower Android phone the title may wrap after 1 Corinthians, never after the 1, so there its two parts are checked on their own, the first at its line's start; the Greek's credit may be a scroll away. On the iPad the pill behind the sheet reads 1 Corinthians too, so the title's rule needs its 15:5, and over the dimmed page Vision joins the reader's text to the footnote's line (\"9 For I... That is, Peter\", run 46153776971), so there the footnote and the title are found anywhere in a line, as the Koine Greek label is.",
       "path": "bible?bookId=1CO&chapter=15&translationId=BSB&verseStart=5&verseEnd=5&popup=verse",
       "settings": { "dualLanguage": false, "pinyin": false },
       "variants": ["default"],
       "ipadVariants": ["landscape"],
       "mustShowLines": [
-        "^1 ?Corinthians\\b",
+        { "line": "\\b1 ?Corinthians 15:5\\b", "platforms": ["ios", "ipad"] },
+        { "line": "^1 ?Corinthians", "platforms": ["android"] },
+        { "line": "15:5\\b", "platforms": ["android"] },
         { "line": "^Footnote", "above": "\\bKoine Greek \\(Original\\)" },
         { "line": "^That is, Peter\\b", "platforms": ["ios", "android"] },
         { "line": "\\bThat is, Peter\\b", "platforms": ["ipad"] },
-        { "line": "^Source: Statistical Restoration\\b", "platforms": ["ipad"] },
+        { "line": "^Source: Statistical Restoration\\b", "platforms": ["ios", "ipad"] },
         { "line": "\\bCC BY 4\\.0\\b", "platforms": ["ipad"] }
       ],
-      "mustNotShowLines": ["^Close$", "\\bShare Verse$", "^Hymns on this verse$"]
+      "mustNotShowLines": ["^Close$", "\\bShare Verse$", "Hymns on this verse"]
     },
     {
       "name": "bible-chapter-picker",
