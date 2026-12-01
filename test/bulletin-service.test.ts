@@ -118,7 +118,11 @@ describe('bulletin service', () => {
       { folder: 'bulletins', name: '2026-08-08.json', key: 'bulletin-cache-v2:2026-08-08' },
       JSON.stringify(old),
     );
-    expect(await readCachedBulletin('2026-08-08', tuesday)).toEqual({ bulletin: old.bulletin, fresh: false });
+    expect(await readCachedBulletin('2026-08-08', tuesday)).toEqual({
+      bulletin: old.bulletin,
+      fetchedAt: tuesday,
+      fresh: false,
+    });
     expect(await getCachedBulletin('2026-08-08', tuesday)).toBeUndefined();
     expect(await getCachedBulletin('2026-08-08', tuesday, { allowStale: true })).toEqual(old.bulletin);
   });
@@ -128,8 +132,10 @@ describe('bulletin service', () => {
     await cacheBulletin(copy(tuesday).bulletin, tuesday);
 
     expect(JSON.parse(mockFiles.get('cache/bulletins/2026-08-08.json')!)).toEqual(copy(tuesday));
+    // With when it was downloaded, which the page shows (#836).
     expect(await readCachedBulletin('2026-08-08', tuesday + 60 * 1000)).toEqual({
       bulletin: copy(tuesday).bulletin,
+      fetchedAt: tuesday,
       fresh: true,
     });
     expect(await getCachedBulletin('2026-08-08', tuesday + 60 * 1000)).toEqual(copy(tuesday).bulletin);

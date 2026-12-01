@@ -7,7 +7,7 @@ import {
   type HymnalBookId,
 } from '@/features/hymnal/HymnalLabels';
 import { getHymnalCrossReferences } from '@/features/hymnal/HymnalNumberMappings';
-import { HYMNALS } from '@/features/hymnal/Hymnals';
+import { hasNoChineseVersion, HYMNALS } from '@/features/hymnal/Hymnals';
 import { normalizeHymnalSearchText } from '@/features/hymnal/HymnalSearch';
 import { traditionalToSimplified } from '@/services/BiblePinyinService';
 
@@ -49,6 +49,12 @@ export type BulletinHymnPresentation = {
    * typed. Some hymns aren't in a hymnal at all.
    */
   youtubeSearchQuery?: string;
+  /**
+   * For a Chinese reader, an English hymn shown in English because the
+   * church's cross-reference sheet marks it as having no Chinese version
+   * (#839), so the bulletin can say so rather than leave it unexplained.
+   */
+  noChineseVersion?: true;
 };
 
 type SourceCandidate = {
@@ -621,6 +627,11 @@ export const resolveBulletinHymnPresentation = (
   }
 
   const title = hymnalAdapters[source.hymnalId].getHymn(source.hymnNumber)?.title;
+  // A Chinese reader gets the English hymn: say when it has no Chinese version.
+  const noChineseVersion =
+    prefersChinese && hasNoChineseVersion(source.hymnalId, source.hymnNumber)
+      ? ({ noChineseVersion: true } as const)
+      : {};
 
   if (source.available && title) {
     return {
@@ -630,6 +641,7 @@ export const resolveBulletinHymnPresentation = (
         hymnNumber: source.hymnNumber,
         route: getRoute(source.hymnalId),
       },
+      ...noChineseVersion,
     };
   }
 
@@ -654,6 +666,7 @@ export const resolveBulletinHymnPresentation = (
       hymnalId: source.hymnalId,
       route: getRoute(source.hymnalId),
     },
+    ...noChineseVersion,
   };
 };
 

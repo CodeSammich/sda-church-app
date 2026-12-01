@@ -11,7 +11,8 @@ hymnal it has; it does not machine-translate hymn titles.
 All bulletin hymn fields in the app must use
 `resolveBulletinHymnPresentation()` from `services/BulletinHymnalService.ts`. It returns
 one object containing the visible `displayText`, the optional reader `destination`, and,
-when no hymnal has the hymn, the optional `youtubeSearchQuery`. Keeping those values together prevents the title and button from resolving
+when no hymnal has the hymn, the optional `youtubeSearchQuery`. For a Chinese reader shown
+an English hymn that has no Chinese version, it also sets `noChineseVersion` (#839). Keeping those values together prevents the title and button from resolving
 different intake answers.
 
 The printed bulletin doesn't use this resolver. `resolvePrintedHymnText_` in
@@ -38,7 +39,7 @@ UI language currently supported by the bulletin.
 | Both language fields have values | Resolve the field matching the selected UI language. |
 | Only the selected-language field has a value | Show its canonical number and title and open that hymnal. |
 | Only the other-language field has a mapped equivalent | Show and open the equivalent in the selected UI language. Mapping works in both directions. |
-| Only the other-language field has no mapped equivalent | Keep its canonical source number and title and open the source hymnal. |
+| Only the other-language field has no mapped equivalent | Keep its canonical source number and title and open the source hymnal. If the 1985 ↔ 505 sheet marks the English hymn with an asterisk, a Chinese reader sees 無中文版 (无中文版) under it (`noChineseVersion`, #839). |
 | Content was placed in the wrong language field | Use title and writing-system evidence to detect its actual catalog, then apply the same mapping rules. |
 | A correct number has a mistyped title | Treat the number as primary and repair the title from the catalog. |
 | Only a title was entered | Match every hymnal's titles, allowing a misspelling; a song no hymnal has keeps its typed title. |
@@ -127,7 +128,8 @@ in either cell goes out blank, so the app shows its own TBD and no YouTube searc
    rendering.
 3. Use `presentation.displayText` for the row value and derive its accessible button from
    `presentation.destination`, or `presentation.youtubeSearchQuery` when there's no
-   destination (`getBulletinHymnAction` in `app/(tabs)/home/bulletin.tsx`). Do not call
+   destination (`getBulletinHymnAction` in `app/(tabs)/home/bulletin.tsx`), and its note
+   from `presentation.noChineseVersion` (`hymnNote`). Do not call
    the display and destination compatibility helpers separately in new UI code.
 4. Add tests for both UI languages, a one-language submission, a missing mapping, blank
    data, and any field-specific fixed value.

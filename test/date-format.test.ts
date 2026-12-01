@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { formatAppDate } from '@/constants/DateFormat';
+import { formatAppDate, formatAppTime } from '@/constants/DateFormat';
 
 // Sabbath, November 7, 2026.
 const sabbath = new Date(2026, 10, 7, 12);
@@ -19,6 +19,33 @@ describe('dates in the app language', () => {
     expect(formatAppDate(sabbath, 'en', { weekday: true })).toBe('Saturday, November 7');
     expect(formatAppDate(sabbath, 'es', { year: true })).toBe('7 de noviembre de 2026');
     expect(formatAppDate(sabbath, 'es', { weekday: true })).toBe('sábado, 7 de noviembre');
+  });
+
+  it('shortens the month on request, except in Chinese, which has none to shorten', () => {
+    expect(formatAppDate(sabbath, 'en', { shortMonth: true })).toBe('Nov 7');
+    expect(formatAppDate(sabbath, 'es', { shortMonth: true })).toBe('7 nov');
+    expect(formatAppDate(sabbath, 'zh', { shortMonth: true })).toBe('11月7日');
+  });
+
+  it('writes times out by hand: 12-hour in English and Chinese, 24-hour in Spanish', () => {
+    const afternoon = new Date(2026, 10, 7, 15, 6);
+    const morning = new Date(2026, 10, 7, 9, 30);
+    const midnight = new Date(2026, 10, 7, 0, 5);
+    const noon = new Date(2026, 10, 7, 12, 0);
+    expect([afternoon, morning, midnight, noon].map((time) => formatAppTime(time, 'en'))).toEqual([
+      '3:06 PM',
+      '9:30 AM',
+      '12:05 AM',
+      '12:00 PM',
+    ]);
+    for (const language of ['zh', 'zh-cn'] as const) {
+      expect([afternoon, morning, midnight].map((time) => formatAppTime(time, language))).toEqual([
+        '下午3:06',
+        '上午9:30',
+        '上午12:05',
+      ]);
+    }
+    expect([afternoon, morning].map((time) => formatAppTime(time, 'es'))).toEqual(['15:06', '09:30']);
   });
 
   // On Android, Hermes formats Intl dates for zh-TW, zh-CN, and zh-cn in

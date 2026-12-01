@@ -213,7 +213,11 @@ To add a mapping, add an entry to `mappings` in the JSON: `sourceHymnalId` and
 `targetHymnalId` (IDs from `features/hymnal/HymnalLabels.ts`, such as `chinese-hymnal-506`),
 its `source` and `transcriptionReview`, and a `numberMap` from each source number to a list of
 target numbers: several when a hymn has more than one equivalent, `null` for an asterisk in
-the source, and no entry for a number the source doesn't list. Add the other direction as a
+the source, and no entry for a number the source doesn't list. An English hymn with an
+asterisk to a Chinese hymnal, and no Chinese equivalent, says **No Chinese version**
+(無中文版) where the chip would be, in words with no border (`hasNoChineseVersion` in
+`features/hymnal/Hymnals.ts`, #839); one the source doesn't list says nothing, since it may
+have one. Add the other direction as a
 second entry when the source gives it; otherwise the app inverts the first. Declare a new
 hymnal under `hymnals`, too.
 
