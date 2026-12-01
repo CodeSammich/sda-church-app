@@ -600,6 +600,12 @@ simple, blended colors.
     sheet follows the connection while it's open (`hooks/usePhoneOffline.ts`) and asks
     the phone again at the tap. If the phone says it's online, the link opens as usual,
     and one that can't open shows the app's usual message. Hymnal always works.
+  - **A saved copy, offline (#805):** when the page shows a copy it read from the phone's
+    storage and the phone is known to be offline, one line under "Updated" says "Offline:
+    showing the saved copy." It repeats no time, and never appears beside the "Couldn't
+    update" notice, which says it already. It follows the connection
+    (`hooks/usePhoneOffline.ts`) without downloading anything, and shows nothing while the
+    phone can't say.
 - **Switches:** A setting that's on or off, such as the Bible's Dual-language reading and
   pinyin, is one row: its name, a line about it, and a switch. A tap anywhere on the row
   turns it on or off, since older members tap the words, not the small switch (#798). A

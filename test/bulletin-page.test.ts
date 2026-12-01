@@ -33,9 +33,18 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
 }));
 let mockParams: Record<string, string> = {};
+// What the phone says about its connection, and who is listening.
+let mockNetwork: unknown = { isConnected: true, isInternetReachable: true };
+const mockNetworkListeners = new Set<(state: unknown) => void>();
 jest.mock('expo-network', () => ({
-  addNetworkStateListener: () => ({ remove: () => undefined }),
-  getNetworkStateAsync: async () => ({ isConnected: true, isInternetReachable: true }),
+  addNetworkStateListener: (listener: (state: unknown) => void) => {
+    mockNetworkListeners.add(listener);
+    return { remove: () => mockNetworkListeners.delete(listener) };
+  },
+  getNetworkStateAsync: async () => {
+    if (mockNetwork instanceof Error) throw mockNetwork;
+    return mockNetwork;
+  },
 }));
 
 jest.mock('react-native-safe-area-context', () =>
@@ -54,6 +63,8 @@ const WeeklyBulletinScreen: ComponentType = require('@/app/(tabs)/home/bulletin'
 const WEDNESDAY = new Date(2026, 10, 25, 15, 16).getTime();
 
 beforeEach(async () => {
+  mockNetwork = { isConnected: true, isInternetReachable: true };
+  mockNetworkListeners.clear();
   // Each test opens on Queens, not the church the last one chose.
   await AsyncStorage.clear();
   mockParams = {};
@@ -452,6 +463,105 @@ describe('when the bulletin was updated, and what Refresh did (#836)', () => {
     await openBulletin();
     expect(screen.getByText('Refresh again in 1:15')).toBeTruthy();
     expect(screen.queryByText(/^Up to date/)).toBeNull();
+  });
+});
+
+describe('a saved copy shown while the phone is offline (#805)', () => {
+  const MINUTE = 60 * 1000;
+  const OFFLINE = { isConnected: false, isInternetReachable: false };
+  const LINE = 'Offline: showing the saved copy.';
+  const madeUpBulletin = async (date: string): Promise<Bulletin> =>
+    (await getKeyScreensBulletinResponse(date).json()).bulletin;
+  // A copy from a minute ago: fresh, so the page shows it without downloading.
+  const saveCopies = async () => {
+    for (const date of ['2026-11-28', '2026-12-05']) await cacheBulletin(await madeUpBulletin(date), WEDNESDAY - MINUTE);
+  };
+  const goTo = async (state: unknown) => {
+    mockNetwork = state;
+    await act(async () => mockNetworkListeners.forEach((listener) => listener(state)));
+    await settle();
+  };
+
+  it('says so under "Updated", without the time again, and downloads nothing', async () => {
+    await saveCopies();
+    mockNetwork = OFFLINE;
+    const fetchSpy = jest.spyOn(global, 'fetch');
+    await openBulletin();
+    expect(screen.getByText(LINE)).toBeTruthy();
+    expect(screen.getByText('Updated 3:15 PM')).toBeTruthy();
+    expect(screen.getByText(LINE).props.accessibilityLiveRegion).toBe('polite');
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(screen.queryByText(/^Couldn't update/)).toBeNull();
+  });
+
+  it.each([
+    ['zh', '離線：顯示已儲存的版本。'],
+    ['zh-cn', '离线：显示已保存的版本。'],
+    ['es', 'Sin conexión: se muestra la copia guardada.'],
+  ] as const)('says it in %s', async (language, line) => {
+    await saveCopies();
+    mockNetwork = OFFLINE;
+    await openBulletin(language);
+    expect(screen.getByText(line)).toBeTruthy();
+  });
+
+  it('follows the connection, without a download', async () => {
+    await saveCopies();
+    const fetchSpy = jest.spyOn(global, 'fetch');
+    await openBulletin();
+    expect(screen.queryByText(LINE)).toBeNull();
+    await goTo(OFFLINE);
+    expect(screen.getByText(LINE)).toBeTruthy();
+    await goTo({ isConnected: true, isInternetReachable: true });
+    expect(screen.queryByText(LINE)).toBeNull();
+    await goTo(OFFLINE);
+    expect(screen.getByText(LINE)).toBeTruthy();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('says nothing online, or when the phone can\'t say', async () => {
+    await saveCopies();
+    await openBulletin();
+    expect(screen.queryByText(LINE)).toBeNull();
+  });
+
+  it.each([
+    ['no answer', {}],
+    ['a failed check', new Error('no answer')],
+  ])('says nothing for %s', async (_case, answer) => {
+    await saveCopies();
+    mockNetwork = answer;
+    await openBulletin();
+    expect(screen.getByText('Updated 3:15 PM')).toBeTruthy();
+    expect(screen.queryByText(LINE)).toBeNull();
+  });
+
+  it('gives way to the failed-update notice, never both', async () => {
+    await cacheBulletin(await madeUpBulletin('2026-11-28'), WEDNESDAY - 2 * 24 * 60 * MINUTE);
+    jest.spyOn(global, 'fetch').mockRejectedValue(new TypeError('Network request failed'));
+    mockNetwork = OFFLINE;
+    await openBulletin();
+    expect(screen.getByText(/^Couldn't update: no connection/)).toBeTruthy();
+    expect(screen.queryByText(LINE)).toBeNull();
+  });
+
+  it('says nothing for a bulletin just downloaded', async () => {
+    mockNetwork = OFFLINE;
+    await openBulletin();
+    expect(screen.getByText('Updated 3:16 PM')).toBeTruthy();
+    expect(screen.queryByText(LINE)).toBeNull();
+  });
+
+  it('is there on each week and church the member switches to', async () => {
+    await saveCopies();
+    mockNetwork = OFFLINE;
+    await openBulletin();
+    await fireEvent.press(screen.getByText('Next Week'));
+    await settle();
+    expect(screen.getByText(LINE)).toBeTruthy();
+    await fireEvent.press(screen.getByText('Brooklyn'));
+    await settle();
+    expect(screen.getByText(LINE)).toBeTruthy();
   });
 });
 

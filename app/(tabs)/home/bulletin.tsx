@@ -1,6 +1,7 @@
 import { BulletinHymnSheet } from '@/components/BulletinHymnSheet';
 import { TappableRow } from '@/components/TappableRow';
 import { WrappingButton as Button } from '@/components/WrappingButton';
+import { usePhoneOffline } from '@/hooks/usePhoneOffline';
 import { contentColumnStyle } from '@/constants/Layout';
 import { CHURCH_LOCATIONS } from '@/constants/ChurchData';
 import {
@@ -56,7 +57,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { type ComponentProps, type ComponentRef, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { AppState, ScrollView, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, AppState, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { ImageBackground } from '@/components/ImageBackground';
 import { ActivityIndicator, Card, Divider, IconButton, Text } from 'react-native-paper';
 import { TabBarSpacer } from '@/constants/BottomTabHeightContext';
@@ -75,6 +76,8 @@ const LABELS = {
     upToDateUnchanged: 'Up to date. Nothing has changed.',
     couldNotUpdate: "Couldn't update. Showing the copy from {when}.",
     couldNotUpdateOffline: "Couldn't update: no connection. Showing the copy from {when}.",
+    // A saved copy shown while the phone is offline, with nothing failed (#805). Its time is in the line above.
+    offlineSavedCopy: 'Offline: showing the saved copy.',
     refreshAgainIn: 'Refresh again in {time}',
     loadError: 'This bulletin could not be loaded.',
     retry: 'Try Again',
@@ -169,6 +172,7 @@ const LABELS = {
     upToDateUnchanged: '已是最新版本，沒有變更。',
     couldNotUpdate: '無法更新，現在顯示的是{when}的版本。',
     couldNotUpdateOffline: '無法更新：沒有網路連線。現在顯示的是{when}的版本。',
+    offlineSavedCopy: '離線：顯示已儲存的版本。',
     refreshAgainIn: '{time} 後可再次重新整理',
     loadError: '無法載入本週週報。',
     retry: '重試',
@@ -263,6 +267,7 @@ const LABELS = {
     upToDateUnchanged: '已是最新版本，没有变更。',
     couldNotUpdate: '无法更新，现在显示的是{when}的版本。',
     couldNotUpdateOffline: '无法更新：没有网络连接。现在显示的是{when}的版本。',
+    offlineSavedCopy: '离线：显示已保存的版本。',
     refreshAgainIn: '{time} 后可再次刷新',
     loadError: '无法加载本周周报。',
     retry: '重试',
@@ -353,6 +358,7 @@ const LABELS = {
     upToDateUnchanged: 'Al día. No hay cambios.',
     couldNotUpdate: 'No se pudo actualizar. Se muestra la copia guardada ({when}).',
     couldNotUpdateOffline: 'No se pudo actualizar: sin conexión. Se muestra la copia guardada ({when}).',
+    offlineSavedCopy: 'Sin conexión: se muestra la copia guardada.',
     refreshAgainIn: 'Puede actualizar de nuevo en {time}',
     loadError: 'No se pudo cargar este boletín.',
     retry: 'Intentar de Nuevo',
@@ -454,6 +460,11 @@ type WeekState = {
   error?: string;
   /** The last download failed for want of a connection, not the API. */
   offline?: boolean;
+  /**
+   * The copy shown was read from the phone's storage, not downloaded just now
+   * (#805), so offline it says it's a saved copy.
+   */
+  saved?: boolean;
   /** What the member's last Refresh found (#836). */
   refreshOutcome?: 'changed' | 'unchanged';
   loading: boolean;
@@ -740,6 +751,7 @@ export default function WeeklyBulletinScreen() {
             date,
             bulletin: stored.bulletin,
             updatedAt: stored.fetchedAt,
+            saved: true,
             error: undefined,
             offline: undefined,
             loading: false,
@@ -767,6 +779,7 @@ export default function WeeklyBulletinScreen() {
           date,
           bulletin,
           updatedAt,
+          saved: Boolean(fallback),
           error: undefined,
           offline: undefined,
           // Whether a Refresh brought anything new: a member checking an
@@ -916,6 +929,21 @@ export default function WeeklyBulletinScreen() {
     const day = formatAppDate(at, language as SupportedLanguage, { shortMonth: true });
     return language === 'zh' || language === 'zh-cn' ? `${day} ${clock}` : `${day}, ${clock}`;
   };
+
+  // A saved copy shown while the phone is known to be offline says so, in one
+  // line under "Updated" (#805). Never beside the notice for a failed update,
+  // which says it already, and never while the phone can't say.
+  const { offline: phoneOffline } = usePhoneOffline(true);
+  const showsSavedCopyLine = (week: WeekState) =>
+    phoneOffline && Boolean(week.saved && week.bulletin) && !week.loading && !week.error;
+  const selectedWeekState = weeks[Number(selectedWeek)];
+  const savedLineShowing = Boolean(selectedWeekState && showsSavedCopyLine(selectedWeekState));
+  // Android and the web read the line out as it appears; iOS has to be told.
+  useEffect(() => {
+    if (savedLineShowing && Platform.OS === 'ios') {
+      AccessibilityInfo.announceForAccessibility(labels.offlineSavedCopy);
+    }
+  }, [labels.offlineSavedCopy, savedLineShowing]);
 
   const selectWeek = (index: number) => {
     setSelectedWeek(String(index));
@@ -1639,6 +1667,15 @@ export default function WeeklyBulletinScreen() {
                     {week.bulletin && week.updatedAt !== undefined && (
                       <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
                         {labels.updated.replace('{when}', formatWhen(week.updatedAt))}
+                      </Text>
+                    )}
+                    {showsSavedCopyLine(week) && (
+                      <Text
+                        accessibilityLiveRegion="polite"
+                        variant="bodyMedium"
+                        style={{ color: theme.colors.onSurfaceVariant }}
+                      >
+                        {labels.offlineSavedCopy}
                       </Text>
                     )}
                     {week.refreshOutcome && !week.loading && (
