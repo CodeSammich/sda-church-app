@@ -50,7 +50,8 @@
     "landscape-zh": { "orientation": "landscape", "language": "zh" },
     "landscape-zh-cn": { "orientation": "landscape", "language": "zh-cn" },
     "landscape-es": { "orientation": "landscape", "language": "es" },
-    "landscape-xl": { "orientation": "landscape", "textScale": 2 }
+    "landscape-xl": { "orientation": "landscape", "textScale": 2 },
+    "landscape-dark": { "orientation": "landscape", "theme": "dark" }
   },
   "groups": {
     "home": "The Home tab and the pages it opens: New Member & Visitor, About, Give, Sabbath Worship, a bulletin that couldn't load and the bulletin's announcements (#562), and first-launch setup over it. Home's other pages are in other groups, for time: the hymnals and the bulletin in worship-and-you, and Team, Fellowships, Joining the Church, New Member & Visitor's steps and the two pages its visitor path adds (#823), and Give's Other Sponsors popup in bible-text (#456).",
@@ -179,6 +180,17 @@
       "ipadVariants": ["landscape"],
       "mustShowLines": [{ "line": "\\bWisdom\\b", "above": "[(（]Job\\b" }, "[(（]Job\\b", "[(（]Psalms\\b", "[(（]Proverbs\\b"],
       "mustNotShowLines": ["Salmos", "^[EÉ]xodo\\b", "^Lev[ií]tico\\b", "^N[uú]meros\\b", "^Proverbios\\b", "^Eclesiast[eé]s\\b", "^Ester\\b"]
+    },
+    {
+      "name": "scratch-bible-books-genesis",
+      "group": "bible-text",
+      "$comment": "SCRATCH ONLY, on scratch/1100-ios: never put this screen or the landscape-dark variant in a PR. The Bible's book list open at Genesis, to check #866's heading colours by eye on the iPhone and iPad, in light and dark. Since #876 the routine shot opens at Psalms, where no Testament heading shows. The list must open at its top: Old Testament, Law, and the current book, Genesis, above Exodus, which only the list names, while the page behind may name Genesis too. Vision missed the short Law on the iPad (run 46025141242), so only the iPhone's rule needs it. On the iPad, read it in ocr.json and by eye.",
+      "path": "bible?bookId=GEN&chapter=1&translationId=BSB&popup=book",
+      "settings": { "dualLanguage": false, "pinyin": false },
+      "variants": ["default", "dark"],
+      "ipadVariants": ["landscape", "landscape-dark"],
+      "mustShowLines": ["\\bOld Testament\\b", { "line": "\\bLaw\\b", "above": "\\bExodus\\b", "platforms": ["ios"] }, { "line": "\\bGenesis\\b", "above": "\\bExodus\\b" }],
+      "mustNotShowLines": ["^Close$"]
     },
     {
       "name": "bible-cuvs",
