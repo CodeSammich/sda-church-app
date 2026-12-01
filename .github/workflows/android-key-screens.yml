@@ -269,11 +269,8 @@ jobs:
       - name: Install the app
         run: adb install -r "$RUNNER_TEMP/android-key-screens-app/app.apk"
 
-      - name: Record the app's log
-        run: |
-          adb logcat -G 16M
-          mkdir -p "$RUNNER_TEMP/android-key-screens/logs"
-          nohup adb logcat -v time -s ReactNativeJS:V ActivityTaskManager:I > "$RUNNER_TEMP/android-key-screens/logs/js.txt" 2>/dev/null &
+      - name: Keep more of the log
+        run: adb logcat -G 64M
 
       - name: Capture the key screens
         # Screenshots of this group's screens in test/screens/screens.json,
@@ -312,7 +309,7 @@ jobs:
           $PART
 
       - name: Collect the emulator's logs
-        if: failure() || cancelled()
+        if: always()
         run: |
           mkdir -p "$RUNNER_TEMP/android-key-screens/logs"
           cp "$RUNNER_TEMP/emulator.log" "$RUNNER_TEMP/android-key-screens/logs/" 2>/dev/null || true
