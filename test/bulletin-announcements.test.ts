@@ -11,6 +11,11 @@ import { renderWithPreferences } from './helpers/render-preferences';
 // The bulletin page's Announcements section (#562): the week's announcements
 // from Weekly Data, the same ones the printed bulletin has, after the program.
 
+jest.mock('expo-network', () => ({
+  addNetworkStateListener: () => ({ remove: () => undefined }),
+  getNetworkStateAsync: async () => ({ isConnected: true, isInternetReachable: true }),
+}));
+
 jest.mock('expo-constants', () => ({
   __esModule: true,
   default: { expoConfig: { version: '1.9.0' } },

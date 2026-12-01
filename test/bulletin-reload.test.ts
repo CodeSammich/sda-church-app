@@ -14,6 +14,11 @@ import { renderWithPreferences } from './helpers/render-preferences';
 // When the bulletin page asks the Bulletin API again (#702): it shows a stored
 // copy at once and asks for a newer one only once that copy is out of date.
 
+jest.mock('expo-network', () => ({
+  addNetworkStateListener: () => ({ remove: () => undefined }),
+  getNetworkStateAsync: async () => ({ isConnected: true, isInternetReachable: true }),
+}));
+
 jest.mock('expo-constants', () => ({
   __esModule: true,
   default: { expoConfig: { version: '1.6.0' } },

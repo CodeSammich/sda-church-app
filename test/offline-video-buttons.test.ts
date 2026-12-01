@@ -60,15 +60,14 @@ describe('openVideoIfOnline', () => {
     expect(open).toHaveBeenCalledTimes(2);
   });
 
-  it.each(LANGUAGES)('says it in %s, as a notice with no buttons', (language) => {
+  it.each(LANGUAGES)('says it in %s, as a notice with no buttons', async (language) => {
     jest.mocked(getNetworkStateAsync).mockResolvedValue(OFFLINE);
     const open = jest.fn();
-    return openVideoIfOnline(open).then(() => {
-      const alert = getAppAlertForTests()!;
-      expect(open).not.toHaveBeenCalled();
-      expect(alert.buttons).toEqual([]);
-      expect([(alert.title as any)[language], (alert.message as any)[language]]).toEqual(MESSAGES[language]);
-    });
+    await openVideoIfOnline(open);
+    const alert = getAppAlertForTests()!;
+    expect(open).not.toHaveBeenCalled();
+    expect(alert.buttons).toEqual([]);
+    expect([(alert.title as any)[language], (alert.message as any)[language]]).toEqual(MESSAGES[language]);
   });
 
   it('opens it when the phone has no answer, or the check fails', async () => {
