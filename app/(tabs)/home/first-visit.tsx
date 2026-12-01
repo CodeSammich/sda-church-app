@@ -192,7 +192,8 @@ export const FIRST_VISIT_LABELS = {
       {
         icon: 'human-child',
         title: 'Niños',
-        body: `Los niños son bienvenidos. En Elmhurst, el Ministerio Juvenil (de 8 a 18 años) se reúne a las ${youthTime}.`,
+        // No period of its own: a Spanish time ends with one, as in a. m.
+        body: `Los niños son bienvenidos. En Elmhurst, el Ministerio Juvenil (de 8 a 18 años) se reúne a las ${youthTime}`,
       },
       {
         icon: 'silverware-fork-knife',

@@ -322,6 +322,12 @@ describe('Your first visit (#815)', () => {
     expect(view.getByText('每週四 晚上6:30–9:00')).toBeTruthy();
   });
 
+  it('ends a Spanish sentence that closes with a time with one period, as in a. m.', async () => {
+    const view = await renderWithPreferences(createElement(FirstVisitScreen), { language: 'es' });
+    expect(view.getByText(/se reúne a las 10:30\sa\.\sm\.$/u)).toBeTruthy();
+    expect(view.queryByText(/\.\./u)).toBeNull();
+  });
+
   it('keeps its times in one place, and never names a WeChat group', () => {
     for (const file of [
       'app/(tabs)/home/discover.tsx',
