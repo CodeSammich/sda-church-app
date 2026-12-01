@@ -46,7 +46,14 @@ describe('a sheet that follows another opens at its own size', () => {
     jest.restoreAllMocks();
   });
 
-  const openAfter = async (first: string, second: string, gap: number) => {
+  const openAfter = async (
+    first: string,
+    second: string,
+    // How long after Back, in ms, and whether timers have run meanwhile: when
+    // JavaScript is busy, they run late. Or at once, in the same update.
+    gap: number | 'at once',
+    { timersRun = true } = {},
+  ) => {
     let open: (list: string | null) => void = () => {};
     function Lists() {
       const [list, setList] = useState<string | null>(null);
@@ -65,11 +72,21 @@ describe('a sheet that follows another opens at its own size', () => {
     await act(async () => open(first));
     await act(() => jest.advanceTimersByTimeAsync(500));
     // Back: Android closes the sheet itself, then says so, and that it has gone.
-    await act(async () => {
+    const back = () => {
       mockNative.events?.onNativeDismiss();
       mockNative.events?.onDidDisappear();
-    });
-    await act(() => jest.advanceTimersByTimeAsync(gap));
+    };
+    if (gap === 'at once') {
+      mockSent.length = 0;
+      await act(async () => {
+        back();
+        open(second);
+      });
+      return mockSent.filter(({ sheet, isOpen }) => isOpen && sheet === mockNative.sheets);
+    }
+    await act(async () => back());
+    if (timersRun) await act(() => jest.advanceTimersByTimeAsync(gap));
+    else jest.setSystemTime(Date.now() + gap);
     mockSent.length = 0;
     await act(async () => open(second));
     return mockSent.filter(({ isOpen }) => isOpen);
@@ -84,6 +101,26 @@ describe('a sheet that follows another opens at its own size', () => {
     expect(mockNative.sheets).toBe(1);
     expect(opening.length).toBeGreaterThan(0);
     opening.forEach((sent) => expect(sent).toEqual({ sheet: 1, isOpen: true, detents }));
+  });
+
+  it.each([
+    ['the book list after Reader languages', 'languages', 'book', [0.5, 1]],
+    ['Reader languages after the book list', 'book', 'languages', [1]],
+  ])('%s, however long the first stays mounted while timers run late', async (_name, first, second, detents) => {
+    const opening = await openAfter(first, second, 10_000, { timersRun: false });
+    expect(mockNative.sheets).toBe(1);
+    expect(opening.length).toBeGreaterThan(0);
+    opening.forEach((sent) => expect(sent).toEqual({ sheet: 1, isOpen: true, detents }));
+  });
+
+  it.each([
+    ['the book list after Reader languages', 'languages', 'book', [0.5, 1]],
+    ['Reader languages after the book list', 'book', 'languages', [1]],
+  ])('%s, in a new native sheet when React draws the close and the tap together', async (_name, first, second, detents) => {
+    const opening = await openAfter(first, second, 'at once');
+    expect(mockNative.sheets).toBe(2);
+    expect(opening.length).toBeGreaterThan(0);
+    opening.forEach((sent) => expect(sent).toEqual({ sheet: 2, isOpen: true, detents }));
   });
 
   it('the book list, in a native sheet of its own once the first has gone', async () => {
