@@ -62,7 +62,7 @@ and use its names. Drafts in English, with no issue numbers.
 - Bulletin: shows when it was last updated, and keeps the church and date in view.
 - Bible verses: Save and Share are now at the top, with the verse's hymns below.
 - Today's Verse: a new list of verses, with the church's own picks on most Sabbaths.
-- Bible: the book list's Testament and section headings are in colour.
+- Bible: the book list shows each group of books in its own shaded box, with the group's name.
 - Language and Theme: the choices are easier to see on a dark background.
 - Offline: videos that need the internet say so.
 - Android: menus no longer freeze the app while Bible audio plays.
@@ -74,8 +74,8 @@ The printed bulletin's changes are for staff, so they don't go in the store text
 and Hebrew are planned for 1.11.0.
 
 Before pasting, check that the worship times on the Sabbath Worship and Your first visit
-pages match: both say 11:40 AM at both churches, and Brooklyn's is waiting for the
-pastor to confirm it.
+pages match: Elmhurst's service starts at 11:40 AM, and Brooklyn's is 11:30 AM to
+1:00 PM.
 
 ### App Store
 
