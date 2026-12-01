@@ -228,6 +228,7 @@ function NativeSheet(props: AppSheetProps) {
   // detents, gives one out of range, which is left out.
   const onContainerLayout = useCallback(
     (event: LayoutChangeEvent) => {
+      console.log(`T900W start=${getAndroidSheetWidth(windowWidth).toFixed(1)} real=${event.nativeEvent.layout.width.toFixed(1)} h=${event.nativeEvent.layout.height.toFixed(1)} window=${windowWidth.toFixed(1)}x${windowHeight.toFixed(1)} insets=${insets.left.toFixed(1)}/${insets.right.toFixed(1)}`);
       if (android || formSheet) return;
       const layoutHeight = event.nativeEvent.layout.height;
       const largeHeight = layoutHeight / fractions[Math.min(detentIndex, fractions.length - 1)];
