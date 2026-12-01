@@ -580,6 +580,20 @@ describe('the book list opens at the current book (#866)', () => {
     expect((row.children as Node[])[0].props.testID).toBe('book-list-current');
   });
 
+  it('and returns to it at a new width, even if a late scroll event brings back the list’s old heights (#888)', async () => {
+    const list = await openAt('PSA', 1000);
+    await list.layOutAndSettle();
+    const calls = list.scrollTo.mock.calls.length;
+    // At a new width names wrap differently, so the rows above it move. The
+    // heights the late event brings hide that. The row's new width doesn't.
+    list.moveRow(900);
+    await list.scrollBy(858);
+    await list.layOut('book-list-current', { width: 100, height: 134 });
+    await list.settle();
+    expect(list.scrollTo).toHaveBeenCalledTimes(calls + 1);
+    expect(list.scrollTo).toHaveBeenLastCalledWith({ animated: false, y: 900 + 23 - 165 });
+  });
+
   it('and returns to it when the titles move across the top, unless the member has scrolled', async () => {
     const list = await openAt('PSA', 1000);
     await list.layOutAndSettle();
