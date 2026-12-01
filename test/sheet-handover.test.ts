@@ -1,13 +1,16 @@
 import { AppSheet, type AppSheetHeight } from '@/components/AppSheet';
 import { act } from '@testing-library/react-native';
 import { createElement, useState } from 'react';
-import { Platform, Text } from 'react-native';
+import { Dimensions, Platform, StyleSheet, Text } from 'react-native';
 import { renderWithPreferences } from './helpers/render-preferences';
 
 // What each update React makes sends the native sheet. `sheet` numbers the
 // native sheets, in the order they're made.
 const mockSent: { sheet: number; isOpen: boolean; detents: number[] }[] = [];
-const mockNative: { sheets: number; events: Record<'onNativeDismiss' | 'onDidDisappear', () => void> | null } = {
+type SheetEvents = Record<'onNativeDismiss' | 'onDidDisappear', () => void> & {
+  onDetentChanged: (event: { nativeEvent: { index: number } }) => void;
+};
+const mockNative: { sheets: number; events: SheetEvents | null } = {
   sheets: 0,
   events: null,
 };
@@ -88,5 +91,65 @@ describe('a sheet that follows another opens at its own size', () => {
     expect(mockNative.sheets).toBe(2);
     expect(opening.length).toBeGreaterThan(0);
     opening.forEach((sent) => expect(sent).toEqual({ sheet: 2, isOpen: true, detents: [0.5, 1] }));
+  });
+});
+
+describe("a sheet's content keeps the height its sheet is at", () => {
+  // The phone keeps a sheet expanded when its window changes size, such as
+  // when a tablet turns, and says nothing, as its state hasn't changed. React
+  // went back to half height, which left the bottom half of the sheet blank.
+  const screenOf = (width: number, height: number, fontScale = 1) => ({ width, height, scale: 2, fontScale });
+  const turnTo = (...size: Parameters<typeof screenOf>) =>
+    act(async () => Dimensions.set({ window: screenOf(...size), screen: screenOf(...size) }));
+  const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  // The sheet's room at full height: the screen less the drag handle's row.
+  const FULL = (height: number) => height - 48;
+
+  beforeEach(() => jest.replaceProperty(Platform, 'OS', 'android'));
+  afterEach(async () => {
+    await act(async () => Dimensions.set(before));
+    jest.restoreAllMocks();
+  });
+
+  const openBook = async () => {
+    await turnTo(800, 1280);
+    const screen = await renderWithPreferences(
+      createElement(AppSheet, {
+        children: createElement(Text, null, 'rows'),
+        closeLabel: 'Close',
+        onDismiss: jest.fn(),
+        testID: 'turned-sheet',
+        title: 'Book',
+        visible: true,
+      }),
+    );
+    return () => StyleSheet.flatten(screen.getByTestId('turned-sheet').props.style).height;
+  };
+
+  it('when its window changes size, expanded or not, without another update', async () => {
+    const contentHeight = await openBook();
+    const half = contentHeight();
+    await act(async () => mockNative.events?.onDetentChanged({ nativeEvent: { index: 1 } }));
+    expect(contentHeight()).toBe(FULL(1280));
+    expect(half).toBeLessThan(FULL(1280) / 2 + 48);
+
+    mockSent.length = 0;
+    await turnTo(1280, 800);
+    expect(contentHeight()).toBe(FULL(800));
+    // No more than the new size, and the detents for it: nothing loops.
+    expect(mockSent.length).toBeLessThanOrEqual(2);
+
+    await act(async () => mockNative.events?.onDetentChanged({ nativeEvent: { index: 0 } }));
+    await turnTo(800, 1280);
+    expect(contentHeight()).toBe(half);
+  });
+
+  it('when the text size changes, without another update', async () => {
+    const contentHeight = await openBook();
+    await act(async () => mockNative.events?.onDetentChanged({ nativeEvent: { index: 1 } }));
+    mockSent.length = 0;
+    await turnTo(800, 1280, 1.5);
+    expect(contentHeight()).toBe(FULL(1280));
+    expect(mockSent.length).toBeLessThanOrEqual(1);
   });
 });

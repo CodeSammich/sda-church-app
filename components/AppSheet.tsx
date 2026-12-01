@@ -197,12 +197,14 @@ function NativeSheet(props: AppSheetProps) {
   // What it opens at goes in the update that opens it. Android sets where a
   // sheet rests only then, and the native sheet may be one that just showed
   // another at another height: after Reader languages, the book list's opened
-  // at full height, with its content laid out for half.
-  const openingAs = visible ? `${detentKey}:${height}:${formSheet}` : null;
-  const [openedAs, setOpenedAs] = useState(openingAs);
-  if (openingAs !== openedAs) {
-    setOpenedAs(openingAs);
-    if (openingAs !== null) {
+  // at full height, with its content laid out for half. Only then does it go
+  // back to its first height: the phone keeps the height a sheet is at when
+  // its window changes size, so its content must too.
+  const opening = visible ? nativeSheet : null;
+  const [opened, setOpened] = useState(opening);
+  if (opening !== opened) {
+    setOpened(opening);
+    if (opening !== null) {
       setDetentIndex(0);
       setDetents(initialDetents());
     }
@@ -214,7 +216,6 @@ function NativeSheet(props: AppSheetProps) {
     if (!visible) return;
     setMounted(true);
     presented.current = true;
-    setDetentIndex(0);
     held.current = false;
     measured.current = { ...NOTHING_MEASURED };
     setDetents(initialDetents());
