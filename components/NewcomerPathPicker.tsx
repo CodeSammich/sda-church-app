@@ -1,5 +1,6 @@
 import { AppIcon, type MaterialCommunityIconName } from '@/components/AppIcon';
-import { useWidestWord } from '@/components/WidestWord';
+import { getGridMenuCardTitleWords } from '@/components/GridMenuCard';
+import { useWordFit } from '@/components/WidestWord';
 import { scaleTypographyMetric, type TextScale } from '@/constants/AppPreferences';
 import { getContentWidth } from '@/constants/Layout';
 import { keepWordsWhole } from '@/constants/LineBreaks';
@@ -22,8 +23,6 @@ const CHOICE_PADDING = 12;
 // The chosen one's border, the wider of the two.
 const CHOICE_BORDER = 2;
 const GAP = 10;
-// Two points spare, since a word exactly as wide as its line broke on Android.
-const SPARE = 2;
 // The page's side padding around the choices, for the row's width where its
 // own layout hasn't been reported, as on the web.
 const PAGE_PADDING = 16;
@@ -35,20 +34,12 @@ const PAGE_PADDING = 16;
 export const NEWCOMER_CHOICE_MIN_SCALE = 0.8;
 
 /**
- * How much of their size the two choices' labels and icons keep, together,
- * so they stay two a row at every text size, as New Member & Visitor's and
- * Home's cards always have (#387): all of it, until the widest word of the
- * two labels, `widestWord` at the reader's size, would no longer fit a line of
- * a half-width choice, then just enough less to keep it whole. Words wrap
- * between them and never break. A fit worked out from what fits, not a fixed
- * limit, as Home's cards' is (fitGridMenuCardTextScale). `scale` is the
- * reader's size, the app's times the phone's.
+ * The width of a line of a choice's label, in a row of the two choices
+ * `rowWidth` points wide. They stay two a row at every text size, as New
+ * Member & Visitor's and Home's cards always have (#387).
  */
-export const fitNewcomerChoices = (rowWidth: number, widestWord: number, scale: number) => {
-  const room = (rowWidth - GAP) / 2 - 2 * (CHOICE_PADDING + CHOICE_BORDER) - SPARE;
-  if (!(rowWidth > 0) || !(widestWord > room)) return 1;
-  return Math.max(NEWCOMER_CHOICE_MIN_SCALE / Math.max(scale, NEWCOMER_CHOICE_MIN_SCALE), room / widestWord);
-};
+export const getNewcomerChoiceRoom = (rowWidth: number) =>
+  Math.max(0, (rowWidth - GAP) / 2 - 2 * (CHOICE_PADDING + CHOICE_BORDER));
 
 /**
  * New Member & Visitor's two paths (#823): I'm visiting, chosen to begin with,
@@ -70,21 +61,28 @@ export function NewcomerPathPicker<T extends string>({
   const theme = useAppTheme();
   const { textScale } = useTextSize();
   const { fontScale } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(textScale), [textScale]);
   const words = useMemo(
-    () => [...new Set(choices.flatMap((choice) => keepWordsWhole(choice.label).split(/[^\S\u00a0]+/u).filter(Boolean)))],
+    () => [...new Set(choices.flatMap((choice) => getGridMenuCardTitleWords(choice.label)))],
     [choices],
   );
   const [rowWidth, setRowWidth] = useState(0);
   const { width: windowWidth } = useWindowDimensions();
   const columnScale = useContentColumnScale();
-  // Each word measured at the reader's full size, before any fit.
-  const { widest: widestWord, measure } = useWidestWord(words, styles.label, `${textScale}x${fontScale}`);
-  const fit = fitNewcomerChoices(
-    rowWidth || getContentWidth(windowWidth, columnScale) - 2 * PAGE_PADDING,
-    widestWord,
-    textScale * fontScale,
-  );
+  // The labels and icons, together, keep the reader's size until the widest
+  // word of the two labels no longer fits a line of a half-width choice, then
+  // shrink just enough to keep it whole (useWordFit). Words wrap between them
+  // and never break. A fit worked out from what fits, not a fixed limit, as
+  // Home's cards' is (fitGridMenuCardTextScale).
+  const { fit, drawn, measure } = useWordFit({
+    words,
+    text: {
+      fontSize: scaleTypographyMetric(LABEL_FONT_SIZE, textScale),
+      fontWeight: '700',
+      lineHeight: scaleTypographyMetric(LABEL_LINE_HEIGHT, textScale),
+    },
+    room: getNewcomerChoiceRoom(rowWidth || getContentWidth(windowWidth, columnScale) - 2 * PAGE_PADDING),
+    least: NEWCOMER_CHOICE_MIN_SCALE / Math.max(textScale * fontScale, NEWCOMER_CHOICE_MIN_SCALE),
+  });
   const fitted = useMemo(() => createFittedStyles(textScale, fit), [fit, textScale]);
 
   return (
@@ -104,7 +102,8 @@ export function NewcomerPathPicker<T extends string>({
             testID={`newcomer-path-${choice.id}`}
             accessibilityRole="radio"
             accessibilityState={{ checked: isSelected }}
-            accessibilityLabel={choice.label}
+            // Read aloud without the marks between a Chinese label's words.
+            accessibilityLabel={choice.label.replace(/\u200b/gu, '')}
             onPress={() => onSelect(choice.id)}
             style={({ pressed }) => [
               styles.choice,
@@ -121,7 +120,7 @@ export function NewcomerPathPicker<T extends string>({
             <AppIcon
               name={isSelected ? 'check-circle' : choice.icon}
               size={ICON_SIZE}
-              textScale={(textScale * fit) as TextScale}
+              textScale={(textScale * drawn) as TextScale}
               color={isSelected ? theme.colors.primary : theme.colors.onSurfaceVariant}
             />
             <Text
@@ -139,35 +138,28 @@ export function NewcomerPathPicker<T extends string>({
   );
 }
 
-const createStyles = (textScale: Parameters<typeof scaleTypographyMetric>[1]) =>
-  StyleSheet.create({
-    // Always two a row, at every text size.
-    row: {
-      flexDirection: 'row',
-      gap: GAP,
-    },
-    choice: {
-      alignItems: 'center',
-      borderRadius: 16,
-      flex: 1,
-      flexBasis: 0,
-      gap: 6,
-      minWidth: 0,
-      padding: CHOICE_PADDING,
-    },
-    pressed: {
-      opacity: 0.7,
-    },
-    webPressable: {
-      cursor: 'pointer',
-    } as object,
-    // The reader's full size, at which the words are measured.
-    label: {
-      fontSize: scaleTypographyMetric(LABEL_FONT_SIZE, textScale),
-      fontWeight: '700',
-      lineHeight: scaleTypographyMetric(LABEL_LINE_HEIGHT, textScale),
-    },
-  });
+const styles = StyleSheet.create({
+  // Always two a row, at every text size.
+  row: {
+    flexDirection: 'row',
+    gap: GAP,
+  },
+  choice: {
+    alignItems: 'center',
+    borderRadius: 16,
+    flex: 1,
+    flexBasis: 0,
+    gap: 6,
+    minWidth: 0,
+    padding: CHOICE_PADDING,
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  webPressable: {
+    cursor: 'pointer',
+  } as object,
+});
 
 const createFittedStyles = (textScale: Parameters<typeof scaleTypographyMetric>[1], fit: number) =>
   StyleSheet.create({

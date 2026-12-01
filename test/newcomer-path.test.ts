@@ -8,7 +8,8 @@ import {
   type NewcomerTimelineControl,
   resetNewcomerTimelineMotionForTests,
 } from '@/components/NewcomerTimeline';
-import { fitNewcomerChoices, NewcomerPathPicker } from '@/components/NewcomerPathPicker';
+import { getNewcomerChoiceRoom, NewcomerPathPicker } from '@/components/NewcomerPathPicker';
+import { getGridMenuCardTitleWords } from '@/components/GridMenuCard';
 import {
   chooseNewcomerPath,
   clearNewcomerSteps,
@@ -45,8 +46,43 @@ jest.mock('react-native-safe-area-context', () => require('react-native-safe-are
 
 const DiscoverScreen: ComponentType = require('@/app/(tabs)/home/discover').default;
 const FirstVisitScreen: ComponentType = require('@/app/(tabs)/home/first-visit').default;
+const { DISCOVER_LABELS } = require('@/app/(tabs)/home/discover');
 
 const repoFile = (file: string) => readFileSync(file, 'utf8');
+
+// What Android 14 and later draw at their largest font, 2×, in dp for a size in
+// sp: straight lines between these (FontScaleConverterFactory in Android 16).
+const ANDROID_LARGEST_FONT = [[8, 16], [10, 20], [12, 24], [14, 26], [18, 30], [20, 34], [24, 36], [30, 38], [100, 100]];
+const atAndroidLargestFont = (sp: number) => {
+  const end = ANDROID_LARGEST_FONT.findIndex(([from]) => sp <= from);
+  if (end <= 0) return sp * 2;
+  const [[fromSp, fromDp], [toSp, toDp]] = ANDROID_LARGEST_FONT.slice(end - 1, end + 1);
+  return fromDp + ((sp - fromSp) / (toSp - fromSp)) * (toDp - fromDp);
+};
+// As large as it's drawn on a 1.875-pixel phone, in dp: a whole number of
+// pixels, rounding up.
+const inWholePixels = (dp: number) => Math.ceil(dp * 1.875 - 1e-6) / 1.875;
+const onAndroid = (sp: number) => inWholePixels(atAndroidLargestFont(sp));
+const fontSizeOf = (text: { props: Record<string, any> }): number => StyleSheet.flatten(text.props.style).fontSize;
+
+type View = Awaited<ReturnType<typeof renderWithPreferences>>;
+/**
+ * Lays out the words measured out of sight as the phone would: `ems` wide,
+ * each at the size `draw` gives its own. Those at smaller sizes, which appear
+ * only once a word doesn't fit, are laid out next.
+ */
+const layOutWords = async (view: View, ems: Record<string, number>, draw: (size: number) => number = onAndroid) => {
+  for (let pass = 0; pass < 2; pass += 1) {
+    for (const word of view.getAllByTestId('word-measure', { includeHiddenElements: true })) {
+      const em = ems[word.props.children];
+      if (!em) continue;
+      const { fontSize, lineHeight } = StyleSheet.flatten(word.props.style);
+      const layout = { width: em * draw(fontSize), height: draw(lineHeight) };
+      await fireEvent(word, 'layout', { nativeEvent: { layout } });
+    }
+  }
+};
+const countMeasured = (view: View) => view.getAllByTestId('word-measure', { includeHiddenElements: true }).length;
 
 beforeEach(async () => {
   resetNewcomerPathForTests();
@@ -302,91 +338,180 @@ describe('Your first visit (#815)', () => {
 });
 
 describe('the path picker (#823)', () => {
-  it('keeps its two choices two a row, shrinking only as much as the widest word needs', () => {
-    // 384-point phone, 16 points each side: 352 for the row; each choice's
-    // line is (352 - 10) / 2 - 2 × (12 + 2) - 2 = 141 points.
-    expect(fitNewcomerChoices(352, 120, 2)).toBe(1);
-    expect(fitNewcomerChoices(352, 170, 2)).toBeCloseTo(141 / 170, 5);
-    // Never below 80% of the size at 100%, as Home's cards.
-    expect(fitNewcomerChoices(352, 1000, 2)).toBeCloseTo(0.4, 5);
-    // Unmeasured: full size.
-    expect(fitNewcomerChoices(0, 170, 2)).toBe(1);
-    expect(fitNewcomerChoices(352, 0, 2)).toBe(1);
+  it('gives each choice half the row, whatever the text size', () => {
+    // 384-point phone, 16 points each side: 352 for the row.
+    expect(getNewcomerChoiceRoom(352)).toBe((352 - 10) / 2 - 2 * (12 + 2));
+    expect(getNewcomerChoiceRoom(0)).toBe(0);
   });
 
-  const renderPicker = (language: 'en' | 'es') =>
+  const renderPicker = (language: 'en' | 'es' | 'zh', textScale: 1 | 1.6 | 2, labels: readonly [string, string]) =>
     renderWithPreferences(
       createElement(NewcomerPathPicker, {
         label: 'Paths',
         selected: 'visiting',
         onSelect: jest.fn(),
         choices: [
-          { id: 'visiting', label: language === 'es' ? 'Estoy de visita' : "I'm visiting", icon: 'hand-wave' },
-          { id: 'new-here', label: language === 'es' ? 'Soy nuevo aquí' : "I'm new here", icon: 'account-heart-outline' },
+          { id: 'visiting', label: labels[0], icon: 'hand-wave' },
+          { id: 'new-here', label: labels[1], icon: 'account-heart-outline' },
         ],
       }),
-      { language, textScale: 2 },
+      { language, textScale },
     );
 
-  it('stays a row at 200%, and fits the label and its icon together to the widest word', async () => {
-    const view = await renderPicker('en');
+  it("stays a row and keeps its widest word whole at Android's largest font, both labels the same size", async () => {
+    // One word of five characters, at the app's 160%, the most it goes to there.
+    const view = await renderPicker('zh', 1.6, ['我是訪客', '我是新會友']);
     const row = view.getByTestId('newcomer-path-picker');
-    expect(StyleSheet.flatten(row.props.style).flexDirection).toBe('row');
-    const label = () => view.getByText("I'm visiting");
-    expect(StyleSheet.flatten(label().props.style).fontSize).toBe(34);
+    const sizes = () => ['訪客', '新會友'].map((end) => fontSizeOf(view.getByText(new RegExp(`${[...end].join('\u2060?')}$`, 'u'))));
+    expect(sizes()).toEqual([27.2, 27.2]);
     await fireEvent(row, 'layout', { nativeEvent: { layout: { width: 352 } } });
-    const [visiting] = view.getAllByText('visiting', { includeHiddenElements: true, exact: true });
-    await fireEvent(visiting, 'layout', { nativeEvent: { layout: { width: 170 } } });
-    await waitFor(() => expect(StyleSheet.flatten(label().props.style).fontSize).toBeCloseTo((34 * 141) / 170, 5));
+    const word = getGridMenuCardTitleWords('我是新會友')[0];
+    await layOutWords(view, { [word]: 5 });
+    await waitFor(() => expect(sizes()[1]).toBeLessThan(27.2));
+    const [size, other] = sizes();
+    expect(other).toBe(size);
+    expect(5 * onAndroid(size)).toBeLessThanOrEqual(143 - 2);
+    // Just enough: at most 2% smaller than it could be, and a pixel.
+    expect(5 * (onAndroid(size / 0.98) + 1 / 1.875)).toBeGreaterThan(143 - 2);
     expect(StyleSheet.flatten(row.props.style).flexDirection).toBe('row');
   });
 
-  it('keeps Spanish two a row at 200% at full size, its words fitting a half-width choice', async () => {
-    const view = await renderPicker('es');
+  it('never goes below 80% of its size at 100%, as Home’s cards, even where a smaller size would fit', async () => {
+    const view = await renderPicker('en', 1, ["I'm visiting", "I'm new here"]);
+    const sizeNow = () => fontSizeOf(view.getByText("I'm visiting"));
+    // A choice's line of 107 points, and a word 10 ems wide. On the test's
+    // phone, at 2×, it would fit from 5.2, but 17 × 0.8 is drawn from 6.8.
+    await fireEvent(view.getByTestId('newcomer-path-picker'), 'layout', { nativeEvent: { layout: { width: 280 } } });
+    await layOutWords(view, { visiting: 10 }, (size) => size * 2);
+    await waitFor(() => expect(sizeNow()).toBeLessThan(17));
+    expect(sizeNow()).toBeCloseTo((17 * 0.8) / 2, 5);
+  });
+
+  it('keeps Spanish two a row at full size where its words fit a half-width choice, and tries no smaller size', async () => {
+    const view = await renderPicker('es', 2, ['Estoy de visita', 'Soy nuevo aquí']);
     const row = view.getByTestId('newcomer-path-picker');
     await fireEvent(row, 'layout', { nativeEvent: { layout: { width: 352 } } });
-    // Its widest words, visita and nuevo, measure about 110 points at 200%.
-    for (const word of ['Estoy', 'de', 'visita', 'Soy', 'nuevo', 'aquí']) {
-      const [measured] = view.getAllByText(word, { includeHiddenElements: true, exact: true });
-      await fireEvent(measured, 'layout', { nativeEvent: { layout: { width: word.length * 20 } } });
-    }
-    expect(StyleSheet.flatten(view.getByText('Estoy de visita').props.style).fontSize).toBe(34);
+    const before = countMeasured(view);
+    // The widest, nuevo, fits exactly with its two points spare.
+    await layOutWords(view, { Estoy: 2, de: 1, visita: 2, Soy: 2, nuevo: 141 / 34, aquí: 2 }, (size) => size);
+    expect(fontSizeOf(view.getByText('Estoy de visita'))).toBe(34);
+    expect(countMeasured(view)).toBe(before);
     expect(StyleSheet.flatten(row.props.style).flexDirection).toBe('row');
   });
 });
 
 describe('step titles at the largest text (#828)', () => {
-  it('keep their size until the widest word would break, then shrink just enough to keep it whole', () => {
-    const { fitNewcomerTitle } = require('@/components/NewcomerTimeline');
-    expect(fitNewcomerTitle(240, 200)).toBe(1);
-    // "Denomination" 266 points wide at 200% in a 216-point title: 81%.
-    expect(fitNewcomerTitle(216, 266)).toBeCloseTo(214 / 266, 5);
-    // Not yet measured: full size.
-    expect(fitNewcomerTitle(0, 266)).toBe(1);
-    expect(fitNewcomerTitle(216, 0)).toBe(1);
-  });
+  // Each word's width in Roboto Bold, Android's font, in ems.
+  const EMS = { Denomination: 6.27, Denominación: 6.45, Compañerismo: 6.86, Fellowship: 4.81 };
 
-  it('work out the title’s room from the timeline’s width where the title’s own layout is missing, as on the web', () => {
+  it('work out their room from the timeline’s width, which the fit doesn’t change', () => {
     const { getNewcomerTitleRoom } = require('@/components/NewcomerTimeline');
-    // 352 points of timeline at 200%: a 60-point circle, a 12-point gap,
-    // 16 points of padding and the border each side, a 48-point arrow and its gap.
-    expect(getNewcomerTitleRoom(352, 60, 48)).toBeCloseTo(352 - 60 - 12 - 2 * (16 + StyleSheet.hairlineWidth) - 48 - 8, 5);
-    expect(getNewcomerTitleRoom(0, 60, 48)).toBe(0);
+    // 352 points of timeline: a 60-point circle, a 12-point gap, 16 points of
+    // padding and the border each side, and the gap before the arrow.
+    expect(getNewcomerTitleRoom(352, 60)).toBeCloseTo(352 - 60 - 12 - 2 * (16 + StyleSheet.hairlineWidth) - 8, 5);
+    expect(getNewcomerTitleRoom(0, 60)).toBe(0);
+    // Not from the title's own width, which the arrow's size changes: the two
+    // went back and forth without end at about one size in seven.
+    expect(repoFile('components/NewcomerTimeline.tsx').match(/onLayout=/gu)).toHaveLength(1);
   });
 
-  it('measure each word as it is drawn, then fit the title to the widest', async () => {
+  it.each([
+    ['en', 'Denomination'],
+    ['es', 'Compañerismo'],
+  ] as const)("keep every word whole at Android's largest font, all the same size, in %s", async (language, widest) => {
+    const labels = DISCOVER_LABELS[language];
+    const steps = NEWCOMER_PATHS['new-here'].map((id) => ({ id, ...labels.steps[id], onPress: jest.fn() }));
     const view = await renderWithPreferences(
-      createElement(NewcomerTimeline, { steps: STEPS, visited: [], celebrate: [], labels: LABELS }),
-      { textScale: 2 },
+      createElement(NewcomerTimeline, { steps, visited: [], celebrate: [], labels }),
+      // 200% in the app, held to 160% by the combined limit.
+      { language, textScale: 1.6 },
     );
-    const title = () => view.getByText('Fellowship', { exact: true });
-    const fullSize = StyleSheet.flatten(title().props.style).fontSize;
-    expect(fullSize).toBe(36);
-    // The title's room, and the widest word, laid out out of sight first.
-    await fireEvent(view.getByTestId('newcomer-title-room'), 'layout', { nativeEvent: { layout: { width: 202 } } });
-    const [measured] = view.getAllByText('Fellowship', { includeHiddenElements: true, exact: true });
-    await fireEvent(measured, 'layout', { nativeEvent: { layout: { width: 250 } } });
-    await waitFor(() => expect(StyleSheet.flatten(title().props.style).fontSize).toBeCloseTo((36 * 200) / 250, 5));
+    const titles = () => steps.map((step) => fontSizeOf(view.getByText(step.title)));
+    const full = steps.map(() => 28.8);
+    expect(titles()).toEqual(full);
+    const timeline = view.getByTestId('newcomer-timeline');
+    const layOutTimeline = (width: number) => fireEvent(timeline, 'layout', { nativeEvent: { layout: { width } } });
+    // The test's window is wide, so the circle isn't held to a sixth of it: 72 points.
+    const around = 72 + 12 + 2 * (16 + StyleSheet.hairlineWidth) + 8;
+    const arrow = 24 * 1.6;
+
+    // Where the widest word just fits beside its arrow, with two points
+    // spare, they keep their size, and no smaller size is tried.
+    await layOutTimeline(EMS[widest] * onAndroid(28.8) + arrow + 2 + around + 0.01);
+    const before = countMeasured(view);
+    await layOutWords(view, EMS);
+    expect(titles()).toEqual(full);
+    expect(countMeasured(view)).toBe(before);
+
+    // The Galaxy A07's 384 points, less the page's sides.
+    await layOutTimeline(352);
+    await layOutWords(view, EMS);
+    const room = 352 - around;
+    await waitFor(() => expect(titles()[0]).toBeLessThan(28.8));
+    const [size, ...others] = titles();
+    expect(others).toEqual(others.map(() => size));
+    const widthAt = (sp: number) => (EMS[widest] * onAndroid(sp) + (arrow * onAndroid(sp)) / onAndroid(28.8));
+    expect(widthAt(size)).toBeLessThanOrEqual(room - 2);
+    // Just enough: the next size up that was tried doesn't fit.
+    expect(widthAt(size / 0.98)).toBeGreaterThan(room - 2);
+    // Scaled as if the phone scaled all text alike, as it was, it would break.
+    const alike = (28.8 * (room - 2)) / widthAt(28.8);
+    expect(widthAt(alike)).toBeGreaterThan(room);
+    // The card's other words go with the title.
+    expect(fontSizeOf(view.getByText(steps[0].description)) / size).toBeCloseTo(15 / 18, 5);
+    expect(fontSizeOf(view.getByText(labels.startHere)) / size).toBeCloseTo(14 / 18, 5);
+  });
+
+  it('keep each circle level with its title’s first line, as tall as the phone draws it', async () => {
+    const view = await renderTimeline([]);
+    const [word] = view.getAllByTestId('word-measure', { includeHiddenElements: true });
+    await fireEvent(word, 'layout', { nativeEvent: { layout: { width: 100, height: 70 } } });
+    const circle = StyleSheet.flatten(
+      view.getByTestId('newcomer-step-number-step-1', { includeHiddenElements: true }).parent?.props.style,
+    );
+    const rail = view.getByTestId('newcomer-step-number-step-1', { includeHiddenElements: true }).parent?.parent;
+    const lineAbove = StyleSheet.flatten((rail?.children[0] as { props: Record<string, any> }).props.style);
+    expect(lineAbove.height).toBe(Math.round(16 + 70 / 2 - circle.height / 2));
+  });
+
+  it('mark the words of a Chinese name, four characters at most, so it can wrap and grow', async () => {
+    for (const language of ['zh', 'zh-cn'] as const) {
+      const { paths, steps } = DISCOVER_LABELS[language];
+      const names: string[] = [...Object.values(paths), ...Object.values(steps).map((step: any) => step.title)] as string[];
+      expect(names).toHaveLength(10);
+      for (const name of names) {
+        for (const word of getGridMenuCardTitleWords(name)) {
+          expect([name, [...word.replace(/\u2060/gu, '')].length <= 4]).toEqual([name, true]);
+        }
+      }
+    }
+    // A screen reader hears none of the marks.
+    const view = await renderWithPreferences(createElement(DiscoverScreen), { language: 'zh' });
+    await waitFor(() => expect(view.getByLabelText('我是新會友')).toBeTruthy());
+    expect(view.getByLabelText(/^第 2 步，共 4 步, 安息日與我們的名字, /)).toBeTruthy();
+  });
+});
+
+describe("Your first visit's lines at the largest text (#823)", () => {
+  it("keep Spanish's widest word whole at Android's largest font, every line the same size", async () => {
+    const view = await renderWithPreferences(createElement(FirstVisitScreen), { language: 'es', textScale: 1.6 });
+    const [card] = view.getAllByTestId('first-visit-location');
+    const layOutCard = (width: number) => fireEvent(card, 'layout', { nativeEvent: { layout: { width } } });
+    const lines = () => [view.getByText(/^Jueves, /u), ...view.getAllByText(/^Culto y sermón/u)].map(fontSizeOf);
+    // "Estacionamiento:" in Roboto Bold. Wide enough, it keeps its size.
+    const ems = { 'Estacionamiento:': 7.8 };
+    await layOutCard(500);
+    await layOutWords(view, ems);
+    expect(lines()).toEqual([24, 24, 24]);
+    // The Galaxy A07's 384 points, less the page's sides: a point too narrow.
+    await layOutCard(352);
+    await layOutWords(view, ems);
+    const room = 352 - 2 * (16 + StyleSheet.hairlineWidth) - 20 * 1.6 - 10;
+    expect(7.8 * onAndroid(24)).toBeGreaterThan(room);
+    await waitFor(() => expect(lines()[0]).toBeLessThan(24));
+    const [size, ...others] = lines();
+    expect(others).toEqual([size, size]);
+    expect(7.8 * onAndroid(size)).toBeLessThanOrEqual(room - 2);
   });
 });
 

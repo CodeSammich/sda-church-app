@@ -747,31 +747,32 @@
     {
       "name": "discover-steps",
       "group": "bible-text",
-      "$comment": "New Member & Visitor's steps with progress (#828): state=visited shows the new member's path with its first two steps opened, in a key-screens build only, and section=steps scrolls to the path's title, as the bulletin's section=program does. The count is in words, \"2 of 5 visited\", and the third step, About Denomination, shows Next. The check marks and the filled line are pictures OCR can't read, so test/newcomer-path.test.ts checks them. dark is the night blue cards in the dark theme, at the default size. At 3.2× (xl-ios-large-text, and xl-android-font-max, Android's largest font) the step titles keep their size until the path's widest word, Denomination, would break inside, then shrink just enough to keep it whole, so no line may end in a piece of it; the count wraps, so only its start is checked.",
+      "$comment": "New Member & Visitor's steps with progress (#828): state=visited shows the new member's path with its first two steps opened, in a key-screens build only, and section=steps scrolls to the path's title, as the bulletin's section=program does. The count is in words, \"2 of 5 visited\", and the third step, About Denomination, shows Next. The check marks and the filled line are pictures OCR can't read, so test/newcomer-path.test.ts checks them. dark is the night blue cards in the dark theme, at the default size. At 3.2× (xl-ios-large-text, and xl-android-font-max, Android's largest font) the step titles keep their size until the path's widest word, Denomination, would break inside, then shrink together, just enough to keep it whole, so no line may end in, or be, a piece of it; the count wraps, so only its start is checked. On the Android phone its third step's title is above the tab bar, so Denomination must show whole too. Until #897's fix it broke there as \"About Deno / mination\", with the rest behind the tab bar: the rules looked for three other pieces, and none asked for the word.",
       "path": "home/discover?state=visited&section=steps",
       "variants": ["dark", "xl-ios-large-text", "xl-android-font-max"],
       "ipadVariants": ["landscape"],
       "variantRules": {
         "dark": { "mustShowLines": ["^Get to know us$", "^2 of 5 visited$", "^About Denomination$", "^Next$"] },
-        "xl-ios-large-text": { "mustShowLines": ["^2 of 5\\b", "^Fellowship$"], "mustNotShowLines": ["Denominat$", "^(ation|tion|ion)$"] },
-        "xl-android-font-max": { "mustShowLines": ["^2 of 5\\b", "^Fellowship$"], "mustNotShowLines": ["Denominat$", "^(ation|tion|ion)$"] }
+        "xl-ios-large-text": { "mustShowLines": ["^2 of 5\\b", "^Fellowship$"], "mustNotShowLines": ["\\bDen(?!omination)\\w*$", "^e?n?o?m?i?n?a?t?ion$"] },
+        "xl-android-font-max": { "mustShowLines": ["^2 of 5\\b", "^Fellowship$", "\\bDenomination$"], "mustNotShowLines": ["\\bDen(?!omination)\\w*$", "^e?n?o?m?i?n?a?t?ion$"] }
       }
     },
     {
       "name": "first-visit",
       "group": "bible-text",
-      "$comment": "Your first visit (#815, #823), the visitor path's first step: where and when each place meets, from the schedule Sabbath Worship reads (SABBATH_SCHEDULES), the address #808 put at the top of New Member & Visitor, and Get Directions. The checks match any time, so a changed schedule changes no rule here. zh-large is Traditional Chinese at 150%, its times written out by hand (上午, never AM): the worship line wraps on the Android phone, so only its start is checked.",
+      "$comment": "Your first visit (#815, #823), the visitor path's first step: where and when each place meets, from the schedule Sabbath Worship reads (SABBATH_SCHEDULES), the address #808 put at the top of New Member & Visitor, and Get Directions. The checks match any time, so a changed schedule changes no rule here. The header's title must show whole in each shot: on the Android phone it read \"Your first\" until #897's fix, its last word wrapped out of sight, and no rule looked at the title. zh-large is Traditional Chinese at 150%, its times written out by hand (上午, never AM): the worship line wraps on the Android phone, so only its start is checked.",
       "path": "home/first-visit",
       "variants": ["default", "zh-large"],
       "ipadVariants": ["landscape"],
       "variantRules": {
         "default": {
-          "mustShowLines": ["^Where and when$", "^Elmhurst Church$", "^Saturdays from \\d{1,2}:\\d\\d ?AM$", "^Worship and sermon at \\d{1,2}:\\d\\d ?AM$", "^Get Directions$"]
+          "mustShowLines": ["^Your first visit$", "^Where and when$", "^Elmhurst Church$", "^Saturdays from \\d{1,2}:\\d\\d ?AM$", "^Worship and sermon at \\d{1,2}:\\d\\d ?AM$", "^Get Directions$"]
         },
         "zh-large": {
-          "mustShowLines": ["^地點與時間$", "^艾姆赫斯特教會$", "^每週六 ?上午 ?\\d{1,2}[:：]\\d\\d ?開始$", "^崇拜聚會與證道"],
+          "mustShowLines": ["^首次到訪$", "^地點與時間$", "^艾姆赫斯特教會$", "^每週六 ?上午 ?\\d{1,2}[:：]\\d\\d ?開始$", "^崇拜聚會與證道"],
           "mustNotShowLines": ["\\bAM\\b"]
-        }
+        },
+        "landscape": { "mustShowLines": ["^Your first visit$"] }
       }
     },
     {
@@ -844,7 +845,7 @@
       "path": "home/sabbath-and-name",
       "variants": ["default"],
       "ipadVariants": ["landscape"],
-      "mustShowLines": ["^The Sabbath$", "^The Sabbath is Saturday\\b", "^Our name$"]
+      "mustShowLines": ["^The Sabbath and our name$", "^The Sabbath$", "^The Sabbath is Saturday\\b", "^Our name$"]
     },
     {
       "name": "fellowship",

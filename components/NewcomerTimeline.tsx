@@ -1,5 +1,6 @@
 import { AppIcon } from '@/components/AppIcon';
-import { useWidestWord } from '@/components/WidestWord';
+import { getGridMenuCardTitleWords } from '@/components/GridMenuCard';
+import { useWordFit } from '@/components/WidestWord';
 import { scaleTypographyMetric, type TextScale } from '@/constants/AppPreferences';
 import { keepWordsWhole } from '@/constants/LineBreaks';
 import { useTextSize } from '@/constants/TextSizeContext';
@@ -68,8 +69,6 @@ const TITLE_LINE_HEIGHT = 24;
 const RAIL_GAP = 12;
 const CHEVRON_SIZE = 24;
 const CHEVRON_GAP = 8;
-// Two points spare, since a word exactly as wide as its line broke on Android.
-const SPARE = 2;
 const FILL = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
 
 // Whether iOS's Reduce Motion or Android's Remove animations is on. Kept for
@@ -96,26 +95,16 @@ export const resetNewcomerTimelineMotionForTests = () => {
 };
 
 /**
- * How much of its size a step's card text keeps so that the widest word of
- * the path's titles fits its line whole: all of it, unless the text is so
- * large, as at Android's largest font, that a word such as "Denomination"
- * would break inside. The card's other words keep in proportion. A fit worked
- * out from what fits, not a fixed limit, as the grid cards' is
- * (components/GridMenuCard.tsx).
+ * The room a step's title and its arrow share, in a timeline `width` points
+ * wide: what's left of a card beside the circle once its padding, its border
+ * and the gap between the two are taken. It comes from the timeline's width,
+ * which the titles' fit doesn't change. The title's own width does change with
+ * it, since the arrow shrinks with the title, and a fit worked out from that
+ * could go back and forth between two sizes without end.
  */
-export const fitNewcomerTitle = (titleWidth: number, widestWord: number) => {
-  const room = titleWidth - SPARE;
-  if (!(titleWidth > 0) || !(widestWord > room)) return 1;
-  return room / widestWord;
-};
-
-/**
- * A step title's room in a timeline `width` points wide: what's left of a
- * card beside the circle once its padding, border and arrow are taken.
- */
-export const getNewcomerTitleRoom = (width: number, circle: number, chevron: number) =>
+export const getNewcomerTitleRoom = (width: number, circle: number) =>
   width > 0
-    ? Math.max(0, width - circle - RAIL_GAP - 2 * (CARD_PADDING + StyleSheet.hairlineWidth) - chevron - CHEVRON_GAP)
+    ? Math.max(0, width - circle - RAIL_GAP - 2 * (CARD_PADDING + StyleSheet.hairlineWidth) - CHEVRON_GAP)
     : 0;
 
 /**
@@ -136,35 +125,38 @@ export function NewcomerTimeline({ steps, visited, celebrate, labels, controlRef
 
   useEffect(watchReduceMotion, []);
 
-  // The title's room and its widest word, to keep every word whole.
-  const titleFontSize = scaleTypographyMetric(TITLE_FONT_SIZE, textScale);
-  const words = useMemo(
-    () => [...new Set(steps.flatMap((step) => keepWordsWhole(step.title).split(/[^\S\u00a0]+/u).filter(Boolean)))],
-    [steps],
-  );
-  const [titleWidth, setTitleWidth] = useState(0);
-  const measureStyle = useMemo(
-    () => ({ fontSize: titleFontSize, fontWeight: '700' as const, lineHeight: scaleTypographyMetric(TITLE_LINE_HEIGHT, textScale) }),
-    [textScale, titleFontSize],
-  );
-  const { widest: widestWord, measure } = useWidestWord(words, measureStyle, `${titleFontSize}x${fontScale}`);
-
   // The circle grows with the text, as the title beside it does, and stays
   // within a sixth of the row.
   const { width: windowWidth } = useWindowDimensions();
   const circle = Math.round(
     Math.min(scaleTypographyMetric(CIRCLE_SIZE, textScale) * Math.min(fontScale, 1.5), windowWidth / 6),
   );
-  // The title's room, as laid out, or else worked out from the timeline's
-  // width: the web didn't report the title's own layout.
+  // The titles keep the reader's size until the widest word of any of them
+  // would break, as "Denomination" would at Android's largest font. Then they
+  // shrink together, with the arrows and the cards' other words, just enough
+  // to keep it whole (useWordFit): a fit worked out from what fits, not a
+  // fixed limit, as the grid cards' is (components/GridMenuCard.tsx).
   const [timelineWidth, setTimelineWidth] = useState(0);
-  const titleRoom =
-    titleWidth ||
-    getNewcomerTitleRoom(timelineWidth, circle, scaleTypographyMetric(CHEVRON_SIZE, textScale));
-  const titleFit = fitNewcomerTitle(titleRoom, widestWord);
-  const titleLineHeight = scaleTypographyMetric(TITLE_LINE_HEIGHT, textScale) * fontScale * titleFit;
+  const words = useMemo(() => [...new Set(steps.flatMap((step) => getGridMenuCardTitleWords(step.title)))], [steps]);
+  const titleLineHeight = scaleTypographyMetric(TITLE_LINE_HEIGHT, textScale);
+  const {
+    fit: titleFit,
+    drawn,
+    lineHeight,
+    measure,
+  } = useWordFit({
+    words,
+    text: {
+      fontSize: scaleTypographyMetric(TITLE_FONT_SIZE, textScale),
+      fontWeight: '700',
+      lineHeight: titleLineHeight,
+    },
+    room: getNewcomerTitleRoom(timelineWidth, circle),
+    beside: scaleTypographyMetric(CHEVRON_SIZE, textScale),
+  });
+  const firstLine = lineHeight || titleLineHeight * fontScale;
   // The circle sits level with the title's first line.
-  const circleTop = Math.max(0, Math.round(CARD_PADDING + titleLineHeight / 2 - circle / 2));
+  const circleTop = Math.max(0, Math.round(CARD_PADDING + firstLine / 2 - circle / 2));
   const styles = useMemo(
     () => createStyles(textScale, circle, circleTop, titleFit),
     [circle, circleTop, textScale, titleFit],
@@ -257,7 +249,7 @@ export function NewcomerTimeline({ steps, visited, celebrate, labels, controlRef
       onTouchStart={finish}
       onLayout={(event) => setTimelineWidth(event.nativeEvent.layout.width)}
     >
-      {/* Every word of the titles, measured at the size they're drawn. */}
+      {/* The titles' words, measured out of sight. */}
       {measure}
       {steps.map((step, index) => {
         const isVisited = visited.includes(step.id);
@@ -376,17 +368,13 @@ export function NewcomerTimeline({ steps, visited, celebrate, labels, controlRef
               ]}
             >
               <View style={styles.titleRow}>
-                <View
-                  testID={index === 0 ? 'newcomer-title-room' : undefined}
-                  style={styles.titleBox}
-                  onLayout={index === 0 ? (event) => setTitleWidth(event.nativeEvent.layout.width) : undefined}
-                >
+                <View style={styles.titleBox}>
                   <Text style={[styles.title, { color: theme.colors.onSurface }]}>{keepWordsWhole(step.title)}</Text>
                 </View>
                 <AppIcon
                   name="chevron-right"
                   size={CHEVRON_SIZE}
-                  textScale={(textScale * titleFit) as TextScale}
+                  textScale={(textScale * drawn) as TextScale}
                   color={theme.colors.primary}
                   style={styles.chevron}
                 />

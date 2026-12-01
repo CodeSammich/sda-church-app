@@ -111,7 +111,7 @@ the cards one per row, never break a word, and never let the icon outgrow the ti
   `test/grid-menu-card-text-scale.test.ts` and the Home key screens check it.
   New Member & Visitor had such a grid until 1.10.0. Its steps are full-width rows now,
   and its two path choices, I'm visiting and I'm new here, keep the rule: two a row at
-  every size, label and icon capped together (`fitNewcomerChoices` in
+  every size, label and icon capped together (`useWordFit`, in
   `components/NewcomerPathPicker.tsx`; see
   [New Member & Visitor](#new-member--visitor-two-short-paths)).
 - Long Chinese titles mark their words with a zero-width space, as 本週 / 安息日學 /
@@ -820,14 +820,23 @@ ask) had no answer anywhere (#815, #816, #817).
 - **Large text:** the steps are a vertical list, which wraps at any size, where steps
   side by side would run out of room at 200%.
   - A step's title keeps its size until the widest word of the path's titles, such as
-    "Denomination", would break inside, then shrinks just enough to keep it whole. The
-    card's other words keep in proportion (`fitNewcomerTitle` in
-    `components/NewcomerTimeline.tsx`), as Home's cards do.
+    "Denomination", would break inside. Then all the path's titles shrink together, just
+    enough to keep it whole, and their cards' other words with them. Your first visit's
+    lines do the same for a word such as Spanish's "Estacionamiento:".
+  - The size comes from `useWordFit` in `components/WidestWord.tsx`, which tries the
+    word at smaller and smaller sizes, out of sight, and takes the largest that fits.
+    It never works one size out from another. Android 14 and later
+    [don't scale all text alike](https://developer.android.com/about/versions/14/features#non-linear-font-scaling):
+    at their largest font they enlarge small text more than large. Until #897's fix,
+    titles given 85% of their size were drawn at 96% of it, and "Denomination" broke.
+  - A Chinese path or step name of over four characters marks its words with a
+    zero-width space, as Home's long titles do. Otherwise the whole name counts as one
+    word, and 安息日與我們的名字 kept its path's titles at 64% of their size at 200%.
   - The circle grows with the text, up to a sixth of the screen's width.
   - The two path choices stay two a row at every size, as the church wants for this
     page's cards. Their labels and icons grow with the text until the widest word of
     the two labels no longer fits a half-width choice, then stop there, together
-    (`fitNewcomerChoices` in `components/NewcomerPathPicker.tsx`), as Home's cards do.
+    (`useWordFit`, in `components/NewcomerPathPicker.tsx`), as Home's cards do.
     Words wrap between them and never break, and the choices never stack.
 - **Colours and screen readers:** the cards and choices are white in the light theme and
   night blue in the dark, as the floating bars are, with the check marks, line and chip

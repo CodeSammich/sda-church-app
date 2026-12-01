@@ -1,5 +1,6 @@
 import { AppIcon, type MaterialCommunityIconName } from '@/components/AppIcon';
 import { ContactChurchCard } from '@/components/ContactChurchCard';
+import { useWordFit } from '@/components/WidestWord';
 import { WrappingButton as Button } from '@/components/WrappingButton';
 import { scaleTypographyMetric } from '@/constants/AppPreferences';
 import { TabBarSpacer } from '@/constants/BottomTabHeightContext';
@@ -21,7 +22,7 @@ import { useAppTheme } from '@/constants/Themes';
 import { useContentColumnScale } from '@/hooks/useContentColumnScale';
 import { useGlobalHeaderHeight } from '@/hooks/useGlobalHeaderHeight';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { type ReactNode, useContext, useMemo } from 'react';
+import { type ReactNode, useContext, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 type Expect = Readonly<{ icon: MaterialCommunityIconName; title: string; strong?: string; body: string }>;
@@ -208,6 +209,15 @@ export const FIRST_VISIT_LABELS = {
   },
 };
 
+const CARD_PADDING = 16;
+const LINE_FONT_SIZE = 15;
+const LINE_LINE_HEIGHT = 21;
+const LINE_ICON_SIZE = 20;
+const LINE_ICON_GAP = 10;
+// Only a word this long could be wider than its line. Chinese may break
+// between any two characters of a sentence, so it has none.
+const LONG_WORD = /[^\s\p{Script=Han}]{10,}/gu;
+
 // Which Saturday schedule each of CHURCH_LOCATIONS keeps; Flushing meets on Thursdays.
 const SCHEDULE_OF = ['elmhurst', 'brooklyn', null] as const;
 
@@ -226,15 +236,41 @@ export default function FirstVisitScreen() {
   const { textScale } = useTextSize();
   const columnScale = useContentColumnScale();
   const headerHeight = useGlobalHeaderHeight();
-  const styles = useMemo(() => createStyles(textScale), [textScale]);
   const labels = FIRST_VISIT_LABELS[language as keyof typeof FIRST_VISIT_LABELS] || FIRST_VISIT_LABELS.en;
   const names = getLocationNames(language);
   const clock = (time: string) => formatClockTime(time, language);
   const youth = findSabbathEvent('elmhurst', 'youth');
 
+  // The cards' lines keep the reader's size until their widest word would
+  // break, as Spanish's "Estacionamiento:" would at Android's largest font.
+  // Then they shrink together, just enough to keep it whole (useWordFit). The
+  // labels are bold, so they're measured apart from the rest.
+  const [cardWidth, setCardWidth] = useState(0);
+  const boldWords = useMemo(
+    () => [labels.subway, labels.bus, labels.train, labels.parking].map((label) => `${label}:`),
+    [labels],
+  );
+  const plainWords = useMemo(
+    () => [...new Set([...labels.language, ...labels.parkingText, labels.flushingMeals].join(' ').match(LONG_WORD))],
+    [labels],
+  );
+  const lineText = {
+    fontSize: scaleTypographyMetric(LINE_FONT_SIZE, textScale),
+    lineHeight: scaleTypographyMetric(LINE_LINE_HEIGHT, textScale),
+  };
+  const lineRoom =
+    cardWidth -
+    2 * (CARD_PADDING + StyleSheet.hairlineWidth) -
+    scaleTypographyMetric(LINE_ICON_SIZE, textScale) -
+    LINE_ICON_GAP;
+  const bold = useWordFit({ words: boldWords, text: { ...lineText, fontWeight: '700' }, room: lineRoom });
+  const plain = useWordFit({ words: plainWords, text: lineText, room: lineRoom });
+  const lineFit = Math.min(bold.fit, plain.fit);
+  const styles = useMemo(() => createStyles(textScale, lineFit), [lineFit, textScale]);
+
   const line = (icon: MaterialCommunityIconName, children: ReactNode, key?: string) => (
     <View key={key} style={styles.line}>
-      <AppIcon name={icon} size={20} color={theme.colors.primary} style={styles.lineIcon} />
+      <AppIcon name={icon} size={LINE_ICON_SIZE} color={theme.colors.primary} style={styles.lineIcon} />
       <Text style={[styles.lineText, { color: theme.colors.onSurface }]}>{children}</Text>
     </View>
   );
@@ -252,6 +288,8 @@ export default function FirstVisitScreen() {
         style={styles.container}
         contentContainerStyle={[styles.content, contentColumnStyle(columnScale), { paddingTop: headerHeight + 8 }]}
       >
+        {bold.measure}
+        {plain.measure}
         <Text style={[styles.lead, { color: theme.colors.onBackground }]}>{labels.lead}</Text>
 
         <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.colors.onBackground }]}>
@@ -268,6 +306,7 @@ export default function FirstVisitScreen() {
             <View
               key={location.address}
               testID="first-visit-location"
+              onLayout={index === 0 ? (event) => setCardWidth(event.nativeEvent.layout.width) : undefined}
               style={[styles.card, { backgroundColor: theme.colors.floatingSurface, borderColor: theme.colors.outlineVariant }]}
             >
               <Text accessibilityRole="header" style={[styles.placeName, { color: theme.colors.onSurface }]}>
@@ -351,7 +390,7 @@ export default function FirstVisitScreen() {
   );
 }
 
-const createStyles = (textScale: Parameters<typeof scaleTypographyMetric>[1]) =>
+const createStyles = (textScale: Parameters<typeof scaleTypographyMetric>[1], lineFit: number) =>
   StyleSheet.create({
     container: {
       flex: 1,
@@ -376,7 +415,7 @@ const createStyles = (textScale: Parameters<typeof scaleTypographyMetric>[1]) =>
       borderRadius: 16,
       borderWidth: StyleSheet.hairlineWidth,
       marginBottom: 12,
-      padding: 16,
+      padding: CARD_PADDING,
     },
     placeName: {
       fontSize: scaleTypographyMetric(18, textScale),
@@ -390,13 +429,13 @@ const createStyles = (textScale: Parameters<typeof scaleTypographyMetric>[1]) =>
       marginTop: 6,
     },
     lineIcon: {
-      marginRight: 10,
+      marginRight: LINE_ICON_GAP,
       marginTop: 1,
     },
     lineText: {
       flex: 1,
-      fontSize: scaleTypographyMetric(15, textScale),
-      lineHeight: scaleTypographyMetric(21, textScale),
+      fontSize: scaleTypographyMetric(LINE_FONT_SIZE, textScale) * lineFit,
+      lineHeight: scaleTypographyMetric(LINE_LINE_HEIGHT, textScale) * lineFit,
     },
     strong: {
       fontWeight: '700',

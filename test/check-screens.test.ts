@@ -781,3 +781,53 @@ describe('card titles that grow with the text size (1.9.2)', () => {
     expect(checkShot(shot('home-zh-large'), homeZhAt150)).toEqual([]);
   });
 });
+
+describe("New Member & Visitor's words on the Android phone (#823)", () => {
+  // What RapidOCR read before the fixes, with no rule to catch either
+  // (https://github.com/CodeSammich/sda-church-app/actions/runs/46624195479).
+  const androidShots = planChecks(loadConfig(), 'android');
+  const androidShot = (name: string) => androidShots.find((candidate: { name: string }) => candidate.name === name);
+  const tabs: Line[] = [
+    {text: "Home", box: [0.094, 0.922, 0.142, 0.026]},
+    {text: "Bible", box: [0.328, 0.919, 0.122, 0.029]},
+    {text: "Explore", box: [0.529, 0.921, 0.169, 0.028]},
+    {text: "You", box: [0.785, 0.920, 0.104, 0.029]},
+  ];
+  const reword = (lines: Line[], from: string, to: string) =>
+    lines.map((each) => (each.text === from ? { ...each, text: to } : each));
+
+  it("catch the header's title cut short", () => {
+    const cut: Line[] = [
+      {text: "Your first", box: [0.260, 0.053, 0.190, 0.024]},
+      {text: "Where and when", box: [0.038, 0.237, 0.399, 0.025]},
+      {text: "Elmhurst Church", box: [0.081, 0.303, 0.363, 0.023]},
+      {text: "Saturdays from 10:00 AM", box: [0.156, 0.343, 0.464, 0.020]},
+      {text: "Worship and sermon at 11:40 AM", box: [0.156, 0.374, 0.608, 0.022]},
+      {text: "Get Directions", box: [0.193, 0.519, 0.254, 0.021]},
+      ...tabs,
+    ];
+    expect(checkShot(androidShot('first-visit-default'), cut)).toEqual(['no line matches /^Your first visit$/']);
+    expect(checkShot(androidShot('first-visit-default'), reword(cut, 'Your first', 'Your first visit'))).toEqual([]);
+  });
+
+  it('catch a step title broken anywhere inside a word, or the word hidden', () => {
+    const broken: Line[] = [
+      {text: "Get to know us", box: [0.031, 0.157, 0.721, 0.052]},
+      {text: "2 of 5 visited", box: [0.029, 0.214, 0.563, 0.049]},
+      {text: "Fellowship", box: [0.267, 0.298, 0.481, 0.053]},
+      {text: "About Deno", box: [0.281, 0.822, 0.508, 0.041]},
+      ...tabs,
+    ];
+    const check = (lines: Line[]) => checkShot(androidShot('discover-steps-xl-android-font-max'), lines);
+    const missing = 'no line matches /\\bDenomination$/';
+    const piece = (text: string, pattern: string) => `"${text}" matches /${pattern}/, which must not show`;
+    expect(check(broken)).toEqual([missing, piece('About Deno', '\\bDen(?!omination)\\w*$')]);
+    expect(check(reword(broken, 'About Deno', 'Denominat'))).toEqual([
+      missing,
+      piece('Denominat', '\\bDen(?!omination)\\w*$'),
+    ]);
+    expect(check(reword(broken, 'About Deno', 'mination'))).toEqual([missing, piece('mination', '^e?n?o?m?i?n?a?t?ion$')]);
+    expect(check(reword(broken, 'About Deno', 'About'))).toEqual([missing]);
+    for (const whole of ['Denomination', 'About Denomination']) expect(check(reword(broken, 'About Deno', whole))).toEqual([]);
+  });
+});

@@ -43,7 +43,10 @@ import { Text as PaperText } from 'react-native-paper';
 type StepCopy = Readonly<{ title: string; description: string }>;
 
 // The page's words. Everything but the six pages' titles, which their cards
-// had, is new in #823 and goes to the pastor before release (#825).
+// had, is new in #823 and goes to the pastor before release (#825). In a path's
+// or a step's name of over four Chinese characters, a zero-width space (\u200b)
+// marks where a line may break, since Chinese has no spaces between its words.
+// Without one the whole name counts as a single word, too wide to grow.
 export const DISCOVER_LABELS = {
   en: {
     title: 'New Member & Visitor',
@@ -73,17 +76,17 @@ export const DISCOVER_LABELS = {
     title: '新會友／訪客',
     churchName: '紐約華人基督復臨安息日會',
     intro: '歡迎！請從適合你的路線開始。',
-    paths: { visiting: '我是訪客', 'new-here': '我是新會友' },
+    paths: { visiting: '我是訪客', 'new-here': '我是\u200b新會友' },
     pathTitles: { visiting: '計劃你的到訪', 'new-here': '認識我們' },
     steps: {
       'first-visit': { title: '首次到訪', description: '聚會地點和時間，以及當天的情況' },
-      sabbath: { title: '安息日與我們的名字', description: '為何是星期六，以及「基督復臨安息日會」的意思' },
-      team: { title: '認識我們的團隊', description: '我們的牧師和事奉的同工' },
+      sabbath: { title: '安息日\u200b與我們的\u200b名字', description: '為何是星期六，以及「基督復臨安息日會」的意思' },
+      team: { title: '認識\u200b我們的\u200b團隊', description: '我們的牧師和事奉的同工' },
       fellowship: { title: '團契', description: '每週的小組和聚會' },
       bible: { title: '聖經', description: '用你的語言閱讀和聆聽' },
       'about-sda': { title: '關於教派', description: '基督復臨安息日會的信仰' },
       joining: { title: '加入教會', description: '浸禮與成為會友' },
-      locations: { title: '地點與歷史', description: '我們的教會和它們的開始' },
+      locations: { title: '地點\u200b與歷史', description: '我們的教會和它們的開始' },
     } satisfies Record<NewcomerStepId, StepCopy>,
     count: (visited: number, total: number) => (visited ? `已看 ${visited}／${total}` : `共 ${total} 步`),
     stepOf: (step: number, total: number) => `第 ${step} 步，共 ${total} 步`,
@@ -97,17 +100,17 @@ export const DISCOVER_LABELS = {
     title: '新会友／访客',
     churchName: '纽约华人基督复临安息日会',
     intro: '欢迎！请从适合你的路线开始。',
-    paths: { visiting: '我是访客', 'new-here': '我是新会友' },
+    paths: { visiting: '我是访客', 'new-here': '我是\u200b新会友' },
     pathTitles: { visiting: '计划你的到访', 'new-here': '认识我们' },
     steps: {
       'first-visit': { title: '首次到访', description: '聚会地点和时间，以及当天的情况' },
-      sabbath: { title: '安息日与我们的名字', description: '为何是星期六，以及「基督复临安息日会」的意思' },
-      team: { title: '认识我们的团队', description: '我们的牧师和事奉的同工' },
+      sabbath: { title: '安息日\u200b与我们的\u200b名字', description: '为何是星期六，以及「基督复临安息日会」的意思' },
+      team: { title: '认识\u200b我们的\u200b团队', description: '我们的牧师和事奉的同工' },
       fellowship: { title: '团契', description: '每周的小组和聚会' },
       bible: { title: '圣经', description: '用你的语言阅读和聆听' },
       'about-sda': { title: '关于教派', description: '基督复临安息日会的信仰' },
       joining: { title: '加入教会', description: '浸礼与成为会友' },
-      locations: { title: '地点与历史', description: '我们的教会和它们的开始' },
+      locations: { title: '地点\u200b与历史', description: '我们的教会和它们的开始' },
     } satisfies Record<NewcomerStepId, StepCopy>,
     count: (visited: number, total: number) => (visited ? `已看 ${visited}／${total}` : `共 ${total} 步`),
     stepOf: (step: number, total: number) => `第 ${step} 步，共 ${total} 步`,
