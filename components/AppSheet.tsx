@@ -13,7 +13,7 @@ import {
 import type { TextScale } from '@/constants/AppPreferences';
 import { useAppTheme } from '@/constants/Themes';
 import { getPopupSurfaceStyle, usePopupMaxHeight, usePopupWidthStyle } from '@/styles/PopupStyles';
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Dimensions,
   type LayoutChangeEvent,
@@ -203,21 +203,33 @@ function NativeSheet(props: AppSheetProps) {
     // Only as the phone closes it: one opened later goes from false to true.
   }, [nativeDismissals]);
 
-  // What it opens at goes in the update that opens it. Android sets where a
-  // sheet rests only then, and the native sheet may be one that just showed
-  // another at another height: after Reader languages, the book list's opened
-  // at full height, with its content laid out for half. Only then does it go
-  // back to its first height: the phone keeps the height a sheet is at when
-  // its window changes size, so its content must too.
+  // What it opens at goes in the update that opens it: Android sets where a
+  // sheet rests only then. Only then does it go back to its first height: the
+  // phone keeps the height a sheet is at when its window changes size, so its
+  // content must too.
+  //
+  // Android also gets a new native sheet each time it opens. One opened again
+  // soon after it closed could rest in the wrong place: the book list's at
+  // full height, with its content laid out for half, and a one-chapter book's
+  // Chapter half way up the screen, with the page below it (#888).
   const opening = visible ? nativeSheet : null;
   const [opened, setOpened] = useState(opening);
+  const [openings, setOpenings] = useState(0);
   if (opening !== opened) {
     setOpened(opening);
     if (opening !== null) {
       setDetentIndex(0);
       setDetents(initialDetents());
+      if (android) setOpenings((count) => count + 1);
     }
   }
+  // One that's been replaced can still send events, such as that it has gone.
+  // They mustn't close, resize or clear the new one. iOS's count stays at 0.
+  const shownOpening = useRef(openings);
+  useLayoutEffect(() => {
+    shownOpening.current = openings;
+  }, [openings]);
+  const isShown = useCallback(() => shownOpening.current === openings, [openings]);
 
   // Opening, also in a new native sheet: the content mounts, at the height it
   // had last time.
@@ -267,19 +279,22 @@ function NativeSheet(props: AppSheetProps) {
   const measure = useCallback(
     (part: 'root' | 'body' | 'inner') => (event: LayoutChangeEvent) => {
       const partHeight = event.nativeEvent.layout.height;
-      if (measured.current[part] === partHeight) return;
+      if (!isShown() || measured.current[part] === partHeight) return;
       measured.current = { ...measured.current, [part]: partHeight };
       setMeasureTick((tick) => tick + 1);
     },
-    [],
+    [isShown],
   );
 
-  const reportScroll = useCallback((viewport: number, content: number) => {
-    const current = measured.current;
-    if (current.viewport === viewport && current.content === content) return;
-    measured.current = { ...current, viewport, content };
-    setMeasureTick((tick) => tick + 1);
-  }, []);
+  const reportScroll = useCallback(
+    (viewport: number, content: number) => {
+      const current = measured.current;
+      if (!isShown() || (current.viewport === viewport && current.content === content)) return;
+      measured.current = { ...current, viewport, content };
+      setMeasureTick((tick) => tick + 1);
+    },
+    [isShown],
+  );
 
   // The content's own height, once a layout has settled (the parts' heights
   // arrive one by one): the title row and footer, around the body; and in
@@ -357,7 +372,7 @@ function NativeSheet(props: AppSheetProps) {
 
   return (
     <FormSheet
-      key={nativeSheet}
+      key={android ? openings : nativeSheet}
       {...startingSize}
       isOpen={visible}
       detents={[...fractions]}
@@ -365,13 +380,16 @@ function NativeSheet(props: AppSheetProps) {
       preferredCornerRadius="systemDefault"
       nativeContainerStyle={{ backgroundColor: theme.colors.floatingSurface }}
       onNativeDismiss={() => {
+        if (!isShown()) return;
         // In the same update as the owner closing it.
         setNativeDismissals((count) => count + 1);
         onDismiss();
       }}
-      onDetentChanged={(event) => setDetentIndex(Math.max(0, event.nativeEvent.index))}
+      onDetentChanged={(event) => {
+        if (isShown()) setDetentIndex(Math.max(0, event.nativeEvent.index));
+      }}
       onDidDisappear={() => {
-        if (!visible) closed();
+        if (!visible && isShown()) closed();
       }}
     >
       <SheetContext.Provider value={sheetContext}>

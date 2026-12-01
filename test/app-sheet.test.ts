@@ -326,7 +326,8 @@ describe('a sheet the phone closes opens again (#888)', () => {
     expect(mounted).toHaveBeenCalledTimes(3);
   });
 
-  it('in the same native sheet otherwise, as isOpen goes from false to true', async () => {
+  it('on iOS, in the same native sheet otherwise, as isOpen goes from false to true', async () => {
+    expect(Platform.OS).toBe('ios');
     const { closeByPhone, mounted, openBooks, screen } = await renderLists();
     await act(async () => closeByPhone());
     expect(getSheetHosts(screen)[0].props.isOpen).toBe(false);

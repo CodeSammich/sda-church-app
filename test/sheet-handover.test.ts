@@ -28,12 +28,14 @@ jest.mock('react-native-screens/experimental', () => {
   };
 });
 
-describe('a sheet that follows another opens at its own size', () => {
+describe("a sheet that follows another starts at its own size, or the one last saved, in the update that opens it", () => {
   // Reader languages is full height, and the book list opens at half. They
   // take turns in one sheet on the Bible page. Android sets where a sheet
   // rests only in the update that opens it. When that one still had Reader
   // languages' size, the book list's sheet opened at full height with its
   // content laid out for half, and stayed that way: the bottom half was blank.
+  // Android's is now a new native sheet each time, whose first update still
+  // has to have the right size (test/sheet-reopening.test.ts has the rest).
   const LIST_HEIGHTS: Record<string, AppSheetHeight> = { languages: 'large', book: 'auto' };
 
   beforeEach(() => {
@@ -95,12 +97,11 @@ describe('a sheet that follows another opens at its own size', () => {
   it.each([
     ['the book list after Reader languages', 'languages', 'book', [0.5, 1]],
     ['Reader languages after the book list', 'book', 'languages', [1]],
-  ])('%s, in the same native sheet', async (_name, first, second, detents) => {
+  ])('%s, in a new native sheet soon after it', async (_name, first, second, detents) => {
     const opening = await openAfter(first, second, 400);
-    // The first one's native sheet, so its size could carry over.
-    expect(mockNative.sheets).toBe(1);
+    expect(mockNative.sheets).toBe(2);
     expect(opening.length).toBeGreaterThan(0);
-    opening.forEach((sent) => expect(sent).toEqual({ sheet: 1, isOpen: true, detents }));
+    opening.forEach((sent) => expect(sent).toEqual({ sheet: 2, isOpen: true, detents }));
   });
 
   it.each([
@@ -108,9 +109,9 @@ describe('a sheet that follows another opens at its own size', () => {
     ['Reader languages after the book list', 'book', 'languages', [1]],
   ])('%s, however long the first stays mounted while timers run late', async (_name, first, second, detents) => {
     const opening = await openAfter(first, second, 10_000, { timersRun: false });
-    expect(mockNative.sheets).toBe(1);
+    expect(mockNative.sheets).toBe(2);
     expect(opening.length).toBeGreaterThan(0);
-    opening.forEach((sent) => expect(sent).toEqual({ sheet: 1, isOpen: true, detents }));
+    opening.forEach((sent) => expect(sent).toEqual({ sheet: 2, isOpen: true, detents }));
   });
 
   it.each([
