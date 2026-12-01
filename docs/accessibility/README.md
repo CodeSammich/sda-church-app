@@ -37,7 +37,7 @@ also follows the phone's text size. The two multiply:
   sizes enlarge page content but not these bars. The app's own setting still applies
   to them: in full to the header, and up to 130% to the tab bar and the Bible
   reader's controls.
-- The cards on Home and New Member & Visitor stay two a row at every size (#387).
+- The cards on Home stay two a row at every size (#387).
   Their titles, icons and heights grow together with both settings, up to the
   largest size at which the widest word of the grid's titles, measured on the
   device, still fits on a line of a card, and stop there
@@ -47,6 +47,15 @@ also follows the phone's text size. The two multiply:
   with the app's text size, so at 200% the icons were big and the titles small.
   This is a design rule, [Grid Menu Card Text Size](../UI_UX.md#grid-menu-card-text-size):
   never stack the cards one per row, and never break a word.
+- New Member & Visitor's steps are full-width rows on a vertical line (#823), which
+  wrap at any size. The path's titles keep their size until the widest word of any of
+  them would break inside, then shrink together, just enough to keep it whole, with
+  their cards' other words. Your first visit's lines do the same. Its two path choices
+  stay two a row at every size, their labels and icons stopping together where the
+  widest word fills a half-width choice. All three keep the phone's text size and use
+  `useWordFit` in `components/WidestWord.tsx`, which measures each size it tries, since
+  Android 14 and later enlarge small text more than large. See
+  [New Member & Visitor](../UI_UX.md#new-member--visitor-two-short-paths).
 - Words stay whole at every size, in Chinese too (#797). Chinese has no spaces
   between its words, so a phone may break a line between any two characters: at
   150%, Home's 分享經文 broke as 分享經 / 文, and the hymnal page's 中文讚美詩 — 505 版
@@ -57,11 +66,17 @@ also follows the phone's text size. The two multiply:
   - A page's title in the header stays on one line, a little smaller where it must
     be, down to 80% (`fitHeaderTitleScale` in `hooks/useGlobalHeaderHeight.ts`);
     past that it wraps, and in Chinese only between its words
-    (`keepWordsWhole` in `constants/LineBreaks.ts`).
+    (`keepWordsWhole` in `constants/LineBreaks.ts`). On one line, its box is two
+    points wider than its words (`getHeaderTitleMinWidth`). React Native measures a
+    line by how far each letter moves the next one along. In an app that targets
+    Android 15 or later, Android goes by
+    [how wide the letters are drawn](https://developer.android.com/about/versions/15/behavior-changes-15#textview-width),
+    and wraps a line whose letters are wider than its box. So "Your first visit" lost
+    its last word (#823).
   - A reference such as 約翰福音 9:25 moves to the next line whole (`unbroken`).
-  - A card's title on Home and New Member & Visitor breaks only at its spaces, and
-    in Chinese at the zero-width spaces (U+200B) that mark the words of a long
-    title, such as 本週 / 安息日學 / 課程. No Chinese word of theirs is over four
+  - A card's title on Home, and a path's or a step's name on New Member & Visitor,
+    breaks only at its spaces, and in Chinese at the zero-width spaces (U+200B) that
+    mark the words of a long title, such as 本週 / 安息日學 / 課程. No Chinese word of theirs is over four
     characters, so in Chinese the cards grow all the way to 200% on a phone 375
     points wide or wider.
 - `npm run check:text-scale` (`scripts/check-text-scale-coverage.mjs`) fails on raw
