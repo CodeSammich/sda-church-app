@@ -37,9 +37,9 @@ without reproducing Coca-Cola trademarks or product graphics.
 
 Dark mode uses a tonal range sampled from Coca-Cola's official product render instead of
 pretending metallic ink can be represented by one flat digital color. Opaque icons use the
-main or muted tone; prominent affordances may use the full gradient. Home and New Member /
-Visitor category cards remain an intentional exception: their established chromatic
-backgrounds and icons provide destination wayfinding and must not be flattened into gold.
+main or muted tone; prominent affordances may use the full gradient. Home's category
+cards remain an intentional exception: their established chromatic backgrounds and icons
+provide destination wayfinding and must not be flattened into gold.
 
 | Metallic role | Hex |
 | :--- | :--- |
@@ -101,15 +101,19 @@ the component.
 
 ### Grid Menu Card Text Size
 
-**Rule:** grid cards (Home, New Member & Visitor) stay two a row at every text size. The
+**Rule:** grid cards (Home) stay two a row at every text size. The
 title, the icon and the card grow with the text size until the longest word of the
 grid's titles no longer fits a half-width card, then stop there, together. Never stack
 the cards one per row, never break a word, and never let the icon outgrow the title.
 
 - `components/GridMenuCard.tsx` enforces it (`fitGridMenuCardTextScale`). It measures
   the grid's words on the device, at the app's text size times the phone's.
-  `test/grid-menu-card-text-scale.test.ts` and the Discover and Home key screens check
-  it.
+  `test/grid-menu-card-text-scale.test.ts` and the Home key screens check it.
+  New Member & Visitor had such a grid until 1.10.0. Its steps are full-width rows now,
+  and its two path choices, I'm visiting and I'm new here, keep the rule: two a row at
+  every size, label and icon capped together (`useWordFit`, in
+  `components/NewcomerPathPicker.tsx`; see
+  [New Member & Visitor](#new-member--visitor-two-short-paths)).
 - Long Chinese titles mark their words with a zero-width space, as 本週 / 安息日學 /
   課程, so they break only between words and grow further before they stop (#797).
 - Why: two cards a row is the church's choice for these pages (#387). Until 1.9.2 the
@@ -776,6 +780,126 @@ popup listing the other sponsors the card names, each opening its home page, as 
 have no such link, with the church's legal name and EIN (#646). The card and the popup
 name DAFgiving360 with its old name, Schwab Charitable. The sponsors are one list,
 `DAF_SPONSORS` in `constants/ExternalLinks.ts`.
+
+#### New Member & Visitor: two short paths
+
+**New Member & Visitor** (`app/(tabs)/home/discover.tsx`, #823) walks a newcomer through
+the church one step at a time. Before 1.10.0 it was a grid of six cards in no order a
+reader could follow, and a guest's first questions (what to expect, why Saturday, whom to
+ask) had no answer anywhere (#815, #816, #817).
+
+- **The page:** the church's photo with its name over the page's title (#817); one line
+  of welcome; a choice of two paths, **I'm visiting**, chosen to begin with so the page is
+  never blank, and **I'm new here**; that path's steps; then **Contact the church**.
+  - **I'm visiting:** Your first visit, The Sabbath and our name, Meet Our Team,
+    Fellowship.
+  - **I'm new here:** Fellowship, Holy Bible, About Denomination, Joining the Church,
+    Locations & History.
+  - The paths are `NEWCOMER_PATHS` in `services/NewcomerPath.ts`.
+- **Steps on a line:** each step is a full-width card with its title, a line saying
+  what's inside, and an arrow. Beside it, a numbered circle is joined to the next by a
+  line. An opened step's circle fills with a check mark, and the line fills down to the
+  next step. The next step shows a **Next** chip, or **Start here** before any is
+  opened. Under the path's title, a count in words: "2 of 4 visited", or "4 steps" while
+  none is, so an untouched page looks calm, not empty.
+- **Your first visit** (`app/(tabs)/home/first-visit.tsx`, #815) is the visitor's first
+  step:
+  - each place, when it meets and when the worship service starts, its language, its
+    address in English, as maps and drivers need it, and **Get Directions**, which opens
+    Google Maps. These were a separate section stacked on the old cards in #808, which
+    the church found crowded;
+  - the nearest subway, bus and train, from the MTA's schedules, and parking
+    (`CHURCH_TRANSIT` in `constants/ChurchData.ts`);
+  - **What to expect:** dress, arriving, language, Sabbath School, children, lunch and
+    the offering. Lunch, where newcomers go to the front of the line, stands out in a
+    panel of its own, since the church most wants guests to know it;
+  - then Contact the church.
+
+  The times come from `SABBATH_SCHEDULES` in `constants/ChurchData.ts`, which Sabbath
+  Worship reads too, so a changed time changes in both. The page shows the start of the
+  morning and the service, and links to the full schedule rather than listing every
+  event.
+- **The Sabbath and our name** (`app/(tabs)/home/sabbath-and-name.tsx`, #816) is the
+  visitor's second step: a sentence each on the Sabbath, Friday sunset to Saturday
+  sunset, and on what Seventh-day Adventist means, then About Denomination for more.
+- **Contact the church** (`components/ContactChurchCard.tsx`) has **Call** and **Email**,
+  the church's phone and email that Fellowships' buttons use. It follows every path and
+  is never a numbered step, so no one feels they must phone to finish. Once all of a
+  path's steps are opened, it opens with "You've seen it all. We'd be glad to meet you
+  this Sabbath."
+- **Progress stays on the phone:** one saved item, `newcomer-path`: the path last chosen
+  and the steps opened, with no dates, counts or account, and nothing sent anywhere.
+  Fellowship, on both paths, is one page, opened once for both. **Start again**, under
+  Contact the church once a step is opened, forgets the steps.
+- **Kind, not pushy:**
+  - Nothing is locked: every step opens at any time, in any order, and none is ever
+    disabled.
+  - Nothing marks a reader as behind: no red, no percentage, no reminder, no streak, and
+    no badge on Home's card.
+  - The page isn't shown on its own, at first launch or after it. People often get the
+    app at church, where they need none of it, and a tutorial forced on them would
+    follow people who never meant to start.
+- **Motion:** coming back to the page after opening a step, its check mark pops in, the
+  line fills down, and the next circle gives one soft ring: about 0.9 seconds in all,
+  once. A touch or a scroll ends it, and with Reduce Motion (iOS) or Remove animations
+  (Android) on, the finished state shows at once. Motion never carries meaning on its
+  own: the check mark and the count say the same.
+- **Large text:** the steps are a vertical list, which wraps at any size, where steps
+  side by side would run out of room at 200%.
+  - A step's title keeps its size until the widest word of the path's titles, such as
+    "Denomination", would break inside. Then all the path's titles shrink together, just
+    enough to keep it whole, and their cards' other words with them. Your first visit's
+    lines do the same for a word such as Spanish's "Estacionamiento:".
+  - The size comes from `useWordFit` in `components/WidestWord.tsx`, which tries the
+    word at smaller and smaller sizes, out of sight, and takes the largest that fits.
+    It never works one size out from another. Android 14 and later
+    [don't scale all text alike](https://developer.android.com/about/versions/14/features#non-linear-font-scaling):
+    at their largest font they enlarge small text more than large. Until #897's fix,
+    titles given 85% of their size were drawn at 96% of it, and "Denomination" broke.
+  - A Chinese path or step name of over four characters marks its words with a
+    zero-width space, as Home's long titles do. Otherwise the whole name counts as one
+    word, and 安息日與我們的名字 kept its path's titles at 64% of their size at 200%.
+  - The circle grows with the text, up to a sixth of the screen's width.
+  - The two path choices stay two a row at every size, as the church wants for this
+    page's cards. Their labels and icons grow with the text until the widest word of
+    the two labels no longer fits a half-width choice, then stop there, together
+    (`useWordFit`, in `components/NewcomerPathPicker.tsx`), as Home's cards do.
+    Words wrap between them and never break, and the choices never stack.
+- **Colours and screen readers:** the cards and choices are white in the light theme and
+  night blue in the dark, as the floating bars are, with the check marks, line and chip
+  in the theme's blue or gold. Each step is one button, read as "Step 3 of 4, Meet Our
+  Team, not yet visited", with its line as the hint. The circles and the line are
+  pictures, hidden from screen readers. The two paths are a radio group.
+- **Platform guidance it follows:**
+  - Apple's [Onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding)
+    asks for a flow that's "fast, fun, and optional", and to "Teach through
+    interactivity". So the page teaches as it's used and is never shown on its own.
+  - Apple's [Motion](https://developer.apple.com/design/human-interface-guidelines/motion)
+    asks to "Make motion optional", for "brevity and precision in feedback animations",
+    and to "Let people cancel motion".
+  - Apple's [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)
+    asks apps to respond to Reduce Motion "by reducing automatic and repetitive
+    animations".
+  - Material 3's [Lists](https://m3.material.io/components/lists/guidelines) are
+    "vertical groups of text, icons, images, and other elements" whose text "can wrap",
+    and in which "the entire list item performs one action, such as navigating to a new
+    page", as each step does.
+  - What the platforms don't give:
+    - Material 3 has no stepper component; steppers were Material Design 1's
+      ([Steppers](https://m1.material.io/components/steppers.html)), so the line of
+      steps is the app's own design, not a platform control.
+    - Apple's and Material's progress indicators show a system's work, such as loading
+      ([Apple](https://developer.apple.com/design/human-interface-guidelines/progress-indicators),
+      [Material 3](https://m3.material.io/components/progress-indicators/guidelines)),
+      so the page has no progress bar.
+    - Material 3's [segmented buttons](https://m3.material.io/components/segmented-buttons/guidelines)
+      say "Don't allow segments to wrap onto a new line", which 200% text needs. So the
+      two paths are a radio group of two large choices, as first-launch setup's are,
+      not segmented buttons.
+- **Checked by** `test/newcomer-path.test.ts`, and the `discover`, `discover-steps`,
+  `first-visit` and `sabbath-and-name` key screens.
+- **The wording** is new in 1.10.0, and the pastor reviews all of it before release
+  (#825).
 
 **Tenet Alignment:**
 

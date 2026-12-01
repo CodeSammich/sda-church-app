@@ -9,6 +9,8 @@ export default function HomeStackLayout() {
       <Stack.Screen name="team" />
       <Stack.Screen name="bulletin" />
       <Stack.Screen name="discover" />
+      <Stack.Screen name="first-visit" />
+      <Stack.Screen name="sabbath-and-name" />
       <Stack.Screen name="give" />
       <Stack.Screen name="worship" />
       <Stack.Screen name="fellowship" />

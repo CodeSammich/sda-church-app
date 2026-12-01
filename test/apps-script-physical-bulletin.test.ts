@@ -188,10 +188,8 @@ describe('printed bulletin Apps Script helpers', () => {
     runInContext(`onOpen()`, context);
 
     expect(menuTitle).toBe('Printed Bulletin');
-    expect(menuItems).toEqual([
-      'Create Word Doc…',
-      'Fonts…',
-    ]);
+    // No Fonts… item (#887): IT changes fonts in Script Properties.
+    expect(menuItems).toEqual(['Create Word Doc…']);
   });
 
   it('builds the menu before the upkeep, so an open that runs out of time still has it', () => {
@@ -223,9 +221,8 @@ describe('printed bulletin Apps Script helpers', () => {
     );
     expect(() => runInContext('onOpen()', context)).not.toThrow();
 
-    expect(calls.slice(0, 4)).toEqual([
+    expect(calls.slice(0, 3)).toEqual([
       'item Create Word Doc…',
-      'item Fonts…',
       'menu shown',
       'upkeep',
     ]);
