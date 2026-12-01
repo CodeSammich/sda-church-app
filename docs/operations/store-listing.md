@@ -436,8 +436,9 @@ Manage translations**. A listing with no set of its own shows the default langua
   TestFlight before releasing it on the App Store.
 - **Leave out:** the bulletin, which shows members' names; Meet Our Team, which has staff
   photos; the hymnal covers, which belong to other publishers; and personal phone numbers
-  or email addresses. The verse of the day changes each day, following a hand-picked list
-  (`services/VerseOfTheDay.ts`), so capture it on a day when it reads well out of context.
+  or email addresses. The verse of the day changes each day, from HelloAO's curated list and, on the
+  Sabbath, the church's own picks (`services/VerseOfTheDay.ts`), so capture it on a day
+  when it reads well out of context.
 
 ## What not to claim
 
