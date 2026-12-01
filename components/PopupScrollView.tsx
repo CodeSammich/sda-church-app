@@ -351,14 +351,35 @@ export const PopupScrollView = forwardRef<ScrollViewRef, ScrollViewProps & { fra
  * opens (#867).
  */
 export function PopupFlatList<ItemT>({
-  onLayout,
-  onContentSizeChange,
-  onScroll,
+  onLayout: givenOnLayout,
+  onContentSizeChange: givenOnContentSizeChange,
+  onScroll: givenOnScroll,
   scrollEventThrottle,
   selectedIndex,
   ...props
 }: FlatListProps<ItemT> & { selectedIndex?: number }) {
   const listRef = useRef<FlatList<ItemT>>(null);
+  const t0 = useRef(Date.now());
+  const lastScroll = useRef(0);
+  const T = (m: string) => { if (selectedIndex !== undefined && selectedIndex > 0) console.log(`T900 +${Date.now() - t0.current} ${m}`); };
+  const cell = (index: number) => {
+    const list = (listRef.current as any)?._listRef;
+    const m = list?._listMetrics?.getCellMetricsApprox(index, list.props);
+    return `row${index} offset=${m?.offset?.toFixed(1)} length=${m?.length?.toFixed(1)} measured=${list?._listMetrics?.getHighestMeasuredCellIndex()} visible=${list?._scrollMetrics?.visibleLength?.toFixed(1)}`;
+  };
+  const onLayout = useCallback((e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+    T(`viewport w=${width.toFixed(1)} h=${height.toFixed(1)}`);
+    givenOnLayout?.(e);
+  }, [givenOnLayout]);
+  const onContentSizeChange = useCallback((w: number, h: number) => {
+    T(`content w=${w.toFixed(1)} h=${h.toFixed(1)}`);
+    givenOnContentSizeChange?.(w, h);
+  }, [givenOnContentSizeChange]);
+  const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    lastScroll.current = e.nativeEvent.contentOffset.y;
+    givenOnScroll?.(e);
+  }, [givenOnScroll]);
   const flash = useCallback(() => listRef.current?.flashScrollIndicators(), []);
   const { hints, metrics, scrollProps } = usePopupScrollHints(
     { onLayout, onContentSizeChange, onScroll, scrollEventThrottle },
@@ -382,7 +403,9 @@ export function PopupFlatList<ItemT>({
     const timer = setTimeout(() => {
       if (memberScrolled.current) return;
       revealedFor.current = key;
+      T(`reveal key=${key} content=${metrics.content.toFixed(1)} using ${cell(selectedIndex)}`);
       listRef.current?.scrollToIndex({ animated: false, index: selectedIndex, viewPosition: 0.5 });
+      setTimeout(() => T(`3s after reveal key=${key}: now ${cell(selectedIndex)} scrolledTo=${lastScroll.current.toFixed(1)}`), 3000);
     }, REVEAL_SETTLE_MS);
     return () => clearTimeout(timer);
   }, [metrics.content, metrics.viewport, selectedIndex]);
@@ -397,6 +420,7 @@ export function PopupFlatList<ItemT>({
   // A row not drawn yet: scroll near it, by the rows' average height, then to it.
   const onScrollToIndexFailed = useCallback(
     ({ averageItemLength, index }: { averageItemLength: number; index: number }) => {
+      T(`scrollToIndexFailed index=${index} average=${averageItemLength.toFixed(1)}`);
       listRef.current?.scrollToOffset({ animated: false, offset: averageItemLength * index });
       setTimeout(
         () => listRef.current?.scrollToIndex({ animated: false, index, viewPosition: 0.5 }),
