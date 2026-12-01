@@ -36,7 +36,7 @@ interface TextSizeDialogProps {
 const labelsByLanguage = {
   en: {
     title: 'Text size',
-    description: 'Adjust persistent app text from 100% to 200%.',
+    description: 'Text size for the whole app, from 100% to 200%.',
     current: (percent: number) => `Current selection: ${percent}%`,
     slider: 'Text size',
     percent: (percent: number) => `${percent} percent`,
@@ -52,7 +52,7 @@ const labelsByLanguage = {
   },
   zh: {
     title: '字體大小',
-    description: '將應用程式文字永久調整為 100% 至 200%。',
+    description: '整個應用程式的字體大小，從 100% 至 200%。',
     current: (percent: number) => `目前選擇：${percent}%`,
     slider: '字體大小',
     percent: (percent: number) => `${percent}%`,
@@ -67,7 +67,7 @@ const labelsByLanguage = {
   },
   'zh-cn': {
     title: '字体大小',
-    description: '将应用文字永久调整为 100% 至 200%。',
+    description: '整个应用的字体大小，从 100% 至 200%。',
     current: (percent: number) => `当前选择：${percent}%`,
     slider: '字体大小',
     percent: (percent: number) => `${percent}%`,
@@ -82,8 +82,7 @@ const labelsByLanguage = {
   },
   es: {
     title: 'Tamaño del texto',
-    description:
-      'Ajusta de forma permanente el texto de la aplicación del 100% al 200%.',
+    description: 'Tamaño del texto de toda la aplicación, del 100% al 200%.',
     current: (percent: number) => `Selección actual: ${percent}%`,
     slider: 'Tamaño del texto',
     percent: (percent: number) => `${percent} por ciento`,

@@ -48,8 +48,13 @@ describe('key-screen text checks on real screenshots', () => {
 });
 
 describe('popup shots (#372)', () => {
-  const verse = samples.clean['bible-verse-popup-default'] as Line[];
-  const footnote = samples.clean['bible-verse-footnote-default'] as Line[];
+  // The verse samples are from before #870, with wide Save, Share Verse and
+  // Hymns buttons at the foot, which Save and Share as icons in the title row
+  // and the hymns as a section replaced: here without those buttons' lines.
+  const oldButton = /^(\S )?(Save|Share Verse|Hymns)$/;
+  const verseBefore870 = samples.clean['bible-verse-popup-default'] as Line[];
+  const verse = verseBefore870.filter(({ text }) => !oldButton.test(text));
+  const footnote = (samples.clean['bible-verse-footnote-default'] as Line[]).filter(({ text }) => !oldButton.test(text));
   const textSize = samples.clean['text-size-xl'] as Line[];
 
   it("don't need the tab bar or the verse button, which the popup covers or dims", () => {
@@ -83,13 +88,12 @@ describe('popup shots (#372)', () => {
       line('Koine Greek (Original)', 0.45),
       line('Source: Statistical Restoration Greek New Testament. Edited by', 0.55),
       line('Licensed CC BY 4.0.', 0.6),
-      line('< Share Verse', 0.7),
     ];
     expect(checkShot(shot('bible-verse-footnote-default'), popup(0.36))).toEqual([]);
     expect(checkShot(shot('bible-verse-footnote-default'), popup(0.64))).toEqual([
       '/^Footnote/ is not above /\\bKoine Greek \\(Original\\)/',
     ]);
-    // The footnote's text has to show.
+    // So does the footnote's text (#861's run 46129151454).
     expect(checkShot(shot('bible-verse-footnote-default'), popup(0.36).filter(({ text }) => text !== 'That is, Peter'))).toEqual([
       'no line matches /^That is, Peter\\b/',
     ]);
@@ -97,19 +101,115 @@ describe('popup shots (#372)', () => {
     expect(checkShot(shot('bible-verse-footnote-default'), popup(0.36).filter(({ text }) => !text.startsWith('Koine')))).toEqual([
       'no line matches /\\bKoine Greek \\(Original\\)/',
     ]);
-    // The buttons sat at the foot of the iPhone's sheet or below it, as on
-    // run 46218968407, when its content was taller than the sheet (#876).
+    // What's last in the sheet must stay above its foot: on run 46218968407
+    // the iPhone's content was taller than the sheet (#876). Since #870
+    // that's the Greek's credit.
     expect(
       checkShot(
         shot('bible-verse-footnote-default'),
-        popup(0.36).map((each) => (each.text === '< Share Verse' ? line(each.text, 0.959) : each)),
+        popup(0.36).map((each) => (each.text.startsWith('Source: ') ? line(each.text, 0.959) : each)),
       ),
-    ).toEqual(['/\\bShare Verse$/ is 96% of the way down, not at most 94%']);
+    ).toEqual(['/^Source: Statistical Restoration\\b/ is 96% of the way down, not at most 94%']);
+  });
+
+  it("catch the verse sheet's wide buttons coming back (#870)", () => {
+    expect(checkShot(shot('bible-verse-popup-default'), verseBefore870)).toEqual([
+      '"Share Verse" matches /\\b(Share Verse|Compartir Vers[ií]culo)$/, which must not show',
+      '"$ Hymns" matches /^(\\S ?)?(Hymns?|Himnos?)$/, which must not show',
+      '"* Save" matches /^(\\S ?)?(Save|Guardar)$/, which must not show',
+    ]);
+    // On the iPad, Vision read the clef as part of the word (run 46204108412).
+    expect(checkShot(shot('bible-verse-popup-default'), [...verse, line('§Hymns', 0.71)])).toEqual([
+      '"§Hymns" matches /^(\\S ?)?(Hymns?|Himnos?)$/, which must not show',
+    ]);
+  });
+
+  it("check the verse sheet's whole title, beside its icons, and the Greek's credit on the iPhone (#870)", () => {
+    // What Vision read on release PR #861's run 46204108412, without the
+    // buttons that were cut off at the half-height sheet's foot, below the credit.
+    const iphone = shot('bible-verse-footnote-default');
+    const read = [
+      line('1 Corinthians 15:5', 0.554),
+      line("and that He appeared to Cephas'and then to the", 0.616),
+      line('Footnote 1', 0.702),
+      line('That is, Peter', 0.725),
+      line('Koine Greek (Original)', 0.783),
+      line('Source: Statistical Restoration Greek New Testament. Edited by Alan', 0.849),
+      line('Bunning for the Center for New Testament Restoration. Licensed CC BY', 0.865),
+      line('4.0.', 0.881),
+    ];
+    expect(checkShot(iphone, read)).toEqual([]);
+    // The share icon read as part of the title's line.
+    expect(checkShot(iphone, [line('1 Corinthians 15:5 <', 0.554), ...read.slice(1)])).toEqual([]);
+    // A title cut short by the icons, and a credit below the fold.
+    expect(checkShot(iphone, [line('1 Corinthians', 0.554), ...read.slice(1)])).toEqual([
+      'no line matches /\\b1 ?Corinthians 15:5\\b/',
+    ]);
+    expect(checkShot(iphone, read.slice(0, 5))).toEqual(['no line matches /^Source: Statistical Restoration\\b/']);
+  });
+
+  it("check the verse sheet's title on Android, whose reader drops spaces, on one line or two (#870)", () => {
+    const android = planChecks(loadConfig(), 'android').find(
+      (candidate: { name: string }) => candidate.name === 'bible-verse-footnote-default',
+    );
+    const rest = [line('Footnote1', 0.712), line('That is, Peter', 0.737), line('Koine Greek (Original)', 0.807)];
+    expect(checkShot(android, [line('1Corinthians 15:5', 0.541), ...rest])).toEqual([]);
+    expect(checkShot(android, [line('1Corinthians15:5', 0.541), ...rest])).toEqual([]);
+    expect(checkShot(android, [line('1Corinthians', 0.53), line('15:5', 0.56), ...rest])).toEqual([]);
+    // The 1 alone on a line, and a second line cut off.
+    expect(checkShot(android, [line('1', 0.53), line('Corinthians 15:5', 0.56), ...rest])).toEqual([
+      'no line matches /^1 ?Corinthians/',
+    ]);
+    expect(checkShot(android, [line('1Corinthians', 0.53), ...rest])).toEqual(['no line matches /15:5\\b/']);
+  });
+
+  it("don't take the iPad's book pill for the verse sheet's title, and find its hymns' heading by its clef (#870)", () => {
+    const ipad = (name: string) => planChecks(loadConfig(), 'ipad').find((candidate: { name: string }) => candidate.name === name);
+    // The page shows around the form sheet (run 46204108412).
+    const footnoteRead = [
+      line('Footnote 1', 0.376),
+      line('9 Forlai That is, Peter', 0.409),
+      line('Koine Greek (Original)', 0.475),
+      line('Source: Statistical Restoration Greek New Testament. Edited by Alan', 0.56),
+      line('CC BY 4.0.', 0.608),
+      line('1 Corinthians v', 0.948),
+    ];
+    expect(checkShot(ipad('bible-verse-footnote-landscape'), [line('1 Corinthians 15:5', 0.203), ...footnoteRead])).toEqual([]);
+    expect(checkShot(ipad('bible-verse-footnote-landscape'), footnoteRead)).toEqual([
+      'no line matches /\\b1 ?Corinthians 15:5\\b/',
+    ]);
+    const popupRead = [
+      line('Luke 2:14', 0.205),
+      line('Source: Statistical Restoration Greek New Testament. Edited by Alan', 0.534),
+      line('CC BY 4.0.', 0.591),
+    ];
+    const popup = ipad('bible-verse-popup-landscape');
+    for (const heading of ['Hymns on this verse', '§Hymns on this verse', '18 And al § Hymns on this verse']) {
+      expect(checkShot(popup, [...popupRead, line(heading, 0.65)])).toEqual([]);
+    }
+    expect(checkShot(popup, popupRead)).toEqual(['no line matches /Hymns on this verse/']);
+  });
+
+  it("read the verse sheet's Spanish title and Greek label, with or without its accent (#870)", () => {
+    const spanish = shot('bible-verse-popup-es-default-text');
+    const read = (title: string[], greek: string) => [
+      ...title.map((text, index) => line(text, 0.55 + index * 0.03)),
+      line('"Glory to God in the highest,', 0.64),
+      line(greek, 0.75),
+    ];
+    for (const greek of ['Griego koiné (original)', 'Griego koine (original)']) {
+      expect(checkShot(spanish, read(['Luke 2:14 (Lucas)'], greek))).toEqual([]);
+      expect(checkShot(spanish, read(['Luke 2:14', '(Lucas)'], greek))).toEqual([]);
+    }
+    expect(checkShot(spanish, read(['Luke 2:14'], 'Griego koiné (original)'))).toEqual(['no line matches /\\(Lucas\\)/']);
+    expect(checkShot(spanish, [...read(['Luke 2:14 (Lucas)'], 'Griego koiné (original)'), line('Compartir Versículo', 0.9)])).toEqual([
+      '"Compartir Versículo" matches /\\b(Share Verse|Compartir Vers[ií]culo)$/, which must not show',
+    ]);
   });
 
   it('catch a Close or Apply button coming back', () => {
     expect(checkShot(shot('bible-verse-popup-default'), [...verse, line('Close', 0.8)])).toEqual([
-      '"Close" matches /^Close$/, which must not show',
+      '"Close" matches /^(Close|Cerrar)$/, which must not show',
     ]);
     expect(checkShot(shot('text-size-xl'), [...textSize, line('Apply', 0.9)])).toEqual([
       '"Apply" matches /^Apply$/, which must not show',
@@ -268,7 +368,7 @@ describe('screen rules', () => {
     const after = planChecks(loadConfig(), 'android').find(
       (candidate: { name: string }) => candidate.name === 'bible-cuv-after-spanish-default',
     );
-    const list = (names: string[]) => names.map((name, index) => line(name, 0.6 + index * 0.05));
+    const list = (names: string[]) => [line('Book', 0.55), ...names.map((name, index) => line(name, 0.6 + index * 0.05))];
     const cuv = ['以斯帖記 (Esther)', 'Poetry and Wisdom', '約伯記 (Job)', '詩篇 (Psalms)', '箴言 (Proverbs)'];
     expect(checkShot(after, list(cuv))).toEqual([]);
     // RapidOCR may miss the Chinese.
@@ -290,6 +390,9 @@ describe('screen rules', () => {
     expect(checkShot(after, list(['約伯記 (Job)', 'Poetry and Wisdom', '詩篇 (Psalms)', '箴言 (Proverbs)']))).toEqual([
       '/\\bWisdom\\b/ is not above /[(（]Job\\b/',
     ]);
+    // Squeezed, while the sheet waited for its size (#888): everything else shows.
+    const squeezed = [line('Bo', 0.54), line('ok', 0.57), ...list(cuv).slice(1)];
+    expect(checkShot(after, squeezed)).toEqual(['no line matches /^Book$/']);
   });
 
   it.each([
@@ -300,9 +403,9 @@ describe('screen rules', () => {
       planChecks(loadConfig(), platform).find((candidate: { name: string }) => candidate.name === `${name}-${variant}`);
     const list = (names: string[]) => names.map((name, index) => line(name, 0.6 + index * 0.04));
     const books = find('bible-cuv-after-spanish');
-    expect(checkShot(books, list(['(Esther)', 'Poetry and Wisdom', '(Job)', '(Psalms)', '(Proverbs)']))).toEqual([]);
+    expect(checkShot(books, [line('Book', 0.55), ...list(['(Esther)', 'Poetry and Wisdom', '(Job)', '(Psalms)', '(Proverbs)'])])).toEqual([]);
     // What Vision read at the top of the list, on #861's run 46129151454.
-    expect(checkShot(books, list(['Old Testament', '(Genesis)', '(Exodus)', 'History', '(Joshua)']))).toContain(
+    expect(checkShot(books, [line('Book', 0.55), ...list(['Old Testament', '(Genesis)', '(Exodus)', 'History', '(Joshua)'])])).toContain(
       'no line matches /[(（]Psalms\\b/',
     );
     const chapters = find('bible-chapter-picker');
@@ -745,21 +848,6 @@ describe('card titles that grow with the text size (1.9.2)', () => {
   // where the cards' titles stopped at 1.25× while their icons grew (#387).
   const androidShots = planChecks(loadConfig(), 'android');
   const androidShot = (name: string) => androidShots.find((candidate: { name: string }) => candidate.name === name);
-  const discoverAt3x: Line[] = [
-    {text: "9:41", box: [0.033, 0.000, 0.143, 0.030]},
-    {text: "New Member", box: [0.028, 0.143, 0.872, 0.076]},
-    {text: "& Visitor", box: [0.037, 0.220, 0.554, 0.062]},
-    {text: "About", box: [0.081, 0.360, 0.153, 0.028]},
-    {text: "Locations &", box: [0.554, 0.362, 0.269, 0.023]},
-    {text: "Denomination", box: [0.085, 0.391, 0.317, 0.024]},
-    {text: "History", box: [0.550, 0.390, 0.179, 0.031]},
-    {text: "Meet Our", box: [0.085, 0.637, 0.215, 0.023]},
-    {text: "Joining the", box: [0.550, 0.635, 0.264, 0.030]},
-    {text: "Home", box: [0.096, 0.922, 0.139, 0.024]},
-    {text: "Bible", box: [0.325, 0.919, 0.124, 0.028]},
-    {text: "Explore", box: [0.529, 0.922, 0.168, 0.026]},
-    {text: "You", box: [0.787, 0.921, 0.099, 0.027]},
-  ];
   const homeZhAt150: Line[] = [
     {text: "今日經文", box: [0.268, 0.050, 0.468, 0.063]},
     {text: "分享經文", box: [0.436, 0.289, 0.239, 0.032]},
@@ -778,28 +866,8 @@ describe('card titles that grow with the text size (1.9.2)', () => {
     lines.map((each) => (each.text === text ? { ...each, box: [each.box[0], each.box[1], width, each.box[3]] } : each));
   const moveLeft = (lines: Line[], text: string, left: number) =>
     lines.map((each) => (each.text === text ? { ...each, box: [left, each.box[1], each.box[2], each.box[3]] } : each));
-  // What it read with the titles growing to the largest size that fits two
-  // cards a row (https://github.com/CodeSammich/sda-church-app/actions/runs/46087123574).
-  const grown = widen(discoverAt3x, 'Denomination', 0.364);
-
-  it('catch a title that stayed small at 3.2× text', () => {
-    expect(checkShot(androidShot('discover-xl-android-font-max'), discoverAt3x)).toEqual([
-      '/\\bDenomination$/ is 32% of the width wide, not at least 34%',
-    ]);
-    expect(checkShot(androidShot('discover-xl-android-font-max'), grown)).toEqual([]);
-  });
-
-  it('catch the cards no longer two a row at 3.2× text', () => {
-    // A card a row puts "Locations" at the left, under "Denomination".
-    expect(checkShot(androidShot('discover-xl-android-font-max'), moveLeft(grown, 'Locations &', 0.085))).toEqual([
-      '/^Locations\\b/ starts 9% of the way across, not at least 50%',
-    ]);
-    expect(checkShot(shot('discover-xl-ios-large-text'), moveLeft(grown, 'Locations &', 0.085))).toEqual([
-      '/^Locations\\b/ starts 9% of the way across, not at least 50%',
-    ]);
-    expect(checkShot(shot('discover-xl-ios-large-text'), grown)).toEqual([]);
-  });
-
+  // New Member & Visitor's grid, which these checks also watched until 1.10.0,
+  // became a list of steps (#823); Home's grid is the one left.
   it("catch Home's Chinese card titles held small, or no longer two a row, at 150% on the Android phone", () => {
     expect(checkShot(androidShot('home-zh-large'), homeZhAt150)).toEqual([
       '/^觀看直播$/ is 16% of the width wide, not at least 20%',
@@ -812,5 +880,55 @@ describe('card titles that grow with the text size (1.9.2)', () => {
     ]);
     // The iPhone's wider screen leaves less of a margin, so it isn't checked there.
     expect(checkShot(shot('home-zh-large'), homeZhAt150)).toEqual([]);
+  });
+});
+
+describe("New Member & Visitor's words on the Android phone (#823)", () => {
+  // What RapidOCR read before the fixes, with no rule to catch either
+  // (https://github.com/CodeSammich/sda-church-app/actions/runs/46624195479).
+  const androidShots = planChecks(loadConfig(), 'android');
+  const androidShot = (name: string) => androidShots.find((candidate: { name: string }) => candidate.name === name);
+  const tabs: Line[] = [
+    {text: "Home", box: [0.094, 0.922, 0.142, 0.026]},
+    {text: "Bible", box: [0.328, 0.919, 0.122, 0.029]},
+    {text: "Explore", box: [0.529, 0.921, 0.169, 0.028]},
+    {text: "You", box: [0.785, 0.920, 0.104, 0.029]},
+  ];
+  const reword = (lines: Line[], from: string, to: string) =>
+    lines.map((each) => (each.text === from ? { ...each, text: to } : each));
+
+  it("catch the header's title cut short", () => {
+    const cut: Line[] = [
+      {text: "Your first", box: [0.260, 0.053, 0.190, 0.024]},
+      {text: "Where and when", box: [0.038, 0.237, 0.399, 0.025]},
+      {text: "Elmhurst Church", box: [0.081, 0.303, 0.363, 0.023]},
+      {text: "Saturdays from 10:00 AM", box: [0.156, 0.343, 0.464, 0.020]},
+      {text: "Worship and sermon at 11:40 AM", box: [0.156, 0.374, 0.608, 0.022]},
+      {text: "Get Directions", box: [0.193, 0.519, 0.254, 0.021]},
+      ...tabs,
+    ];
+    expect(checkShot(androidShot('first-visit-default'), cut)).toEqual(['no line matches /^Your first visit$/']);
+    expect(checkShot(androidShot('first-visit-default'), reword(cut, 'Your first', 'Your first visit'))).toEqual([]);
+  });
+
+  it('catch a step title broken anywhere inside a word, or the word hidden', () => {
+    const broken: Line[] = [
+      {text: "Get to know us", box: [0.031, 0.157, 0.721, 0.052]},
+      {text: "2 of 5 visited", box: [0.029, 0.214, 0.563, 0.049]},
+      {text: "Fellowship", box: [0.267, 0.298, 0.481, 0.053]},
+      {text: "About Deno", box: [0.281, 0.822, 0.508, 0.041]},
+      ...tabs,
+    ];
+    const check = (lines: Line[]) => checkShot(androidShot('discover-steps-xl-android-font-max'), lines);
+    const missing = 'no line matches /\\bDenomination$/';
+    const piece = (text: string, pattern: string) => `"${text}" matches /${pattern}/, which must not show`;
+    expect(check(broken)).toEqual([missing, piece('About Deno', '\\bDen(?!omination)\\w*$')]);
+    expect(check(reword(broken, 'About Deno', 'Denominat'))).toEqual([
+      missing,
+      piece('Denominat', '\\bDen(?!omination)\\w*$'),
+    ]);
+    expect(check(reword(broken, 'About Deno', 'mination'))).toEqual([missing, piece('mination', '^e?n?o?m?i?n?a?t?ion$')]);
+    expect(check(reword(broken, 'About Deno', 'About'))).toEqual([missing]);
+    for (const whole of ['Denomination', 'About Denomination']) expect(check(reword(broken, 'About Deno', whole))).toEqual([]);
   });
 });

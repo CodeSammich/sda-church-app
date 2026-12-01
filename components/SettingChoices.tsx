@@ -10,6 +10,7 @@ import {
   THEME_SUNSET,
   THEME_SYSTEM,
   useAppTheme,
+  type AppTheme,
   type ContrastMode,
   type ThemeKind,
   type ThemeMode,
@@ -51,6 +52,24 @@ export const THEME_ICONS: Record<ThemeMode, MaterialCommunityIconName> = {
 };
 
 /**
+ * A choice card's colours (#867). The cards sit on a sheet in the floating
+ * surface (white, night blue #00405C, or standard contrast's warm shades) and
+ * the setup page, so the fill is the deeper `floatingSelected` shade, never
+ * the theme's `surfaceVariant`, which is the sheet's own colour in the dark
+ * theme and looked muddy. The border is the muted text colour (at least 3:1
+ * on the sheet) and the chosen card's is the accent: gold in the dark theme,
+ * blue in the light, thicker, with the same-coloured radio button. Older
+ * members need the chosen card to read without colour alone, so its border is
+ * also thicker.
+ */
+export const getChoiceCardColors = (theme: AppTheme, selected: boolean) => ({
+  fill: theme.colors.floatingSelected,
+  border: selected ? theme.colors.primary : theme.colors.onSurfaceVariant,
+  borderWidth: selected ? 3 : 1,
+  radio: selected ? theme.colors.primary : theme.colors.onSurfaceVariant,
+});
+
+/**
  * A choice drawn as a card: a picture of what it does, then its label, with
  * an icon and a description if it has them, and its radio button. Pressing it
  * chooses it.
@@ -84,6 +103,7 @@ export function ChoiceCard({
   const theme = useAppTheme();
   // The current choice shows when a sheet of them opens (#867).
   const reveal = useRevealWhenSelected(selected);
+  const colors = getChoiceCardColors(theme, selected);
   return (
     <Pressable
       ref={reveal.ref}
@@ -98,8 +118,11 @@ export function ChoiceCard({
       style={({ pressed }) => [
         styles.card,
         {
-          backgroundColor: selected ? theme.colors.primaryContainer : theme.colors.surfaceVariant,
-          borderColor: selected ? theme.colors.primary : theme.colors.outlineVariant,
+          backgroundColor: colors.fill,
+          borderColor: colors.border,
+          borderWidth: colors.borderWidth,
+          // The thicker border of the chosen card grows inward, so no card moves.
+          padding: 12 - colors.borderWidth,
           opacity: disabled ? 0.5 : pressed ? 0.78 : 1,
         },
         style,
@@ -123,8 +146,8 @@ export function ChoiceCard({
           <RadioButton.Android
             value={label}
             status={selected ? 'checked' : 'unchecked'}
-            color={theme.colors.primary}
-            uncheckedColor={theme.colors.onSurfaceVariant}
+            color={colors.radio}
+            uncheckedColor={colors.radio}
           />
         </View>
       </View>
@@ -208,7 +231,6 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     gap: 6,
-    padding: 10,
   },
   cardRow: {
     alignItems: 'center',

@@ -489,9 +489,16 @@ function installScheduleNameCheckTrigger() {
 
 /**
  * Installable onEdit handler. Runs alongside the simple onEdit trigger, which
- * keeps handling the English-only guard and conflict highlighting.
+ * keeps handling the English-only guard and conflict highlighting. After the
+ * name check, it also tells staff when a Weekly Data passage will print small
+ * (#889). That goes last and never throws, so it can't affect the name check.
  */
 function onScheduleNameCheckEdit(e) {
+  checkScheduleNamesOnEdit_(e);
+  noticeLongWeeklyDataVerses_(e);
+}
+
+function checkScheduleNamesOnEdit_(e) {
   if (
     !e ||
     !e.range ||

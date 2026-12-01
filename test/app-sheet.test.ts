@@ -15,7 +15,7 @@ import { customDarkTheme, customLightTheme } from '@/constants/Themes';
 import { act, fireEvent } from '@testing-library/react-native';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { createElement, useState } from 'react';
+import { createElement, useEffect, useState } from 'react';
 import { Dimensions, Platform, StyleSheet, Text, type ViewStyle } from 'react-native';
 import { renderWithPreferences } from './helpers/render-preferences';
 import { getSheetHosts } from './helpers/sheets';
@@ -275,6 +275,67 @@ describe('AppSheet (#867)', () => {
   });
 });
 
+describe('a sheet the phone closes opens again (#888)', () => {
+  // The phone closes a sheet itself for Back, a swipe down or a tap on the
+  // dim, and shows it again only once isOpen has gone from false to true. Its
+  // content mounts once for each native sheet.
+  const renderLists = async () => {
+    const mounted = jest.fn();
+    let openBooks = () => {};
+    function Content() {
+      useEffect(() => mounted(), []);
+      return createElement(Text, null, 'Genesis');
+    }
+    // As on the Bible page, where several lists take turns in one sheet.
+    function Lists() {
+      const [list, setList] = useState<'chapter' | 'book' | null>('chapter');
+      openBooks = () => setList('book');
+      return createElement(AppSheet, {
+        children: createElement(Content),
+        closeLabel: 'Close',
+        onDismiss: () => setList(null),
+        testID: 'test-sheet',
+        title: list === 'book' ? 'Book' : 'Chapter',
+        visible: list !== null,
+      });
+    }
+    const screen = await renderWithPreferences(createElement(Lists));
+    const closeByPhone = () => (getSheetHosts(screen)[0].props.onNativeDismiss as () => void)();
+    return { closeByPhone, mounted, openBooks: () => openBooks(), screen };
+  };
+
+  it('in a new native sheet, when the next tap comes before React draws it closed', async () => {
+    const { closeByPhone, mounted, openBooks, screen } = await renderLists();
+    expect(mounted).toHaveBeenCalledTimes(1);
+    // JavaScript was busy, so React handles both together, and isOpen stays true.
+    await act(async () => {
+      closeByPhone();
+      openBooks();
+    });
+    expect(getSheetHosts(screen)).toHaveLength(1);
+    expect(getSheetHosts(screen)[0].props.isOpen).toBe(true);
+    expect(screen.getByText('Book')).toBeTruthy();
+    expect(mounted).toHaveBeenCalledTimes(2);
+
+    // And again, as often as it happens.
+    await act(async () => {
+      closeByPhone();
+      openBooks();
+    });
+    expect(getSheetHosts(screen)[0].props.isOpen).toBe(true);
+    expect(mounted).toHaveBeenCalledTimes(3);
+  });
+
+  it('in the same native sheet otherwise, as isOpen goes from false to true', async () => {
+    const { closeByPhone, mounted, openBooks, screen } = await renderLists();
+    await act(async () => closeByPhone());
+    expect(getSheetHosts(screen)[0].props.isOpen).toBe(false);
+    await act(async () => openBooks());
+    expect(getSheetHosts(screen)[0].props.isOpen).toBe(true);
+    expect(mounted).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('which popups are sheets (#867)', () => {
   const sources = (() => {
     const files: string[] = [];
@@ -299,6 +360,7 @@ describe('which popups are sheets (#867)', () => {
     expect(sheets.sort()).toEqual(
       [
         'app/(tabs)/bible/index.tsx',
+        'components/BulletinHymnSheet.tsx',
         'components/ChildrenLessonDialog.tsx',
         'components/ContrastDialog.tsx',
         'components/DafSponsorsDialog.tsx',

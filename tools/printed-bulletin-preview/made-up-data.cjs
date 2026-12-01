@@ -91,8 +91,11 @@ function weekLocation(longWeek) {
   return withRosterNames(location);
 }
 
-/** This Sabbath's bulletin and next Sabbath's, as the renderers get them. */
-function bulletinWeek(longWeek) {
+/**
+ * This Sabbath's bulletin and next Sabbath's, as the renderers get them.
+ * `bibleVerses` replaces this Sabbath's passage.
+ */
+function bulletinWeek(longWeek, bibleVerses) {
   const bulletin = {
     date: DATE,
     queens: weekLocation(longWeek),
@@ -102,6 +105,10 @@ function bulletinWeek(longWeek) {
     sabbathSchoolLesson: { english: 'Lesson 7: The Faith of Abraham', chinese: '第7課 亞伯拉罕的信心' },
     communionPastor: '林恩典牧師\nPastor Grace Lin',
   };
+  if (bibleVerses) {
+    bulletin.queens.bibleVerses = bibleVerses;
+    bulletin.brooklyn.bibleVerses = bibleVerses;
+  }
   const nextQueens = weekLocation(false);
   nextQueens.pianist = person('錢百合', 'Lily Qian');
   const next = {
@@ -161,6 +168,14 @@ const VARIANTS = [
   { name: 'queens-regular-long-week', location: 'queens', format: 'regular', longWeek: true },
   { name: 'queens-communion-long-week', location: 'queens', format: 'communion', longWeek: true },
   { name: 'brooklyn-regular-long-week', location: 'brooklyn', format: 'regular', longWeek: true },
+  // Long passages that print smaller to fit, each language at its own size
+  // (#889). These must fit, whatever the base does: see fit-check.cjs.
+  { name: 'queens-regular-english-smaller', location: 'queens', format: 'regular', longWeek: false, bibleVerses: 'John 13:1-6', mustFit: true },
+  { name: 'queens-regular-chinese-smaller', location: 'queens', format: 'regular', longWeek: false, bibleVerses: 'John 13:25-30', mustFit: true },
+  { name: 'queens-regular-very-long-verse', location: 'queens', format: 'regular', longWeek: false, bibleVerses: 'John 13:1-17', mustFit: true },
+  { name: 'queens-communion-very-long-verse', location: 'queens', format: 'communion', longWeek: false, bibleVerses: 'John 13:1-17', mustFit: true },
+  { name: 'brooklyn-regular-long-verse', location: 'brooklyn', format: 'regular', longWeek: false, bibleVerses: 'John 13:31-33', mustFit: true },
+  { name: 'brooklyn-regular-very-long-verse', location: 'brooklyn', format: 'regular', longWeek: false, bibleVerses: 'John 13:1-6', mustFit: true },
 ];
 
 module.exports = { VARIANTS, IMAGE_SIZES, ANNOUNCEMENTS, bulletinWeek, fakeTranslate };

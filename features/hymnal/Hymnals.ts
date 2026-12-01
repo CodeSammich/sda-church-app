@@ -22,7 +22,11 @@ import {
 } from './Chinese707Hymnal';
 import { getEnglishHymnPianoUrl, getSortedHymns, openHymnal } from './EnglishHymnal';
 import type { HymnalBookId } from './HymnalLabels';
-import { getHymnEquivalents, type HymnNumber } from './HymnalNumberMappings';
+import {
+  getHymnalCrossReferences,
+  getHymnEquivalents,
+  type HymnNumber,
+} from './HymnalNumberMappings';
 import { getRoutedHymns } from './HymnalRouting';
 import { normalizeHymnalSearchText } from './HymnalSearch';
 
@@ -182,6 +186,26 @@ export const getHymnCrossReferences = (
     number,
     available: hasHymn(targetHymnalId, number),
   }));
+
+/**
+ * Whether an English hymn is known to have no Chinese version (#839): a
+ * cross-reference table to a Chinese hymnal marks it with an asterisk (`null`
+ * in HymnalNumberMappings.json), as the church's printed 1985 ↔ 505 sheet
+ * does for 100, Great Is Thy Faithfulness, and it maps to no Chinese hymnal.
+ * A hymn the sheet doesn't list says nothing: it may have one.
+ */
+export const hasNoChineseVersion = (hymnalId: HymnalBookId, hymnNumber: HymnNumber) => {
+  if (HYMNALS[hymnalId].language !== 'en') return false;
+  const chineseHymnalIds = (Object.keys(HYMNALS) as HymnalBookId[]).filter(
+    (other) => HYMNALS[other].language === 'zh',
+  );
+  return (
+    !getHymnEquivalents(hymnalId, hymnNumber).some(({ hymnalId: other }) =>
+      chineseHymnalIds.includes(other),
+    ) &&
+    chineseHymnalIds.some((other) => getHymnalCrossReferences(hymnalId, hymnNumber, other) === null)
+  );
+};
 
 const searchTextByHymn = new WeakMap<HymnalHymn, string>();
 

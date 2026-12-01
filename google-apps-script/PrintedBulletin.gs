@@ -14,7 +14,8 @@
 
 /**
  * The pastor's type rules for the printed bulletin (#603): English in Times New
- * Roman, Chinese in one Song (Ming) style face, and no text under 10 points.
+ * Roman, Chinese in one Song (Ming) style face, and no text under 10 points,
+ * except long Bible text (PRINTED_BIBLE_TEXT).
  * The Chinese font must come from Google Docs' own font list: Docs prints
  * nothing else, so a Mac font such as 宋體-繁 would print in Docs' fallback.
  * UoqMunThenKhung is the only Ming style face in that list.
@@ -24,11 +25,10 @@
  * prints in the fallback font, and the rest of its name or verse stays in
  * UoqMunThenKhung.
  *
- * Staff can change the Chinese and English fonts without a deploy, in
- * Printed Bulletin → Fonts… (#624), which sets their Script Properties. The
- * fallback font is set only in Script Properties (Apps Script → Project
- * Settings → Script properties), as a name from Docs' Font → More fonts list;
- * see readPrintedBulletinFonts_.
+ * IT can change the Chinese, English and fallback fonts without a deploy, in
+ * Script Properties (Apps Script → Project Settings → Script properties), as
+ * names from Docs' Font → More fonts list; see readPrintedBulletinFonts_. The
+ * Fonts… menu item was removed in #887.
  */
 var PRINTED_BULLETIN_TYPE = Object.freeze({
   latinFont: 'Times New Roman',
@@ -41,6 +41,49 @@ var PRINTED_BULLETIN_TYPE = Object.freeze({
   subheadingSize: 11,
   headingSize: 13,
   lineSpacing: 1,
+});
+
+/**
+ * Long Bible text prints smaller, so it doesn't push its page over (#889):
+ * Today's Verse under the Queens Sabbath School, and Brooklyn's under the
+ * Sabbath Encouragement. Chinese and English each get their own size. It's the
+ * one exception to the 10-point minimum (#603), and it has no readability
+ * minimum: the maintainer's decision (2026-12-01). Headings and references
+ * stay at 10 points, and so does text short enough for it. The rooms were
+ * measured with the printed bulletin preview's Word copy; see
+ * docs/operations/bulletin-automation.md#long-bible-text.
+ */
+var PRINTED_BIBLE_TEXT = Object.freeze({
+  // The smallest size, in points, that Word and the Word copy take: Word
+  // stores whole half points, at least 2 ([MS-OI29500] 17.18.42). Text too
+  // long even for this prints at it, and the dialog says so.
+  minimumSize: 1,
+  // Under this, the dialog says the text may be hard to read. It's advice only.
+  hardToReadSize: 8,
+  // How many ems short of its column's edge a line can stop, however wide the
+  // column is. The verse's are cautious, so its lines are never undercounted:
+  // English breaks between words, and Chinese before most punctuation. The
+  // text around it needs the likeliest count instead, since counting it
+  // cautiously would take room from the verse.
+  lineShortfall: Object.freeze({ chinese: 1.25, english: 2, surrounding: 0.75 }),
+  // Each half's room, in points. Queens' is for the verse in a week whose
+  // Sabbath School rows are all two lines: a longer row, such as three hymns,
+  // takes its extra lines from the verse. Brooklyn's is for the Encouragement
+  // and the verse together.
+  queensRoom: Object.freeze({ regular: 215, communion: 220 }),
+  brooklynRoom: Object.freeze({ chinese: 488, english: 463 }),
+  // Points left free under the verse.
+  spareRoom: 8,
+  // Docs makes a line with a character in the fallback font this many times
+  // its size, more than the Word copy's line height. All its lines count as
+  // that tall, so the Doc fits too.
+  fallbackLineHeight: 1.45,
+  // The longer rows in an ordinary Queens week (two hymns), for checks made
+  // before the rows are known.
+  usualQueensExtraLines: 1,
+  // The columns the text prints in, without their padding.
+  queensWidths: Object.freeze({ chinese: 160, english: 180 }),
+  brooklynWidth: 360,
 });
 
 /**
@@ -397,7 +440,6 @@ function onOpen() {
   ui
     .createMenu('Printed Bulletin')
     .addItem('Create Word Doc…', 'createPrintedBulletinFromPrompt')
-    .addItem('Fonts…', 'openPrintedBulletinFontsDialog')
     .addToUi();
   try {
     maintainBulletinScheduleOnOpen_();
@@ -714,11 +756,13 @@ function buildPrintedBulletinPromptHtml_(defaultDate) {
     'function showResult(result){document.getElementById("statusView").innerHTML=' +
     '"<h2>Preview ready / 预览已完成</h2><p class=\'intro\'>"+escapeHtml(result.title||"Your bulletin is ready. / 您的周刊已准备好。")+"</p>"+'+
     '(result.scheduleNotSet?"<p class=\'intro\'>The Sabbath Calendar has no schedule for this Sabbath yet, so its roster says TBD.<br>安息日日历还没有这个安息日的安排，所以名单显示为 TBD。</p>":"")+'+
+    // Says when Today's Verse was made smaller, or is still too long (#889).
+    '(result.bibleTextNote?"<p class=\'intro\'>"+escapeHtml(result.bibleTextNote).replace(/\\n/g,"<br>")+"</p>":"")+'+
     '"<a class=\'link\' href=\'"+escapeHtml(result.url)+"\'>Open Google Doc / 打开 Google 文档</a>";}' +
     'function runRequest(request){document.getElementById("submit").disabled=true;google.script.run.withSuccessHandler(function(result){' +
     'if(result&&result.requiresConfirmation){var message=result.warning+"\\n\\n"+result.warningChinese+"\\n\\nContinue anyway? / 仍要继续吗？";if(window.confirm(message)){request.confirmLongVerse=true;runRequest(request);}else{updateSubmitState();}return;}' +
     'showLoading();google.script.run.withSuccessHandler(showResult).withFailureHandler(function(error){showGenerationError(error);}).createPrintedBulletinFromRequest(request);' +
-    '}).withFailureHandler(function(error){showError(serverErrorText(error));}).getPrintedBulletinPromptWarning((promptData&&promptData.verse)||"",Boolean(request.confirmLongVerse),{englishTranslation:request.englishTranslation});}' +
+    '}).withFailureHandler(function(error){showError(serverErrorText(error));}).getPrintedBulletinPromptWarning((promptData&&promptData.verse)||"",Boolean(request.confirmLongVerse),{englishTranslation:request.englishTranslation,location:request.location,date:request.date,format:request.format});}' +
     'document.getElementById("locationChoices").addEventListener("click",function(event){if(event.target.classList.contains("choice")&&!event.target.disabled){locationValue=event.target.getAttribute("data-value");selectChoice("locationChoices",locationValue);updateLocationFormatAvailability();loadPromptData();}});' +
     'document.getElementById("formatChoices").addEventListener("click",function(event){if(event.target.classList.contains("choice")&&!event.target.disabled){formatValue=event.target.getAttribute("data-value");selectChoice("formatChoices",formatValue);updateLocationFormatAvailability();updateSubmitState();}});' +
     'document.getElementById("date").addEventListener("change",function(){loadPromptData();updateSubmitState();});' +
@@ -736,34 +780,36 @@ function buildPrintedBulletinPromptHtml_(defaultDate) {
   );
 }
 
-function getPrintedBulletinPromptWarning(reference, confirmed, bibleTranslations) {
-  if (confirmed) {
+// `options` holds the dialog's englishTranslation, location, date and format.
+// It asks first only when the text doesn't fit even at the smallest size; text
+// that couldn't be read can't be checked, so it doesn't ask.
+function getPrintedBulletinPromptWarning(reference, confirmed, options) {
+  if (confirmed || !parsePhysicalBibleReferences_(reference).length) {
     return { requiresConfirmation: false };
   }
-  var passage = null;
-  if (parsePhysicalBibleReferences_(reference).length) {
-    try {
-      passage = resolvePhysicalBiblePassage_(reference, bibleTranslations);
-    } catch (error) {
-      Logger.log('Could not preflight Bible passage length: ' + error);
+  try {
+    var passage = resolvePhysicalBiblePassage_(reference, options);
+    var fit = pickPrintedBibleTextSizes_(getPrintedBibleTextColumnsForReference_(passage, options));
+    if (fit.chinese.fits && fit.english.fits) {
+      return { requiresConfirmation: false };
     }
-  }
-  var warning = getPhysicalBibleReferenceWarning_(reference, passage);
-  if (!warning) {
+    var stats = getPhysicalBibleTextStats_(passage.english);
+    var smallest = PRINTED_BIBLE_TEXT.minimumSize;
+    return {
+      requiresConfirmation: true,
+      warning:
+        'This selection contains approximately ' + stats.words + ' English words (' +
+        stats.characters + ' characters). Even at the smallest size, ' +
+        formatPrintedPoints_(smallest) +
+        ', it may not fit, and can push the bulletin onto another page.',
+      warningChinese:
+        '这段经文约有 ' + stats.words + ' 个英文单词（' + stats.characters +
+        ' 个字符）。即使缩到最小字号 ' + smallest + ' 磅也可能放不下，使周刊增加页数。',
+    };
+  } catch (error) {
+    Logger.log('Could not preflight Bible passage length: ' + error);
     return { requiresConfirmation: false };
   }
-  var stats = passage ? getPhysicalBibleTextStats_(passage.english) : null;
-  return {
-    requiresConfirmation: true,
-    warning: warning,
-    warningChinese: stats
-      ? '这段经文约有 ' +
-        stats.words +
-        ' 个英文单词（' +
-        stats.characters +
-        ' 个字符）。双语经文栏可能会有较多换行，甚至使周刊增加页数。'
-      : '这段经文较长，双语经文栏可能会有较多换行，甚至使周刊增加页数。',
-  };
 }
 
 function getDefaultPrintedBulletinDate_(today) {
@@ -797,41 +843,198 @@ function getClosestSaturdayDate_(requestedDate) {
   ].join('-');
 }
 
-function getPhysicalBibleReferenceWarning_(reference, passage) {
-  var passages = parsePhysicalBibleReferences_(reference);
-  if (!passages.length) {
-    return '';
-  }
+// Each language's size, from its own column (#889): { chinese, english }, each
+// { size, fits }. The columns' heights don't add up: Queens' share a row, as
+// tall as the taller one, and Brooklyn's are in separate halves. So each one
+// fits if its own text does.
+function pickPrintedBibleTextSizes_(columns) {
+  return {
+    chinese: pickPrintedBibleTextSize_(columns.chinese),
+    english: pickPrintedBibleTextSize_(columns.english),
+  };
+}
 
-  var verseCount = 0;
-  var wholeChapter = false;
-  passages.forEach(function (passage) {
-    if (!passage.verseStart) {
-      wholeChapter = true;
-      return;
+/**
+ * The largest size, in half-point steps down from the usual one, at which
+ * `column`'s text fits its room, with PRINTED_BIBLE_TEXT.spareRoom to spare
+ * (#889). Finer steps can't reach the Word copy, which stores whole half
+ * points. `column` is { text, width, room, shortfall }: its width and room in
+ * points, and how many ems short its lines can stop. `fits` is false when the
+ * text is too long even at the smallest size.
+ */
+function pickPrintedBibleTextSize_(column) {
+  var lineHeight = getPrintedBibleTextLineHeight_(column.text);
+  // Whole numbers of half points, so the steps are exact and always end.
+  var smallest = PRINTED_BIBLE_TEXT.minimumSize * 2;
+  for (var halfPoints = PRINTED_BULLETIN_TYPE.bodySize * 2; halfPoints >= smallest; halfPoints -= 1) {
+    var size = halfPoints / 2;
+    var lines = countPrintedTextLines_(column.text, size, column.width, column.shortfall);
+    // A rounding error can't turn an exact fit into a miss.
+    if (lines * size * lineHeight + PRINTED_BIBLE_TEXT.spareRoom <= column.room + 0.001) {
+      return { size: size, fits: true };
     }
-    verseCount += passage.verseEnd - passage.verseStart + 1;
+  }
+  return { size: PRINTED_BIBLE_TEXT.minimumSize, fits: false };
+}
+
+// How many times its size each line of `text` is, at most, in the Word copy
+// or the Doc.
+function getPrintedBibleTextLineHeight_(text) {
+  var value = String(text || '');
+  var usesFallbackFont = false;
+  forEachPrintedCjkRun_(value, function (start, end) {
+    for (var index = start; index <= end && !usesFallbackFont; index += 1) {
+      usesFallbackFont = !isPrintedCharacterInDefaultChineseFont_(value.charCodeAt(index));
+    }
   });
+  return usesFallbackFont
+    ? PRINTED_BIBLE_TEXT.fallbackLineHeight
+    : PRINTED_BULLETIN_WORD_COPY.lineHeight;
+}
 
-  var stats = passage ? getPhysicalBibleTextStats_(passage.english) : null;
-  if (stats && !wholeChapter) {
-    if (stats.words <= 180 && stats.characters <= 1000) {
-      return '';
-    }
-  } else if (!wholeChapter && verseCount < 9) {
+// How many lines `text` takes in a column `width` points wide, if each can
+// stop `shortfall` ems short of its edge (PRINTED_BIBLE_TEXT.lineShortfall).
+// Its own line breaks, as in poetry, start a new line, so a character count
+// can't tell: in Queens, a passage of 533 English characters can be too long
+// for its page at 10 points while one of 740 fits.
+function countPrintedTextLines_(text, size, width, shortfall) {
+  var usableWidth = width - shortfall * size;
+  return String(text || '').split('\n').reduce(function (count, line) {
+    return count + Math.max(1, Math.ceil(estimatePrintedTextWidth_(line.trim(), size) / usableWidth));
+  }, 0);
+}
+
+// The lines the text around a verse takes, at the usual size, and the room
+// `lines` of them take.
+function countPrintedSurroundingLines_(text, width) {
+  return countPrintedTextLines_(
+    text,
+    PRINTED_BULLETIN_TYPE.bodySize,
+    width,
+    PRINTED_BIBLE_TEXT.lineShortfall.surrounding,
+  );
+}
+
+function getPrintedUsualLinesHeight_(lines) {
+  return lines * PRINTED_BULLETIN_TYPE.bodySize * PRINTED_BULLETIN_WORD_COPY.lineHeight;
+}
+
+// Today's Verse in Queens. `studyRows` are the Sabbath School rows above it,
+// or none before they're known.
+function getPrintedQueensBibleTextColumns_(verseText, studyRows, format) {
+  var extraLines = studyRows
+    ? studyRows.reduce(function (total, row) {
+        var rowLines = row.map(function (value, columnIndex) {
+          return countPrintedSurroundingLines_(
+            value,
+            PRINTED_QUEENS_LAYOUT.studyColumnWidths[columnIndex] - 4,
+          );
+        });
+        return total + Math.max(0, Math.max.apply(null, rowLines) - 2);
+      }, 0)
+    : PRINTED_BIBLE_TEXT.usualQueensExtraLines;
+  var room =
+    PRINTED_BIBLE_TEXT.queensRoom[format === 'communion' ? 'communion' : 'regular'] -
+    getPrintedUsualLinesHeight_(extraLines);
+  return {
+    chinese: getPrintedBibleTextColumn_(verseText, 'chinese', PRINTED_BIBLE_TEXT.queensWidths.chinese, room),
+    english: getPrintedBibleTextColumn_(verseText, 'english', PRINTED_BIBLE_TEXT.queensWidths.english, room),
+  };
+}
+
+function getPrintedBibleTextColumn_(verseText, language, width, room) {
+  return {
+    text: verseText[language],
+    width: width,
+    room: room,
+    shortfall: PRINTED_BIBLE_TEXT.lineShortfall[language],
+  };
+}
+
+// Brooklyn's verse, under that week's Encouragement, whose length varies:
+// { chinese, english }, as it prints.
+function getPrintedBrooklynBibleTextColumns_(verseText, encouragement) {
+  var column = function (language) {
+    var width = PRINTED_BIBLE_TEXT.brooklynWidth;
+    var lines = countPrintedSurroundingLines_(encouragement[language], width);
+    return getPrintedBibleTextColumn_(
+      verseText,
+      language,
+      width,
+      PRINTED_BIBLE_TEXT.brooklynRoom[language] - getPrintedUsualLinesHeight_(lines),
+    );
+  };
+  return { chinese: column('chinese'), english: column('english') };
+}
+
+// A passage's columns before its bulletin is made, for a `location`, `date`
+// and `format`. Queens' rows aren't known yet, so it uses an ordinary week's.
+function getPrintedBibleTextColumnsForReference_(passage, options) {
+  options = options || {};
+  var date = toIsoDate_(options.date);
+  return normalizePrintedBulletinLocation_(options.location) === 'brooklyn' && date
+    ? getPrintedBrooklynBibleTextColumns_(passage, getPrintedSabbathEncouragementText_(date))
+    : getPrintedQueensBibleTextColumns_(passage, null, options.format);
+}
+
+// Sets Bible text to a smaller size. The whole paragraph gets it, as well as
+// its text: the Word copy takes a line's height from the largest size in the
+// paragraph, which can include its end. Text at the usual size isn't touched.
+function setPrintedBibleTextSize_(paragraph, size) {
+  if (size === PRINTED_BULLETIN_TYPE.bodySize) {
+    return;
+  }
+  var attributes = {};
+  attributes[DocumentApp.Attribute.FONT_SIZE] = size;
+  paragraph.setAttributes(attributes);
+  paragraph.editAsText().setFontSize(size);
+}
+
+function formatPrintedPoints_(size) {
+  return size + (size === 1 ? ' point' : ' points');
+}
+
+// Each language's size, in English and Simplified Chinese, such as "Chinese
+// 10 points, English 8.5 points" and "中文 10 磅，英文 8.5 磅".
+function formatPrintedBibleTextSizes_(fit) {
+  return {
+    english:
+      'Chinese ' + formatPrintedPoints_(fit.chinese.size) +
+      ', English ' + formatPrintedPoints_(fit.english.size),
+    chinese: '中文 ' + fit.chinese.size + ' 磅，英文 ' + fit.english.size + ' 磅',
+  };
+}
+
+// What the dialog says about Today's Verse under "Preview ready": nothing
+// when both languages print at the usual size.
+function describePrintedBibleTextFit_(fit) {
+  if (
+    !fit ||
+    (fit.chinese.size === PRINTED_BULLETIN_TYPE.bodySize && fit.english.size === PRINTED_BULLETIN_TYPE.bodySize)
+  ) {
     return '';
   }
-
-  var estimate = wholeChapter
-    ? 'a full chapter or more'
-    : stats
-      ? 'approximately ' + stats.words + ' English words (' + stats.characters + ' characters)'
-      : 'approximately ' + verseCount + ' verses';
-  return (
-    'This selection contains ' +
-    estimate +
-    '. Longer passages can make the bilingual verse panel wrap heavily or push the bulletin onto another page. The warning is based on the fetched English text length, not just the verse count.'
-  );
+  var sizes = formatPrintedBibleTextSizes_(fit);
+  var hardToRead = PRINTED_BIBLE_TEXT.hardToReadSize;
+  var lines = [
+    'Today\'s Verse prints smaller to stay on its page: ' + sizes.english + '.',
+    '今日经文已缩小字号，以免多出一页：' + sizes.chinese + '。',
+  ];
+  if (!fit.chinese.fits || !fit.english.fits) {
+    lines.push(
+      'It may still not fit, even at ' + formatPrintedPoints_(PRINTED_BIBLE_TEXT.minimumSize) +
+        '. Check the Doc for an extra page, or use a shorter passage in Weekly Data.',
+      '即使缩到 ' + PRINTED_BIBLE_TEXT.minimumSize + ' 磅也可能放不下。请检查 Google 文档是否多出一页，' +
+        '或在“Weekly Data”中换一段较短的经文。',
+    );
+  } else if (Math.min(fit.chinese.size, fit.english.size) < hardToRead) {
+    lines.push(
+      'Text under ' + formatPrintedPoints_(hardToRead) + ' may be hard to read. You could use a ' +
+        'shorter passage in Weekly Data.',
+      '小于 ' + hardToRead + ' 磅的文字可能不易阅读。可以在“Weekly Data”中换一段较短的经文。',
+    );
+  }
+  return lines.join('\n');
 }
 
 function getPhysicalBibleTextStats_(text) {
@@ -1236,6 +1439,7 @@ function createPrintedBulletinUnlocked_(
     action: action,
     url: document.getUrl(),
     scheduleNotSet: scheduleNotSet,
+    bibleTextNote: describePrintedBibleTextFit_(bulletin[location] && bulletin[location].bibleTextFit),
   };
 }
 
@@ -1372,7 +1576,10 @@ function setPrintedDocxEastAsiaFonts_(xml, chineseFonts) {
  * The Word copy's document.xml: Songti TC for Chinese, no document grid for the
  * lines to snap to, and an exact line height on every paragraph without a
  * picture. The height is `lineHeight` times the paragraph's largest font size,
- * times its own line spacing (0.9 for the Tithe & Offering notes).
+ * times its own line spacing (0.9 for the Tithe & Offering notes). Where all the
+ * text is smaller than usual, which only long Bible text is (#889), only the
+ * text counts: the paragraph's end can keep Docs' own 11 points, which would
+ * make every line 12.65 points tall, however small the text.
  */
 function convertPrintedDocxDocumentXml_(xml, options) {
   var lineHeight = options.lineHeight;
@@ -1387,6 +1594,10 @@ function convertPrintedDocxDocumentXml_(xml, options) {
     var sizes = (paragraph.match(/<w:sz w:val="\d+"/g) || []).map(function (size) {
       return Number(size.match(/\d+/)[0]) / 2;
     });
+    var textSizes = getPrintedDocxTextSizes_(paragraph, defaultSize);
+    if (textSizes.length && Math.max.apply(null, textSizes) < PRINTED_BULLETIN_TYPE.bodySize) {
+      sizes = textSizes;
+    }
     var largest = sizes.length ? Math.max.apply(null, sizes) : defaultSize;
     var properties = (paragraph.match(/<w:pPr>[\s\S]*?<\/w:pPr>/) || [''])[0];
     // The paragraph's own w:spacing, not a run's letter spacing, which is also
@@ -1417,6 +1628,18 @@ function convertPrintedDocxDocumentXml_(xml, options) {
     return paragraph.replace(properties, withSpacing);
   });
   return setPrintedDocxEastAsiaFonts_(converted, options.chineseFonts);
+}
+
+// The size, in points, of each of a paragraph's runs that shows text.
+function getPrintedDocxTextSizes_(paragraph, defaultSize) {
+  return (paragraph.match(/<w:r(?:\s[^>]*)?>[\s\S]*?<\/w:r>/g) || [])
+    .filter(function (run) {
+      return /\S/.test(run.replace(/<[^>]*>/g, ''));
+    })
+    .map(function (run) {
+      var size = run.match(/<w:sz w:val="(\d+)"/);
+      return size ? Number(size[1]) / 2 : defaultSize;
+    });
 }
 
 function tryOpenExistingPrintedBulletinDocument_(
@@ -3762,152 +3985,6 @@ function readPrintedBulletinFonts_() {
       PRINTED_BULLETIN_TYPE.chineseFallbackFont,
     ),
   };
-}
-
-// The fonts Printed Bulletin → Fonts… offers (#624). Each is in Docs' Font →
-// More fonts list, so Docs can print it: a name Docs doesn't know would print
-// in its fallback font without saying why. The Chinese ones have the
-// Traditional characters the bulletin uses; Docs' others in that list add
-// bopomofo or are display faces.
-var PRINTED_BULLETIN_FONT_CHOICES = Object.freeze({
-  chinese: [
-    { font: 'Noto Sans TC', label: 'Noto Sans TC 思源黑体 (sans / 黑体)' },
-    { font: 'Chocolate Classical Sans', label: 'Chocolate Classical Sans 朱古力黑体 (classic sans / 古典黑体)' },
-    { font: 'Iansui', label: 'Iansui 芫荽 (brush / 楷体风格)' },
-  ],
-  latin: [
-    { font: 'Georgia', label: 'Georgia' },
-    { font: 'EB Garamond', label: 'EB Garamond' },
-  ],
-});
-
-// What the dialog shows: each slot's choices, the default first, and the
-// font now set. A font set by hand that isn't a choice is added, so saving
-// the dialog keeps it.
-function getPrintedBulletinFontSettings_() {
-  var properties = PropertiesService.getScriptProperties();
-  var slot = function (key, propertyName, defaultFont, defaultLabel) {
-    var current = String(properties.getProperty(propertyName) || '').trim();
-    var choices = [{ font: '', label: defaultLabel }].concat(PRINTED_BULLETIN_FONT_CHOICES[key]);
-    var known = choices.some(function (choice) {
-      return choice.font === current;
-    });
-    if (current && !known) {
-      choices.push({ font: current, label: current + ' (set by hand / 手动设置)' });
-    }
-    return { current: current === defaultFont ? '' : current, choices: choices };
-  };
-  return {
-    chinese: slot(
-      'chinese',
-      PRINTED_BULLETIN_TYPE.chineseFontProperty,
-      PRINTED_BULLETIN_TYPE.chineseFont,
-      'Default: UoqMunThenKhung 宇文天穹 (Ming / 明体)',
-    ),
-    latin: slot(
-      'latin',
-      PRINTED_BULLETIN_TYPE.latinFontProperty,
-      PRINTED_BULLETIN_TYPE.latinFont,
-      'Default: Times New Roman',
-    ),
-  };
-}
-
-function openPrintedBulletinFontsDialog() {
-  var output = HtmlService.createHtmlOutput(
-    buildPrintedBulletinFontsHtml_(getPrintedBulletinFontSettings_()),
-  )
-    .setWidth(520)
-    .setHeight(430);
-  SpreadsheetApp.getUi().showModalDialog(output, 'Printed bulletin fonts / 纸质周刊字体');
-  return null;
-}
-
-/**
- * Dialog action: saves the Chinese and English fonts. Any operator can, as
- * each week's Doc is checked before it's printed. A blank font is the default
- * and deletes its property. Only a listed font, or the one already set, is
- * accepted.
- */
-function savePrintedBulletinFonts(request) {
-  var settings = getPrintedBulletinFontSettings_();
-  var changes = [
-    ['chinese', PRINTED_BULLETIN_TYPE.chineseFontProperty],
-    ['latin', PRINTED_BULLETIN_TYPE.latinFontProperty],
-  ].map(function (entry) {
-    var font = String((request && request[entry[0]]) || '').trim();
-    var allowed = settings[entry[0]].choices.some(function (choice) {
-      return choice.font === font;
-    });
-    if (!allowed) {
-      throw new Error('Choose a font from the list. / 请从列表中选择字体。');
-    }
-    return { propertyName: entry[1], font: font };
-  });
-  var lock = LockService.getScriptLock();
-  lock.waitLock(30000);
-  try {
-    var properties = PropertiesService.getScriptProperties();
-    changes.forEach(function (change) {
-      if (change.font) {
-        properties.setProperty(change.propertyName, change.font);
-      } else {
-        properties.deleteProperty(change.propertyName);
-      }
-    });
-  } finally {
-    lock.releaseLock();
-  }
-  return getPrintedBulletinFontSettings_();
-}
-
-function buildPrintedBulletinFontsHtml_(settings) {
-  var select = function (id, slot) {
-    return (
-      '<select id="' + id + '">' +
-      slot.choices
-        .map(function (choice) {
-          return (
-            '<option value="' + escapePrintedBulletinHtml_(choice.font) + '"' +
-            (choice.font === slot.current ? ' selected' : '') + '>' +
-            escapePrintedBulletinHtml_(choice.label) + '</option>'
-          );
-        })
-        .join('') +
-      '</select>'
-    );
-  };
-  return (
-    '<!doctype html><html><head><base target="_top"><style>' +
-    'body{color:#202124;font:14px Arial,sans-serif;margin:0;padding:4px 2px 12px;}' +
-    '.intro{color:#5f6368;font-size:13px;line-height:1.5;margin:0 0 14px;}' +
-    'label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px;}' +
-    'select{background:#fff;border:1px solid #bdc1c6;border-radius:4px;box-sizing:border-box;font:14px Arial,sans-serif;padding:8px 9px;width:100%;}' +
-    '.status{font-size:13px;line-height:1.45;margin-top:12px;min-height:1.2em;white-space:pre-line;}' +
-    '.status.ok{color:#137333;}.status.error{color:#a50e0e;}' +
-    '.actions{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;}' +
-    'button{border:0;border-radius:4px;cursor:pointer;font:14px Arial,sans-serif;padding:8px 16px;}' +
-    '.cancel{background:#f1f3f4;color:#3c4043;}.save{background:#1a73e8;color:#fff;}' +
-    'button:disabled{cursor:default;opacity:.5;}' +
-    '</style></head><body>' +
-    '<p class="intro">These fonts are for every printed bulletin made from now on, by anyone. A Doc already made keeps its fonts until it\'s made again with Create Word Doc…. A different font can change the line heights, so check that the next Doc still fits its pages.<br>' +
-    '这些字体将用于此后任何人创建的所有纸质周刊。已创建的文档保留原字体，直到再次使用“Create Word Doc…”创建。更换字体可能改变行高，请检查下一份文档是否仍在原页数内。</p>' +
-    '<p class="intro">Songti TC (宋體-繁) isn\'t here: Google Docs can\'t print it. The .docx from step 3 of Create Word Doc… has it, on a Mac.<br>' +
-    '这里没有宋体-繁（Songti TC）：Google 文档无法打印该字体。“Create Word Doc…”第三步的 .docx 在 Mac 上使用该字体。</p>' +
-    '<label for="chinese">Chinese font<br>中文字体</label>' + select('chinese', settings.chinese) +
-    '<label for="latin">English font<br>英文字体</label>' + select('latin', settings.latin) +
-    '<div id="status" class="status" aria-live="polite"></div>' +
-    '<div class="actions"><button type="button" class="cancel" onclick="google.script.host.close()">Cancel / 取消</button>' +
-    '<button type="button" class="save" id="save">Save / 保存</button></div>' +
-    '<script>' +
-    'var save=document.getElementById("save");var saveStatus=document.getElementById("status");' +
-    'save.onclick=function(){save.disabled=true;saveStatus.className="status";saveStatus.textContent="Saving… / 正在保存…";' +
-    'google.script.run.withSuccessHandler(function(){save.disabled=false;saveStatus.className="status ok";' +
-    'saveStatus.textContent="Saved. The next Create Word Doc… uses these fonts.\\n已保存。下次“Create Word Doc…”将使用这些字体。";})' +
-    '.withFailureHandler(function(error){save.disabled=false;saveStatus.className="status error";saveStatus.textContent=(error&&error.message)||String(error);})' +
-    '.savePrintedBulletinFonts({chinese:document.getElementById("chinese").value,latin:document.getElementById("latin").value});};' +
-    '</script></body></html>'
-  );
 }
 
 function getPrintedBulletinFonts_() {

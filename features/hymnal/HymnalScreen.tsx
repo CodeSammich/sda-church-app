@@ -41,7 +41,9 @@ import {
   getHymnalLabel,
   getHymnalShortLabel,
   getHymnalTitleParts,
+  getHymnLinkLabels,
   getHymnTitle,
+  getHymnWebPageNote,
   type HymnalBookId,
 } from './HymnalLabels';
 import {
@@ -81,12 +83,9 @@ const copy = {
       `${hymnal}, hymn ${number}, ${title}`,
     crossReferenceLabel: (name: string, number: HymnNumber) => `${name}, hymn ${number}`,
     crossReferenceHint: 'Shows this hymn in that hymnal',
-    withSinging: 'With singing',
-    pianoOnly: 'Piano only',
+    noChineseVersion: 'No Chinese version',
     youtubeHint: 'Opens the video on YouTube',
     scriptureHint: 'Opens this passage in the Bible',
-    englishWebPage: 'The sheet music opens on a web page.',
-    chineseWebPage: 'The words open on a web page, in Simplified Chinese.',
   },
   zh: {
     title: '詩歌本',
@@ -107,13 +106,9 @@ const copy = {
       `${hymnal}第 ${number} 首，${title}`,
     crossReferenceLabel: (name: string, number: HymnNumber) => `${name}第 ${number} 首`,
     crossReferenceHint: '在那本詩歌本中顯示這首詩歌',
-    withSinging: '演唱',
-    pianoOnly: '鋼琴伴奏',
+    noChineseVersion: '無中文版',
     youtubeHint: '在 YouTube 開啟影片',
     scriptureHint: '在聖經中開啟這段經文',
-    englishWebPage: '樂譜在網頁上開啟。',
-    // Only a Simplified copy of the words is online.
-    chineseWebPage: '歌詞在網頁上開啟，只有簡體字版。',
   },
   'zh-cn': {
     title: '诗歌本',
@@ -134,12 +129,9 @@ const copy = {
       `${hymnal}第 ${number} 首，${title}`,
     crossReferenceLabel: (name: string, number: HymnNumber) => `${name}第 ${number} 首`,
     crossReferenceHint: '在那本诗歌本中显示这首诗歌',
-    withSinging: '演唱',
-    pianoOnly: '钢琴伴奏',
+    noChineseVersion: '无中文版',
     youtubeHint: '在 YouTube 打开视频',
     scriptureHint: '在圣经中打开这段经文',
-    englishWebPage: '乐谱在网页上打开。',
-    chineseWebPage: '歌词在网页上打开。',
   },
   es: {
     title: 'Himnarios',
@@ -160,12 +152,9 @@ const copy = {
       `${hymnal}, himno ${number}, ${title}`,
     crossReferenceLabel: (name: string, number: HymnNumber) => `${name}, himno ${number}`,
     crossReferenceHint: 'Muestra este himno en ese himnario',
-    withSinging: 'Cantado',
-    pianoOnly: 'Solo piano',
+    noChineseVersion: 'Sin versión en chino',
     youtubeHint: 'Abre el video en YouTube',
     scriptureHint: 'Abre este pasaje en la Biblia',
-    englishWebPage: 'La partitura se abre en una página web.',
-    chineseWebPage: 'La letra se abre en una página web, en chino simplificado.',
   },
 } as const;
 
@@ -404,10 +393,9 @@ export function HymnalScreen({ defaultHymnalId }: HymnalScreenProps) {
   const rowLabels = useMemo<HymnRowLabels>(
     () => ({
       hymnTitle: (hymnalId, title) => getHymnTitle(hymnalId, title, language),
-      opensOnWebPage: (hymnalId) =>
-        HYMNALS[hymnalId].language === 'zh' ? labels.chineseWebPage : labels.englishWebPage,
-      withSinging: labels.withSinging,
-      pianoOnly: labels.pianoOnly,
+      opensOnWebPage: (hymnalId) => getHymnWebPageNote(hymnalId, language),
+      withSinging: getHymnLinkLabels(language).withSinging,
+      pianoOnly: getHymnLinkLabels(language).pianoOnly,
       youtubeHint: labels.youtubeHint,
       scriptureHint: labels.scriptureHint,
       scriptureReference: (hymnalId, reference) =>
@@ -417,6 +405,7 @@ export function HymnalScreen({ defaultHymnalId }: HymnalScreenProps) {
       crossReferenceLabel: (hymnalId, number) =>
         labels.crossReferenceLabel(getHymnalLabel(hymnalId, language), number),
       crossReferenceHint: labels.crossReferenceHint,
+      noChineseVersion: labels.noChineseVersion,
     }),
     [labels, language],
   );

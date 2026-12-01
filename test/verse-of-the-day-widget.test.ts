@@ -9,6 +9,7 @@ import * as BibleService from '@/services/BibleService';
 import {
   getVerseOfTheDay,
   getVerseOfTheDayDateKey,
+  VERSE_OF_THE_DAY_EDITION,
   type VerseReference,
 } from '@/services/VerseOfTheDay';
 import * as VerseOfTheDayText from '@/services/VerseOfTheDayText';
@@ -57,13 +58,14 @@ describe('the verses the app hands the widget', () => {
   const fakeVerse = (selection: VerseReference) => ({
     ...selection,
     text: `Text of ${selection.bookId} ${selection.chapter}:${selection.verse}`,
+    numberedText: `Numbered text of ${selection.bookId} ${selection.chapter}:${selection.verse}`,
     reference: `${selection.bookId} ${selection.chapter}:${selection.verse}`,
   });
 
   beforeEach(() => {
     jest
-      .spyOn(VerseOfTheDayText, 'loadVerseOfTheDayText')
-      .mockImplementation(async (_translationId, selection) => fakeVerse(selection));
+      .spyOn(VerseOfTheDayText, 'loadTodaysVerse')
+      .mockImplementation(async (_translationId, date) => fakeVerse(getVerseOfTheDay(date)));
   });
 
   const loadDays = async (language: 'en' | 'zh' | 'es', now: Date) =>
@@ -78,7 +80,8 @@ describe('the verses the app hands the widget', () => {
       const date = new Date(2026, 10, 2 + offset, 12);
       const verse = getVerseOfTheDay(date);
       expect(day.day).toBe(getVerseOfTheDayDateKey(date));
-      expect(day.text).toBe(fakeVerse(verse).text);
+      // A passage's later verses keep their numbers in the widget.
+      expect(day.text).toBe(fakeVerse(verse).numberedText);
       expect(day.verse).toBe(verse.verse);
       expect(day.url).toBe(getVerseWidgetUrl(verse, 'en'));
     });
@@ -91,7 +94,8 @@ describe('the verses the app hands the widget', () => {
     expect(week).toEqual(expect.objectContaining({ title: '今日經文', shareLabel: '分享經文' }));
     // The widget leaves the translation's name out, to give the verse more room.
     expect(Object.keys(week).sort()).toEqual(['days', 'shareLabel', 'themeLabel', 'title']);
-    expect(week.days[0].share).toBe(`${week.days[0].text}\n\n— ${week.days[0].reference} (CUV)`);
+    const verse = fakeVerse(getVerseOfTheDay(new Date(2026, 10, 2, 9)));
+    expect(week.days[0].share).toBe(`${verse.text}\n\n— ${verse.reference} (CUV)`);
   });
 
   it('label the light/dark button in every language', async () => {
@@ -109,30 +113,28 @@ describe('the verses the app hands the widget', () => {
 
   it('share each verse the way the home page’s Share button does', async () => {
     const [day] = await loadDays('es', new Date(2026, 10, 2, 9));
-    expect(day.share).toBe(`${day.text}\n\n— ${day.reference} (RVR09)`);
+    const verse = fakeVerse(getVerseOfTheDay(new Date(2026, 10, 2, 9)));
+    expect(day.share).toBe(`${verse.text}\n\n— ${day.reference} (RVR09)`);
   });
 
   it('start from yesterday before 6 AM, as the home page does', async () => {
     const days = await loadDays('en', new Date(2026, 10, 2, 5, 59));
     expect(days[0].day).toBe('2026-11-1');
-    expect(days[0].text).toBe(fakeVerse(getVerseOfTheDay(new Date(2026, 10, 2, 5, 59))).text);
+    expect(days[0].text).toBe(fakeVerse(getVerseOfTheDay(new Date(2026, 10, 2, 5, 59))).numberedText);
   });
 
   it('come from the language’s own Bible', async () => {
-    const load = VerseOfTheDayText.loadVerseOfTheDayText as jest.Mock;
+    const load = VerseOfTheDayText.loadTodaysVerse as jest.Mock;
     await loadDays('zh', new Date(2026, 10, 2, 9));
     expect(load).toHaveBeenCalledWith('cmn_cuv', expect.anything());
     await loadDays('es', new Date(2026, 10, 2, 9));
     expect(load).toHaveBeenCalledWith('spa_r09', expect.anything());
   });
 
-  it('skip a day whose verse the Bible lacks', async () => {
-    (VerseOfTheDayText.loadVerseOfTheDayText as jest.Mock).mockImplementation(
-      async (_translationId: string, selection: VerseReference) =>
-        selection.bookId === getVerseOfTheDay(new Date(2026, 10, 3, 12)).bookId &&
-        selection.verse === getVerseOfTheDay(new Date(2026, 10, 3, 12)).verse
-          ? null
-          : fakeVerse(selection),
+  it('skip a day whose verse the Bible lacks, along with its fallback', async () => {
+    (VerseOfTheDayText.loadTodaysVerse as jest.Mock).mockImplementation(
+      async (_translationId: string, date: Date) =>
+        getVerseOfTheDayDateKey(date) === '2026-11-3' ? null : fakeVerse(getVerseOfTheDay(date)),
     );
     const days = await loadDays('en', new Date(2026, 10, 2, 9));
     expect(days.map((day) => day.day)).not.toContain('2026-11-3');
@@ -144,6 +146,12 @@ describe('the verses the app hands the widget', () => {
       'sdachurchapp://bible?translationId=cmn_cu1&bookId=PSA&chapter=23&verseStart=1&verseEnd=1&backTo=%2F',
     );
     expect(APP_LINK_SCHEME).toBe(appJson.scheme);
+  });
+
+  it('open a passage at all its verses', () => {
+    expect(getVerseWidgetUrl({ bookId: 'PRO', chapter: 3, verse: 5, endVerse: 6 }, 'en')).toBe(
+      'sdachurchapp://bible?translationId=BSB&bookId=PRO&chapter=3&verseStart=5&verseEnd=6&backTo=%2F',
+    );
   });
 });
 
@@ -218,13 +226,21 @@ describe('updating the widget from the home page', () => {
   });
 
   it('hands the widget its last week once each time the app runs, without reading the Bible', async () => {
-    const made = ['2026-11-2', 'en', englishLabels.title, englishLabels.share].join('\n');
+    const made = ['2026-11-2', 'en', englishLabels.title, englishLabels.share, VERSE_OF_THE_DAY_EDITION].join('\n');
     cache.set('widget.json', JSON.stringify({ made, week }));
     await service.updateVerseOfTheDayWidget('en', englishLabels);
     await service.updateVerseOfTheDayWidget('en', englishLabels);
     expect(storedProps()).toEqual([withColors(week)]);
     expect(mockRedraws).toHaveLength(1);
     expect(loadWeek).not.toHaveBeenCalled();
+  });
+
+  it('reads the week again when a new version of the app brings new lists of verses', async () => {
+    const made = ['2026-11-2', 'en', englishLabels.title, englishLabels.share].join('\n');
+    cache.set('widget.json', JSON.stringify({ made, week: { ...week, days: [{ ...day, text: 'Old list' }] } }));
+    await service.updateVerseOfTheDayWidget('en', englishLabels);
+    expect(loadWeek).toHaveBeenCalledTimes(1);
+    expect(storedProps()).toEqual([withColors(week)]);
   });
 
   it('reads the week again if its saved copy is unreadable', async () => {
@@ -279,6 +295,7 @@ describe('the verse text', () => {
       VerseOfTheDayText.loadVerseOfTheDayText('BSB', { bookId: 'PSA', chapter: 23, verse: 1 }),
     ).resolves.toEqual({
       text: 'The LORD is my shepherd; I shall not want.',
+      numberedText: 'The LORD is my shepherd; I shall not want.',
       reference: 'Psalm 23:1',
       bookId: 'PSA',
       chapter: 23,

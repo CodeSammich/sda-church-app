@@ -188,10 +188,8 @@ describe('printed bulletin Apps Script helpers', () => {
     runInContext(`onOpen()`, context);
 
     expect(menuTitle).toBe('Printed Bulletin');
-    expect(menuItems).toEqual([
-      'Create Word Doc…',
-      'Fonts…',
-    ]);
+    // No Fonts… item (#887): IT changes fonts in Script Properties.
+    expect(menuItems).toEqual(['Create Word Doc…']);
   });
 
   it('builds the menu before the upkeep, so an open that runs out of time still has it', () => {
@@ -223,9 +221,8 @@ describe('printed bulletin Apps Script helpers', () => {
     );
     expect(() => runInContext('onOpen()', context)).not.toThrow();
 
-    expect(calls.slice(0, 4)).toEqual([
+    expect(calls.slice(0, 3)).toEqual([
       'item Create Word Doc…',
-      'item Fonts…',
       'menu shown',
       'upkeep',
     ]);
@@ -3214,10 +3211,7 @@ describe('printed bulletin Apps Script helpers', () => {
           standard: parsePhysicalBibleReferences_('1 Corinthians 11:23–26'),
           colon: parsePhysicalBibleReferences_('Jeremiah:29:11-15'),
           labels: formatPhysicalBibleReferenceLabels_({ bibleVerses: 'Jeremiah:29:11-15' }),
-          worshipReference: formatBibleReferenceForPrint_({ bibleVerses: 'John 3:14-17' }),
-          warning: getPhysicalBibleReferenceWarning_('Jeremiah:29:11-19'),
-          fiveVerseWarning: getPhysicalBibleReferenceWarning_('Jeremiah:29:11-15'),
-          shortWarning: getPhysicalBibleReferenceWarning_('John 12:24')
+          worshipReference: formatBibleReferenceForPrint_({ bibleVerses: 'John 3:14-17' })
         })`,
         context,
       ) as string,
@@ -3235,9 +3229,6 @@ describe('printed bulletin Apps Script helpers', () => {
     });
     // The worship row only points to the passage; Today's Verse names the translations (#751).
     expect(output.worshipReference).toBe('約翰福音 3:14–17\nJohn 3:14–17');
-    expect(output.warning).toContain('approximately 9 verses');
-    expect(output.fiveVerseWarning).toBe('');
-    expect(output.shortWarning).toBe('');
   });
 
   it('reads every book name and short form the app\'s Bible reader reads, as the same book (#751)', () => {
@@ -3356,41 +3347,6 @@ describe('printed bulletin Apps Script helpers', () => {
     );
 
     expect(output).toEqual({ requiresConfirmation: false });
-  });
-
-  it('preflights the fetched English text length before warning', () => {
-    const longVerse = Array(100).fill('word').join(' ');
-    const context = loadAppsScript({
-      CacheService: {
-        getScriptCache: () => ({ get: () => null, put: () => undefined }),
-      },
-      UrlFetchApp: {
-        fetch: () => ({
-          getResponseCode: () => 200,
-          getContentText: () =>
-            JSON.stringify({
-              chapter: {
-                content: [
-                  { type: 'verse', number: 1, text: longVerse },
-                  { type: 'verse', number: 2, text: longVerse },
-                ],
-              },
-            }),
-        }),
-      },
-      Logger: { log: () => undefined },
-    });
-
-    const output = JSON.parse(
-      runInContext(
-        `JSON.stringify(getPrintedBulletinPromptWarning('John 12:1-2', false, { englishTranslation: 'BSB' }))`,
-        context,
-      ) as string,
-    );
-
-    expect(output.requiresConfirmation).toBe(true);
-    expect(output.warning).toContain('approximately 200 English words');
-    expect(output.warningChinese).toContain('200 个英文单词');
   });
 
   describe('HelloAO v1.16.0 chapters', () => {
