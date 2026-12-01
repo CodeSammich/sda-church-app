@@ -81,6 +81,7 @@ the church's Workspace terms during annual maintenance.
 | `google-apps-script/BulletinApi.gs` | Public API, expected sheet columns, data joins, privacy filtering, and metadata translations |
 | `google-apps-script/BulletinScheduleMaintenance.gs` | Background `onOpen` maintenance, header protection, validation, hiding, and quarter expansion |
 | `google-apps-script/ScheduleAssignmentChecks.gs` | Same-day roster conflict highlights and Name Dictionary unknown-name warnings |
+| `google-apps-script/WeeklyDataVerseNotice.gs` | The message staff see when a passage they enter in Weekly Data will print small ([Long passage message](#long-passage-message)) |
 | `google-apps-script/PrintedBulletin.gs` | Shared printed-bulletin code: Sheet menu and prompts, data preparation, Google Doc creation, page and table helpers, the Sabbath School and Tithe & Offering footers every layout shares, and the shared cover, Tithe & Offering, announcement, hymn, Bible, and QR helpers |
 | `google-apps-script/PrintedCommunionBulletin.gs` | Communion service content both locations print: fixed Communion/Foot Washing readings, response hymn, and ceremony panels |
 | `google-apps-script/PrintedQueensBulletin.gs` | Queens Regular and Queens Communion page layouts |
@@ -313,7 +314,8 @@ Rules:
   bulletin uses it too, and **Create Word Doc…** won't make the Doc while it's
   blank, `TBD`, or has a passage it can't read, such as a misspelled book, a
   chapter the book doesn't have, or a bare `18` after a comma (#622). Write
-  `John 3:16; John 3:18` instead.
+  `John 3:16; John 3:18` instead. Entering a long passage can show a message
+  about its printed size (see [Long passage message](#long-passage-message)).
   - **The book may be in English or Chinese,** written in full or short, with
     or without a space before the chapter, and with a Chinese keyboard's
     full-width `：` and digits: `创50：19-20`, `創世記 50:19-20`, `Gen 50:19-20`
@@ -679,13 +681,79 @@ addresses, separated by commas, semicolons, or new lines
 (`isPrintedBulletinAdmin_` in `PrintedBulletin.gs`). While it's empty, the
 dialog never installs, and editors keep getting the plain alert.
 
-If the owning admin's account is removed, its trigger stops. To recover,
+After the name check, the same trigger shows the
+[long passage message](#long-passage-message).
+
+If the owning admin's account is removed, its trigger stops, and both stop. To recover,
 delete the `SCHEDULE_NAME_CHECK_TRIGGER` script property. The next admin menu
 click reinstalls the trigger, or you can run `installScheduleNameCheckTrigger`
 from the Apps Script editor. The dialog's **Add** and suggestion buttons run
 as the editor, so an editor who has never authorized the script sees an
 authorization error there. The **Open Name Dictionary tab** button and editing
 the tab by hand still work.
+
+### Long passage message
+
+Editing a `Weekly Data → Bible Verses` cell shows a short message in the corner
+when the passage will print smaller than 10 points (#889). It gives each
+language's size, in English and Simplified Chinese, such as:
+
+```text
+In the printed bulletin, Today's Verse will be about:
+• Queens 2026-12-12: Chinese 10 points, English 7.5 points
+Text under 8 points may be hard to read. You could use a shorter passage.
+在印刷的周刊中，今日经文的字号大约为：
+• Queens 2026-12-12：中文 10 磅，英文 7.5 磅
+小于 8 磅的文字可能不易阅读，可以换一段较短的经文。
+```
+
+It also says when a passage may not fit even at 1 point. It shows nothing when
+both languages print at 10. It never changes the cell or its notes, and staff
+can ignore it: **Create Word Doc…** checks again when the bulletin is made.
+
+- **"About":** it uses the same sizing as the printed bulletin
+  (`pickPrintedBibleTextSizes_`), but not everything is known yet. It assumes
+  the default English translation, Regular format, and for Queens, an ordinary
+  week's Sabbath School rows. For Brooklyn it uses that week's Encouragement.
+- **Which edits:** only `Bible Verses` cells, found by the header name, in rows
+  with a date and a location of Queens or Brooklyn. Blank, `TBD` and unreadable
+  references are left to the dialog's checks. A paste checks the first 4
+  passages, says if there were more, and shows one message.
+- **When something fails:** if a lookup fails, or the check takes more than 20
+  seconds, or a row changes while its passage is being looked up, it shows no
+  message for that. A failed translation of the Encouragement is no longer
+  saved, so it can't print for hours after the service is back.
+
+It runs at the end of the `onScheduleNameCheckEdit` trigger, after the name
+check, and catches its own errors, so it can't affect that check. A simple
+`onEdit` trigger can't fetch Bible text. Without the
+[installed trigger](#name-not-in-the-name-dictionary-popup), there's no
+message, and the dialog still checks. It needs no new permission: the script
+already uses every service it needs, and the trigger runs with the access its
+admin gave when installing it. It adds no work to opening the spreadsheet. To
+remove it, delete `WeeklyDataVerseNotice.gs` and its one call in
+`ScheduleAssignmentChecks.gs`.
+
+**After the deploy,** on the live sheet: note a future Sabbath's `Bible Verses`
+cell, enter a long reference such as `John 13:1-17`, check the message, and put
+the cell back as it was. If nothing shows, look for
+`onScheduleNameCheckEdit` in **Extensions → Apps Script → Executions**.
+
+**How long is too long?** There's no exact number of characters, since line
+breaks, poetry and the rest of the page matter too. These are **results from
+881 test passages, not guarantees**, and the code doesn't use them. Characters
+include punctuation and spaces:
+
+| Where | Every test passage stayed at 10 points at or under about |
+| --- | --- |
+| Queens Regular or Holy Communion, ordinary two-hymn week | 140 Chinese and 490 English characters |
+| Queens Regular, four hymns | 110 Chinese and 350 English characters |
+| Brooklyn | Chinese: about 240. English: it depends on that week's Encouragement, so check the message |
+
+In Brooklyn, the shortest English passage to print smaller had anywhere from
+104 to 1,043 characters, depending on the week. The Encouragement's own length
+doesn't predict it well either, and these weeks used the preview's filler
+English, so one number would mislead.
 
 ## Data precedence and fallback behavior
 
@@ -1568,9 +1636,10 @@ The deployment helper:
 The current workflow is manual: use the printed-bulletin dialog after the reviewed
 sheet rows are ready. Remove any obsolete spreadsheet installable triggers left by
 the former append-only workflow; the current source does not install an automatic
-content-submission trigger. Keep the `onScheduleNameCheckEdit` trigger: it is the
-unknown-name dialog described under
-[Name not in the Name Dictionary](#name-not-in-the-name-dictionary-popup).
+content-submission trigger. Keep the `onScheduleNameCheckEdit` trigger: it shows the unknown-name dialog
+described under
+[Name not in the Name Dictionary](#name-not-in-the-name-dictionary-popup) and
+the [long passage message](#long-passage-message).
 
 From GitHub, **Deploy Bulletin Apps Script** runs the same deploy with the
 `production` environment's `APPS_SCRIPT_PROJECT_ID`, `APPS_SCRIPT_DEPLOYMENT_ID`, and
