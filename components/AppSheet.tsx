@@ -300,7 +300,7 @@ function NativeSheet(props: AppSheetProps) {
   // taller than what shows: at its large height while it rests lower, and
   // even at full height it ran under the navigation bar, where Theme's Dark
   // and Contrast's dark Standard were cut off and couldn't be scrolled to.
-  // iOS sizes the content to the detent itself.
+  // iOS sizes the content to the detent itself; `fill` and `body` shrink to it.
   const restingHeight = android
     ? getVisibleSheetHeight(frame, fractions[Math.min(detentIndex, fractions.length - 1)])
     : undefined;
@@ -388,9 +388,15 @@ function CentredPopup(props: AppSheetProps) {
 }
 
 const styles = StyleSheet.create({
-  body: { flex: 1, minHeight: 0 },
+  body: { flex: 1, flexShrink: 1, minHeight: 0 },
   bodyFitted: { flexShrink: 1, minHeight: 0 },
-  fill: { flex: 1 },
+  // flexShrink, which `flex: 1` leaves at 0, in `fill` and `body` (#876). On
+  // iOS a sheet's first layout, before UIKit gives its size, has no height, so
+  // each takes its content's. Yoga keeps that as its flex basis once the sheet
+  // has its size, so without flexShrink tall content stayed taller than the
+  // sheet: its end couldn't be scrolled to, its buttons sat below the fold,
+  // and its current choice was centred in a view as tall as the whole list.
+  fill: { flex: 1, flexShrink: 1 },
   // The title row: iOS's grabber sits over the sheet's top edge, so the row
   // starts below it; Android's drag handle has a row of its own above.
   header: {

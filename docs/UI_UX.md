@@ -499,9 +499,7 @@ simple, blended colors.
         At half height, 200% text would hide the piano. Where they're taller than the screen,
         they scroll.
       - The Bible's book, chapter and verse lists: half height, the current one in the
-        middle; the rest is more of the same. On the iPhone and iPad the book list still
-        opens at its top
-        ([#876](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/876)).
+        middle; the rest is more of the same.
       - A verse's details: fit, or half height when long; the verse first, with Save
         and Share in its title row, its notes and original language below, and its
         hymns at the foot (#870).
