@@ -3,7 +3,7 @@ import { PopupFlatList } from '@/components/PopupScrollView';
 import { SheetContext, type SheetContextValue } from '@/components/SheetContext';
 import { act, fireEvent } from '@testing-library/react-native';
 import { createElement, useContext, useState } from 'react';
-import { Dimensions, Platform, StyleSheet, Text } from 'react-native';
+import { Dimensions, FlatList, Platform, StyleSheet, Text } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { renderWithPreferences } from './helpers/render-preferences';
 
@@ -24,7 +24,9 @@ type NativeSheet = {
   wanted: boolean;
   state: 'shown' | 'closing' | 'gone';
   timer?: ReturnType<typeof setTimeout>;
+  // Each update it got while open: its detents, and its style.
   sent: number[][];
+  styles: any[];
 };
 const mockSheets: NativeSheet[] = [];
 const mockScreen = { most: 0 };
@@ -60,13 +62,17 @@ jest.mock('react-native-screens/experimental', () => {
           wanted: false,
           state: 'gone',
           sent: [],
+          styles: [],
         };
         mockSheets.push(made);
         return made;
       });
       useLayoutEffect(() => {
         sheet.props = props;
-        if (props.isOpen) sheet.sent.push([...props.detents]);
+        if (props.isOpen) {
+          sheet.sent.push([...props.detents]);
+          sheet.styles.push(props.style);
+        }
         if (props.isOpen === sheet.isOpen) return;
         sheet.isOpen = props.isOpen;
         sheet.wanted = props.isOpen;
@@ -109,7 +115,7 @@ const before = { window: Dimensions.get('window'), screen: Dimensions.get('scree
 const turnTo = (size: typeof PIXEL) => act(async () => Dimensions.set({ window: size, screen: size }));
 const wait = (ms: number) => act(() => jest.advanceTimersByTimeAsync(ms));
 
-async function setUp(os: 'android' | 'ios' = 'android') {
+async function setUp(os: 'android' | 'ios' = 'android', { selectedIndex }: { selectedIndex?: number } = {}) {
   jest.replaceProperty(Platform, 'OS', os);
   await turnTo(PIXEL);
   mockSheets.length = 0;
@@ -126,7 +132,10 @@ async function setUp(os: 'android' | 'ios' = 'android') {
   function Rows({ list }: { list: string }) {
     contexts.push(useContext(SheetContext));
     return createElement(PopupFlatList<string>, {
-      data: [list],
+      // Its name first, then enough rows to scroll to the current one.
+      data: [list, ...Array.from({ length: selectedIndex === undefined ? 0 : 39 }, (_, row) => `${list}${row}`)],
+      keyExtractor: (item) => item,
+      selectedIndex,
       renderItem: ({ item }) => createElement(Text, null, item),
       testID: 'rows',
     });
@@ -271,8 +280,10 @@ describe('each Android opening gets a native sheet of its own (#888)', () => {
       expect(mockSheets).toHaveLength(made + 1);
       expect(app.newest()).not.toBe(old);
       expect(old.mounted).toBe(false);
-      // It's open from its first update, and measured as usual.
+      // It's open from its first update, at the width it should have (the
+      // whole window's), and measured as usual.
       expect(app.newest().sent.length).toBeGreaterThan(0);
+      for (const style of app.newest().styles) expect(StyleSheet.flatten(style).width).toBe(PIXEL.width);
       await app.layOut('chapter');
       expect(app.newest().sent.at(-1)).toEqual(LISTS.chapter.detents);
       expectOpen(app, 'chapter');
@@ -315,6 +326,26 @@ describe('each Android opening gets a native sheet of its own (#888)', () => {
     expect(opened.sent.at(-1)).toEqual(LISTS[second].detents);
     expect(mockSheets).toHaveLength(2);
     expectOpen(app, second);
+  });
+
+  it("its list shows the current choice, even if the member scrolled the last one's", async () => {
+    const scrollToIndex = jest.spyOn(FlatList.prototype, 'scrollToIndex').mockImplementation(() => undefined);
+    const app = await setUp('android', { selectedIndex: 22 });
+    await app.show('book');
+    expect(scrollToIndex).toHaveBeenCalledTimes(1);
+    await fireEvent(app.parts().rows, 'scrollBeginDrag', { nativeEvent: {} });
+    await app.close('Back');
+    await wait(400);
+
+    await app.show('chapter');
+    expect(scrollToIndex).toHaveBeenCalledTimes(2);
+    expect(scrollToIndex).toHaveBeenLastCalledWith({ animated: false, index: 22, viewPosition: 0.5 });
+
+    // But never once the member scrolls this one.
+    await fireEvent(app.parts().rows, 'scrollBeginDrag', { nativeEvent: {} });
+    await fireEvent(app.parts().rows, 'layout', { nativeEvent: { layout: { height: 90, width: 300 } } });
+    await wait(400);
+    expect(scrollToIndex).toHaveBeenCalledTimes(2);
   });
 
   it("doesn't make another as the sheet is measured, expanded or changes size", async () => {
