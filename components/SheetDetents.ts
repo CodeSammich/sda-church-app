@@ -49,6 +49,15 @@ export type SheetDetents = readonly number[];
 /** The detents before anything is measured: medium, expandable to large. */
 export const DEFAULT_SHEET_DETENTS: readonly number[] = [SHEET_MEDIUM, 1];
 
+/** The widest Material makes a bottom sheet (`material_bottom_sheet_max_width`). */
+export const ANDROID_SHEET_MAX_WIDTH = 640;
+
+/**
+ * How wide Android's sheet should be, before it says: its window's width, up
+ * to Material's limit. Beside a system bar down one side it's narrower.
+ */
+export const getAndroidSheetWidth = (windowWidth: number) => Math.min(windowWidth, ANDROID_SHEET_MAX_WIDTH);
+
 /** Material's drag handle: a 48-dp row above the content. */
 export const ANDROID_DRAG_HANDLE_HEIGHT = 48;
 

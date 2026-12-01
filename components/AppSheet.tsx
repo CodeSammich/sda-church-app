@@ -3,6 +3,7 @@ import { SheetContext, type SheetContextValue } from '@/components/SheetContext'
 import {
   DEFAULT_SHEET_DETENTS,
   getAndroidSheetFrame,
+  getAndroidSheetWidth,
   getIosSheetFrame,
   getSheetDetents,
   getVisibleSheetHeight,
@@ -318,9 +319,22 @@ function NativeSheet(props: AppSheetProps) {
     </View>
   );
 
+  // Android's sheet tells React Native its size only once it's on screen, and
+  // JavaScript takes it in when it's free (#888). Until then its content was
+  // as wide as its widest row: while Bible audio played, a sheet showed
+  // squeezed to under half its width, and the book list scrolled past the
+  // current book, its wrapped rows taller than they ended up. So it starts at
+  // the width it should have; its real size replaces this one when it comes.
+  // FormSheet passes a style on to its native sheet in place of its own,
+  // which is the rest of this one.
+  const startingSize = android
+    ? { style: [styles.host, { width: getAndroidSheetWidth(windowWidth) }] }
+    : undefined;
+
   return (
     <FormSheet
       key={nativeSheet}
+      {...startingSize}
       isOpen={visible}
       detents={[...fractions]}
       prefersGrabberVisible
@@ -390,6 +404,7 @@ const styles = StyleSheet.create({
     paddingLeft: Platform.OS === 'ios' ? 12 : 24,
     paddingRight: 12,
   },
+  host: { left: 0, position: 'absolute', top: 0 },
   root: { flexDirection: 'column' },
   webRoot: { flexShrink: 1, minHeight: 0, paddingTop: 16 },
 });
