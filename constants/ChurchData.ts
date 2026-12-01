@@ -69,8 +69,7 @@ export interface SabbathEvent {
  * Elmhurst's worship service starts between 11:30 and 11:40 from week to
  * week, and the app gives 11:40 (the church, 2026-11-27). Brooklyn's is
  * 11:30 AM to 1:00 PM, as its printed bulletin says (the maintainer,
- * 2026-12-01). Its lunch was at 12:30 PM, so it now starts when worship ends,
- * which the pastor is asked to confirm (#825).
+ * 2026-12-01). Its lunch was at 12:30 PM, so it now starts when worship ends.
  */
 export const SABBATH_SCHEDULES: Readonly<Record<'elmhurst' | 'brooklyn', readonly SabbathEvent[]>> = {
   elmhurst: [
