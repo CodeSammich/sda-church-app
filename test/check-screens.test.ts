@@ -16,6 +16,8 @@ type Line = { text: string; box: number[] };
 const shots = planChecks(loadConfig());
 const shot = (name: string) => shots.find((candidate: { name: string }) => candidate.name === name);
 const line = (text: string, y: number): Line => ({ text, box: [0.1, y, 0.3, 0.02] });
+// A group's title in the book list, in a panel at the end of its books (#866).
+const bookGroupTitle = (text: string, y: number): Line => ({ text, box: [0.65, y, 0.25, 0.02] });
 
 describe('key-screen text checks on real screenshots', () => {
   it('passes a good Bible screen', () => {
@@ -364,34 +366,43 @@ describe('screen rules', () => {
     // The book list, which names the CUV's books with the app's English in
     // parentheses since #723; the pill names the book in English whichever
     // names are loaded. Since #867 it's a sheet that opens with the current
-    // book, Psalms, in the middle, under its section heading (#807).
+    // book, Psalms, in the middle, with its group's title beside it (#866).
     const after = planChecks(loadConfig(), 'android').find(
       (candidate: { name: string }) => candidate.name === 'bible-cuv-after-spanish-default',
     );
     const list = (names: string[]) => [line('Book', 0.55), ...names.map((name, index) => line(name, 0.6 + index * 0.05))];
-    const cuv = ['以斯帖記 (Esther)', 'Poetry and Wisdom', '約伯記 (Job)', '詩篇 (Psalms)', '箴言 (Proverbs)'];
-    expect(checkShot(after, list(cuv))).toEqual([]);
+    const history = bookGroupTitle('History', 0.6);
+    const title = [history, bookGroupTitle('Poetry and', 0.7), bookGroupTitle('Wisdom', 0.73)];
+    const cuv = ['以斯帖記 (Esther)', '約伯記 (Job)', '詩篇 (Psalms)', '箴言 (Proverbs)'];
+    expect(checkShot(after, [...list(cuv), ...title])).toEqual([]);
     // RapidOCR may miss the Chinese.
-    expect(checkShot(after, list(['(Esther)', 'Poetry and Wisdom', '(Job)', '(Psalms)', '(Proverbs)']))).toEqual([]);
+    expect(checkShot(after, [...list(['(Esther)', '(Job)', '(Psalms)', '(Proverbs)']), ...title])).toEqual([]);
     // The Spanish names, kept after the link.
-    expect(checkShot(after, list(['Ester (Esther)', 'Poetry and Wisdom', 'Job (Job)', 'Salmos (Psalms)', 'Proverbios (Proverbs)']))).toEqual([
+    expect(
+      checkShot(after, [...list(['Ester (Esther)', 'Job (Job)', 'Salmos (Psalms)', 'Proverbios (Proverbs)']), ...title]),
+    ).toEqual([
       '"Salmos (Psalms)" matches /Salmos/, which must not show',
       '"Proverbios (Proverbs)" matches /^Proverbios\\b/, which must not show',
       '"Ester (Esther)" matches /^Ester\\b/, which must not show',
     ]);
     // The list before #723, with no English.
-    expect(checkShot(after, list(['以斯帖記', 'Poetry and Wisdom', '約伯記', '詩篇', '箴言']))).toEqual([
-      'no line matches /[(（]Job\\b/',
+    expect(checkShot(after, [...list(['以斯帖記', '約伯記', '詩篇', '箴言']), ...title])).toEqual([
       'no line matches /[(（]Job\\b/',
       'no line matches /[(（]Psalms\\b/',
       'no line matches /[(（]Proverbs\\b/',
     ]);
-    // The heading below Job.
-    expect(checkShot(after, list(['約伯記 (Job)', 'Poetry and Wisdom', '詩篇 (Psalms)', '箴言 (Proverbs)']))).toEqual([
-      '/\\bWisdom\\b/ is not above /[(（]Job\\b/',
+    // The title above its books, as it was before #866, and beside another group's.
+    expect(checkShot(after, [...list([cuv[0], 'Poetry and Wisdom', ...cuv.slice(1)]), history])).toEqual([
+      '/\\bWisdom\\b/ starts 10% of the way across, not at least 50%',
+      '/[(（]Job\\b/ is not above /\\bWisdom\\b/',
     ]);
+    expect(checkShot(after, [...list(cuv), history, bookGroupTitle('Poetry and Wisdom', 0.6)])).toEqual([
+      '/[(（]Job\\b/ is not above /\\bWisdom\\b/',
+    ]);
+    // A long group's title that stays in the middle of its panel, out of sight.
+    expect(checkShot(after, [...list(cuv), ...title.slice(1)])).toEqual(['no line matches /\\bHistory\\b/']);
     // Squeezed, while the sheet waited for its size (#888): everything else shows.
-    const squeezed = [line('Bo', 0.54), line('ok', 0.57), ...list(cuv).slice(1)];
+    const squeezed = [line('Bo', 0.54), line('ok', 0.57), ...list(cuv).slice(1), ...title];
     expect(checkShot(after, squeezed)).toEqual(['no line matches /^Book$/']);
   });
 
@@ -403,9 +414,11 @@ describe('screen rules', () => {
       planChecks(loadConfig(), platform).find((candidate: { name: string }) => candidate.name === `${name}-${variant}`);
     const list = (names: string[]) => names.map((name, index) => line(name, 0.6 + index * 0.04));
     const books = find('bible-cuv-after-spanish');
-    expect(checkShot(books, [line('Book', 0.55), ...list(['(Esther)', 'Poetry and Wisdom', '(Job)', '(Psalms)', '(Proverbs)'])])).toEqual([]);
-    // What Vision read at the top of the list, on #861's run 46129151454.
-    expect(checkShot(books, [line('Book', 0.55), ...list(['Old Testament', '(Genesis)', '(Exodus)', 'History', '(Joshua)'])])).toContain(
+    const titles = [bookGroupTitle('History', 0.6), bookGroupTitle('Poetry and Wisdom', 0.68)];
+    expect(checkShot(books, [line('Book', 0.55), ...list(['(Esther)', '(Job)', '(Psalms)', '(Proverbs)']), ...titles])).toEqual([]);
+    // The top of the list, as on #861's run 46129151454, with today's titles.
+    const top = list(['Old Testament', '(Genesis)', '(Exodus)', '(Leviticus)', '(Numbers)', '(Joshua)']);
+    expect(checkShot(books, [line('Book', 0.55), ...top, bookGroupTitle('Law', 0.72)])).toContain(
       'no line matches /[(（]Psalms\\b/',
     );
     const chapters = find('bible-chapter-picker');
@@ -416,6 +429,44 @@ describe('screen rules', () => {
     expect(checkShot(chapters, chapterList(5))).toEqual([
       'no line matches /[(（]Chapter 22[)）]$/',
       'no line matches /[(（]Chapter 23[)）]$/',
+    ]);
+  });
+
+  it.each([
+    ['ios', 'zh'],
+    ['ipad', 'landscape-zh'],
+    ['android', 'zh'],
+  ])('checks the top of the Chinese book list, but not its vertical titles, on %s (#866)', (platform, variant) => {
+    const list = planChecks(loadConfig(), platform).find(
+      (candidate: { name: string }) => candidate.name === `bible-book-list-${variant}`,
+    );
+    const rows = (names: string[]) => names.map((name, index) => line(name, 0.6 + index * 0.05));
+    // The check mark may be read too, and a vertical title as anything.
+    expect(checkShot(list, [...rows(['舊約', '創世記 ✓', '出埃及記']), bookGroupTitle('摩', 0.65)])).toEqual([]);
+    expect(checkShot(list, rows(['創世記', '出埃及記', '舊約']))).toEqual(['/^舊約$/ is not above /^創世記/']);
+    // The list opened farther down.
+    expect(checkShot(list, rows(['約伯記', '詩篇', '箴言']))).toEqual([
+      'no line matches /^舊約$/',
+      'no line matches /^出埃及記$/',
+    ]);
+  });
+
+  it.each([
+    ['ios', 'es-xl-ios-large-text'],
+    ['android', 'es-xl-android-font-max'],
+  ])("catches book list titles that don't move across the top at the largest text on %s (#866)", (platform, variant) => {
+    const list = planChecks(loadConfig(), platform).find(
+      (candidate: { name: string }) => candidate.name === `bible-book-list-${variant}`,
+    );
+    expect(checkShot(list, [line('Pentateuco', 0.65), line('Génesis ✓', 0.75)])).toEqual([]);
+    // The text readers may drop an accent.
+    expect(checkShot(list, [line('Pentateuco', 0.65), line('Genesis', 0.75)])).toEqual([]);
+    // Beside its books, where the word breaks, as if nothing were measured.
+    expect(
+      checkShot(list, [line('Génesis', 0.65), bookGroupTitle('Pentat', 0.7), bookGroupTitle('euco', 0.75)]),
+    ).toEqual(['no line matches /^Pentateuco$/']);
+    expect(checkShot(list, [line('Génesis', 0.65), bookGroupTitle('Pentateuco', 0.75)])).toEqual([
+      '/^Pentateuco$/ is not above /^G[ée]nesis\\b/',
     ]);
   });
 
