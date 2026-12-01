@@ -147,7 +147,9 @@ hymnal pages' **With singing** and **Piano only** ask the phone at each tap
 `hooks/usePhoneOffline.ts`). If it's offline, they show a centred notice with an X, titled
 "No connection": "Videos need the internet. Connect, then tap again." Nothing opens, nothing
 is remembered, and nothing checks in the background, so the next tap online opens the video.
-If the phone can't say, the video opens as it always has: a wrong "offline" would block a
+If the phone can't say within a second, the video opens as it always has (a double tap
+while waiting opens it once; on the web, where a new tab must open during the tap, the
+answer is `navigator.onLine`, read at once, and only an explicit `false` counts): a wrong "offline" would block a
 working button. The buttons look the same either way; the bulletin's hymn sheet, which has
 room for it, also dims its choices. Other YouTube links (Sermon Archive, the Sabbath School
 mission video) are not covered yet. `test/offline-video-buttons.test.ts` checks it.

@@ -3,11 +3,11 @@ import { customLightTheme } from '@/constants/Themes';
 import type { SupportedLanguage } from '@/constants/LanguageContext';
 import HomeScreen from '@/app/(tabs)/index';
 import { createHymnRowStyles, HymnRow } from '@/features/hymnal/HymnRow';
-import { openVideoIfOnline } from '@/services/OfflineVideoNotice';
+import { OFFLINE_CHECK_LIMIT_MS, openVideoIfOnline } from '@/services/OfflineVideoNotice';
 import { act, fireEvent } from '@testing-library/react-native';
 import { getNetworkStateAsync, type NetworkState } from 'expo-network';
 import { createElement } from 'react';
-import { Linking } from 'react-native';
+import { Linking, Platform } from 'react-native';
 import { renderWithPreferences } from './helpers/render-preferences';
 
 // Offline, the buttons that open YouTube say so in the app instead (#805).
@@ -81,6 +81,88 @@ describe('openVideoIfOnline', () => {
     await openVideoIfOnline(open);
     expect(open).toHaveBeenCalledTimes(3);
     expect(alertText()).toBeNull();
+  });
+});
+
+describe('a tap that waits for the phone', () => {
+  afterEach(() => jest.useRealTimers());
+
+  const never = () => new Promise<NetworkState>(() => undefined);
+
+  it('opens the video after a second with no answer, and ignores a late one', async () => {
+    jest.useFakeTimers();
+    let answer: (state: NetworkState) => void = () => undefined;
+    jest.mocked(getNetworkStateAsync).mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const open = jest.fn();
+    const tap = openVideoIfOnline(open);
+    await jest.advanceTimersByTimeAsync(OFFLINE_CHECK_LIMIT_MS - 1);
+    expect(open).not.toHaveBeenCalled();
+    await jest.advanceTimersByTimeAsync(1);
+    await tap;
+    expect(open).toHaveBeenCalledTimes(1);
+
+    // The answer arrives late, saying offline: nothing more happens.
+    answer(OFFLINE);
+    await jest.advanceTimersByTimeAsync(10);
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(getAppAlertForTests()).toBeNull();
+  });
+
+  it('clears its timer when the answer comes in time', async () => {
+    jest.useFakeTimers();
+    jest.mocked(getNetworkStateAsync).mockResolvedValue(ONLINE);
+    await openVideoIfOnline(jest.fn());
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it('opens the video once for a double tap, then works again', async () => {
+    jest.useFakeTimers();
+    jest.mocked(getNetworkStateAsync).mockReturnValue(never());
+    const open = jest.fn();
+    const first = openVideoIfOnline(open);
+    const second = openVideoIfOnline(open);
+    await jest.advanceTimersByTimeAsync(OFFLINE_CHECK_LIMIT_MS);
+    await Promise.all([first, second]);
+    expect(open).toHaveBeenCalledTimes(1);
+
+    jest.mocked(getNetworkStateAsync).mockResolvedValue(ONLINE);
+    await openVideoIfOnline(open);
+    expect(open).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('on the web', () => {
+  const setOnLine = (value: boolean | undefined) =>
+    Object.defineProperty(globalThis, 'navigator', { value: { onLine: value }, configurable: true });
+  const originalOS = Platform.OS;
+  beforeEach(() => {
+    Platform.OS = 'web';
+  });
+  afterEach(() => {
+    Platform.OS = originalOS;
+  });
+
+  it('opens the link during the tap, before anything is awaited', () => {
+    setOnLine(true);
+    const open = jest.fn();
+    void openVideoIfOnline(open);
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(getNetworkStateAsync).not.toHaveBeenCalled();
+  });
+
+  it('opens it when the browser does not say', () => {
+    setOnLine(undefined);
+    const open = jest.fn();
+    void openVideoIfOnline(open);
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the notice, and opens nothing, only for an explicit false', () => {
+    setOnLine(false);
+    const open = jest.fn();
+    void openVideoIfOnline(open);
+    expect(open).not.toHaveBeenCalled();
+    expect(getAppAlertForTests()?.message).toEqual(expect.objectContaining({ en: MESSAGES.en[1] }));
   });
 });
 
