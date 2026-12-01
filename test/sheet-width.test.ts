@@ -93,8 +93,9 @@ describe("a sheet's content has its width from the start (#888)", () => {
 
 describe('a list shows its current choice again at a new width (#888)', () => {
   // At a new width names wrap differently, so the rows above the current one
-  // move, though the list's own height may not change: the book list opened
-  // at Jeremiah instead of Psalms.
+  // move. A scroll event sent before the list's new size can come after it,
+  // with its old height, so the height alone can look unchanged: the book
+  // list opened at Jeremiah instead of Psalms.
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => {
     jest.useRealTimers();
