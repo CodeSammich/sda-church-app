@@ -13,11 +13,13 @@ import { type AppTheme, useAppTheme } from '@/constants/Themes';
 import { formatTwoLanguageName, getBookListName, type TwoLanguageName } from '@/services/BibleNames';
 import { getPopupSurfaceStyle } from '@/styles/PopupStyles';
 import { MIN_TAP_TARGET } from '@/styles/ReaderStyles';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   type ComponentRef,
   Fragment,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -46,6 +48,13 @@ import { Text } from 'react-native-paper';
  * doesn't fit, every title goes across the top of its box instead, so all the
  * groups look the same.
  */
+
+// THROWAWAY DIAGNOSTIC: never merge. Read as the app starts, well before the list opens.
+let diag = 'base';
+void AsyncStorage.getItem('screenshot-book-list-diag').then((value) => {
+  if (value) diag = value;
+});
+const seen: Record<string, string> = {};
 
 /** `share` of one colour mixed into another, each written as #RRGGBB. */
 const mixColors = (color: string, into: string, share: number) => {
@@ -365,7 +374,7 @@ export function BibleBookList<Book extends ListBook>({
   const wordsViews = useRef<Record<string, HostView | null>>({});
   const firstBox = useRef<HostView>(null);
   useLayoutEffect(() => {
-    if (Platform.OS === 'web') return;
+    if (Platform.OS === 'web' || diag === 'nomeasure') return;
     for (const { id, words } of measuredTexts) measureNow(wordsViews.current[id], (size) => onWords(id, words, size));
     measureNow(firstBox.current, ({ width }) => setBoxWidth(width));
   }, [measuredTexts]);
@@ -392,12 +401,20 @@ export function BibleBookList<Book extends ListBook>({
     places.current.set(id, place);
     return place;
   };
+  const [plain, setPlain] = useState<Record<string, number>>({});
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setTick((tick) => tick + 1), 1000);
+    return () => clearInterval(timer);
+  }, []);
   const moveTitles = useCallback(() => {
-    for (const place of places.current.values()) {
+    if (diag === 'noshift') return;
+    for (const [id, place] of places.current.entries()) {
       const moved = getTitleShift({ ...place, ...scroll.current });
       if (moved === place.moved) continue;
       place.moved = moved;
-      place.shift.setValue(moved);
+      if (diag === 'plain') setPlain((current) => ({ ...current, [id]: moved }));
+      else place.shift.setValue(moved);
     }
   }, []);
   const onListLayout = useCallback(
@@ -415,7 +432,9 @@ export function BibleBookList<Book extends ListBook>({
     [moveTitles],
   );
 
+  const history = places.current.get('history');
   return (
+    <>
     <PopupScrollView
       contentContainerStyle={styles.content}
       onLayout={onListLayout}
@@ -463,7 +482,7 @@ export function BibleBookList<Book extends ListBook>({
                 moveTitles();
               }}
               ref={index === 0 ? firstBox : undefined}
-              style={[styles.box, besideTitle !== undefined && styles.boxBeside, { backgroundColor: colors.box }]}
+              style={[styles.box, besideTitle !== undefined && styles.boxBeside, { backgroundColor: colors.box }, diag === 'noclip' && { overflow: 'visible' }]}
               testID={`book-group-${group.id}`}
             >
               {group.title && !beside && (
@@ -501,10 +520,18 @@ export function BibleBookList<Book extends ListBook>({
               </View>
               {besideTitle !== undefined && (
                 <View
-                  accessibilityElementsHidden
-                  aria-hidden
-                  importantForAccessibility="no-hide-descendants"
-                  pointerEvents="none"
+                  {...(diag === 'noaria'
+                    ? {}
+                    : ({
+                        accessibilityElementsHidden: true,
+                        'aria-hidden': true,
+                        importantForAccessibility: 'no-hide-descendants',
+                        pointerEvents: 'none',
+                      } as const))}
+                  {...(diag === 'nocollapse' ? { collapsable: false } : {})}
+                  onLayout={({ nativeEvent: { layout } }) => {
+                    seen[group.id] = `${Math.round(layout.x)},${Math.round(layout.y)} ${Math.round(layout.width)}x${Math.round(layout.height)}`;
+                  }}
                   style={[
                     styles.panel,
                     vertical ? styles.verticalPanel : styles.normalPanel,
@@ -517,7 +544,10 @@ export function BibleBookList<Book extends ListBook>({
                       place.title = layout.height;
                       moveTitles();
                     }}
-                    style={[styles.panelTitle, { transform: [{ translateY: place.shift }] }]}
+                    style={[
+                      styles.panelTitle,
+                      { transform: [{ translateY: diag === 'plain' ? (plain[group.id] ?? 0) : place.shift }] },
+                    ]}
                     testID={`book-group-title-${group.id}`}
                   >
                     <Text style={[titleText, styles.centeredText, { color: colors.title }]}>
@@ -531,6 +561,12 @@ export function BibleBookList<Book extends ListBook>({
         );
       })}
     </PopupScrollView>
+      <View pointerEvents="none" style={{ backgroundColor: '#FFFFFF', bottom: 34, left: 8, position: 'absolute' }}>
+        <Text style={{ color: '#000000', fontSize: 11, lineHeight: 14 }}>
+          {`diag=${diag} beside=${beside} box=${Math.round(boxWidth)} panel=${seen.history ?? 'none'} top=${Math.round(history?.top ?? -1)} h=${Math.round(history?.height ?? -1)} title=${Math.round(history?.title ?? -1)} moved=${Math.round(history?.moved ?? -1)} off=${Math.round(scroll.current.offset)} view=${Math.round(scroll.current.viewport)}`}
+        </Text>
+      </View>
+    </>
   );
 }
 
