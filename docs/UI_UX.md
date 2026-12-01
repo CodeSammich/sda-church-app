@@ -520,6 +520,10 @@ simple, blended colors.
     appears in place at once. react-native-screens' Android sheet stayed below the
     screen then, with only its dim showing, so the app patches it before each Android
     build (`scripts/patch-react-native-screens.cjs`).
+  - **Sheets never make Android's main thread wait for JavaScript.** When JavaScript
+    was waiting for the main thread too, as it does each time it reads the Bible audio
+    player, the app froze (#888). The same script patches the one event in
+    react-native-screens' sheet that did.
   - **One component:** `AppSheet` (`components/AppSheet.tsx`) draws every sheet, with
     react-native-screens' `FormSheet`. It's from that package's experimental API
     (`react-native-screens/experimental`), its only native sheet that isn't a route:
