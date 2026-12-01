@@ -172,13 +172,28 @@
     {
       "name": "bible-cuv-after-spanish",
       "group": "bible-text",
-      "$comment": "The Spanish Bible was open with the CUV underneath, then a link opens the CUV. Its book names must replace the Spanish ones, which once stayed until a restart (#373). The interface is English, as when the bug showed. The book pill names the book in the app's language since #723, Psalms whichever translation's names are loaded, so the shot opens the book list instead, by popup=book in the preview build, where the CUV's names show with the app's in parentheses: 創世記 (Genesis). A stale list would read Génesis (Genesis), Éxodo (Exodus). Vision reads an English shot in English first and may miss the Chinese, so the rules need only the English after its parenthesis, which the list showed none of before #723; the text readers may drop an accent. The books sit under Testament and section headings (#807), in the app's language, so Law must show above Genesis. On the iPad, Vision may read the dimmed page beside the popup into a line, so the headings aren't anchored, and it missed the short, grey Law there, though it shows (run 46025141242), so there History must show above Joshua instead. Since #867 the book list is a sheet that opens at half height with the current book, Psalms, in the middle, so the rules check the books around it, with Poetry and Wisdom above Job, and that no Spanish name shows there (Proverbios, Eclesiastés, Ester). On the iPhone and iPad the sheet still opens at the top of the list (#876), as the popup did before #867, so there the rules check the top as they did: Law above Genesis on the iPhone, and History above Joshua on the iPad, where Vision misses the short, grey Law. When #876 is fixed, give them Android's rules. The title must read Book on a line of its own (#888): while Android's sheet waited for its size, it was laid out at under half its width, and its title wrapped as Bo, then ok, while every other rule here passed.",
+      "$comment": "The Spanish Bible was open with the CUV underneath, then a link opens the CUV. Its book names must replace the Spanish ones, which once stayed until a restart (#373). The interface is English, as when the bug showed. The book pill names the book in the app's language since #723, Psalms whichever translation's names are loaded, so the shot opens the book list instead, by popup=book in the preview build, where the CUV's names show with the app's in parentheses: 創世記 (Genesis). A stale list would read Génesis (Genesis), Éxodo (Exodus). Vision reads an English shot in English first and may miss the Chinese, so the rules need only the English after its parenthesis, which the list showed none of before #723; the text readers may drop an accent. Each group's title is in a panel at the end of its books, in the app's language (#866), so it must start in the right half of the screen, which a title above its books doesn't. On the iPad, Vision may read the dimmed page beside the popup into a line, so the titles aren't anchored. Since #867 the book list is a sheet that opens at half height with the current book, Psalms, in the middle, so the rules check the books around it, that the Poetry and Wisdom title is beside them, in the middle of its group and so below Job, that History, 12 books long, has its title beside Esther, its last, so it has moved down to stay in view, and that no Spanish name shows there (Proverbios, Eclesiastés, Ester). Until #876 the iPhone's and iPad's lists opened at or near their top, so where Wisdom and History fall there is untested: look at them in the first iOS run. The title must read Book on a line of its own (#888): while Android's sheet waited for its size, it was laid out at under half its width, and its title wrapped as Bo, then ok, while every other rule here passed.",
       "path": "bible?bookId=PSA&chapter=23&translationId=cmn_cuv&popup=book",
       "settings": { "translation": "spa_r09", "dualLanguage": true, "supportingTranslation": "cmn_cuv", "pinyin": false },
       "variants": ["default"],
       "ipadVariants": ["landscape"],
-      "mustShowLines": [{ "line": "\\bWisdom\\b", "above": "[(（]Job\\b", "platforms": ["android"] }, { "line": "[(（]Job\\b", "platforms": ["android"] }, { "line": "[(（]Psalms\\b", "platforms": ["android"] }, { "line": "[(（]Proverbs\\b", "platforms": ["android"] }, { "line": "\\bLaw\\b", "above": "[(（]Genesis\\b", "platforms": ["ios"] }, { "line": "\\bHistory\\b", "above": "[(（]Joshua\\b", "platforms": ["ipad"] }, { "line": "[(（]Genesis\\b", "platforms": ["ios", "ipad"] }, { "line": "[(（]Exodus\\b", "platforms": ["ios", "ipad"] }, { "line": "[(（]Leviticus\\b", "platforms": ["ios", "ipad"] }, "^Book$"],
+      "mustShowLines": [{ "line": "\\bWisdom\\b", "minLeft": 0.5 }, { "line": "[(（]Job\\b", "above": "\\bWisdom\\b" }, "[(（]Psalms\\b", "[(（]Proverbs\\b", { "line": "\\bHistory\\b", "minLeft": 0.5 }, "^Book$"],
       "mustNotShowLines": ["Salmos", "^[EÉ]xodo\\b", "^Lev[ií]tico\\b", "^N[uú]meros\\b", "^Proverbios\\b", "^Eclesiast[eé]s\\b", "^Ester\\b"]
+    },
+    {
+      "name": "bible-book-list",
+      "group": "bible-text",
+      "$comment": "The book list (#866), from its top. In Chinese its group titles are written vertically, as nothing else in the app is. The text readers can't be trusted with vertical text, so look at the titles: each in a panel as tall as its group, its characters upright and whole, one to a line. At the largest text the Spanish titles don't fit beside their books, so they must be across the top of their boxes: Pentateuco whole, above Génesis. The app works that out from text it measures on the phone, in a box that can't be seen. If a phone measured nothing there, as one did for #901 though no browser did, the titles would stay beside their books, where Pentateuco is too wide for its panel and breaks. With no translation in the path, each language opens its own Bible.",
+      "path": "bible?bookId=GEN&chapter=1&popup=book",
+      "settings": { "dualLanguage": false, "pinyin": false },
+      "variants": ["zh", "es-xl-ios-large-text", "es-xl-android-font-max"],
+      "ipadVariants": ["landscape-zh"],
+      "variantRules": {
+        "zh": { "mustShowLines": [{ "line": "^舊約$", "above": "^創世記" }, "^出埃及記$"] },
+        "landscape-zh": { "mustShowLines": [{ "line": "^舊約$", "above": "^創世記" }, "^出埃及記$"] },
+        "es-xl-ios-large-text": { "mustShowLines": [{ "line": "^Pentateuco$", "above": "^G[ée]nesis\\b" }] },
+        "es-xl-android-font-max": { "mustShowLines": [{ "line": "^Pentateuco$", "above": "^G[ée]nesis\\b" }] }
+      }
     },
     {
       "name": "bible-cuvs",
@@ -242,7 +257,7 @@
     {
       "name": "bible-verse-footnote",
       "group": "bible-reading",
-      "$comment": "A verse with a footnote in the popup a tapped verse opens, opened by popup=verse (#745): the footnote comes before the Greek. 1 Corinthians 15:5 is short, with a short footnote (\"That is, Peter\"), and no hymn names it, so it has no Hymns on this verse section. bible-verse-popup checks the hymns on Luke 2:14, which has no footnote: one verse with both, John 20:16, filled the popup to its height limit on every device, with the credit below the fold (fork runs 45110485284 and 45110488597). The original-language Greek ships with the app, so its credit must show, with the license CC BY 4.0 requires (it may wrap onto its own line). Vision once read Greek in the credit as Graok, so the rule stops before it. Android's OCR drops spaces, reading 1Corinthians and Footnote1 (fork run 44996503813), and on the iPad, over the reader's text, Vision joins the Greek's label to the verse behind it (\"10 But by 1 Koine Greek (Original)\"), so that rule isn't anchored (fork run 44996349297). With Save and Share as icons in the title row (#870), nothing's left below the credit to fall under the iPhone's fold, where the Share Verse button was (#861's run 46129151454): the iPhone checks the whole title, which fits on one line beside them, the footnote, the Greek, and the first line of its credit, which showed at half height already (run 46204108412). Its license wraps between BY and 4.0 there, so only the iPad checks that. On the narrower Android phone the title may wrap after 1 Corinthians, never after the 1, so there its two parts are checked on their own, the first at its line's start; the Greek's credit may be a scroll away. On the iPad the pill behind the sheet reads 1 Corinthians too, so the title's rule needs its 15:5, and over the dimmed page Vision joins the reader's text to the footnote's line (\"9 For I... That is, Peter\", run 46153776971), so there the footnote and the title are found anywhere in a line, as the Koine Greek label is.",
+      "$comment": "A verse with a footnote in the popup a tapped verse opens, opened by popup=verse (#745): the footnote comes before the Greek. 1 Corinthians 15:5 is short, with a short footnote (\"That is, Peter\"), and no hymn names it, so it has no Hymns on this verse section. bible-verse-popup checks the hymns on Luke 2:14, which has no footnote: one verse with both, John 20:16, filled the popup to its height limit on every device, with the credit below the fold (fork runs 45110485284 and 45110488597). The original-language Greek ships with the app, so its credit must show, with the license CC BY 4.0 requires (it may wrap onto its own line). Vision once read Greek in the credit as Graok, so the rule stops before it. Android's OCR drops spaces, reading 1Corinthians and Footnote1 (fork run 44996503813), and on the iPad, over the reader's text, Vision joins the Greek's label to the verse behind it (\"10 But by 1 Koine Greek (Original)\"), so that rule isn't anchored (fork run 44996349297). With Save and Share as icons in the title row (#870), nothing's left below the credit to fall under the iPhone's fold, where the Share Verse button was (#861's run 46129151454): the iPhone checks the whole title, which fits on one line beside them, the footnote, the Greek, and the first line of its credit, which showed at half height already (run 46204108412). Its license wraps between BY and 4.0 there, so only the iPad checks that. Until #876 the iPhone's content was taller than the half-height sheet, so what was last in it sat at the sheet's very foot or just below it: the credit, last since #870, must be at most 94% of the way down there, above the home indicator's room. On the narrower Android phone the title may wrap after 1 Corinthians, never after the 1, so there its two parts are checked on their own, the first at its line's start; the Greek's credit may be a scroll away. On the iPad the pill behind the sheet reads 1 Corinthians too, so the title's rule needs its 15:5, and over the dimmed page Vision joins the reader's text to the footnote's line (\"9 For I... That is, Peter\", run 46153776971), so there the footnote and the title are found anywhere in a line, as the Koine Greek label is.",
       "path": "bible?bookId=1CO&chapter=15&translationId=BSB&verseStart=5&verseEnd=5&popup=verse",
       "settings": { "dualLanguage": false, "pinyin": false },
       "variants": ["default"],
@@ -254,7 +269,8 @@
         { "line": "^Footnote", "above": "\\bKoine Greek \\(Original\\)" },
         { "line": "^That is, Peter\\b", "platforms": ["ios", "android"] },
         { "line": "\\bThat is, Peter\\b", "platforms": ["ipad"] },
-        { "line": "^Source: Statistical Restoration\\b", "platforms": ["ios", "ipad"] },
+        { "line": "^Source: Statistical Restoration\\b", "maxTop": 0.94, "platforms": ["ios"] },
+        { "line": "^Source: Statistical Restoration\\b", "platforms": ["ipad"] },
         { "line": "\\bCC BY 4\\.0\\b", "platforms": ["ipad"] }
       ],
       "mustNotShowLines": ["^Close$", "\\bShare Verse$", "Hymns on this verse"]
@@ -262,12 +278,12 @@
     {
       "name": "bible-chapter-picker",
       "group": "bible-reading",
-      "$comment": "The chapter list, opened by popup=chapter, as the chapter pill would (#456): its title beside an X, then a row for each chapter. It's a bottom sheet (#867) that opens at half the screen, so on the iPhone and the Android phone its title must be at least 40% of the way down; the iPad shows a centred form sheet. An English app reading the CUV names each chapter in both, 第 1 章 (Chapter 1) (#723). Vision reads an English shot in English first and may miss the Chinese, so the rules need only the English after its parenthesis. It opens with the current chapter, Psalm 23, in the middle (#867), so chapters 22 and 23 must show. On the iPhone and iPad the sheet still opens at the top of the list (#876), so there chapters 1 and 2 must show, as before #867; Android checks 22 and 23. When #876 is fixed, give them Android's rules.",
+      "$comment": "The chapter list, opened by popup=chapter, as the chapter pill would (#456): its title beside an X, then a row for each chapter. It's a bottom sheet (#867) that opens at half the screen, so on the iPhone and the Android phone its title must be at least 40% of the way down; the iPad shows a centred form sheet. An English app reading the CUV names each chapter in both, 第 1 章 (Chapter 1) (#723). Vision reads an English shot in English first and may miss the Chinese, so the rules need only the English after its parenthesis. It opens with the current chapter, Psalm 23, in the middle (#867), so chapters 22 and 23 must show. Until #876 the iPhone's and iPad's lists opened at or near their top.",
       "path": "bible?bookId=PSA&chapter=23&translationId=cmn_cuv&popup=chapter",
       "settings": { "dualLanguage": false, "pinyin": false },
       "variants": ["default"],
       "ipadVariants": ["landscape"],
-      "mustShowLines": [{ "line": "^Chapter$", "minTop": 0.4, "platforms": ["ios", "android"] }, { "line": "^Chapter$", "platforms": ["ipad"] }, { "line": "[(（]Chapter 22[)）]$", "platforms": ["android"] }, { "line": "[(（]Chapter 23[)）]$", "platforms": ["android"] }, { "line": "[(（]Chapter 1[)）]$", "platforms": ["ios", "ipad"] }, { "line": "[(（]Chapter 2[)）]$", "platforms": ["ios", "ipad"] }],
+      "mustShowLines": [{ "line": "^Chapter$", "minTop": 0.4, "platforms": ["ios", "android"] }, { "line": "^Chapter$", "platforms": ["ipad"] }, "[(（]Chapter 22[)）]$", "[(（]Chapter 23[)）]$"],
       "mustNotShowLines": ["^Close$"]
     },
     {
@@ -1081,7 +1097,7 @@
     {
       "name": "theme",
       "group": "worship-and-you",
-      "$comment": "The Theme dialog, opened by popup=theme: each theme a card with a picture of a page and its tab bar in it, light and dark side by side for System and Sunrise/Sunset (#681), with an X beside its title. Its title is also on the You screen behind it, so the rules require System's description, which only the dialog shows. xl-dark is the dark theme at 200% text: the sheet opens with Dark, the last option and the current one, scrolled into view with its description, which shows that a full-height sheet scrolls (#867). Before that fix it didn't, and Dark was cut off. On the iPhone the sheet doesn't scroll to its current choice yet (#876), as with the Bible's lists, so there xl-dark checks the options that show at its top, down to Light. At 200% the description can wrap after \"Always use the\", which the text readers read as a line of its own, so its rule matches either the start or the end (\"dark theme\"; \"light theme\" on iOS).",
+      "$comment": "The Theme dialog, opened by popup=theme: each theme a card with a picture of a page and its tab bar in it, light and dark side by side for System and Sunrise/Sunset (#681), with an X beside its title. Its title is also on the You screen behind it, so the rules require System's description, which only the dialog shows. xl-dark is the dark theme at 200% text: the sheet opens with Dark, the last option and the current one, scrolled into view with its description, which shows that a full-height sheet scrolls (#867). Before that fix on Android, and #876 on the iPhone, it didn't, and Dark was cut off. At 200% the description can wrap after \"Always use the\", which the text readers read as a line of its own, so its rule matches either the start or the end (\"dark theme\").",
       "path": "you?popup=theme",
       "variants": [
         "default",
@@ -1106,10 +1122,8 @@
         },
         "xl-dark": {
           "mustShowLines": [
-            { "line": "^Dark$", "platforms": ["android"] },
-            { "line": "(^Always use the dark|\\bdark theme)\\b", "platforms": ["android"] },
-            { "line": "^Light$", "platforms": ["ios"] },
-            { "line": "(^Always use the light|\\blight theme)\\b", "platforms": ["ios"] }
+            "^Dark$",
+            "(^Always use the dark|\\bdark theme)\\b"
           ]
         }
       }

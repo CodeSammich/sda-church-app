@@ -175,7 +175,9 @@ describe('the Bible screen names books as #723 asks', () => {
     expect(source).toContain('getBookPillAbbreviation(book.id, language, bookName)');
     // In dual-language reading, the main translation's language is the one
     // named first; the second translation adds no third name.
-    expect(source).toContain('getBookListName(item, supportedTranslation.lang, language)');
+    expect(source).toContain('translationLanguage={supportedTranslation.lang}');
+    const bookList = readFileSync('components/BibleBookList.tsx', 'utf8');
+    expect(bookList).toContain('name={getBookListName(each, translationLanguage, language)}');
     expect(source).toContain('formatBookReference(savedBook, supportedTranslation.lang, language, verses)');
     expect(source).toContain('getSearchBooks(books, supportedTranslation.lang, language)');
     expect(source).toContain('formatBookReference(book, supportedTranslation.lang, language,');

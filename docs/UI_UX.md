@@ -363,6 +363,53 @@ simple, blended colors.
       one name, as before, and Traditional and Simplified Chinese count as one language.
       In two-translation reading, the main translation's language comes first
       (`services/BibleNames.ts`).
+    - **The Bible's book list (#807, #866):** each group of books, such as Law or
+      Gospels, is a lightly shaded, rounded box. A darker panel as tall as the group
+      holds its title, so the title clearly belongs to all its books. A title on its own
+      beside the list looked as if it belonged to one book (`components/BibleBookList.tsx`).
+      - **Title direction, set for each app language** (`getBookGroupTitleDirection` in
+        `constants/BibleSections.ts`): vertical, with upright characters, in Chinese, and
+        normal text in English, Spanish and any other language that isn't naturally
+        written vertically. Latin letters are never sideways or stacked. A reader of each
+        new language should approve its titles. The styles use start and end, not left
+        and right, so the list can flip for a right-to-left language.
+      - **Colors:** titles and panels are neutral. Of the books and titles, only the
+        selected book uses the primary color. Its check mark is just after its name, and
+        may use the empty space at the row's end, so fewer names leave it on a line of its
+        own. Testament headings use the color too, on their own lines above the boxes. On
+        the light theme's white sheet, the box is `surface` and the panel is `background`.
+        Elsewhere, either one may be too close to the sheet's own color, or near black or
+        brown on the dark theme's blue. There, `onSurface` is mixed into the sheet's
+        color: 5% for the box and 13% for the panel. The light web popup keeps the
+        `surface` box and uses the 13% panel. Text is at least 4.5:1 on all of them. The
+        shades are only decoration, so the gaps, rounded corners and full-height panels
+        also have to show the groups (`getBookListColors`).
+      - **Groups of one book:** Acts and Revelation have a box but no title, which
+        would repeat the book's name.
+      - **Long groups:** the title moves with the scroll to stay in the middle of the
+        part of its panel that shows, and never leaves the panel. Only a transform moves
+        it, so no row does.
+      - **Large text or long names:** if a title's word doesn't fit on one line, a
+        vertical title is taller than its group (with each book on one line), or a word
+        in a book's name doesn't fit beside the panel, every title goes across the top of
+        its box, in a band of the panel's color. A Chinese name counts as one word. The
+        text is measured as drawn, and nothing measured depends on where the titles are,
+        so they can't move back and forth. A phone measures it before it draws the list,
+        and again if the size changes; a browser, just after.
+        - **Where a word still doesn't fit** with the titles across the top, as at an
+          iPhone's largest text, the padding narrows first, from 16 points to no less
+          than 6. With the box's 10-point margin, that leaves a book's name as much room
+          as it would have with no box.
+        - **Then all the titles shrink together**, just enough to keep every title word
+          on one line, but never below 13 points at 100%: the size the headings were
+          before the boxes. Each half-point size from 17 to 13 is measured, since a phone
+          needn't enlarge them all alike. They grow back when there's room. Only titles
+          across the top shrink: titles beside the books go across the top instead, and
+          a book's name never shrinks, so a name too wide for the whole row still breaks,
+          as it did before the boxes (`getRowPadding`, `getAcrossTitleSize`).
+      - **Screen readers** read each title once, whole, as a heading before its books.
+        Beside its books, a thin, unseen heading above the first one says it, and the
+        title itself is hidden from them.
   - **The header's buttons match the bars:** the back button, the page title, the search
     bar, and the Bible's translation, saved-verse, help and search buttons float on the
     same surface, with the same hairline and shadow (`getFloatingSurfaceStyle`), so a
@@ -499,9 +546,7 @@ simple, blended colors.
         At half height, 200% text would hide the piano. Where they're taller than the screen,
         they scroll.
       - The Bible's book, chapter and verse lists: half height, the current one in the
-        middle; the rest is more of the same. On the iPhone and iPad the book list still
-        opens at its top
-        ([#876](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/876)).
+        middle; the rest is more of the same.
       - A verse's details: fit, or half height when long; the verse first, with Save
         and Share in its title row, its notes and original language below, and its
         hymns at the foot (#870).

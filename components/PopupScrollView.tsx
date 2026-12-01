@@ -282,14 +282,17 @@ export const PopupScrollView = forwardRef<ScrollViewRef, ScrollViewProps & { fra
     { onLayout, onContentSizeChange, onScroll, scrollEventThrottle },
     flash,
   );
-  const scrollDown = () => scrollRef.current?.scrollTo({ y: getScrollDownOffset(metrics), animated: true });
   const { nestedScrollEnabled } = useContext(SheetContext);
 
   // The current choice, once the layout has settled, scrolled into view.
   // Again each time the view settles at a new height, as a sheet does while
-  // it opens, until the member scrolls it.
+  // it opens, until the member scrolls it, by hand or with the ⌄.
   const selected = useRef<HostView | null>(null);
   const memberScrolled = useRef(false);
+  const scrollDown = () => {
+    memberScrolled.current = true;
+    scrollRef.current?.scrollTo({ y: getScrollDownOffset(metrics), animated: true });
+  };
   const revealedFor = useRef('');
   const [selectedTick, setSelectedTick] = useState(0);
   const reveal = useCallback((view: HostView | null) => {

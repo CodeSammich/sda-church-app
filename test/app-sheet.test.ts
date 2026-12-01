@@ -16,7 +16,7 @@ import { act, fireEvent } from '@testing-library/react-native';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement, useEffect, useState } from 'react';
-import { Dimensions, Platform, StyleSheet, Text } from 'react-native';
+import { Dimensions, Platform, StyleSheet, Text, type ViewStyle } from 'react-native';
 import { renderWithPreferences } from './helpers/render-preferences';
 import { getSheetHosts } from './helpers/sheets';
 
@@ -121,6 +121,8 @@ describe('the current choice shows when a sheet opens (#867)', () => {
   });
 });
 
+type SheetNode = ReturnType<typeof getSheetHosts>[number];
+
 describe('AppSheet (#867)', () => {
   const renderSheet = (onDismiss = jest.fn(), theme = customLightTheme) =>
     renderWithPreferences(
@@ -183,6 +185,32 @@ describe('AppSheet (#867)', () => {
       expect(rootHeight).toBeLessThanOrEqual(frame.largeHeight);
     },
   );
+
+  it("lets its content shrink to the sheet on iOS, whose first layout has no height (#876)", async () => {
+    // That layout makes every `flex: 1` view as tall as its content, and Yoga
+    // keeps that as its flex basis once the sheet has its size. Only
+    // flexShrink, 0 unless set, brings it back to the sheet's height, so every
+    // view that grows, from the sheet down to its content, needs it.
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const screen = await renderSheet();
+    const growing: Record<string, unknown>[] = [];
+    const findContent = (node: SheetNode, ancestors: SheetNode[]): boolean => {
+      const children = (node.children ?? []).filter((child): child is SheetNode => typeof child !== 'string');
+      if (node.type === 'Text' && node.children?.includes('30 minutes')) {
+        growing.push(
+          ...ancestors
+            .map(({ props }) => StyleSheet.flatten(props.style as ViewStyle) ?? {})
+            .filter(({ flex, flexGrow }) => Number(flex ?? flexGrow ?? 0) > 0),
+        );
+        return true;
+      }
+      return children.some((child) => findContent(child, [...ancestors, child]));
+    };
+    expect(findContent(getSheetHosts(screen)[0], [])).toBe(true);
+    // The sheet's frame, its column, and the body under its title.
+    expect(growing.length).toBeGreaterThanOrEqual(3);
+    for (const style of growing) expect(style).toMatchObject({ flexShrink: 1 });
+  });
 
   it('is a centred popup on the web, which has no native sheets', async () => {
     jest.replaceProperty(Platform, 'OS', 'web');

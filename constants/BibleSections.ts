@@ -108,48 +108,64 @@ export const BIBLE_TESTAMENT_NAMES: Readonly<
 export const getBibleSectionOfBook = (bookId: string) =>
   BIBLE_SECTIONS.find((section) => section.books.includes(bookId));
 
-/** A heading in the Bible's book list: a Testament's, or a section's under it. */
-export type BookListHeading = Readonly<{
-  heading: 'testament' | 'section';
-  /** Prefixed, so it can't match a book's id: "section:law". */
+/**
+ * How a book group's title is written beside its books (#866): vertically,
+ * its characters upright, or as normal text.
+ */
+export type BookGroupTitleDirection = 'normal' | 'vertical';
+
+/**
+ * Each app language's, where it isn't normal. Only a language that is
+ * naturally written vertically belongs here: Latin letters are never turned
+ * sideways or stacked. A reader of each new language should approve its titles.
+ */
+const BOOK_GROUP_TITLE_DIRECTIONS: Readonly<Partial<Record<SupportedLanguage, BookGroupTitleDirection>>> = {
+  zh: 'vertical',
+  'zh-cn': 'vertical',
+};
+
+export const getBookGroupTitleDirection = (language: SupportedLanguage): BookGroupTitleDirection =>
+  BOOK_GROUP_TITLE_DIRECTIONS[language] ?? 'normal';
+
+/** A group of books in the Bible's book list, drawn as one box (#866). */
+export type BookListGroup<Book> = Readonly<{
   id: string;
-  name: string;
+  /** Its Testament's name, if it's the Testament's first group. */
+  testament?: string;
+  /** Its section's name, unless that's just its one book's. */
+  title?: string;
+  books: readonly Book[];
 }>;
 
 /**
- * The Bible's book list with headings (#807), so a reader can find John
- * without dragging through 66 names: each Testament's name, and under it each
- * section's, as Offline Bible Audio groups its downloads. A section of one
- * book, as Acts, is just the book there, so it has no heading here either: it
- * would repeat the name on the row below it. A book in no section follows the
- * one before it.
+ * The Bible's book list in groups (#807, #866), so a reader can find John
+ * without dragging through 66 names: each Testament's sections, as Offline
+ * Bible Audio groups its downloads. A section of one book, as Acts, is just
+ * the book there, so it has no title here either: it would repeat the book's
+ * name. A book in no section follows the one before it.
  */
-export function getBookListRows<Book extends Readonly<{ id: string }>>(
+export function getBookListGroups<Book extends Readonly<{ id: string }>>(
   books: readonly Book[],
   language: SupportedLanguage,
-): (Book | BookListHeading)[] {
-  const rows: (Book | BookListHeading)[] = [];
+): BookListGroup<Book>[] {
+  const groups: (BookListGroup<Book> & { books: Book[] })[] = [];
   let testament: BibleTestament | undefined;
   let sectionId: string | undefined;
   for (const book of books) {
     const section = getBibleSectionOfBook(book.id);
-    if (section && section.testament !== testament) {
-      testament = section.testament;
-      rows.push({
-        heading: 'testament',
-        id: `testament:${testament}`,
-        name: BIBLE_TESTAMENT_NAMES[testament].name[language],
-      });
+    if (groups.length > 0 && (!section || section.id === sectionId)) {
+      groups[groups.length - 1].books.push(book);
+      continue;
     }
-    if (section && section.id !== sectionId) {
-      sectionId = section.id;
-      if (section.books.length > 1) {
-        rows.push({ heading: 'section', id: `section:${section.id}`, name: section.name[language] });
-      }
-    }
-    rows.push(book);
+    const startsTestament = section !== undefined && section.testament !== testament;
+    groups.push({
+      id: section?.id ?? book.id,
+      testament: startsTestament ? BIBLE_TESTAMENT_NAMES[section.testament].name[language] : undefined,
+      title: section && section.books.length > 1 ? section.name[language] : undefined,
+      books: [book],
+    });
+    testament = section?.testament ?? testament;
+    sectionId = section?.id;
   }
-  return rows;
+  return groups;
 }
-
-export const isBookListHeading = (row: object): row is BookListHeading => 'heading' in row;
