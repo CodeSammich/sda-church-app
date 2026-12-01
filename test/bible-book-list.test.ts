@@ -268,7 +268,12 @@ describe('the book list’s groups (#866)', () => {
     expect([flexWrap, paddingVertical]).toEqual(['wrap', 12]);
     // The rows fill everything beside the panel.
     const group = getRenderedNodes(screen).find(({ props }) => props.testID === 'book-group-poetry')!;
-    expect(StyleSheet.flatten((group.children![0] as Node).props.style as ViewStyle)).toMatchObject({ flex: 1 });
+    // Without flexShrink, iOS pushed a long group's panel off the side (#876).
+    expect(StyleSheet.flatten((group.children![0] as Node).props.style as ViewStyle)).toMatchObject({
+      flex: 1,
+      flexShrink: 1,
+      minWidth: 0,
+    });
     await fireEvent.press(row);
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onSelect).toHaveBeenCalledWith({ id: 'PRO', name: 'Proverbs' });

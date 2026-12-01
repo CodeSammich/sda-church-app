@@ -581,8 +581,15 @@ const createStyles = (textScale: TextScale, rowPadding: number, titleSize: numbe
       paddingHorizontal: rowPadding,
       paddingVertical: 10,
     },
+    // flexShrink, which `flex: 1` leaves at 0 (#876). On iOS, a title can start
+    // across the top and then move beside its books. Yoga keeps the books'
+    // height as their flex basis, and in a row that's their width. Without
+    // flexShrink, a group taller than its books' space was wide enough to push
+    // its panel off the side: History's 12 books put theirs at 556 points of a
+    // 420-point box.
     booksBeside: {
       flex: 1,
+      flexShrink: 1,
       minWidth: 0,
     },
     box: {
