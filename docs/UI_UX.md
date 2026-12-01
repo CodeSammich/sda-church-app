@@ -376,8 +376,12 @@ simple, blended colors.
       - **Colors:** titles and panels are neutral. Of the books and titles, only the
         selected book uses the primary color. Its check mark is just after its name, and
         may use the empty space at the row's end, so fewer names leave it on a line of its
-        own. Testament headings use the color too, on their own lines above the boxes. On
-        the light theme's white sheet, the box is `surface` and the panel is `background`.
+        own. Testament headings use the color too, on their own lines above the boxes:
+        centered, 18 points at 100%, and smaller only where one of their words wouldn't fit
+        whole. They divide the list, so they line up with neither the books nor the
+        titles. The chapter and verse lists' rows stay at the start, as Material asks
+        ([Lists](https://m3.material.io/components/lists/guidelines)): the main text in
+        the same place in every row. On the light theme's white sheet, the box is `surface` and the panel is `background`.
         Elsewhere, either one may be too close to the sheet's own color, or near black or
         brown on the dark theme's blue. There, `onSurface` is mixed into the sheet's
         color: 5% for the box and 13% for the panel. The light web popup keeps the

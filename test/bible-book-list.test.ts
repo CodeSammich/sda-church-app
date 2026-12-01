@@ -437,7 +437,29 @@ describe('titles too large to go beside their books (#866)', () => {
     expect(padding(400, true)).toBe(16);
   });
 
-  it('keeps the names, titles, headings and check mark in line as it narrows, and goes back', async () => {
+  it('centres the Testaments, larger than the names and titles, each word whole', async () => {
+    const { layOut, screen } = await renderList({ language: 'es' });
+    const heading = () =>
+      StyleSheet.flatten(screen.getByText('Antiguo Testamento').props.style as TextStyle) ?? {};
+    const full = heading().fontSize as number;
+    expect(heading().textAlign).toBe('center');
+    expect(full).toBeGreaterThan(17);
+    await layOut('book-group-law', { width: 300, height: 230 });
+    // "Testamento" is 330 points wide at its full size, and narrower as it shrinks.
+    const layWords = async () => {
+      for (const word of screen.getAllByTestId('word-measure', { includeHiddenElements: true })) {
+        const { fontSize } = StyleSheet.flatten(word.props.style as TextStyle) ?? {};
+        const width = (word.props.children === 'Testamento' ? 330 : 200) * ((fontSize as number) / full);
+        await fireEvent(word, 'layout', { nativeEvent: { layout: { height: 24, width, x: 0, y: 0 } } });
+      }
+    };
+    await layWords();
+    await layWords();
+    expect(heading().fontSize).toBeLessThan(full);
+    expect((330 * (heading().fontSize as number)) / full).toBeLessThanOrEqual(298);
+  });
+
+  it('keeps the names, titles and check mark in line as it narrows, and goes back', async () => {
     const { layOut, screen, style, titles } = await renderList({ language: 'es' });
     const measure = async (title: number, word: number) => {
       await layOut('book-group-law', { width: 382, height: 230 });
@@ -445,24 +467,21 @@ describe('titles too large to go beside their books (#866)', () => {
       await layOut('book-list-title-words-17', { width: title, height: 9000 });
       await layOut('book-list-book-words', { width: word, height: 3000 });
       const row = StyleSheet.flatten(screen.getByRole('button', { name: 'Salmos' }).props.style as ViewStyle) ?? {};
-      const testament = StyleSheet.flatten(screen.getByText('Antiguo Testamento').props.style as ViewStyle) ?? {};
       expect(row.minHeight).toBeGreaterThanOrEqual(MIN_TAP_TARGET);
       expect(titles()).toEqual({ beside: [], across: TITLED });
       return [
         row.paddingHorizontal,
         style('book-list-check').marginEnd,
         style('book-group-band-law').paddingHorizontal,
-        testament.paddingHorizontal,
       ];
     };
     // A name's word, then a title's.
-    expect(await measure(100, 360)).toEqual([10, -10, 10, 20]);
-    expect(await measure(360, 300)).toEqual([10, -10, 10, 20]);
-    // Far too wide: the least padding, and no less. With the box's margin,
-    // the headings are 16 points from the edge, as with no boxes.
-    expect(await measure(100, 600)).toEqual([6, -6, 6, 16]);
+    expect(await measure(100, 360)).toEqual([10, -10, 10]);
+    expect(await measure(360, 300)).toEqual([10, -10, 10]);
+    // Far too wide: the least padding, and no less.
+    expect(await measure(100, 600)).toEqual([6, -6, 6]);
     // Everything fits with the usual padding again.
-    expect(await measure(100, 300)).toEqual([16, -16, 16, 26]);
+    expect(await measure(100, 300)).toEqual([16, -16, 16]);
   });
 
   it.each<[SupportedLanguage, SupportedLanguage]>([
