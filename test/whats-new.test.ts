@@ -10,7 +10,9 @@ import {
   type ContrastMode,
   type ThemeKind,
 } from '@/constants/Themes';
-import { compareVersions, shouldShowWhatsNew, WHATS_NEW_VERSION } from '@/constants/WhatsNew';
+import { WHATS_NEW_COPY } from '@/components/WhatsNewFeatures';
+import { keepWordsWhole } from '@/constants/LineBreaks';
+import { compareVersions, getWhatsNewSteps, shouldShowWhatsNew, WHATS_NEW_VERSION } from '@/constants/WhatsNew';
 import { fireEvent } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { readFileSync } from 'node:fs';
@@ -30,7 +32,7 @@ function StatefulWhatsNew({
   return createElement(
     ThemeContext.Provider,
     { value: { contrastModes, setContrastMode, setThemeMode: jest.fn(), themeMode: THEME_LIGHT, toggleTheme: jest.fn() } },
-    createElement(WhatsNewDialog, { onDone }),
+    createElement(WhatsNewDialog, { onDone, seen: null }),
   );
 }
 
@@ -46,15 +48,71 @@ describe("What's new (#669)", () => {
   });
 
   it('shows once to members who set up an earlier version, and never during setup', () => {
-    expect(WHATS_NEW_VERSION).toBe('1.7.0');
+    expect(WHATS_NEW_VERSION).toBe('1.10.0');
     // Updated from 1.6 or earlier: set up, nothing seen.
     expect(shouldShowWhatsNew(true, null)).toBe(true);
     expect(shouldShowWhatsNew(true, '1.6.5')).toBe(true);
+    // 1.7.0's contrast questions seen, but not this version's features.
+    expect(shouldShowWhatsNew(true, '1.7.0')).toBe(true);
     // Seen, or a later version with nothing new to tell.
-    expect(shouldShowWhatsNew(true, '1.7.0')).toBe(false);
-    expect(shouldShowWhatsNew(true, '1.8.0')).toBe(false);
+    expect(shouldShowWhatsNew(true, '1.10.0')).toBe(false);
+    expect(shouldShowWhatsNew(true, '1.11.0')).toBe(false);
     // A new install sets up instead.
     expect(shouldShowWhatsNew(false, null)).toBe(false);
+  });
+
+  it('asks the contrast only of members who have not been asked, then lists the features', () => {
+    expect(getWhatsNewSteps(null)).toEqual(['light', 'dark', 'features']);
+    expect(getWhatsNewSteps('1.6.5')).toEqual(['light', 'dark', 'features']);
+    expect(getWhatsNewSteps('1.7.0')).toEqual(['features']);
+  });
+
+  it.each(['en', 'zh', 'zh-cn', 'es'] as const)('lists what members can do, with only Done, in %s', async (language) => {
+    const onDone = jest.fn();
+    const setContrastMode = jest.fn();
+    const screen = await renderWithPreferences(createElement(WhatsNewDialog, { onDone, seen: '1.7.0' }), {
+      language,
+      setContrastMode,
+    });
+    const { features, title } = WHATS_NEW_COPY[language];
+    expect(screen.getByText(keepWordsWhole(title))).toBeTruthy();
+    expect(Object.keys(features)).toEqual(['bulletin', 'announcements', 'newcomers', 'audio']);
+    for (const feature of Object.values(features)) {
+      expect(screen.getByText(keepWordsWhole(feature.title))).toBeTruthy();
+      expect(screen.getByText(feature.text)).toBeTruthy();
+    }
+    // One page: no contrast question, nothing to go back to, and no step dots.
+    expect(screen.queryAllByRole('radio')).toEqual([]);
+    const buttons = screen.getAllByRole('button');
+    expect(buttons).toHaveLength(1);
+    expect(screen.queryByLabelText(/^(Step|第|Paso) 1/)).toBeNull();
+    await fireEvent.press(buttons[0]);
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(setContrastMode).not.toHaveBeenCalled();
+  });
+
+  it('keeps every word of the list whole when a word is wider than its line', async () => {
+    const screen = await renderWithPreferences(createElement(WhatsNewDialog, { onDone: jest.fn(), seen: '1.7.0' }));
+    const size = () => StyleSheet.flatten(screen.getByText('Announcements').props.style).fontSize as number;
+    const full = size();
+    await fireEvent(screen.getByTestId('whats-new-features'), 'layout', {
+      nativeEvent: { layout: { height: 600, width: 242, x: 0, y: 0 } },
+    });
+    // 200 points are left beside the icon. At its full size, "Announcements"
+    // would be 260 points wide, and it's as much narrower as it's smaller.
+    const lay = async () => {
+      for (const word of screen.getAllByTestId('word-measure', { includeHiddenElements: true })) {
+        if (word.props.children !== 'Announcements') continue;
+        const { fontSize } = StyleSheet.flatten(word.props.style);
+        await fireEvent(word, 'layout', {
+          nativeEvent: { layout: { height: 24, width: (260 * fontSize) / full, x: 0, y: 0 } },
+        });
+      }
+    };
+    await lay();
+    await lay();
+    expect(size()).toBeLessThan(full);
+    expect((260 * size()) / full).toBeLessThanOrEqual(198);
   });
 
   // As in setup, a tap on a picture only chooses it, and Next, then Done, go
@@ -66,7 +124,7 @@ describe("What's new (#669)", () => {
     const screen = await renderWithPreferences(createElement(StatefulWhatsNew, { onDone, save }), { language: 'zh' });
     expect(screen.getByText('淺色模式下，哪一個看得比較清楚？')).toBeTruthy();
     // No other text: the question, the hint, the two pictures and the button.
-    expect(screen.queryByText('新功能')).toBeNull();
+    expect(screen.queryByText(keepWordsWhole('新功能'))).toBeNull();
     expect(checked(screen)).toEqual([true, false]);
     // A question: no X, and nothing to go back to yet.
     expect(screen.queryByRole('button', { name: '關閉' })).toBeNull();
@@ -80,7 +138,7 @@ describe("What's new (#669)", () => {
     await fireEvent.press(screen.getByRole('button', { name: '下一步' }));
     expect(save).toHaveBeenLastCalledWith('light', CONTRAST_STANDARD);
     expect(screen.getByText('深色模式下，哪一個看得比較清楚？')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: '下一步' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '完成' })).toBeNull();
 
     // Back and on keep the answer.
     await fireEvent.press(screen.getByRole('button', { name: '上一步' }));
@@ -93,21 +151,29 @@ describe("What's new (#669)", () => {
     expect(save).toHaveBeenLastCalledWith('dark', CONTRAST_HIGH);
     expect(screen.getByText('深色模式下，哪一個看得比較清楚？')).toBeTruthy();
     expect(onDone).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByRole('button', { name: '完成' }));
+    await fireEvent.press(screen.getByRole('button', { name: '下一步' }));
     expect(save).toHaveBeenLastCalledWith('dark', CONTRAST_HIGH);
+    // Then this version's features, which save nothing.
+    expect(screen.getByText(keepWordsWhole('新功能'))).toBeTruthy();
+    const saves = save.mock.calls.length;
+    await fireEvent.press(screen.getByRole('button', { name: '完成' }));
+    expect(save).toHaveBeenCalledTimes(saves);
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
   it('keeps and saves high contrast, chosen already, with Next and Done', async () => {
     const onDone = jest.fn();
     const setContrastMode = jest.fn();
-    const screen = await renderWithPreferences(createElement(WhatsNewDialog, { onDone }), { setContrastMode });
+    const screen = await renderWithPreferences(createElement(WhatsNewDialog, { onDone, seen: null }), {
+      setContrastMode,
+    });
     await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
     expect(setContrastMode).toHaveBeenCalledWith('light', CONTRAST_HIGH);
     expect(screen.getByText('Which is easier to read in dark mode?')).toBeTruthy();
     expect(onDone).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
     expect(setContrastMode).toHaveBeenCalledWith('dark', CONTRAST_HIGH);
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
     expect(setContrastMode).toHaveBeenCalledTimes(2);
     expect(onDone).toHaveBeenCalledTimes(1);
   });
@@ -151,6 +217,8 @@ describe("What's new (#669)", () => {
   it('is saved as seen when answered, and when setup finishes', () => {
     const layout = readFileSync('app/_layout.tsx', 'utf8');
     expect(layout).toContain("setShowWhatsNew(shouldShowWhatsNew(setupDone === 'true', whatsNewSeen));");
+    expect(layout).toContain('setLastWhatsNewSeen(whatsNewSeen);');
+    expect(layout).toContain('whatsNewSeen={lastWhatsNewSeen}');
     expect(layout.match(/AsyncStorage\.setItem\(WHATS_NEW_SEEN_KEY, WHATS_NEW_VERSION\)/g)).toHaveLength(2);
     expect(layout).toContain('showWhatsNew={isReady && !showSetup && showWhatsNew}');
     // Every key screen has seen it, except its own.

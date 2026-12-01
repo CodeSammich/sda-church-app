@@ -432,14 +432,17 @@ simple, blended colors.
     `STANDARD_FLOATING_COLORS`). Every text and icon on them still reads at least 4.5:1.
     - Asked at first-launch setup's last two steps ("Which is easier to read in light
       mode?", then dark mode), and once after the update that brought it, with only
-      those two questions (`constants/WhatsNew.ts`, keyed by version, so a later release
-      can add its own or none; the church's announcements, #562, are separate: they're
-      in the bulletin). Changed any time under You → Contrast.
+      those two questions (`constants/WhatsNew.ts`, keyed by version). From 1.10.0, a
+      page of what members can do (`components/WhatsNewFeatures.tsx`) follows, and those
+      already asked the questions see only that page. A later release can change the
+      page, or leave the version alone so nobody sees it again. The church's own
+      announcements (#562) are separate: they're in the bulletin. Changed any time under You → Contrast.
     - The question after an update is setup's own full screen and contrast steps
       (`components/SetupScreen.tsx`, `ContrastStep`), not a popup, so the popups' 65%
       height limit doesn't apply (#708). In a popup, the buttons' row pushed Standard
       below the fold on a phone. It goes on as setup does: a tap on a picture only
-      chooses it, Next goes to the dark mode question, and Done, beside Back, finishes.
+      chooses it, Next goes to the next page, and Done, on the last, finishes. Every page but
+      the first has Back, and a single page has no step dots.
       When a tap on a picture went on, a tap on high contrast, chosen already, seemed to
       do nothing. It asks questions, so it has no X and can't be dismissed.
     - Each shows a picture of the tab bar in each look, high contrast first, one above
