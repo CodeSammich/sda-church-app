@@ -1,7 +1,16 @@
-import { BibleBookList, getBookListColors, getRowPadding, getTitleShift, titlesFitBeside } from '@/components/BibleBookList';
+import {
+  ACROSS_TITLE_SIZES,
+  BibleBookList,
+  getAcrossTitleSize,
+  getBookListColors,
+  getRowPadding,
+  getTitleShift,
+  titlesFitBeside,
+} from '@/components/BibleBookList';
 import { SheetContext } from '@/components/SheetContext';
 import type { TextScale } from '@/constants/AppPreferences';
 import type { SupportedLanguage } from '@/constants/LanguageContext';
+import { BIBLE_SECTIONS } from '@/constants/BibleSections';
 import { CONTRAST_HIGH, CONTRAST_STANDARD, getAppTheme, type AppTheme } from '@/constants/Themes';
 import { BIBLE_BOOK_NAMES } from '@/services/BibleService';
 import { getPopupSurfaceStyle } from '@/styles/PopupStyles';
@@ -9,7 +18,7 @@ import { MIN_TAP_TARGET } from '@/styles/ReaderStyles';
 import { act, fireEvent } from '@testing-library/react-native';
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
-import { Platform, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Platform, ScrollView, StyleSheet, type TextStyle, View, type ViewStyle } from 'react-native';
 import { renderWithPreferences } from './helpers/render-preferences';
 import { getRenderedNodes } from './helpers/sheets';
 
@@ -428,37 +437,32 @@ describe('titles too large to go beside their books (#866)', () => {
     expect(padding(400, true)).toBe(16);
   });
 
-  it.each<[SupportedLanguage, string, number]>([
-    // Pentateuco, or any other word of a title, and all five of 詩歌智慧書.
-    ['es', 'Salmos', 360],
-    ['zh', '詩篇', 72],
-  ])('in %s, keeps the names, titles, headings and check mark in line as it does, and goes back', async (language, name, titleWidth) => {
-    const { layOut, screen, style, titles } = await renderList({ language });
-    const testament = screen.getByText(language === 'zh' ? '舊約' : 'Antiguo Testamento');
+  it('keeps the names, titles, headings and check mark in line as it narrows, and goes back', async () => {
+    const { layOut, screen, style, titles } = await renderList({ language: 'es' });
     const measure = async (title: number, word: number) => {
       await layOut('book-group-law', { width: 382, height: 230 });
-      await layOut('book-list-title-words', { width: title, height: 9000 });
+      await layOut('book-list-title-words', { width: 300, height: 700 });
+      await layOut('book-list-title-words-17', { width: title, height: 9000 });
       await layOut('book-list-book-words', { width: word, height: 3000 });
-      const row = StyleSheet.flatten(screen.getByRole('button', { name }).props.style as ViewStyle) ?? {};
+      const row = StyleSheet.flatten(screen.getByRole('button', { name: 'Salmos' }).props.style as ViewStyle) ?? {};
+      const testament = StyleSheet.flatten(screen.getByText('Antiguo Testamento').props.style as ViewStyle) ?? {};
       expect(row.minHeight).toBeGreaterThanOrEqual(MIN_TAP_TARGET);
-      if (titles().beside.length > 0) return [row.paddingHorizontal, style('book-list-check').marginEnd];
+      expect(titles()).toEqual({ beside: [], across: TITLED });
       return [
         row.paddingHorizontal,
         style('book-list-check').marginEnd,
         style('book-group-band-law').paddingHorizontal,
-        (StyleSheet.flatten(testament.props.style as ViewStyle) ?? {}).paddingHorizontal,
+        testament.paddingHorizontal,
       ];
     };
-    // A name's word, then a title's: the same for both, so they stay in line.
-    expect(await measure(18, 360)).toEqual([10, -10, 10, 20]);
-    expect(await measure(titleWidth, 300)).toEqual([10, -10, 10, 20]);
+    // A name's word, then a title's.
+    expect(await measure(100, 360)).toEqual([10, -10, 10, 20]);
+    expect(await measure(360, 300)).toEqual([10, -10, 10, 20]);
     // Far too wide: the least padding, and no less. With the box's margin,
     // the headings are 16 points from the edge, as with no boxes.
-    expect(await measure(titleWidth, 600)).toEqual([6, -6, 6, 16]);
+    expect(await measure(100, 600)).toEqual([6, -6, 6, 16]);
     // Everything fits with the usual padding again.
-    expect(await measure(18, 300)).toEqual([16, -16, 16, 26]);
-    await layOut('book-list-title-words', { width: 18, height: 22 });
-    expect(await measure(18, 300)).toEqual([16, -16, 16, 26]);
+    expect(await measure(100, 300)).toEqual([16, -16, 16, 26]);
   });
 
   it.each<[SupportedLanguage, SupportedLanguage]>([
@@ -496,8 +500,150 @@ describe('titles too large to go beside their books (#866)', () => {
       expect.arrayContaining(['Thessalonians)', '創世記', '帖撒羅尼迦前書']),
     );
     // As bold as the selected book, which is wider than the others.
+    // Side by side, so a browser's hidden box isn't taller than its list.
+    expect(style).toMatchObject({ flexDirection: 'row' });
     const bookWords = getRenderedNodes({ toJSON: () => get('book-list-book-words').toJSON() }).find(({ type }) => type === 'Text')!;
     expect(StyleSheet.flatten(bookWords.props.style as ViewStyle)).toMatchObject({ fontSize: 16, fontWeight: '700' });
+  });
+});
+
+describe('titles across the top that shrink to keep their words whole (#866)', () => {
+  // As a phone may draw them: not all enlarged alike, as Android 14 and later
+  // enlarge small text more than large. Worked out from 17's, 13's would be 78.
+  const UNEVEN = [102, 101, 99, 97, 95, 93, 91, 89, 87];
+  const proportional = (width: number) => ACROSS_TITLE_SIZES.map((size) => (width * size) / 17);
+  const sizeFor = (options: Partial<Parameters<typeof getAcrossTitleSize>[0]>) =>
+    getAcrossTitleSize({ beside: false, boxWidth: 100, rowPadding: 6, widths: UNEVEN, ...options });
+
+  it('can be each half point from 17 to 13, the current headings’ size', () => {
+    expect(ACROSS_TITLE_SIZES).toEqual([17, 16.5, 16, 15.5, 15, 14.5, 14, 13.5, 13]);
+  });
+
+  it('shrink by no more than needed, by what each size measured, and never below 13', () => {
+    // 14 points beside the box's 100, 2 of them spare, leave 86 for a word.
+    const room = (extra: number) => sizeFor({ boxWidth: 100 + extra });
+    expect([16, 15, 14, 11, 9, 5, 3, 1, 0, -50].map(room)).toEqual([17, 16.5, 16, 15.5, 15, 14, 13.5, 13, 13, 13]);
+    for (let boxWidth = 80; boxWidth < 500; boxWidth += 1) {
+      for (const widths of [UNEVEN, proportional(102), proportional(364), proportional(303)]) {
+        const size = sizeFor({ boxWidth, widths });
+        const index = ACROSS_TITLE_SIZES.indexOf(size);
+        const fits = (at: number) => widths[at] <= boxWidth - 14;
+        // Whole wherever the least size leaves room for it, and no smaller than needed.
+        if (fits(8)) expect(fits(index)).toBe(true);
+        else expect(size).toBe(13);
+        if (index > 0) expect(fits(index - 1)).toBe(false);
+      }
+    }
+  });
+
+  it('never shrink beside the books, while the padding can still narrow, or until every size is measured', () => {
+    expect(sizeFor({ boxWidth: 50 })).toBe(13);
+    expect(sizeFor({ boxWidth: 50, beside: true })).toBe(17);
+    expect(sizeFor({ boxWidth: 50, rowPadding: 7 })).toBe(17);
+    expect(sizeFor({ boxWidth: 50, widths: UNEVEN.map((width, index) => (index === 4 ? 0 : width)) })).toBe(17);
+    // The padding alone is enough, all the way down to its least.
+    for (let widest = 300; widest <= 368; widest += 1) {
+      const rowPadding = getRowPadding({ beside: false, boxWidth: 382, widest });
+      expect(sizeFor({ boxWidth: 382, rowPadding, widths: proportional(widest) })).toBe(17);
+    }
+    expect(sizeFor({ boxWidth: 382, rowPadding: 6, widths: proportional(369) })).toBe(16.5);
+  });
+
+  type List = Awaited<ReturnType<typeof renderList>>;
+  /** What the list draws: each title's size, line height, weight and text. */
+  const bands = ({ get, screen }: List) =>
+    TITLED.map((id) => {
+      const text = getRenderedNodes({ toJSON: () => get(`book-group-band-${id}`).toJSON() }).find(({ type }) => type === 'Text')!;
+      const { color, fontSize, fontWeight, lineHeight } = StyleSheet.flatten(text.props.style as TextStyle) ?? {};
+      expect(text.props).not.toMatchObject({ allowFontScaling: false });
+      expect(text.props.numberOfLines ?? text.props.adjustsFontSizeToFit).toBeUndefined();
+      expect(screen.queryByTestId(`book-group-panel-${id}`, hidden)).toBeNull();
+      return { color, fontSize, fontWeight, lineHeight, text: textOf(text) };
+    });
+  // As wide as its words are at each size: at 100% in the browser, times the phone's.
+  const measureAt = async ({ layOut }: List, phone: number, boxWidth: number, title: number, book: number, chars: number) => {
+    await layOut('book-group-law', { width: boxWidth, height: 800 });
+    await layOut('book-list-book-words', { width: book * phone, height: 2000 * phone });
+    await layOut('book-list-title-words', { width: chars * phone, height: 300 * phone });
+    for (const size of ACROSS_TITLE_SIZES) {
+      await layOut(`book-list-title-words-${size}`, { width: (title * phone * size) / 17, height: 300 * phone });
+    }
+  };
+
+  // The real titles: their widest word at 100%, the widest of the names', and
+  // a vertical title's character, as measured in a browser.
+  it.each<[SupportedLanguage, string, number, number, number, number, number, number]>([
+    ['es', 'sapienciales', 102, 122, 102, 355, 15.5, 20.06],
+    ['es', 'sapienciales', 102, 122, 102, 300, 13, 16.82],
+    ['zh', '詩歌智慧書', 85, 112, 18, 300, 16, 20.71],
+    ['zh-cn', '诗歌智慧书', 85, 112, 18, 300, 16, 20.71],
+    ['en', 'Prophets', 69, 113, 69, 355, 17, 22],
+  ])('in %s, all share one size at 357% where %s doesn’t fit at 17', async (language, widest, title, book, chars, boxWidth, size, lineHeight) => {
+    const theme = getAppTheme(false);
+    const list = await renderList({ language, sheet: theme.colors.floatingSurface, theme });
+    const hiddenWords = (id: string) =>
+      textOf(getRenderedNodes({ toJSON: () => list.get(id).toJSON() }).find(({ type }) => type === 'Text')!).split('\n');
+    const real = new Set(BIBLE_SECTIONS.filter(({ books }) => books.length > 1).flatMap(({ name }) => name[language].split(' ')));
+    for (const each of ACROSS_TITLE_SIZES) {
+      // Every word of the real titles, at that size, bold, as it would be drawn.
+      expect(new Set(hiddenWords(`book-list-title-words-${each}`))).toEqual(real);
+      const text = getRenderedNodes({ toJSON: () => list.get(`book-list-title-words-${each}`).toJSON() }).find(({ type }) => type === 'Text')!;
+      const { fontSize, fontWeight } = StyleSheet.flatten(text.props.style as TextStyle) ?? {};
+      expect([fontSize, fontWeight]).toEqual([each, '700']);
+    }
+    expect(real).toContain(widest);
+    const spokenBefore = getSpoken(list.screen);
+
+    await measureAt(list, 3.571, boxWidth, title, book, chars);
+    const drawn = bands(list);
+    expect(drawn.map(({ text }) => text)).toEqual(
+      BIBLE_SECTIONS.filter(({ books }) => books.length > 1).map(({ name }) => name[language]),
+    );
+    expect(new Set(drawn.map((each) => JSON.stringify([each.fontSize, each.fontWeight, each.lineHeight, each.color]))).size).toBe(1);
+    expect(drawn[0]).toMatchObject({ fontSize: size, fontWeight: '700', lineHeight });
+    expect(drawn[0].color).toBe(getBookListColors(theme, theme.colors.floatingSurface).title);
+    // Only they shrink: a book's name keeps its size, and screen readers hear the same.
+    const name = list.screen.getByText(BIBLE_BOOK_NAMES.PRO[language], hidden);
+    expect(StyleSheet.flatten(name.props.style as TextStyle)).toMatchObject({ fontSize: 16, lineHeight: 22 });
+    expect(getSpoken(list.screen)).toEqual(spokenBefore);
+  });
+
+  it('grow back in a wider window or at a smaller text size, and the same sizes never change what’s measured', async () => {
+    const list = await renderList({ language: 'es' });
+    const hiddenTexts = () =>
+      ['book-words', 'title-words', ...ACROSS_TITLE_SIZES.map((size) => `title-words-${size}`)].map((id) => {
+        const text = getRenderedNodes({ toJSON: () => list.get(`book-list-${id}`).toJSON() }).find(({ type }) => type === 'Text')!;
+        return [textOf(text), StyleSheet.flatten(text.props.style as TextStyle), list.style(`book-list-${id}`)];
+      });
+    const before = hiddenTexts();
+    const size = () => [...new Set(bands(list).map(({ fontSize }) => fontSize))];
+    const at = async (phone: number, boxWidth: number) => measureAt(list, phone, boxWidth, 102, 122, 102);
+    await at(3.571, 300);
+    expect(size()).toEqual([13]);
+    // Rotated, and back, and back to the first width again: the same each time.
+    await at(3.571, 852);
+    expect(size()).toEqual([17]);
+    await at(3.571, 355);
+    expect(size()).toEqual([15.5]);
+    await at(3.571, 300);
+    expect(size()).toEqual([13]);
+    await at(3.571, 300);
+    expect(size()).toEqual([13]);
+    // A smaller text size, and then one that fits beside the books.
+    await at(2.6, 355);
+    expect(size()).toEqual([17]);
+    await at(1, 372);
+    expect(list.titles()).toEqual({ beside: TITLED, across: [] });
+    // Nothing that's measured changed with where the titles went or their size.
+    expect(hiddenTexts()).toEqual(before);
+  });
+
+  it('follow the app’s own text size, down to 13 points at 100%', async () => {
+    const list = await renderList({ language: 'es', textScale: 1.2 });
+    await measureAt(list, 2.643 * 1.2, 300, 102, 122, 102);
+    expect(new Set(bands(list).map(({ fontSize }) => fontSize))).toEqual(new Set([18]));
+    await measureAt(list, 2.643 * 1.2, 200, 102, 122, 102);
+    expect(new Set(bands(list).map(({ fontSize }) => fontSize))).toEqual(new Set([15.6]));
   });
 });
 
@@ -515,7 +661,14 @@ describe('where the titles go before the list is first drawn (#866)', () => {
   });
   const wide: Sizes = { 'book-list-title-words': [300, 330], 'book-list-book-words': [120, 1500], 'book-group-law': [372, 230] };
 
-  it('is measured on a phone', async () => {
+  it('is measured on a phone, and so is their size', async () => {
+    const atSizes = (width: number) =>
+      Object.fromEntries(ACROSS_TITLE_SIZES.map((size) => [`book-list-title-words-${size}`, [(width * size) / 17, 300] as const]));
+    measureAs({ ...wide, ...atSizes(400) });
+    const { get } = await renderList({ language: 'es' });
+    const band = getRenderedNodes({ toJSON: () => get('book-group-band-law').toJSON() }).find(({ type }) => type === 'Text')!;
+    // 360 points beside the least padding, less 2 spare, for a word 400 wide at 17.
+    expect(StyleSheet.flatten(band.props.style as TextStyle)).toMatchObject({ fontSize: 15 });
     measureAs(wide);
     expect((await renderList({ language: 'es' })).titles()).toEqual({ beside: [], across: TITLED });
     measureAs({ ...wide, 'book-list-title-words': [100, 330] });
@@ -714,13 +867,31 @@ describe('the book list opens at the current book (#866)', () => {
     };
     await moveTitles(300);
     expect(list.titles().across).toEqual(TITLED);
+
     // Each title above the book now takes up a line of its own.
     list.moveRow(1126);
     await list.layOutAndSettle(3936);
     expect(list.scrollTo).toHaveBeenLastCalledWith({ animated: false, y: 1126 + 23 - 165 });
 
+    // Their size, if it's measured later: the titles are shorter, so it returns again.
+    for (const size of ACROSS_TITLE_SIZES) {
+      await list.layOut(`book-list-title-words-${size}`, { width: (400 * size) / 17, height: 300 });
+    }
+    const band = getRenderedNodes({ toJSON: () => list.get('book-group-band-law').toJSON() }).find(({ type }) => type === 'Text')!;
+    expect((StyleSheet.flatten(band.props.style as TextStyle) ?? {}).fontSize).toBeLessThan(17);
+    list.moveRow(1100);
+    await list.layOutAndSettle(3850);
+    expect(list.scrollTo).toHaveBeenLastCalledWith({ animated: false, y: 1100 + 23 - 165 });
+
     const calls = list.scrollTo.mock.calls.length;
     await fireEvent(list.get('book-list'), 'scrollBeginDrag', { nativeEvent: {} });
+    // Once the member has scrolled, neither brings it back.
+    for (const size of ACROSS_TITLE_SIZES) {
+      await list.layOut(`book-list-title-words-${size}`, { width: (300 * size) / 17, height: 300 });
+    }
+    list.moveRow(1126);
+    await list.layOutAndSettle(3936);
+    expect(list.scrollTo).toHaveBeenCalledTimes(calls);
     await moveTitles(100);
     expect(list.titles().beside).toEqual(TITLED);
     list.moveRow(1000);

@@ -89,6 +89,16 @@ const BOX_MARGIN = 10;
 const ROW_PADDING_LEAST = ROW_PADDING_HORIZONTAL - BOX_MARGIN;
 const PANEL_PADDING = 8;
 const TITLE_PADDING = 8;
+// A title's size at 100%, and the least it can be across the top: the size the
+// headings were before they had boxes (#866).
+const TITLE_SIZE = 17;
+const TITLE_SIZE_LEAST = 13;
+const TITLE_LINE_HEIGHT = 22;
+/** Each size the titles across the top can be, the largest first. */
+export const ACROSS_TITLE_SIZES = Array.from(
+  { length: 2 * (TITLE_SIZE - TITLE_SIZE_LEAST) + 1 },
+  (_, index) => TITLE_SIZE - index / 2,
+);
 // A vertical title's panel, unless its characters need more.
 const VERTICAL_PANEL_WIDTH = 56;
 // A normal title's panel: its share of the box, up to a width at 100%.
@@ -141,9 +151,9 @@ export const titlesFitBeside = ({
 /**
  * The padding at each end of the books' names, and of the titles across the
  * top. Even there, at the largest text sizes, the widest word may not fit with
- * the usual padding, so it narrows, as far as ROW_PADDING_LEAST, rather than
- * break the word or shrink the text. It depends only on what's measured, as
- * titlesFitBeside does.
+ * the usual padding, so it narrows first, as far as ROW_PADDING_LEAST. Only
+ * then do the titles shrink (getAcrossTitleSize); a book's name never does. It
+ * depends only on what's measured, as titlesFitBeside does.
  */
 export const getRowPadding = ({
   beside,
@@ -153,6 +163,28 @@ export const getRowPadding = ({
   if (beside) return ROW_PADDING_HORIZONTAL;
   const room = Math.floor((boxWidth - widest - SPARE) / 2);
   return Math.max(ROW_PADDING_LEAST, Math.min(room, ROW_PADDING_HORIZONTAL));
+};
+
+/**
+ * The size at 100% of every title across the top (#866). At the iPhone's
+ * largest text, a word may be too wide even there, with the least padding.
+ * Words never break, so then all the titles shrink together, to the largest
+ * size at which every word fits on a line, but never below TITLE_SIZE_LEAST.
+ * They grow back when there's room. `widths` has their widest word's width at
+ * each of ACROSS_TITLE_SIZES, measured as drawn: a phone needn't enlarge each
+ * size alike, so a width worked out from another size's could be too small.
+ * Until all are measured, nothing shrinks. None of them depends on the size
+ * or the layout, so the answer can't go back and forth.
+ */
+export const getAcrossTitleSize = ({
+  beside,
+  boxWidth,
+  rowPadding,
+  widths,
+}: Readonly<{ beside: boolean; boxWidth: number; rowPadding: number; widths: readonly number[] }>) => {
+  if (beside || rowPadding > ROW_PADDING_LEAST || widths.some((width) => !(width > 0))) return TITLE_SIZE;
+  const room = boxWidth - 2 * rowPadding - SPARE;
+  return ACROSS_TITLE_SIZES.find((_size, index) => widths[index] <= room) ?? TITLE_SIZE_LEAST;
 };
 
 /**
@@ -290,47 +322,64 @@ export function BibleBookList<Book extends ListBook>({
   const direction = getBookGroupTitleDirection(language);
   const vertical = direction === 'vertical';
 
-  // What decides where the titles go, measured as drawn. Android 14 and later
-  // enlarge small text more than large, so sizes worked out from the phone's
-  // text size can be far off.
-  const titleWords = useMemo(() => {
+  // What decides where the titles go and how large they are, measured as
+  // drawn. Android 14 and later enlarge small text more than large, so sizes
+  // worked out from the phone's text size can be far off. Nothing here depends
+  // on the layout they decide.
+  const measuredTexts = useMemo(() => {
     const titles = groups.flatMap(({ title }) => title ?? []);
-    return vertical ? [...new Set(titles.flatMap((title) => [...title]))] : getWords(titles);
-  }, [groups, vertical]);
-  const bookWords = useMemo(
-    () => getWords(books.flatMap((book) => nameParts(getBookListName(book, translationLanguage, language)))),
-    [books, language, translationLanguage],
-  );
+    const words = getWords(titles);
+    return [
+      {
+        id: 'title-words',
+        style: [getTitleStyle(TITLE_SIZE, textScale), vertical && getVerticalTitleStyle(textScale)],
+        words: vertical ? [...new Set(titles.flatMap((title) => [...title]))] : words,
+      },
+      {
+        id: 'book-words',
+        // Bold, as the selected book's name is.
+        style: [getNameStyle(textScale), SELECTED_NAME_STYLE],
+        words: getWords(books.flatMap((book) => nameParts(getBookListName(book, translationLanguage, language)))),
+      },
+      // Whole, as they go across the top in every language.
+      ...ACROSS_TITLE_SIZES.map((size) => ({
+        id: `title-words-${size}`,
+        style: [getTitleStyle(size, textScale)],
+        words,
+      })),
+    ];
+  }, [books, groups, language, textScale, translationLanguage, vertical]);
   const [boxWidth, setBoxWidth] = useState(0);
-  const [title, setTitle] = useState(NOT_MEASURED);
-  const [book, setBook] = useState(NOT_MEASURED);
-  const setWords = (words: readonly string[], set: typeof setTitle, { width, height }: Size) => {
+  const [measured, setMeasured] = useState<Readonly<Record<string, MeasuredWords>>>({});
+  const onWords = (id: string, words: readonly string[], { width, height }: Size) => {
     const line = height / Math.max(1, words.length);
-    set((current) => (current.width === width && current.line === line ? current : { width, line }));
+    setMeasured((current) =>
+      current[id]?.width === width && current[id].line === line ? current : { ...current, [id]: { width, line } },
+    );
   };
   // On a phone, they're also measured before the list is drawn. If its sheet
-  // has its width by then (#888), no title is drawn beside its books and then
-  // moved, which would also change the list's height. onLayout comes later,
-  // once JavaScript is free, and reports every change after that, such as a
-  // new width. A browser measures only later.
-  const titleWordsView = useRef<HostView>(null);
-  const bookWordsView = useRef<HostView>(null);
+  // has its width by then (#888), no title is drawn in one place or at one
+  // size and then changed, which would also change the list's height.
+  // onLayout comes later, once JavaScript is free, and reports every change
+  // after that, such as a new width. A browser measures only later.
+  const wordsViews = useRef<Record<string, HostView | null>>({});
   const firstBox = useRef<HostView>(null);
   useLayoutEffect(() => {
     if (Platform.OS === 'web') return;
-    measureNow(titleWordsView.current, (size) => setWords(titleWords, setTitle, size));
-    measureNow(bookWordsView.current, (size) => setWords(bookWords, setBook, size));
+    for (const { id, words } of measuredTexts) measureNow(wordsViews.current[id], (size) => onWords(id, words, size));
     measureNow(firstBox.current, ({ width }) => setBoxWidth(width));
-  }, [bookWords, textScale, titleWords]);
+  }, [measuredTexts]);
+  const book = measured['book-words'] ?? NOT_MEASURED;
+  const title = measured['title-words'] ?? NOT_MEASURED;
+  const acrossWidths = ACROSS_TITLE_SIZES.map((size) => measured[`title-words-${size}`]?.width ?? 0);
+  // First where the titles go, then the padding, and only then their size.
   const beside = titlesFitBeside({ book, boxWidth, direction, groups, textScale, title });
-  // A vertical title is measured by its characters, but goes across the top whole.
-  const longestTitle = vertical ? Math.max(0, ...groups.map((group) => [...(group.title ?? '')].length)) : 1;
-  const rowPadding = getRowPadding({
-    beside,
-    boxWidth,
-    widest: Math.max(book.width, longestTitle * title.width),
-  });
-  const styles = useMemo(() => createStyles(textScale, rowPadding), [rowPadding, textScale]);
+  const rowPadding = getRowPadding({ beside, boxWidth, widest: Math.max(book.width, acrossWidths[0]) });
+  const titleSize = getAcrossTitleSize({ beside, boxWidth, rowPadding, widths: acrossWidths });
+  const styles = useMemo(
+    () => createStyles(textScale, rowPadding, titleSize),
+    [rowPadding, textScale, titleSize],
+  );
   const titleText = [styles.title, vertical && styles.verticalTitle];
 
   // Each title beside its books moves by a transform, which changes no layout.
@@ -381,25 +430,20 @@ export function BibleBookList<Book extends ListBook>({
         pointerEvents="none"
         style={styles.measure}
       >
-        <View
-          collapsable={false}
-          onLayout={({ nativeEvent: { layout } }) => setWords(titleWords, setTitle, layout)}
-          ref={titleWordsView}
-          style={styles.measuredWords}
-          testID="book-list-title-words"
-        >
-          <Text style={titleText}>{titleWords.join('\n')}</Text>
-        </View>
-        {/* Bold, as the selected book's name is. */}
-        <View
-          collapsable={false}
-          onLayout={({ nativeEvent: { layout } }) => setWords(bookWords, setBook, layout)}
-          ref={bookWordsView}
-          style={styles.measuredWords}
-          testID="book-list-book-words"
-        >
-          <Text style={[styles.nameText, styles.selectedName]}>{bookWords.join('\n')}</Text>
-        </View>
+        {measuredTexts.map(({ id, style, words }) => (
+          <View
+            key={id}
+            collapsable={false}
+            onLayout={({ nativeEvent: { layout } }) => onWords(id, words, layout)}
+            ref={(view) => {
+              wordsViews.current[id] = view;
+            }}
+            style={styles.measuredWords}
+            testID={`book-list-${id}`}
+          >
+            <Text style={style}>{words.join('\n')}</Text>
+          </View>
+        ))}
       </View>
       {groups.map((group, index) => {
         const besideTitle = beside ? group.title : undefined;
@@ -424,7 +468,7 @@ export function BibleBookList<Book extends ListBook>({
             >
               {group.title && !beside && (
                 <View style={[styles.band, { backgroundColor: colors.panel }]} testID={`book-group-band-${group.id}`}>
-                  <Text accessibilityRole="header" style={[styles.title, { color: colors.title }]}>
+                  <Text accessibilityRole="header" style={[styles.acrossTitle, { color: colors.title }]}>
                     {group.title}
                   </Text>
                 </View>
@@ -490,8 +534,23 @@ export function BibleBookList<Book extends ListBook>({
   );
 }
 
-const createStyles = (textScale: TextScale, rowPadding: number) =>
+// The text styles that are measured too. None depends on the layout.
+const getTitleStyle = (size: number, textScale: TextScale) =>
+  ({
+    fontSize: scaleTypographyMetric(size, textScale),
+    fontWeight: '700',
+    lineHeight: scaleTypographyMetric((TITLE_LINE_HEIGHT * size) / TITLE_SIZE, textScale),
+  }) as const;
+const getVerticalTitleStyle = (textScale: TextScale) => ({ fontSize: scaleTypographyMetric(18, textScale) });
+const getNameStyle = (textScale: TextScale) => ({
+  fontSize: scaleTypographyMetric(16, textScale),
+  lineHeight: scaleTypographyMetric(22, textScale),
+});
+const SELECTED_NAME_STYLE = { fontWeight: '700' } as const;
+
+const createStyles = (textScale: TextScale, rowPadding: number, titleSize: number) =>
   StyleSheet.create({
+    acrossTitle: getTitleStyle(titleSize, textScale),
     band: {
       paddingHorizontal: rowPadding,
       paddingVertical: 10,
@@ -527,8 +586,10 @@ const createStyles = (textScale: TextScale, rowPadding: number) =>
     },
     // Out of sight, and wide enough that no word wraps. It has no height of
     // its own: on a phone, though not in a browser, words in a box 0 tall
-    // measured 0 tall (#901).
+    // measured 0 tall (#901). They're side by side, so in a browser it isn't
+    // taller than the list, which would add empty space to scroll to.
     measure: {
+      flexDirection: 'row',
       opacity: 0,
       position: 'absolute',
       start: 0,
@@ -537,15 +598,13 @@ const createStyles = (textScale: TextScale, rowPadding: number) =>
     },
     measuredWords: {
       alignSelf: 'flex-start',
+      flexShrink: 0,
     },
     namePart: {
       flexShrink: 1,
       maxWidth: '100%',
     },
-    nameText: {
-      fontSize: scaleTypographyMetric(16, textScale),
-      lineHeight: scaleTypographyMetric(22, textScale),
-    },
+    nameText: getNameStyle(textScale),
     normalPanel: {
       maxWidth: scaleTypographyMetric(NORMAL_PANEL_MAX_WIDTH, textScale),
       width: `${NORMAL_PANEL_SHARE * 100}%`,
@@ -573,9 +632,7 @@ const createStyles = (textScale: TextScale, rowPadding: number) =>
       paddingHorizontal: rowPadding,
       paddingVertical: ROW_PADDING_VERTICAL,
     },
-    selectedName: {
-      fontWeight: '700',
-    },
+    selectedName: SELECTED_NAME_STYLE,
     spokenTitle: {
       height: 1,
     },
@@ -589,15 +646,9 @@ const createStyles = (textScale: TextScale, rowPadding: number) =>
       paddingHorizontal: BOX_MARGIN + rowPadding,
       paddingTop: 12,
     },
-    title: {
-      fontSize: scaleTypographyMetric(17, textScale),
-      fontWeight: '700',
-      lineHeight: scaleTypographyMetric(22, textScale),
-    },
+    title: getTitleStyle(TITLE_SIZE, textScale),
     verticalPanel: {
       minWidth: VERTICAL_PANEL_WIDTH,
     },
-    verticalTitle: {
-      fontSize: scaleTypographyMetric(18, textScale),
-    },
+    verticalTitle: getVerticalTitleStyle(textScale),
   });

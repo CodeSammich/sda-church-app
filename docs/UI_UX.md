@@ -377,10 +377,18 @@ simple, blended colors.
         its box, in a band of the panel's color. A Chinese name counts as one word. The
         text is measured as drawn, and nothing measured depends on where the titles are,
         so they can't move back and forth. A phone measures it before it draws the list,
-        and again if the size changes; a browser, just after. Words never break to make a
-        title fit. If a word still doesn't fit with the titles across the top, the
-        padding narrows from 16 points to no less than 6. With the box's margin of 10,
-        that leaves a book's name as much room as it would have with no box.
+        and again if the size changes; a browser, just after.
+        - **Where a word still doesn't fit** with the titles across the top, as at an
+          iPhone's largest text, the padding narrows first, from 16 points to no less
+          than 6. With the box's 10-point margin, that leaves a book's name as much room
+          as it would have with no box.
+        - **Then all the titles shrink together**, just enough to keep every title word
+          on one line, but never below 13 points at 100%: the size the headings were
+          before the boxes. Each half-point size from 17 to 13 is measured, since a phone
+          needn't enlarge them all alike. They grow back when there's room. Only titles
+          across the top shrink: titles beside the books go across the top instead, and
+          a book's name never shrinks, so a name too wide for the whole row still breaks,
+          as it did before the boxes (`getRowPadding`, `getAcrossTitleSize`).
       - **Screen readers** read each title once, whole, as a heading before its books.
         Beside its books, a thin, unseen heading above the first one says it, and the
         title itself is hidden from them.
