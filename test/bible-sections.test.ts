@@ -2,9 +2,11 @@ import {
   BIBLE_SECTIONS,
   BIBLE_TESTAMENT_NAMES,
   getBibleSectionOfBook,
+  getBookListHeadingColor,
   getBookListRows,
   isBookListHeading,
 } from '@/constants/BibleSections';
+import { customDarkTheme, customLightTheme, STANDARD_FLOATING_COLORS } from '@/constants/Themes';
 import { BIBLE_AUDIO_BOOKS } from '@/services/BibleAudioSources';
 import { BIBLE_BOOK_NAMES } from '@/services/BibleService';
 import { readFileSync } from 'node:fs';
@@ -139,5 +141,51 @@ describe('Bible sections', () => {
         Number(bible.match(new RegExp(`${style}: \\{[^}]*fontSize: scaleTypographyMetric\\((\\d+)`))?.[1]);
       expect([fontSize('bookListTestament'), fontSize('bookListSection'), fontSize('pressRowNamePart')]).toEqual([14, 13, 16]);
     });
+  });
+});
+
+// The headings' colours (#866): primary for a Testament, the Discover colour
+// for a section, both readable (WCAG AA, 4.5:1) on the book list sheet's surface, the
+// theme's `floatingSurface`: night blue in the dark theme (high contrast), or
+// the warm surfaces of standard contrast (#669).
+const channels = (colour: string): number[] =>
+  colour.startsWith('#')
+    ? colour.slice(1).match(/.{2}/g)!.map((hex) => parseInt(hex, 16))
+    : colour.match(/[\d.]+/g)!.slice(0, 3).map(Number);
+const luminance = (colour: string) => {
+  const [r, g, b] = channels(colour).map((value) => {
+    const c = value / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return r * 0.2126 + g * 0.7152 + b * 0.0722;
+};
+const contrast = (a: string, b: string) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+describe('book list heading colours (#866)', () => {
+  it.each([
+    ['light', customLightTheme],
+    ['dark', customDarkTheme],
+  ])('stand out from the books and each other, and are readable, in the %s theme', (_name, theme) => {
+    const { colors } = theme;
+    const testament = getBookListHeadingColor(colors, 'testament');
+    const section = getBookListHeadingColor(colors, 'section');
+    // The Testament's is the selected book's colour; the section's is neither
+    // it nor the book names' or the old grey headings'.
+    expect(testament).toBe(colors.primary);
+    expect(section).not.toBe(testament);
+    expect([colors.onSurface, colors.onSurfaceVariant]).not.toContain(section);
+    expect([colors.onSurface, colors.onSurfaceVariant]).not.toContain(testament);
+    // The sheet sits on the floating surface, in both contrast settings.
+    const surfaces = [
+      colors.floatingSurface,
+      STANDARD_FLOATING_COLORS[theme.dark ? 'dark' : 'light'].floatingSurface,
+    ];
+    for (const surface of surfaces) {
+      expect(contrast(testament, surface)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(section, surface)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

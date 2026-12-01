@@ -45,7 +45,12 @@ import {
   type TextScale,
 } from '@/constants/AppPreferences';
 import { useBottomTabHeight } from '@/constants/BottomTabHeightContext';
-import { type BookListHeading, getBookListRows, isBookListHeading } from '@/constants/BibleSections';
+import {
+  type BookListHeading,
+  getBookListHeadingColor,
+  getBookListRows,
+  isBookListHeading,
+} from '@/constants/BibleSections';
 import {
   CAPSULE_STACK_GAP,
   getCapsuleBottomGap,
@@ -5530,7 +5535,8 @@ export default function BibleScreen() {
               renderItem={({ item }) => {
                 // The book list's headings (#807): small, and no tap
                 // target, so the list stays quick to scroll. A
-                // Testament's is a little stronger than its sections'.
+                // Testament's is a little stronger than its sections',
+                // and both are coloured to stand out from the books (#866).
                 if (typeof item === 'object' && isBookListHeading(item)) {
                   const isTestament = item.heading === 'testament';
                   return (
@@ -5538,11 +5544,7 @@ export default function BibleScreen() {
                       accessibilityRole="header"
                       style={[
                         isTestament ? styles.bookListTestament : styles.bookListSection,
-                        {
-                          color: isTestament
-                            ? theme.colors.onSurface
-                            : theme.colors.onSurfaceVariant,
-                        },
+                        { color: getBookListHeadingColor(theme.colors, item.heading) },
                       ]}
                     >
                       {item.name}
