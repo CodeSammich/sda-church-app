@@ -65,7 +65,8 @@ export const getHymnalTitleParts = (hymnalId: HymnalBookId, language: string) =>
 
 /**
  * Each hymnal's shortest name, beside a hymn number: on cross-reference chips
- * ("English · 82") and in the Bible's list of a verse's hymns.
+ * ("English · 82"), and for screen readers on a verse's hymn rows in the
+ * Bible ("Hymn 122, English: …", #870).
  */
 const HYMNAL_SHORT_LABELS: Record<HymnalBookId, Record<SupportedLanguage, string>> = {
   'sdah-1985-en': { en: 'English', zh: '英文', 'zh-cn': '英文', es: 'Inglés' },

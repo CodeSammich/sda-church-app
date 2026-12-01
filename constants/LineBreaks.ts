@@ -30,6 +30,12 @@ export const unbroken = (text: string) =>
   text.replace(/ /g, '\u00a0').replace(CHINESE_CHARACTER_PAIR, '$1\u2060');
 
 /**
+ * `text` with its leading number held to the word after it, as a numbered
+ * book's, so "1 Corinthians 15:5" never leaves "1" alone on a line (#870).
+ */
+export const keepLeadingNumber = (text: string) => text.replace(/^(\d+) /u, '$1\u00a0');
+
+/**
  * A short label or title that breaks only between its words. Text with
  * Chinese in it breaks only at its other spaces and after punctuation, never
  * inside a run of Chinese characters, or between Chinese and the number or

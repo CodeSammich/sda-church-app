@@ -85,6 +85,13 @@ type AppSheetProps = Readonly<{
   children: ReactNode;
   /** Kept below the scrolling content, such as Text size's Reset. */
   footer?: ReactNode;
+  /**
+   * Round icon buttons in the title row (SheetTitleButton), such as a verse's
+   * Save and Share (#870). At most two: a long title, such as Spanish's, wraps
+   * onto a second line beside them already, so a third action needs a section
+   * of its own in the sheet.
+   */
+  headerActions?: ReactNode;
   /** Names the sheet, for tests and to open next time at the height it had. */
   testID?: string;
   /** How tall it opens (see above). */
@@ -109,6 +116,7 @@ export function AppSheet(props: AppSheetProps) {
 function SheetHeader({
   centeredTitle,
   closeLabel,
+  headerActions,
   headerStyle,
   headerTextScale,
   headerVariant = 'headlineSmall',
@@ -117,6 +125,7 @@ function SheetHeader({
 }: AppSheetProps) {
   return (
     <PopupHeader
+      actions={headerActions}
       centered={centeredTitle}
       closeLabel={closeLabel}
       onClose={onDismiss}
