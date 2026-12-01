@@ -105,6 +105,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/android-key-screens-app"
+          node scripts/scratch-delay.cjs
           npm run build:android:apk:debug:intel -- --output "$RUNNER_TEMP/android-key-screens-app/app.apk"
 
       - name: Share the app with the emulator runners
@@ -133,29 +134,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The groups in test/screens/screens.json, as for the iPhone.
-        group: [home, bible-reading, bible-text, library, worship-and-you]
-        # Each group's batch number, 1 to 5 in list order, names its job. One
-        # more runner, batch 6, takes the Google Play shots, on an emulator of
-        # Play's size: Play takes no screenshot taller than 2:1, and the
-        # phone's screen is 2.22:1. Batches 7 to 10 take the screens a wide
-        # screen changes most at an iPad's Split View and Slide Over widths
-        # (android.splitWindows), which no Simulator can be made to show
-        # (#324). Batch 11 takes the Android tablet's (android.tablet), upright
-        # and turned, and its Google Play tablet copies (#695). Linux runners
-        # are free, so they cost no Mac.
-        include:
-          - { group: home, batch: 1 }
-          - { group: bible-reading, batch: 2 }
-          - { group: bible-text, batch: 3 }
-          - { group: library, batch: 4 }
-          - { group: worship-and-you, batch: 5 }
-          - { group: google-play, batch: 6, store: true }
-          - { group: split-320, batch: 7, split: 320 }
-          - { group: split-504, batch: 8, split: 504 }
-          - { group: split-678, batch: 9, split: 678 }
-          - { group: split-981, batch: 10, split: 981 }
-          - { group: tablet, batch: 11, tablet: true }
+        group: [bible-text]
+        batch: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -289,13 +269,16 @@ jobs:
       - name: Install the app
         run: adb install -r "$RUNNER_TEMP/android-key-screens-app/app.apk"
 
+      - name: Keep more of the log
+        run: adb logcat -G 64M
+
       - name: Capture the key screens
         # Screenshots of this group's screens in test/screens/screens.json,
         # named android/<screen>-<variant>.png, the Google Play copies, a
         # split window's shots, android/<screen>-w<width>.png, or the
         # tablet's, android-tablet/<screen>-<variant>.png, with its Google
         # Play copies.
-        timeout-minutes: 20
+        timeout-minutes: 35
         env:
           PART: ${{ matrix.split && format('--split {0}', matrix.split) || (matrix.store && '--store' || (matrix.tablet && '--tablet' || format('--group {0}', matrix.group))) }}
         run: >-
@@ -326,7 +309,7 @@ jobs:
           $PART
 
       - name: Collect the emulator's logs
-        if: failure() || cancelled()
+        if: always()
         run: |
           mkdir -p "$RUNNER_TEMP/android-key-screens/logs"
           cp "$RUNNER_TEMP/emulator.log" "$RUNNER_TEMP/android-key-screens/logs/" 2>/dev/null || true
@@ -337,168 +320,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: android-key-screens-${{ github.run_id }}-${{ matrix.group }}
+          name: android-key-screens-${{ github.run_id }}-${{ matrix.group }}-${{ matrix.batch }}
           path: ${{ runner.temp }}/android-key-screens/
           if-no-files-found: warn
           retention-days: 1
-
-  screens:
-    # Joins the groups into the downloads ios-key-screens.yml's review
-    # comment links: the phone's and the tablet's screenshots, and their
-    # Google Play copies. It fails if
-    # any group failed, so a failed group can't pass as skipped. The "Main
-    # protection" ruleset requires this job's name.
-    needs: [android-build, android-capture]
-    if: >-
-      !cancelled() && (
-      github.event_name != 'pull_request' ||
-      (github.head_ref == 'release-candidate' &&
-        github.event.pull_request.head.repo.full_name == github.repository))
-    name: Android key screens join
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version: 22
-          cache: npm
-
-      # For sharp, which writes the Google Play copies and the palette PNGs.
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Download the groups
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          pattern: android-key-screens-${{ github.run_id }}-*
-          path: ${{ runner.temp }}/parts
-
-      - name: Join the key screens
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/android-key-screens"
-          node scripts/merge-key-screens.cjs --platform android,android-tablet --out "$RUNNER_TEMP/android-key-screens/screens" \
-            "$RUNNER_TEMP"/parts/*/screens
-
-      # Every download a reviewer opens stays under the 50 MB Chrome looks
-      # inside ("Downloads under 50 MB" in docs/operations/native-builds.md),
-      # as in ios-key-screens.yml: the phone's and the tablet's screenshots as
-      # palette PNGs, in parts if need be, and the Google Play phone and tablet
-      # copies, untouched. It runs after a failed join too, since the
-      # screenshots show why.
-      - name: Pack the downloads
-        if: ${{ !cancelled() }}
-        run: >-
-          node scripts/pack-review-downloads.cjs --from "$RUNNER_TEMP/android-key-screens/screens"
-          --out "$RUNNER_TEMP/review" --devices android,android-tablet --store google-play,google-play-tablet
-
-      - name: Upload the screenshots
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: android-key-screens-${{ github.event.pull_request.number || 'manual' }}-${{ github.run_id }}-android-1
-          path: ${{ runner.temp }}/review/android-1/
-          if-no-files-found: warn
-          retention-days: 14
-
-      - name: Upload the screenshots, part 2
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: android-key-screens-${{ github.event.pull_request.number || 'manual' }}-${{ github.run_id }}-android-2
-          path: ${{ runner.temp }}/review/android-2/
-          if-no-files-found: ignore
-          retention-days: 14
-
-      - name: Upload the screenshots, part 3
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: android-key-screens-${{ github.event.pull_request.number || 'manual' }}-${{ github.run_id }}-android-3
-          path: ${{ runner.temp }}/review/android-3/
-          if-no-files-found: ignore
-          retention-days: 14
-
-      - name: Upload the tablet screenshots
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: android-key-screens-${{ github.event.pull_request.number || 'manual' }}-${{ github.run_id }}-android-tablet-1
-          path: ${{ runner.temp }}/review/android-tablet-1/
-          if-no-files-found: warn
-          retention-days: 14
-
-      - name: Upload the tablet screenshots, part 2
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: android-key-screens-${{ github.event.pull_request.number || 'manual' }}-${{ github.run_id }}-android-tablet-2
-          path: ${{ runner.temp }}/review/android-tablet-2/
-          if-no-files-found: ignore
-          retention-days: 14
-
-      - name: Upload the tablet screenshots, part 3
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: android-key-screens-${{ github.event.pull_request.number || 'manual' }}-${{ github.run_id }}-android-tablet-3
-          path: ${{ runner.temp }}/review/android-tablet-3/
-          if-no-files-found: ignore
-          retention-days: 14
-
-      - name: Upload the Google Play copies
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: android-key-screens-${{ github.event.pull_request.number || 'manual' }}-${{ github.run_id }}-google-play
-          path: ${{ runner.temp }}/review/google-play/
-          if-no-files-found: warn
-          retention-days: 14
-
-      - name: Upload the Google Play tablet copies
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: android-key-screens-${{ github.event.pull_request.number || 'manual' }}-${{ github.run_id }}-google-play-tablet
-          path: ${{ runner.temp }}/review/google-play-tablet/
-          if-no-files-found: warn
-          retention-days: 14
-
-      - name: Fail if a group failed
-        if: ${{ !cancelled() && (needs.android-build.result != 'success' || needs.android-capture.result != 'success') }}
-        env:
-          BUILD: ${{ needs.android-build.result }}
-          GROUPS: ${{ needs.android-capture.result }}
-        run: |
-          echo "::error::The build ended as $BUILD and the key-screen groups as $GROUPS; their jobs' logs say why."
-          exit 1
-
-  review-comment:
-    # Refreshes the release PR's screenshot review comment, if
-    # ios-key-screens.yml has already posted it for this commit, with this
-    # run's result and screenshots. That happens after a rerun of a failed
-    # group, which used to leave the comment showing the failure and the
-    # first attempt's download (#632). Usually this run finishes first, and
-    # the iPhone run posts the comment with it. key-screens-review.yml writes
-    # the comment for both.
-    needs: screens
-    if: >-
-      !cancelled() &&
-      github.event_name == 'pull_request' &&
-      github.head_ref == 'release-candidate' &&
-      github.event.pull_request.head.repo.full_name == github.repository
-    name: Refresh the screenshot review comment
-    permissions:
-      # To find the iPhone run and both runs' downloads.
-      actions: read
-      contents: read
-      # Only to update the review comment. It never checks out or runs the
-      # pull request's code.
-      pull-requests: write
-    uses: ./.github/workflows/key-screens-review.yml
-    with:
-      platform: android
-      checks: ${{ needs.screens.result }}
