@@ -1,0 +1,643 @@
+import { BibleBookList, getBookListColors, getTitleShift, titlesFitBeside } from '@/components/BibleBookList';
+import { SheetContext } from '@/components/SheetContext';
+import type { TextScale } from '@/constants/AppPreferences';
+import type { SupportedLanguage } from '@/constants/LanguageContext';
+import { CONTRAST_HIGH, CONTRAST_STANDARD, getAppTheme, type AppTheme } from '@/constants/Themes';
+import { BIBLE_BOOK_NAMES } from '@/services/BibleService';
+import { getPopupSurfaceStyle } from '@/styles/PopupStyles';
+import { MIN_TAP_TARGET } from '@/styles/ReaderStyles';
+import { act, fireEvent } from '@testing-library/react-native';
+import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
+import { renderWithPreferences } from './helpers/render-preferences';
+import { getRenderedNodes } from './helpers/sheets';
+
+type Node = ReturnType<typeof getRenderedNodes>[number];
+
+// The Bible's book list, with each group of books in a shaded box and its
+// title in a panel down the side (#866).
+const hidden = { includeHiddenElements: true } as const;
+const TITLED = ['law', 'history', 'poetry', 'major-prophets', 'minor-prophets', 'gospels', 'pauls-letters', 'general-letters'];
+
+const luminance = (hex: string) => {
+  const [r, g, b] = hex
+    .slice(1)
+    .match(/.{2}/g)!
+    .map((channel) => parseInt(channel, 16) / 255)
+    .map((channel) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4));
+  return r * 0.2126 + g * 0.7152 + b * 0.0722;
+};
+const ratio = (a: string, b: string) => {
+  const [lighter, darker] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (lighter + 0.05) / (darker + 0.05);
+};
+
+const renderList = async ({
+  language = 'en',
+  onSelect = jest.fn(),
+  selectedId = 'PSA',
+  sheet,
+  textScale = 1,
+  theme,
+  translationLanguage = language,
+}: {
+  language?: SupportedLanguage;
+  onSelect?: (book: { id: string; name: string }) => void;
+  selectedId?: string;
+  sheet?: string;
+  textScale?: TextScale;
+  theme?: AppTheme;
+  translationLanguage?: SupportedLanguage;
+} = {}) => {
+  const books = Object.entries(BIBLE_BOOK_NAMES).map(([id, names]) => ({ id, name: names[translationLanguage] }));
+  const list = createElement(BibleBookList<(typeof books)[number]>, {
+    books,
+    language,
+    onSelect,
+    selectedId,
+    textScale,
+    translationLanguage,
+  });
+  const screen = await renderWithPreferences(
+    sheet ? createElement(SheetContext.Provider, { value: { surfaceColor: sheet } }, list) : list,
+    { language, theme },
+  );
+  const get = (testID: string) => screen.getByTestId(testID, hidden);
+  const style = (testID: string) => StyleSheet.flatten(get(testID).props.style as ViewStyle);
+  return {
+    get,
+    screen,
+    style,
+    layOut: (testID: string, layout: Partial<Record<'y' | 'width' | 'height', number>>) =>
+      fireEvent(get(testID), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 0, height: 0, ...layout } } }),
+    scrollTo: (y: number, viewport = 330) =>
+      fireEvent.scroll(get('book-list'), {
+        nativeEvent: {
+          contentOffset: { x: 0, y },
+          contentSize: { height: 3600, width: 392 },
+          layoutMeasurement: { height: viewport, width: 392 },
+        },
+      }),
+    shift: (id: string) =>
+      (style(`book-group-title-${id}`).transform as unknown as { translateY: number }[])[0].translateY,
+    /** Which titled groups have a panel beside their books, and a band across the top. */
+    titles: () => ({
+      beside: TITLED.filter((id) => screen.queryByTestId(`book-group-panel-${id}`, hidden)),
+      across: TITLED.filter((id) => screen.queryByTestId(`book-group-band-${id}`, hidden)),
+    }),
+  };
+};
+
+/** The text inside a node. */
+const textOf = (node: Node): string =>
+  (node.children ?? []).map((child) => (typeof child === 'string' ? child : textOf(child as Node))).join('');
+
+/** What a screen reader finds, from the top down: "heading: Law", "button: Genesis". */
+const getSpoken = (screen: Parameters<typeof getRenderedNodes>[0]) => {
+  const spoken: string[] = [];
+  const walk = (node: Node) => {
+    const { accessibilityElementsHidden, accessibilityLabel, accessibilityRole, importantForAccessibility } = node.props;
+    if (accessibilityElementsHidden && importantForAccessibility === 'no-hide-descendants') return;
+    if (accessibilityRole === 'header' || accessibilityRole === 'button') {
+      spoken.push(`${accessibilityRole === 'header' ? 'heading' : 'button'}: ${accessibilityLabel ?? textOf(node)}`);
+      return;
+    }
+    if (node.type === 'Text') spoken.push(`text: ${textOf(node)}`);
+    (node.children ?? []).forEach((child) => typeof child !== 'string' && walk(child as Node));
+  };
+  walk(getRenderedNodes(screen)[0]);
+  return spoken;
+};
+
+describe('the book list’s colours (#866)', () => {
+  const phone = (theme: AppTheme) => theme.colors.floatingSurface;
+  // The web's popup is the page's colour in both contrast settings.
+  const web = (theme: AppTheme) => getPopupSurfaceStyle(theme).backgroundColor;
+
+  describe.each([
+    ['light', 'high', 'phone', '#FFFFFF', '#FAF4EF', '#F2E6DF'],
+    ['light', 'standard', 'phone', '#FAF4EF', '#EFE9E4', '#DDD8D3'],
+    ['dark', 'high', 'phone', '#00405C', '#0C4963', '#20566D'],
+    ['dark', 'standard', 'phone', '#211F18', '#2C2922', '#3C3A32'],
+    ['light', 'high', 'web', '#F2E6DF', '#FAF4EF', '#D6CBC5'],
+    ['light', 'standard', 'web', '#F2E6DF', '#FAF4EF', '#D6CBC5'],
+    ['dark', 'high', 'web', '#080808', '#141313', '#272624'],
+    ['dark', 'standard', 'web', '#080808', '#141313', '#272624'],
+  ])('%s theme, %s contrast, %s', (kind, contrast, platform, sheet, box, panel) => {
+    const theme = getAppTheme(
+      kind === 'dark',
+      false,
+      1,
+      contrast === 'high' ? CONTRAST_HIGH : CONTRAST_STANDARD,
+    );
+    const colors = getBookListColors(theme, sheet);
+
+    it('are the theme’s, or mixed from them', () => {
+      expect((platform === 'phone' ? phone : web)(theme)).toBe(sheet);
+      expect([colors.box, colors.panel]).toEqual([box, panel]);
+    });
+
+    it('read at least 4.5:1 as drawn', () => {
+      // Book names, the selected one and its check mark, titles, Testaments.
+      expect(ratio(colors.book, colors.box)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(colors.selected, colors.box)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(colors.title, colors.panel)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(colors.testament, sheet)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it('keep the sheet, a box and its panel apart, and the primary colour for the Testaments and the selected book', () => {
+      expect(new Set([sheet, colors.box, colors.panel]).size).toBe(3);
+      expect([colors.selected, colors.testament]).toEqual([theme.colors.primary, theme.colors.primary]);
+      for (const color of [colors.book, colors.title, colors.box, colors.panel]) {
+        expect(color).not.toBe(theme.colors.primary);
+      }
+    });
+  });
+
+  it.each([
+    ['on a phone’s sheet', '#00405C', '#0C4963', '#20566D'],
+    ['on the web’s popup', undefined, '#141313', '#272624'],
+  ])('are drawn %s', async (_name, sheet, box, panel) => {
+    const theme = getAppTheme(true);
+    const { screen, style } = await renderList({ sheet, theme });
+    for (const id of TITLED) {
+      expect(style(`book-group-${id}`).backgroundColor).toBe(box);
+      expect(style(`book-group-panel-${id}`).backgroundColor).toBe(panel);
+    }
+    const color = (text: string) => StyleSheet.flatten(screen.getByText(text, hidden).props.style).color;
+    expect(color('Old Testament')).toBe(theme.colors.primary);
+    expect(color('Psalms')).toBe(theme.colors.primary);
+    expect(color('Proverbs')).toBe(theme.colors.onSurface);
+    expect(color('Poetry and Wisdom')).toBe(theme.colors.onSurface);
+  });
+
+  it('are all in one place, with none written out', () => {
+    const source = readFileSync('components/BibleBookList.tsx', 'utf8');
+    expect(source).not.toMatch(/#[0-9a-f]{6}\b|rgba?\(/i);
+    const outside = source.replace(/export const getBookListColors = [\s\S]*?\n};\n/, '');
+    expect(outside).not.toBe(source);
+    expect(outside).not.toContain('theme.colors');
+    // The sheet's colour comes from where the sheet takes it.
+    expect(source).toContain('useContext(SheetContext).surfaceColor ?? getPopupSurfaceStyle(theme).backgroundColor');
+  });
+});
+
+describe('the book list’s groups (#866)', () => {
+  it('are rounded boxes, each with a panel beside its books, except a group of one book', async () => {
+    const { screen, style, titles } = await renderList();
+    expect(titles()).toEqual({ beside: TITLED, across: [] });
+    for (const id of ['acts', 'revelation']) {
+      expect(style(`book-group-${id}`)).toMatchObject({ borderRadius: 18, overflow: 'hidden' });
+      expect(style(`book-group-${id}`).flexDirection).toBeUndefined();
+      expect(screen.queryByTestId(`book-group-panel-${id}`, hidden)).toBeNull();
+    }
+    // A row, so the panel is as tall as the books, and on the other side in a
+    // right-to-left language.
+    expect(style('book-group-history')).toMatchObject({ borderRadius: 18, flexDirection: 'row', overflow: 'hidden' });
+    const source = readFileSync('components/BibleBookList.tsx', 'utf8');
+    expect(source).not.toMatch(/\b(left|right)\s*:|\b(margin|padding|border)(Left|Right)|row-reverse/);
+  });
+
+  it.each<[SupportedLanguage, string, string]>([
+    ['zh', '摩\n西\n五\n經', '詩\n歌\n智\n慧\n書'],
+    ['zh-cn', '摩\n西\n五\n经', '诗\n歌\n智\n慧\n书'],
+    ['en', 'Law', 'Poetry and Wisdom'],
+    ['es', 'Pentateuco', 'Libros poéticos y sapienciales'],
+  ])('in %s are titled %j', async (language, law, poetry) => {
+    const { get, style } = await renderList({ language });
+    const drawn = (id: string) => {
+      const text = getRenderedNodes({ toJSON: () => get(`book-group-title-${id}`).toJSON() });
+      return textOf(text[0]);
+    };
+    expect([drawn('law'), drawn('poetry')]).toEqual([law, poetry]);
+    // Vertical titles need only a narrow panel. None is turned on its side.
+    expect(style('book-group-panel-law')).toMatchObject(
+      language.startsWith('zh') ? { minWidth: 56 } : { maxWidth: 180, width: '39%' },
+    );
+    expect(readFileSync('components/BibleBookList.tsx', 'utf8')).not.toContain('rotate');
+  });
+
+  it('put the check mark just after the selected book’s name, and nowhere else', async () => {
+    const inRow = async (options: Parameters<typeof renderList>[0], label: string) => {
+      const { screen } = await renderList(options);
+      expect(screen.getAllByTestId('book-list-check', hidden)).toHaveLength(1);
+      const row = getRenderedNodes(screen).find(({ props }) => props.accessibilityLabel === label)!;
+      expect(row.props.accessibilityState).toMatchObject({ selected: true });
+      return (row.children as Node[])
+        .filter(({ props }) => props.testID !== 'book-list-current')
+        .map((child) => (child.type === 'Text' ? textOf(child) : child.props.testID));
+    };
+    expect(await inRow({}, 'Psalms')).toEqual(['Psalms', 'book-list-check']);
+    // After both of its names, in an English app reading the CUV.
+    expect(await inRow({ selectedId: 'GEN', translationLanguage: 'zh' }, '創世記 (Genesis)')).toEqual([
+      '創世記',
+      '(Genesis)',
+      'book-list-check',
+    ]);
+  });
+
+  it('choose a book from anywhere on its row, at least 44 points tall, and not from the panel', async () => {
+    const onSelect = jest.fn();
+    const { get, screen, style } = await renderList({ onSelect });
+    const row = screen.getByRole('button', { name: 'Proverbs' });
+    const { minHeight, flexWrap, paddingVertical } = StyleSheet.flatten(row.props.style);
+    expect(minHeight).toBeGreaterThanOrEqual(MIN_TAP_TARGET);
+    // A name that doesn't fit beside another goes to the next line whole.
+    expect([flexWrap, paddingVertical]).toEqual(['wrap', 12]);
+    // The rows fill everything beside the panel.
+    const group = getRenderedNodes(screen).find(({ props }) => props.testID === 'book-group-poetry')!;
+    expect(StyleSheet.flatten((group.children![0] as Node).props.style as ViewStyle)).toMatchObject({ flex: 1 });
+    await fireEvent.press(row);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelect).toHaveBeenCalledWith({ id: 'PRO', name: 'Proverbs' });
+
+    expect(get('book-group-panel-poetry').props.pointerEvents).toBe('none');
+    expect(screen.getAllByRole('button')).toHaveLength(66);
+    expect(style('book-group-panel-poetry').justifyContent).toBe('center');
+  });
+});
+
+describe('the book list, for screen readers (#866)', () => {
+  it.each<[SupportedLanguage, string, string, string[]]>([
+    ['en', 'Old Testament', 'Law', ['Genesis', 'Exodus']],
+    ['zh', '舊約', '摩西五經', ['創世記', '出埃及記']],
+    ['zh-cn', '旧约', '摩西五经', ['创世记', '出埃及记']],
+    ['es', 'Antiguo Testamento', 'Pentateuco', ['Génesis', 'Éxodo']],
+  ])('in %s reads each title once, whole, as a heading before its books', async (language, testament, law, books) => {
+    const { layOut, screen, titles } = await renderList({ language });
+    const beside = getSpoken(screen);
+    expect(beside.slice(0, 4)).toEqual([
+      `heading: ${testament}`,
+      `heading: ${law}`,
+      ...books.map((book) => `button: ${book}`),
+    ]);
+    // 2 Testaments, 8 groups and 66 books, and nothing else: not the panels'
+    // titles, nor the words that are only measured.
+    expect(beside).toHaveLength(76);
+    expect(beside.filter((each) => each.startsWith('heading: '))).toHaveLength(10);
+    expect(beside.filter((each) => each === `heading: ${law}`)).toHaveLength(1);
+    const acts = beside.indexOf(`button: ${BIBLE_BOOK_NAMES.ACT[language]}`);
+    expect(beside.slice(acts - 1, acts + 2)).toEqual([
+      `button: ${BIBLE_BOOK_NAMES.JHN[language]}`,
+      `button: ${BIBLE_BOOK_NAMES.ACT[language]}`,
+      expect.stringMatching(/^heading: /),
+    ]);
+
+    // The same across the top.
+    await layOut('book-group-law', { width: 372, height: 230 });
+    await layOut('book-list-title-words', { width: 100, height: 22 });
+    await layOut('book-list-book-words', { width: 400, height: 22 });
+    expect(titles()).toEqual({ beside: [], across: TITLED });
+    expect(getSpoken(screen)).toEqual(beside);
+  });
+
+  it('reads a title beside its books from above the first, not from where it’s drawn', async () => {
+    const { screen, style } = await renderList({ language: 'zh' });
+    const group = getRenderedNodes(screen).find(({ props }) => props.testID === 'book-group-history')!;
+    const [books, panel] = group.children as Node[];
+    expect((books.children as Node[])[0].props).toMatchObject({
+      accessibilityLabel: '歷史書',
+      accessibilityRole: 'header',
+      accessible: true,
+    });
+    // A screen reader skips a view with no height, or one that's see-through.
+    expect(style('book-group-heading-history')).toEqual({ height: 1 });
+    expect(panel.props).toMatchObject({
+      accessibilityElementsHidden: true,
+      'aria-hidden': true,
+      importantForAccessibility: 'no-hide-descendants',
+    });
+  });
+});
+
+describe('titles too large to go beside their books (#866)', () => {
+  const groups = [
+    { title: 'Law', books: Array(5).fill(0) },
+    { title: undefined, books: [0] },
+  ];
+  // Beside 45 points of padding and gaps, a 372-point box has a 145-point
+  // panel, with 129 for a title, and 195 for a book's name.
+  const normal = {
+    book: { width: 120, line: 22 },
+    boxWidth: 372,
+    direction: 'normal',
+    groups,
+    textScale: 1,
+    title: { width: 110, line: 22 },
+  } as const;
+
+  it('keeps a normal title beside its books if its widest word fits on a line', () => {
+    expect(titlesFitBeside(normal)).toBe(true);
+    expect(titlesFitBeside({ ...normal, title: { width: 127, line: 22 } })).toBe(true);
+    expect(titlesFitBeside({ ...normal, title: { width: 128, line: 22 } })).toBe(false);
+    // A wider box, such as a tablet's, has a wider panel, up to a limit.
+    expect(titlesFitBeside({ ...normal, boxWidth: 420, title: { width: 128, line: 22 } })).toBe(true);
+    expect(titlesFitBeside({ ...normal, boxWidth: 620, title: { width: 163, line: 22 } })).toBe(false);
+    expect(titlesFitBeside({ ...normal, boxWidth: 620, textScale: 1.5, title: { width: 163, line: 33 } })).toBe(true);
+  });
+
+  it('keeps a vertical title beside its books if it’s no taller than its own group', () => {
+    const vertical = { ...normal, direction: 'vertical', title: { width: 18, line: 22 } } as const;
+    const withTitle = (title: string, books: number, line = 22) =>
+      titlesFitBeside({ ...vertical, groups: [...groups, { title, books: Array(books).fill(0) }], title: { width: 18, line } });
+    // Two 46-point books have room for three characters, not four.
+    expect(withTitle('歷史書', 2)).toBe(true);
+    expect(withTitle('普通書信', 2)).toBe(false);
+    expect(withTitle('普通書信', 8)).toBe(true);
+    expect(withTitle('歷史書', 2, 26)).toBe(false);
+    // A title that only another group has room for doesn't fit.
+    expect(withTitle('詩歌智慧書', 1)).toBe(false);
+  });
+
+  it('keeps the books’ own words whole beside the panel', () => {
+    expect(titlesFitBeside({ ...normal, book: { width: 192, line: 22 } })).toBe(true);
+    expect(titlesFitBeside({ ...normal, book: { width: 194, line: 22 } })).toBe(false);
+    // Beside a narrow vertical panel, there's more room.
+    expect(
+      titlesFitBeside({ ...normal, book: { width: 194, line: 22 }, direction: 'vertical', title: { width: 18, line: 22 } }),
+    ).toBe(true);
+  });
+
+  it('waits until everything is measured', () => {
+    expect(titlesFitBeside({ ...normal, boxWidth: 0, title: { width: 999, line: 22 } })).toBe(true);
+    expect(titlesFitBeside({ ...normal, title: { width: 0, line: 0 } })).toBe(true);
+    expect(titlesFitBeside({ ...normal, book: { width: 0, line: 0 }, title: { width: 999, line: 22 } })).toBe(true);
+  });
+
+  it.each<[SupportedLanguage, string, string[]]>([
+    ['es', 'a word too wide', ['sapienciales', 'Libros']],
+    ['zh', 'a title too tall', ['摩', '書']],
+  ])('in %s, with %s, moves every title across the top, and back once they fit', async (language, _why, words) => {
+    const { get, layOut, screen, style, titles } = await renderList({ language });
+    const vertical = language === 'zh';
+    const measured = textOf(getRenderedNodes({ toJSON: () => get('book-list-title-words').toJSON() })[0]).split('\n');
+    expect(measured).toEqual(expect.arrayContaining(words));
+    const measure = async (scale: number, boxWidth = 372) => {
+      await layOut('book-group-law', { width: boxWidth, height: 230 });
+      await layOut('book-list-book-words', { width: 110 * scale, height: 22 * scale });
+      await layOut('book-list-title-words', {
+        // Only the characters' height differs: a phone can enlarge it alone.
+        width: vertical ? 18 : 108 * scale,
+        height: measured.length * (vertical && scale > 1 ? 120 : 22 * scale),
+      });
+    };
+    await measure(1);
+    expect(titles()).toEqual({ beside: TITLED, across: [] });
+
+    // Larger text.
+    await measure(1.5);
+    expect(titles()).toEqual({ beside: [], across: TITLED });
+    // As normal text in a band the box's width, in full, at its full size.
+    const band = screen.getByText(language === 'zh' ? '詩歌智慧書' : 'Libros poéticos y sapienciales');
+    expect(band.props.numberOfLines).toBeUndefined();
+    expect(StyleSheet.flatten(band.props.style)).toMatchObject({ fontSize: 17, lineHeight: 22 });
+    expect(style('book-group-poetry').flexDirection).toBeUndefined();
+    expect(style('book-group-band-poetry').backgroundColor).toBeTruthy();
+    // A group of one book still has no title.
+    expect(screen.queryByTestId('book-group-band-acts')).toBeNull();
+
+    await measure(1);
+    expect(titles()).toEqual({ beside: TITLED, across: [] });
+    if (vertical) return;
+    // A narrower window, and back.
+    await measure(1, 300);
+    expect(titles()).toEqual({ beside: [], across: TITLED });
+    await measure(1);
+    expect(titles()).toEqual({ beside: TITLED, across: [] });
+  });
+
+  it('measures words out of sight, in a box with no height of its own', async () => {
+    const { get, screen } = await renderList({ language: 'en', translationLanguage: 'zh' });
+    const measure = getRenderedNodes(screen).find(({ children }) =>
+      (children ?? []).some((child) => typeof child !== 'string' && (child as Node).props.testID === 'book-list-title-words'),
+    )!;
+    const style = StyleSheet.flatten(measure.props.style as ViewStyle);
+    expect(style).toMatchObject({ opacity: 0, position: 'absolute', width: 4000 });
+    // In a box 0 tall, a phone measures the words as 0 tall (#901).
+    expect(style).not.toHaveProperty('height');
+    expect(style).not.toHaveProperty('bottom');
+    expect(measure.props).toMatchObject({ accessibilityElementsHidden: true, pointerEvents: 'none' });
+    // One to a line, so the width is the widest word's. A line may break
+    // between Chinese characters, so one stands for its name.
+    const words = (id: string) => textOf(getRenderedNodes({ toJSON: () => get(id).toJSON() })[0]).split('\n');
+    expect(words('book-list-title-words')).toEqual(
+      expect.arrayContaining(['Law', 'History', 'Poetry', 'and', 'Wisdom', 'Paul’s', 'Letters']),
+    );
+    expect(words('book-list-book-words')).toEqual(expect.arrayContaining(['Thessalonians)', '創']));
+    expect(words('book-list-book-words')).not.toContain('創世記');
+    // As bold as the selected book, which is wider than the others.
+    expect(StyleSheet.flatten(get('book-list-book-words').props.style)).toMatchObject({ fontSize: 16, fontWeight: '700' });
+  });
+});
+
+describe('a long group’s title (#866)', () => {
+  // Paul's Letters: 13 books of 46 points, with an 80-point title, in a sheet
+  // at half height.
+  const group = { top: 2000, height: 598, title: 80, viewport: 330 };
+  const at = (offset: number) => getTitleShift({ ...group, offset });
+  const FURTHEST = (598 - 80) / 2;
+  // Where the title's middle is in the part of the panel that shows.
+  const middle = (offset: number) => group.top + group.height / 2 + at(offset) - offset;
+
+  it('stays in the middle of what shows of its panel, from its start to its end', () => {
+    // At its start, with its first 330 points showing.
+    expect(at(2000)).toBe(165 - 299);
+    expect(middle(2000)).toBe(165);
+    // In its middle, with the panel off both ends.
+    expect(at(2134)).toBe(0);
+    expect(middle(2100)).toBe(165);
+    expect(middle(2200)).toBe(165);
+    // At its end, with its last 330 points showing, and then its last 100.
+    expect(at(2268)).toBe(299 - 165);
+    expect(middle(2268)).toBe(165);
+    expect(middle(2498)).toBe(50);
+  });
+
+  it('shows whole while enough of its panel does, and never leaves it', () => {
+    for (let offset = 1500; offset <= 2800; offset += 1) {
+      const shift = at(offset);
+      expect(Math.abs(shift)).toBeLessThanOrEqual(FURTHEST);
+      const titleTop = group.top + group.height / 2 + shift - group.title / 2;
+      const shown = Math.min(group.top + group.height, offset + group.viewport) - Math.max(group.top, offset);
+      if (shown < group.title) continue;
+      expect(titleTop).toBeGreaterThanOrEqual(offset);
+      expect(titleTop + group.title).toBeLessThanOrEqual(offset + group.viewport);
+    }
+    // Off the bottom, it waits at its panel's top, and off the top, at its foot.
+    expect([at(0), at(5000)]).toEqual([-FURTHEST, FURTHEST]);
+  });
+
+  it('stays in the middle of a group that all shows, or that it fills, or before it’s measured', () => {
+    expect(getTitleShift({ ...group, height: 184, offset: 1900 })).toBe(0);
+    expect(getTitleShift({ ...group, title: 598, offset: 2200 })).toBe(0);
+    expect(getTitleShift({ ...group, title: 700, offset: 2500 })).toBe(0);
+    expect(getTitleShift({ ...group, title: 0, offset: 2500 })).toBe(0);
+    expect(getTitleShift({ ...group, viewport: 0, offset: 2500 })).toBe(0);
+  });
+
+  const layOutPaulsLetters = async (list: Awaited<ReturnType<typeof renderList>>) => {
+    await list.layOut('book-group-pauls-letters', { y: 2000, width: 372, height: 598 });
+    await list.layOut('book-group-title-pauls-letters', { width: 129, height: 80 });
+    await list.layOut('book-list', { width: 392, height: 330 });
+  };
+
+  it('is in the right place as soon as the sheet opens part of the way down, before anyone scrolls', async () => {
+    const list = await renderList({ selectedId: 'PHM' });
+    // Opening at Philemon: the list's own scroll to it, with no drag, comes
+    // before or after the layout.
+    await list.scrollTo(2268);
+    await layOutPaulsLetters(list);
+    expect(list.shift('pauls-letters')).toBe(134);
+
+    const other = await renderList({ selectedId: 'PHM' });
+    await layOutPaulsLetters(other);
+    expect(other.shift('pauls-letters')).toBe(-FURTHEST);
+    await other.scrollTo(2268);
+    expect(other.shift('pauls-letters')).toBe(134);
+  });
+
+  it('moves only by a transform as the list scrolls or the sheet resizes, so no row moves', async () => {
+    const list = await renderList();
+    await layOutPaulsLetters(list);
+    const rest = () => {
+      const { transform: _transform, ...others } = list.style('book-group-title-pauls-letters');
+      return [others, list.style('book-group-pauls-letters'), list.style('book-group-panel-pauls-letters')];
+    };
+    const before = rest();
+    const shifts: number[] = [];
+    for (const offset of [2000, 2134, 2268, 5000]) {
+      await list.scrollTo(offset);
+      shifts.push(list.shift('pauls-letters'));
+      expect(rest()).toEqual(before);
+    }
+    expect(shifts).toEqual([-134, 0, 134, FURTHEST]);
+
+    // The sheet expanded, and a late scroll event with its old height (#888).
+    await list.scrollTo(2000);
+    await list.layOut('book-list', { width: 392, height: 500 });
+    expect(list.shift('pauls-letters')).toBe(250 - 299);
+    await list.scrollTo(2000, 330);
+    expect(list.shift('pauls-letters')).toBe(250 - 299);
+  });
+});
+
+describe('the book list opens at the current book (#866)', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  const inner = {};
+  // Where the current book's view is in the list: from as far above its
+  // 46-point row as the ⌄ covers to as far below it.
+  const openAt = async (selectedId: string, rowTop: number) => {
+    jest.spyOn(ScrollView.prototype as any, 'getInnerViewRef').mockReturnValue(inner);
+    const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => undefined);
+    let top = rowTop;
+    const measureLayout = jest
+      .spyOn(View.prototype as any, 'measureLayout')
+      .mockImplementation((...args: unknown[]) =>
+        (args[1] as (x: number, y: number, width: number, height: number) => void)(0, top - MIN_TAP_TARGET, 227, 46 + 2 * MIN_TAP_TARGET),
+      );
+    const list = await renderList({ selectedId });
+    const settle = () => act(() => jest.advanceTimersByTimeAsync(200));
+    const layOut = async (content = 3600, viewport = 330) => {
+      await list.layOut('book-list', { width: 392, height: viewport });
+      await fireEvent(list.get('book-list'), 'contentSizeChange', 392, content);
+      await list.layOut('book-list-current', { width: 227, height: 134 });
+      await settle();
+    };
+    return { ...list, layOutAndSettle: layOut, measureLayout, moveRow: (to: number) => (top = to), scrollTo, scrollBy: list.scrollTo, settle };
+  };
+
+  it.each([
+    ['PSA', 1000],
+    ['PHM', 2552],
+  ])('%s, in the middle', async (selectedId, rowTop) => {
+    const list = await openAt(selectedId, rowTop);
+    await list.layOutAndSettle();
+    expect(list.measureLayout).toHaveBeenCalledWith(inner, expect.any(Function), expect.any(Function));
+    expect(list.scrollTo).toHaveBeenLastCalledWith({ animated: false, y: rowTop + 23 - 165 });
+  });
+
+  it('even one that shows from the top, but under the ⌄ (#794)', async () => {
+    // Its row ends 10 points above the sheet's foot, under the ⌄.
+    const under = await openAt('1SA', 274);
+    await under.layOutAndSettle();
+    expect(under.scrollTo).toHaveBeenLastCalledWith({ animated: false, y: 132 });
+  });
+
+  it('and stays at the top for one that’s clear of the ⌄ there', async () => {
+    const clear = await openAt('EXO', 100);
+    await clear.layOutAndSettle();
+    expect(clear.scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('marks only the current book’s row to scroll to', async () => {
+    const { screen, style } = await renderList({ selectedId: 'PHM' });
+    expect(screen.getAllByTestId('book-list-current', hidden)).toHaveLength(1);
+    expect(style('book-list-current')).toMatchObject({ bottom: -MIN_TAP_TARGET, position: 'absolute', top: -MIN_TAP_TARGET });
+    const row = getRenderedNodes(screen).find(({ props }) => props.accessibilityLabel === 'Philemon')!;
+    expect((row.children as Node[])[0].props.testID).toBe('book-list-current');
+  });
+
+  it('and returns to it when the titles move across the top, unless the member has scrolled', async () => {
+    const list = await openAt('PSA', 1000);
+    await list.layOutAndSettle();
+    const moveTitles = async (width: number) => {
+      await list.layOut('book-group-law', { width: 372, height: 230 });
+      await list.layOut('book-list-book-words', { width: 120, height: 22 });
+      await list.layOut('book-list-title-words', { width, height: 22 });
+    };
+    await moveTitles(300);
+    expect(list.titles().across).toEqual(TITLED);
+    // Each title above the book now takes up a line of its own.
+    list.moveRow(1126);
+    await list.layOutAndSettle(3936);
+    expect(list.scrollTo).toHaveBeenLastCalledWith({ animated: false, y: 1126 + 23 - 165 });
+
+    const calls = list.scrollTo.mock.calls.length;
+    await fireEvent(list.get('book-list'), 'scrollBeginDrag', { nativeEvent: {} });
+    await moveTitles(100);
+    expect(list.titles().beside).toEqual(TITLED);
+    list.moveRow(1000);
+    await list.layOutAndSettle();
+    expect(list.scrollTo).toHaveBeenCalledTimes(calls);
+  });
+});
+
+describe('the Bible’s other lists (#866)', () => {
+  const bible = readFileSync('app/(tabs)/bible/index.tsx', 'utf8');
+  const list = bible.slice(bible.indexOf('<PopupFlatList<(typeof'), bible.indexOf('</AppSheet>', bible.indexOf('<PopupFlatList<(typeof')));
+
+  it('are still a list of rows, with a check mark at each one’s end', () => {
+    expect(bible.match(/<BibleBookList\b/g)).toHaveLength(1);
+    expect(list).toContain('selectedIndex={selectionRows.findIndex(isCurrentSelection)}');
+    expect(list).toContain('getPickerItemName(');
+    expect(list).toContain('getTranslationLabel(item)');
+    expect(list).toContain('style={styles.pressRow}');
+    // After the names, which fill the rest of the row.
+    expect(list.lastIndexOf('name="check"')).toBeGreaterThan(list.lastIndexOf('style={styles.pressRowNames}'));
+    expect(bible).toMatch(/pressRowText: \{\s*flex: 1,/);
+    expect(bible).toMatch(/pressRowNames: \{\s*flex: 1,/);
+    expect(bible).toMatch(/pressRow: \{\s*width: '100%',\s*minHeight: 44,\s*paddingHorizontal: 16,/);
+  });
+
+  it('leave the groups to the book list, and Offline Bible Audio’s sections as they were', () => {
+    expect(list).not.toMatch(/BookGroup|BookListGroup|getBookListColors/);
+    expect(readFileSync('components/OfflineBibleAudio.tsx', 'utf8')).not.toContain('BibleBookList');
+  });
+
+  it('keep choosing a book as it was: at its first chapter, with the audio still playing', () => {
+    const start = bible.indexOf('<BibleBookList');
+    const choose = bible.slice(start, bible.indexOf('/>', start));
+    for (const step of [
+      'if (isPlaying) setShouldAutoPlay(true);',
+      'forgetPendingScrolls();',
+      'setBook(nextBook);',
+      'setChapterNum(1);',
+      'closeModal();',
+    ]) {
+      expect(choose).toContain(step);
+    }
+  });
+});
