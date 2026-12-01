@@ -29,11 +29,12 @@ const prohibitedPatterns = [
   },
   {
     // Text that turns off the phone's text size must apply it itself. Only the
-    // grid cards do, so they can measure their titles' words at the size
-    // they're drawn, and stop growing where the widest one fills a card.
+    // grid cards and a verse's hymn rows do (#870), so they can measure their
+    // text at the size it's drawn, and stop growing where the widest word
+    // fills a card, or the longest title its row.
     reason: 'phone text size turned off',
     pattern: /\ballowFontScaling\b/g,
-    allowedFiles: ['components/GridMenuCard.tsx'],
+    allowedFiles: ['components/GridMenuCard.tsx', 'components/VerseHymnsSection.tsx'],
   },
   {
     // A fixed limit on the text size, such as the grid cards' 1.25× until

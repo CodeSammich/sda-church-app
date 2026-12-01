@@ -429,7 +429,7 @@ simple, blended colors.
   iOS's sheet and Android's Material bottom sheet, which VoiceOver and TalkBack know.
   - **Which popups are sheets:** every popup that shows settings, a list to pick from or
     details: the Bible's Reader languages, book, chapter and verse lists, a verse's
-    details and its hymns, Audio settings and the sleep timer; You's Text size,
+    details, with its hymns, Audio settings and the sleep timer; You's Text size,
     Language, Theme, Contrast and Share the App; Offline Bible Audio's narrators; Give's
     Other Sponsors; and a children's lesson's download, which shows a task's progress,
     and Android's guidance is not to block the app with a progress dialog
@@ -480,8 +480,9 @@ simple, blended colors.
         middle; the rest is more of the same. On the iPhone and iPad the book list still
         opens at its top
         ([#876](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/876)).
-      - A verse's details and its hymns: fit, or half height when long; the verse and
-        its buttons first, its original language and notes below.
+      - A verse's details: fit, or half height when long; the verse first, with Save
+        and Share in its title row, its notes and original language below, and its
+        hymns at the foot (#870).
       - Audio settings: fit, or half height when long; the narrators first, Listen
         offline and the source below.
       - Sleep timer, a children's lesson's download: fit; they're short.
@@ -501,6 +502,32 @@ simple, blended colors.
     opposite an optional back button
     ([Side sheet](https://github.com/material-components/material-components-android/blob/master/docs/components/SideSheet.md)).
     The web's popups keep theirs at the end too (`PopupHeader`).
+  - **Buttons in the title row** ([#870](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/870)):
+    a sheet whose content is what the member came for may put its actions beside its
+    title as round icon buttons, so they take no row of their own: the verse sheet's
+    Save and Share (`headerActions` on `AppSheet`, `SheetTitleButton`).
+    - **At most two.** A long title, such as the Spanish "Luke 2:14 (Lucas)", already
+      wraps beside them, so a third action gets a section of its own in the sheet.
+    - **The X apart:** on Android and the web the title starts at the leading edge, as
+      in a Material sheet's header, and the X sits 16 dp beyond the last action's
+      48-dp target, twice the 8 dp Google's guidance asks between targets
+      ([Android Accessibility Help: Touch target size](https://support.google.com/accessibility/android/answer/7101858)),
+      so a slip off Share doesn't close the sheet. On iOS the X is at the other end.
+    - **Each at least 48 points across,** the X's size, and no larger past it, so the
+      row never wraps. The main action is filled, blue or gold, and the other the Bible
+      card's pills' light blue or deeper night blue with a blue or gold icon.
+    - **No visible label, so** every one has a screen-reader label, and on Android a
+      long press shows it as a tooltip below the button until 1.5 seconds after the
+      finger lifts, as Android's own tooltips do
+      ([`ViewConfiguration`](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/core/java/android/view/ViewConfiguration.java),
+      `LONG_PRESS_TOOLTIP_HIDE_TIMEOUT`); on iOS VoiceOver reads it, as for
+      Apple's bar buttons. The web shows the tooltip too. It's drawn in the sheet, not
+      in a Portal, which would be under Android's native sheet.
+    - **A toggle shows its state** in its icon, filled or outline, as each platform's
+      bookmark does, and screen readers hear it as selected.
+    - **The title stays readable beside them:** on one line, drawn smaller down to
+      80%, as a page's title is (#797); past that it wraps between its words, smaller
+      only where a word wouldn't fit whole (`fitPopupTitleScale`).
   - **Look:** the platform's own corners, and the colour of the floating bars
     (`floatingSurface`): white, or the warm off-white in standard contrast, in the
     light theme; the brand's night blue, or near-black in standard contrast, in the
@@ -786,11 +813,21 @@ keeps that verse in the middle of the screen, scrolling as the narrator reaches 
 verse. That scrolling leaves the tab bar and audio controls where they are, so they don't
 move under a finger reaching for them. Scrolling by hand pauses following; five seconds after the last touch while the audio
 plays, or when play is pressed, it scrolls back. Saved and selected verses keep their colors.
-Tapping a verse opens its details, with **Save**, **Share**, and, when a hymn's verse
-includes it, **Hymn** (or **Hymns**, which lists each with its verse and hymnal, such as
-"Psalm 23 · English"): the English hymns and the same hymns in the 505, with the 505 first
-for CUV and CUVS and the English hymnal first otherwise. It opens the hymn on
-the hymnal page, whose way back returns to the verse (`features/hymnal/HymnScripture.ts`).
+Tapping a verse opens its details (#870). **Save** and **Share** are round icon buttons
+in its title row, a bookmark, filled once the verse is saved, and the share icon, so the
+verse and its original language get the room three wide buttons took. When a hymn's verse
+includes it, **Hymns on this verse** is a section at the foot, like its notes: each hymn's
+number, title and an arrow on one row, the English hymns and the same hymns in the 505 a
+row each, with the 505 first for CUV and CUVS and the English hymnal first otherwise
+(`features/hymnal/HymnScripture.ts`, `components/VerseHymnsSection.tsx`). A verse shows
+all its hymns up to 4; one with 5 or more, such as Luke 2:14 and Psalm 23's verses,
+shows the first 3 and **Show all N hymns**, which opens the rest in place. Below the
+fold, the sheet's ⌄ hint says there's more. The rows grow with the text size only as far
+as every one stays on one line, measured on the device, as Home's cards do, and down to
+80% of their 100% size where that's too big; a title too long even then is cut short in
+its middle, so "When I Survey the Wondrous Cross (Rockingham Old)" keeps the tune that
+tells it from "(Hamburg)". A tap opens the hymn on the hymnal page, whose way back
+returns to the verse.
 
 **Tenet Alignment:**
 

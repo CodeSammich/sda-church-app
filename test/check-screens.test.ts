@@ -48,8 +48,13 @@ describe('key-screen text checks on real screenshots', () => {
 });
 
 describe('popup shots (#372)', () => {
-  const verse = samples.clean['bible-verse-popup-default'] as Line[];
-  const footnote = samples.clean['bible-verse-footnote-default'] as Line[];
+  // The verse samples are from before #870, with wide Save, Share Verse and
+  // Hymns buttons at the foot, which Save and Share as icons in the title row
+  // and the hymns as a section replaced: here without those buttons' lines.
+  const oldButton = /^(\S )?(Save|Share Verse|Hymns)$/;
+  const verseBefore870 = samples.clean['bible-verse-popup-default'] as Line[];
+  const verse = verseBefore870.filter(({ text }) => !oldButton.test(text));
+  const footnote = (samples.clean['bible-verse-footnote-default'] as Line[]).filter(({ text }) => !oldButton.test(text));
   const textSize = samples.clean['text-size-xl'] as Line[];
 
   it("don't need the tab bar or the verse button, which the popup covers or dims", () => {
@@ -83,14 +88,12 @@ describe('popup shots (#372)', () => {
       line('Koine Greek (Original)', 0.45),
       line('Source: Statistical Restoration Greek New Testament. Edited by', 0.55),
       line('Licensed CC BY 4.0.', 0.6),
-      line('< Share Verse', 0.7),
     ];
     expect(checkShot(shot('bible-verse-footnote-default'), popup(0.36))).toEqual([]);
     expect(checkShot(shot('bible-verse-footnote-default'), popup(0.64))).toEqual([
       '/^Footnote/ is not above /\\bKoine Greek \\(Original\\)/',
     ]);
-    // So does the footnote's text (#861's run 46129151454 checks it on the
-    // iPhone, where Share Verse is a scroll away).
+    // So does the footnote's text (#861's run 46129151454).
     expect(checkShot(shot('bible-verse-footnote-default'), popup(0.36).filter(({ text }) => text !== 'That is, Peter'))).toEqual([
       'no line matches /^That is, Peter\\b/',
     ]);
@@ -100,9 +103,104 @@ describe('popup shots (#372)', () => {
     ]);
   });
 
+  it("catch the verse sheet's wide buttons coming back (#870)", () => {
+    expect(checkShot(shot('bible-verse-popup-default'), verseBefore870)).toEqual([
+      '"Share Verse" matches /\\b(Share Verse|Compartir Vers[ií]culo)$/, which must not show',
+      '"$ Hymns" matches /^(\\S ?)?(Hymns?|Himnos?)$/, which must not show',
+      '"* Save" matches /^(\\S ?)?(Save|Guardar)$/, which must not show',
+    ]);
+    // On the iPad, Vision read the clef as part of the word (run 46204108412).
+    expect(checkShot(shot('bible-verse-popup-default'), [...verse, line('§Hymns', 0.71)])).toEqual([
+      '"§Hymns" matches /^(\\S ?)?(Hymns?|Himnos?)$/, which must not show',
+    ]);
+  });
+
+  it("check the verse sheet's whole title, beside its icons, and the Greek's credit on the iPhone (#870)", () => {
+    // What Vision read on release PR #861's run 46204108412, without the
+    // buttons that were cut off at the half-height sheet's foot, below the credit.
+    const iphone = shot('bible-verse-footnote-default');
+    const read = [
+      line('1 Corinthians 15:5', 0.554),
+      line("and that He appeared to Cephas'and then to the", 0.616),
+      line('Footnote 1', 0.702),
+      line('That is, Peter', 0.725),
+      line('Koine Greek (Original)', 0.783),
+      line('Source: Statistical Restoration Greek New Testament. Edited by Alan', 0.849),
+      line('Bunning for the Center for New Testament Restoration. Licensed CC BY', 0.865),
+      line('4.0.', 0.881),
+    ];
+    expect(checkShot(iphone, read)).toEqual([]);
+    // The share icon read as part of the title's line.
+    expect(checkShot(iphone, [line('1 Corinthians 15:5 <', 0.554), ...read.slice(1)])).toEqual([]);
+    // A title cut short by the icons, and a credit below the fold.
+    expect(checkShot(iphone, [line('1 Corinthians', 0.554), ...read.slice(1)])).toEqual([
+      'no line matches /\\b1 ?Corinthians 15:5\\b/',
+    ]);
+    expect(checkShot(iphone, read.slice(0, 5))).toEqual(['no line matches /^Source: Statistical Restoration\\b/']);
+  });
+
+  it("check the verse sheet's title on Android, whose reader drops spaces, on one line or two (#870)", () => {
+    const android = planChecks(loadConfig(), 'android').find(
+      (candidate: { name: string }) => candidate.name === 'bible-verse-footnote-default',
+    );
+    const rest = [line('Footnote1', 0.712), line('That is, Peter', 0.737), line('Koine Greek (Original)', 0.807)];
+    expect(checkShot(android, [line('1Corinthians 15:5', 0.541), ...rest])).toEqual([]);
+    expect(checkShot(android, [line('1Corinthians15:5', 0.541), ...rest])).toEqual([]);
+    expect(checkShot(android, [line('1Corinthians', 0.53), line('15:5', 0.56), ...rest])).toEqual([]);
+    // The 1 alone on a line, and a second line cut off.
+    expect(checkShot(android, [line('1', 0.53), line('Corinthians 15:5', 0.56), ...rest])).toEqual([
+      'no line matches /^1 ?Corinthians/',
+    ]);
+    expect(checkShot(android, [line('1Corinthians', 0.53), ...rest])).toEqual(['no line matches /15:5\\b/']);
+  });
+
+  it("don't take the iPad's book pill for the verse sheet's title, and find its hymns' heading by its clef (#870)", () => {
+    const ipad = (name: string) => planChecks(loadConfig(), 'ipad').find((candidate: { name: string }) => candidate.name === name);
+    // The page shows around the form sheet (run 46204108412).
+    const footnoteRead = [
+      line('Footnote 1', 0.376),
+      line('9 Forlai That is, Peter', 0.409),
+      line('Koine Greek (Original)', 0.475),
+      line('Source: Statistical Restoration Greek New Testament. Edited by Alan', 0.56),
+      line('CC BY 4.0.', 0.608),
+      line('1 Corinthians v', 0.948),
+    ];
+    expect(checkShot(ipad('bible-verse-footnote-landscape'), [line('1 Corinthians 15:5', 0.203), ...footnoteRead])).toEqual([]);
+    expect(checkShot(ipad('bible-verse-footnote-landscape'), footnoteRead)).toEqual([
+      'no line matches /\\b1 ?Corinthians 15:5\\b/',
+    ]);
+    const popupRead = [
+      line('Luke 2:14', 0.205),
+      line('Source: Statistical Restoration Greek New Testament. Edited by Alan', 0.534),
+      line('CC BY 4.0.', 0.591),
+    ];
+    const popup = ipad('bible-verse-popup-landscape');
+    for (const heading of ['Hymns on this verse', '§Hymns on this verse', '18 And al § Hymns on this verse']) {
+      expect(checkShot(popup, [...popupRead, line(heading, 0.65)])).toEqual([]);
+    }
+    expect(checkShot(popup, popupRead)).toEqual(['no line matches /Hymns on this verse/']);
+  });
+
+  it("read the verse sheet's Spanish title and Greek label, with or without its accent (#870)", () => {
+    const spanish = shot('bible-verse-popup-es-default-text');
+    const read = (title: string[], greek: string) => [
+      ...title.map((text, index) => line(text, 0.55 + index * 0.03)),
+      line('"Glory to God in the highest,', 0.64),
+      line(greek, 0.75),
+    ];
+    for (const greek of ['Griego koiné (original)', 'Griego koine (original)']) {
+      expect(checkShot(spanish, read(['Luke 2:14 (Lucas)'], greek))).toEqual([]);
+      expect(checkShot(spanish, read(['Luke 2:14', '(Lucas)'], greek))).toEqual([]);
+    }
+    expect(checkShot(spanish, read(['Luke 2:14'], 'Griego koiné (original)'))).toEqual(['no line matches /\\(Lucas\\)/']);
+    expect(checkShot(spanish, [...read(['Luke 2:14 (Lucas)'], 'Griego koiné (original)'), line('Compartir Versículo', 0.9)])).toEqual([
+      '"Compartir Versículo" matches /\\b(Share Verse|Compartir Vers[ií]culo)$/, which must not show',
+    ]);
+  });
+
   it('catch a Close or Apply button coming back', () => {
     expect(checkShot(shot('bible-verse-popup-default'), [...verse, line('Close', 0.8)])).toEqual([
-      '"Close" matches /^Close$/, which must not show',
+      '"Close" matches /^(Close|Cerrar)$/, which must not show',
     ]);
     expect(checkShot(shot('text-size-xl'), [...textSize, line('Apply', 0.9)])).toEqual([
       '"Apply" matches /^Apply$/, which must not show',
