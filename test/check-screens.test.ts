@@ -265,7 +265,8 @@ describe('screen rules', () => {
       (candidate: { name: string }) => candidate.name === 'bible-cuv-after-spanish-default',
     );
     const list = (names: string[]) => names.map((name, index) => line(name, 0.6 + index * 0.05));
-    const title = [bookGroupTitle('Poetry and', 0.7), bookGroupTitle('Wisdom', 0.73)];
+    const history = bookGroupTitle('History', 0.6);
+    const title = [history, bookGroupTitle('Poetry and', 0.7), bookGroupTitle('Wisdom', 0.73)];
     const cuv = ['以斯帖記 (Esther)', '約伯記 (Job)', '詩篇 (Psalms)', '箴言 (Proverbs)'];
     expect(checkShot(after, [...list(cuv), ...title])).toEqual([]);
     // RapidOCR may miss the Chinese.
@@ -285,13 +286,15 @@ describe('screen rules', () => {
       'no line matches /[(（]Proverbs\\b/',
     ]);
     // The title above its books, as it was before #866, and beside another group's.
-    expect(checkShot(after, list([cuv[0], 'Poetry and Wisdom', ...cuv.slice(1)]))).toEqual([
+    expect(checkShot(after, [...list([cuv[0], 'Poetry and Wisdom', ...cuv.slice(1)]), history])).toEqual([
       '/\\bWisdom\\b/ starts 10% of the way across, not at least 50%',
       '/[(（]Job\\b/ is not above /\\bWisdom\\b/',
     ]);
-    expect(checkShot(after, [...list(cuv), bookGroupTitle('Poetry and Wisdom', 0.6)])).toEqual([
+    expect(checkShot(after, [...list(cuv), history, bookGroupTitle('Poetry and Wisdom', 0.6)])).toEqual([
       '/[(（]Job\\b/ is not above /\\bWisdom\\b/',
     ]);
+    // A long group's title that stays in the middle of its panel, out of sight.
+    expect(checkShot(after, [...list(cuv), ...title.slice(1)])).toEqual(['no line matches /\\bHistory\\b/']);
   });
 
   it('checks the top of the iPhone\'s book list, which still opens there (#876)', () => {
@@ -333,19 +336,37 @@ describe('screen rules', () => {
     ['ios', 'zh'],
     ['ipad', 'landscape-zh'],
     ['android', 'zh'],
-  ])("catches the Chinese book list opening away from Philemon on %s (#866)", (platform, variant) => {
+  ])('checks the top of the Chinese book list, but not its vertical titles, on %s (#866)', (platform, variant) => {
     const list = planChecks(loadConfig(), platform).find(
       (candidate: { name: string }) => candidate.name === `bible-book-list-${variant}`,
     );
     const rows = (names: string[]) => names.map((name, index) => line(name, 0.6 + index * 0.05));
-    // The check mark may be read too, and the vertical title as anything.
-    const opened = rows(['提摩太後書', '提多書', '腓利門書 ✓', '希伯來書', '雅各書']);
-    expect(checkShot(list, [...opened, bookGroupTitle('保', 0.65)])).toEqual([]);
-    // At the top of the list.
-    expect(checkShot(list, rows(['舊約', '創世記', '出埃及記', '利未記']))).toEqual([
-      'no line matches /^提多書$/',
-      'no line matches /^腓利門書/',
-      '"創世記" matches /^創世記/, which must not show',
+    // The check mark may be read too, and a vertical title as anything.
+    expect(checkShot(list, [...rows(['舊約', '創世記 ✓', '出埃及記']), bookGroupTitle('摩', 0.65)])).toEqual([]);
+    expect(checkShot(list, rows(['創世記', '出埃及記', '舊約']))).toEqual(['/^舊約$/ is not above /^創世記/']);
+    // The list opened farther down.
+    expect(checkShot(list, rows(['約伯記', '詩篇', '箴言']))).toEqual([
+      'no line matches /^舊約$/',
+      'no line matches /^出埃及記$/',
+    ]);
+  });
+
+  it.each([
+    ['ios', 'es-xl-ios-large-text'],
+    ['android', 'es-xl-android-font-max'],
+  ])("catches book list titles that don't move across the top at the largest text on %s (#866)", (platform, variant) => {
+    const list = planChecks(loadConfig(), platform).find(
+      (candidate: { name: string }) => candidate.name === `bible-book-list-${variant}`,
+    );
+    expect(checkShot(list, [line('Pentateuco', 0.65), line('Génesis ✓', 0.75)])).toEqual([]);
+    // The text readers may drop an accent.
+    expect(checkShot(list, [line('Pentateuco', 0.65), line('Genesis', 0.75)])).toEqual([]);
+    // Beside its books, where the word breaks, as if nothing were measured.
+    expect(
+      checkShot(list, [line('Génesis', 0.65), bookGroupTitle('Pentat', 0.7), bookGroupTitle('euco', 0.75)]),
+    ).toEqual(['no line matches /^Pentateuco$/']);
+    expect(checkShot(list, [line('Génesis', 0.65), bookGroupTitle('Pentateuco', 0.75)])).toEqual([
+      '/^Pentateuco$/ is not above /^G[ée]nesis\\b/',
     ]);
   });
 
