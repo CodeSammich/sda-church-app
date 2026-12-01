@@ -912,7 +912,8 @@ iPhone or Android, or 8 on the iPad. The limit is a reminder to prune, not a rul
    `popup=audio-download-tip`, the same popup as the tip opens it when playback keeps
    stopping to load (#595), or its `popup=book`, the book list (#723), or its
    `popup=chapter`, the chapter list (#456), or its `popup=saved`, the saved
-   verses (#750), or Sabbath School's
+   verses (#750), or the bulletin's `popup=hymn`, the sheet its Hymn of Praise opens
+   (#757), or Sabbath School's
    `popup=lesson-download` and `popup=lesson-offline`, the children's lesson popup with
    a fixed download or offline (#529). Only the key-screen
    builds read it (`getScreenshotPopup`), so on a real phone a link with `popup=` opens
@@ -921,7 +922,7 @@ iPhone or Android, or 8 on the iPad. The limit is a reminder to prune, not a rul
    Sabbath School's `popup=lesson-viewer` downloads the Beginner student lesson and
    opens it, as a tap would. The bulletin's path can ask for a state no tap brings
    about (`getScreenshotState`, #456): `state=load-failed`, a bulletin that couldn't
-   load, or `section=program`, the page scrolled to its worship program. So can the
+   load, or `section=program`, the page scrolled to its worship service. So can the
    hymnal page's: `section=hymns`, scrolled past its carousel to its hymns, where the
    header shows the hymnal's name (#797).
 

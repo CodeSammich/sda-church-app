@@ -1,3 +1,5 @@
+import { BulletinHymnSheet } from '@/components/BulletinHymnSheet';
+import { TappableRow } from '@/components/TappableRow';
 import { WrappingButton as Button } from '@/components/WrappingButton';
 import { contentColumnStyle } from '@/constants/Layout';
 import { CHURCH_LOCATIONS } from '@/constants/ChurchData';
@@ -5,7 +7,6 @@ import {
   CHURCH_BUILDING_IMAGE_URL,
   openInMaps,
   openURL,
-  openYouTubeSearch,
 } from '@/constants/ExternalLinks';
 import { formatAppDate, formatAppTime } from '@/constants/DateFormat';
 import { LanguageContext } from '@/constants/LanguageContext';
@@ -48,13 +49,13 @@ import {
   readCachedBulletin,
   setRefreshAvailableAt as persistRefreshAvailableAt,
 } from '@/services/BulletinService';
-import { getScreenshotState } from '@/services/ScreenshotRoute';
+import { getScreenshotPopup, getScreenshotState } from '@/services/ScreenshotRoute';
 import { useDocumentStyles } from '@/styles/DocumentStyles';
 import { useNavigationStyles } from '@/styles/NavigationStyles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { type ComponentRef, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { type ComponentProps, type ComponentRef, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, ScrollView, StyleSheet, View } from 'react-native';
 import { ImageBackground } from '@/components/ImageBackground';
 import { ActivityIndicator, Card, Divider, IconButton, Text } from 'react-native-paper';
@@ -84,7 +85,7 @@ const LABELS = {
     nameWithheldNote: 'Some names are not shown in the app, for privacy.',
     choir: 'Choir',
     sabbathSchoolProgram: 'Sabbath School',
-    worshipProgram: 'Worship Program',
+    worshipProgram: 'Worship Service',
     serviceRoster: 'Service Roster',
     announcements: 'Announcements',
     queens: 'Queens',
@@ -95,13 +96,11 @@ const LABELS = {
     scheduleNotSetHint: 'Speakers and other roles will show here once they are scheduled.',
     openElmhurst: 'Open Elmhurst Church',
     openBibleReference: 'Open {reference} in the Bible reader',
-    readNow: 'Read now',
-    openHymn: 'Open hymn',
+    // What a screen reader says for a hymn's row, from "12. Title" (#757).
+    hymnSpoken: 'Hymn {number}, {title}',
+    hymnHint: 'Shows what you can open for this hymn',
     openHymnInHymnal: 'Open {hymn} in the hymnal',
     noChineseVersion: 'No Chinese version',
-    searchYouTube: 'Search YouTube',
-    searchYouTubeFor: 'Search YouTube for {hymn}',
-    readLesson: 'Read lesson',
     readLessonOnline: 'Read {lesson} on the Sabbath School website',
     metadata: {
       quarter: 'Quarter',
@@ -179,7 +178,8 @@ const LABELS = {
     nameWithheldNote: '為保護隱私，部分姓名不顯示。',
     choir: '詩班',
     sabbathSchoolProgram: '安息日學',
-    worshipProgram: '崇拜程序',
+    // As on the Queens printed bulletin.
+    worshipProgram: '崇拜聚會',
     serviceRoster: '服事安排',
     announcements: '報告事項',
     queens: '皇后區',
@@ -190,13 +190,10 @@ const LABELS = {
     scheduleNotSetHint: '講員和其他同工排定後，會顯示在這裡。',
     openElmhurst: '開啟艾姆赫斯特教會位置',
     openBibleReference: '在聖經閱讀器中開啟 {reference}',
-    readNow: '立即閱讀',
-    openHymn: '開啟詩歌',
+    hymnSpoken: '第 {number} 首，{title}',
+    hymnHint: '顯示這首詩歌可以開啟的內容',
     openHymnInHymnal: '在詩歌本中開啟{hymn}',
     noChineseVersion: '無中文版',
-    searchYouTube: '在 YouTube 搜尋',
-    searchYouTubeFor: '在 YouTube 搜尋{hymn}',
-    readLesson: '閱讀課程',
     readLessonOnline: '在安息日學網站閱讀{lesson}',
     metadata: {
       quarter: '季度',
@@ -275,7 +272,7 @@ const LABELS = {
     nameWithheldNote: '为保护隐私，部分姓名不显示。',
     choir: '诗班',
     sabbathSchoolProgram: '安息日学',
-    worshipProgram: '崇拜程序',
+    worshipProgram: '崇拜聚会',
     serviceRoster: '服事安排',
     announcements: '报告事项',
     queens: '皇后区',
@@ -286,13 +283,10 @@ const LABELS = {
     scheduleNotSetHint: '讲员和其他同工排定后，会显示在这里。',
     openElmhurst: '打开艾姆赫斯特教会位置',
     openBibleReference: '在圣经阅读器中打开 {reference}',
-    readNow: '立即阅读',
-    openHymn: '打开诗歌',
+    hymnSpoken: '第 {number} 首，{title}',
+    hymnHint: '显示这首诗歌可以打开的内容',
     openHymnInHymnal: '在诗歌本中打开{hymn}',
     noChineseVersion: '无中文版',
-    searchYouTube: '在 YouTube 搜索',
-    searchYouTubeFor: '在 YouTube 搜索{hymn}',
-    readLesson: '阅读课程',
     readLessonOnline: '在安息日学网站阅读{lesson}',
     metadata: {
       quarter: '季度',
@@ -368,7 +362,7 @@ const LABELS = {
     nameWithheldNote: 'Por privacidad, algunos nombres no se muestran en la app.',
     choir: 'Coro',
     sabbathSchoolProgram: 'Escuela Sabática',
-    worshipProgram: 'Programa de Adoración',
+    worshipProgram: 'Culto de Adoración',
     serviceRoster: 'Asignaciones de Servicio',
     announcements: 'Anuncios',
     queens: 'Queens',
@@ -379,13 +373,10 @@ const LABELS = {
     scheduleNotSetHint: 'Los predicadores y demás participantes aparecerán aquí cuando se asignen.',
     openElmhurst: 'Abrir Iglesia de Elmhurst',
     openBibleReference: 'Abrir {reference} en el lector de la Biblia',
-    readNow: 'Leer ahora',
-    openHymn: 'Abrir himno',
+    hymnSpoken: 'Himno {number}, {title}',
+    hymnHint: 'Muestra lo que puede abrir de este himno',
     openHymnInHymnal: 'Abrir {hymn} en el himnario',
     noChineseVersion: 'Sin versión en chino',
-    searchYouTube: 'Buscar en YouTube',
-    searchYouTubeFor: 'Buscar {hymn} en YouTube',
-    readLesson: 'Leer lección',
     readLessonOnline: 'Leer {lesson} en el sitio de la Escuela Sabática',
     metadata: {
       quarter: 'Trimestre',
@@ -469,41 +460,27 @@ type WeekState = {
 };
 type BulletinLocationTab = 'queens' | 'brooklyn';
 
+/** What a tap on a row's item opens. Without one, the item is plain text. */
+type RowAction = Omit<ComponentProps<typeof TappableRow>, 'text'>;
+
 type DataRowProps = {
   label: string;
   value?: string;
   emptyText: string;
   last?: boolean;
+  action?: RowAction;
   assignment?: {
     label: string;
     value: string;
+    action?: RowAction;
   };
-  action?: RowAction;
-  /** A line under the row's value, such as why a name is withheld (#838). */
+  /** A line under the row, such as why a name is withheld (#838). */
   note?: string;
 };
 
-type RowAction = {
-  accessibilityLabel: string;
-  label: string;
-  onPress: () => void;
-  /** Defaults to a music note. */
-  icon?: 'music-note' | 'youtube' | 'book-open-variant';
-};
-
-const RowActionButton = ({ action }: { action: RowAction }) => (
-  <View style={styles.programActionLine}>
-    <Button
-      accessibilityLabel={action.accessibilityLabel}
-      mode="contained"
-      icon={action.icon || 'music-note'}
-      onPress={action.onPress}
-      style={styles.programActionButton}
-    >
-      {action.label}
-    </Button>
-  </View>
-);
+/** An item that opens something is a tappable row (#757); any other is plain text. */
+const RowItem = ({ text, action }: { text: string; action?: RowAction }) =>
+  action ? <TappableRow text={text} {...action} /> : <Text variant="bodyMedium">{text}</Text>;
 
 /** A short note under a row's value, in the page's quieter text colour. */
 const RowNote = ({ text }: { text: string }) => {
@@ -515,27 +492,26 @@ const RowNote = ({ text }: { text: string }) => {
   );
 };
 
-const DataRow = ({ label, value, emptyText, last, assignment, action, note }: DataRowProps) => (
+const DataRow = ({ label, value, emptyText, last, action, assignment, note }: DataRowProps) => (
   <View style={[styles.dataRow, !last && styles.dataRowBorder]}>
     <Text variant="labelLarge" style={styles.dataRowLabel}>
       {label}
     </Text>
-    <Text variant="bodyMedium">{value || emptyText}</Text>
+    <RowItem text={value || emptyText} action={action} />
     {assignment && (
       <View style={styles.programAssignment}>
         <Text variant="labelMedium" style={styles.programAssignmentLabel}>
           {assignment.label}
         </Text>
-        <Text variant="bodyMedium">{assignment.value}</Text>
+        <RowItem text={assignment.value} action={assignment.action} />
       </View>
     )}
     {note && <RowNote text={note} />}
-    {action && <RowActionButton action={action} />}
   </View>
 );
 
 /**
- * A row of several hymns, each with its own button, such as the Sabbath
+ * A row of several hymns, each opened by its own tap, such as the Sabbath
  * School's, and a line under them, such as what the closing sings.
  */
 const HymnListRow = ({
@@ -546,7 +522,7 @@ const HymnListRow = ({
   assignment,
 }: {
   label: string;
-  hymns: Array<{ displayText: string; action?: RowAction; note?: string }>;
+  hymns: Array<{ displayText: string; action?: RowAction }>;
   emptyText: string;
   last?: boolean;
   assignment?: { label: string; value: string };
@@ -558,9 +534,7 @@ const HymnListRow = ({
     {hymns.length === 0 && <Text variant="bodyMedium">{emptyText}</Text>}
     {hymns.map((hymn, index) => (
       <View key={`${index}:${hymn.displayText}`} style={index > 0 && styles.hymnListItem}>
-        <Text variant="bodyMedium">{hymn.displayText}</Text>
-        {hymn.note && <RowNote text={hymn.note} />}
-        {hymn.action && <RowActionButton action={hymn.action} />}
+        <RowItem text={hymn.displayText} action={hymn.action} />
       </View>
     ))}
     {assignment && (
@@ -632,9 +606,11 @@ export default function WeeklyBulletinScreen() {
   // The key-screen capture can't tap or cut the network, so its build reads
   // the path for a bulletin that couldn't load (state=load-failed), or for the
   // worship program (section=program, #456) or the announcements
-  // (section=announcements, #562) scrolled into view.
-  const { state: paramState, section: paramSection } = useLocalSearchParams();
+  // (section=announcements, #562) scrolled into view, or the sheet the Hymn of
+  // Praise opens (popup=hymn, #757).
+  const { state: paramState, section: paramSection, popup: paramPopup } = useLocalSearchParams();
   const screenshotState = getScreenshotState(paramState, ['load-failed'] as const);
+  const screenshotPopup = getScreenshotPopup(paramPopup, ['hymn'] as const);
   const screenshotSection = getScreenshotState(paramSection, ['program', 'announcements'] as const);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const programRef = useRef<ComponentRef<typeof View>>(null);
@@ -678,6 +654,14 @@ export default function WeeklyBulletinScreen() {
   }, [language, lessonKey, selectedDate]);
   const lesson = lessons[lessonKey];
   const [selectedLocation, setSelectedLocation] = useState<BulletinLocationTab>('queens');
+  const [sheetHymn, setSheetHymn] = useState<BulletinHymnPresentation | null>(null);
+  const [hymnSheetOpen, setHymnSheetOpen] = useState(false);
+  const thisWeeksPraiseHymn = weeks[0].bulletin?.queens.hymnOfPraise;
+  useEffect(() => {
+    if (screenshotPopup !== 'hymn' || !thisWeeksPraiseHymn) return;
+    setSheetHymn(resolveBulletinHymnPresentation(thisWeeksPraiseHymn, language));
+    setHymnSheetOpen(true);
+  }, [language, screenshotPopup, thisWeeksPraiseHymn]);
   const loadingWeeksRef = useRef(new Set<string>());
   // Weeks whose Refresh is waiting on a download already under way.
   const refreshRequestedRef = useRef(new Set<string>());
@@ -961,32 +945,47 @@ export default function WeeklyBulletinScreen() {
     return labels.nameWithheldNote;
   };
 
-  // In the Chinese bulletin, an English hymn with no Chinese version says so
-  // (#839), so no one wonders whether its Chinese number was left out.
-  const hymnNote = (presentation: BulletinHymnPresentation) =>
-    presentation.noChineseVersion ? labels.noChineseVersion : undefined;
+  // The hymn whose sheet is open, kept while the sheet closes.
+  const showHymnSheet = (hymn: BulletinHymnPresentation) => {
+    setSheetHymn(hymn);
+    setHymnSheetOpen(true);
+  };
 
+  /**
+   * What a tap on a hymn opens (#757): the sheet with its choices. One with
+   * only its hymnal opens that at once, since it's in the app, as a Bible
+   * reference does. A song with only a YouTube search still gets the sheet,
+   * so nothing leaves the app without saying so, or opens YouTube offline
+   * (#805).
+   */
   const getBulletinHymnAction = (
     presentation: BulletinHymnPresentation,
   ): DataRowProps['action'] => {
-    const { destination, displayText, youtubeSearchQuery } = presentation;
-    if (destination) {
+    const { destination, displayText, noChineseVersion, youtubeSearchQuery } = presentation;
+    if (!destination && !youtubeSearchQuery) return undefined;
+    const row = {
+      icon: 'music-note',
+      // In the Chinese bulletin, an English hymn with no Chinese version says
+      // so (#839), so no one wonders whether its Chinese number was left out.
+      note: noChineseVersion ? labels.noChineseVersion : undefined,
+    } as const;
+    // Only a destination without a hymn's number has no videos.
+    if (destination && destination.hymnNumber === undefined) {
       return {
+        ...row,
         accessibilityLabel: labels.openHymnInHymnal.replace('{hymn}', displayText),
-        label: labels.openHymn,
         onPress: () => openBulletinHymn(destination),
       };
     }
-    // A hymn no hymnal has, such as a song on YouTube.
-    if (youtubeSearchQuery) {
-      return {
-        accessibilityLabel: labels.searchYouTubeFor.replace('{hymn}', displayText),
-        label: labels.searchYouTube,
-        icon: 'youtube',
-        onPress: () => openYouTubeSearch(youtubeSearchQuery),
-      };
-    }
-    return undefined;
+    const [, number, title] = displayText.match(/^(\d+)\. (.+)$/u) ?? [];
+    return {
+      ...row,
+      accessibilityLabel: title
+        ? labels.hymnSpoken.replace('{number}', number).replace('{title}', () => title)
+        : displayText,
+      accessibilityHint: labels.hymnHint,
+      onPress: () => showHymnSheet(presentation),
+    };
   };
 
   const renderProgram = (
@@ -1028,6 +1027,10 @@ export default function WeeklyBulletinScreen() {
             },
           } as any)
       : undefined;
+    const openBibleLabel = labels.openBibleReference.replace(
+      '{reference}',
+      formatScriptureReference(targetBibleReference, language) || displayedBibleReference,
+    );
 
     return (
       <View ref={programRef} onLayout={scrollToScreenshotSection} style={styles.cardSection}>
@@ -1060,42 +1063,35 @@ export default function WeeklyBulletinScreen() {
           label={labels.program.hymnOfPraise}
           value={praiseHymn.displayText}
           emptyText={labels.notAvailable}
-          note={hymnNote(praiseHymn)}
           action={getBulletinHymnAction(praiseHymn)}
         />
-        <View style={[styles.dataRow, styles.dataRowBorder]}>
-          <Text variant="labelLarge" style={styles.dataRowLabel}>
-            {labels.program.bibleVerses}
-          </Text>
-          <Text variant="bodyMedium">
-            {displayedBibleReference || labels.notAvailable}
-          </Text>
-          {openBibleReference && (
-            <View style={styles.programActionLine}>
-              <Button
-                accessibilityLabel={labels.openBibleReference.replace(
-                  '{reference}',
-                  formatScriptureReference(targetBibleReference, language) ||
-                    displayedBibleReference,
-                )}
-                mode="contained"
-                icon="book-open-page-variant"
-                onPress={openBibleReference}
-                style={styles.programActionButton}
-              >
-                {labels.readNow}
-              </Button>
-            </View>
-          )}
-        </View>
+        <DataRow
+          label={labels.program.bibleVerses}
+          value={displayedBibleReference}
+          emptyText={labels.notAvailable}
+          action={
+            openBibleReference && {
+              // An entry the app can't read shows as typed but opens Genesis
+              // 1:1, so a screen reader hears both.
+              accessibilityLabel: localizedBibleReference
+                ? openBibleLabel
+                : `${displayedBibleReference}, ${openBibleLabel}`,
+              icon: 'book-open-page-variant',
+              onPress: openBibleReference,
+            }
+          }
+        />
         {isQueens && (
           <DataRow
             label={labels.program.pastoralPrayer}
             value={getRosterValue(location.chairPastoralPrayer, labels)}
-            assignment={{ label: labels.program.hymn, value: pastoralPrayer.displayText }}
+            assignment={{
+              label: labels.program.hymn,
+              value: pastoralPrayer.displayText,
+              action: getBulletinHymnAction(pastoralPrayer),
+            }}
             emptyText={labels.notAssigned}
             note={nameWithheldNote(location.chairPastoralPrayer)}
-            action={getBulletinHymnAction(pastoralPrayer)}
           />
         )}
         {isQueens && (
@@ -1149,7 +1145,6 @@ export default function WeeklyBulletinScreen() {
           label={labels.program.hymnOfResponse}
           value={responseHymn.displayText}
           emptyText={labels.notAvailable}
-          note={hymnNote(responseHymn)}
           action={getBulletinHymnAction(responseHymn)}
           last={!isQueens}
         />
@@ -1199,7 +1194,6 @@ export default function WeeklyBulletinScreen() {
         return {
           displayText: presentation.displayText,
           action: getBulletinHymnAction(presentation),
-          note: hymnNote(presentation),
         };
       });
     const oneHymn = sabbathSchoolHymns.length === 1;
@@ -1237,7 +1231,7 @@ export default function WeeklyBulletinScreen() {
             lesson
               ? {
                   accessibilityLabel: labels.readLessonOnline.replace('{lesson}', lessonText),
-                  label: labels.readLesson,
+                  accessibilityRole: 'link',
                   icon: 'book-open-variant',
                   onPress: () => void openURL(lesson.url),
                 }
@@ -1731,6 +1725,12 @@ export default function WeeklyBulletinScreen() {
 
         <TabBarSpacer />
       </ScrollView>
+      <BulletinHymnSheet
+        hymn={sheetHymn}
+        visible={hymnSheetOpen}
+        onDismiss={() => setHymnSheetOpen(false)}
+        onOpenHymnal={openBulletinHymn}
+      />
     </>
   );
 }
@@ -1867,13 +1867,6 @@ const styles = StyleSheet.create({
   },
   rowNote: {
     marginTop: 2,
-  },
-  programActionLine: {
-    alignItems: 'stretch',
-    marginTop: 6,
-  },
-  programActionButton: {
-    width: '100%',
   },
   hymnListItem: {
     marginTop: 10,

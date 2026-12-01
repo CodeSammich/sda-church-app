@@ -1,3 +1,4 @@
+import { openYouTubeSearch, openYouTubeVideo } from '@/constants/ExternalLinks';
 import { getSortedChinese505Hymns } from '@/features/hymnal/Chinese505Hymnal';
 import { PRIMARY_BULLETIN_HYMNALS } from '@/features/hymnal/BulletinHymnalConfig';
 import { SDA_HYMNAL_1985 } from '@/features/hymnal/EnglishHymnal';
@@ -668,6 +669,44 @@ export const resolveBulletinHymnPresentation = (
     },
     ...noChineseVersion,
   };
+};
+
+/**
+ * What a bulletin hymn can open (#757). `hymnal` is its page in the app, which
+ * the screen opens; the others open YouTube, so they need the internet:
+ * `piano` and `singing` are the hymnal page's own videos, or its search for
+ * one, and `search` is for a song no hymnal has.
+ */
+export type BulletinHymnChoice =
+  | Readonly<{ id: 'hymnal'; destination: BulletinHymnDestination }>
+  | Readonly<{ id: 'piano' | 'singing' | 'search'; open: () => unknown }>;
+
+/**
+ * Only the choices this hymn has, in the order the sheet lists them. It uses
+ * the hymnal page's own lookups (`HYMNALS`), so the two always agree.
+ */
+export const getBulletinHymnChoices = ({
+  destination,
+  youtubeSearchQuery,
+}: BulletinHymnPresentation): readonly BulletinHymnChoice[] => {
+  if (!destination) {
+    return youtubeSearchQuery
+      ? [{ id: 'search', open: () => openYouTubeSearch(youtubeSearchQuery) }]
+      : [];
+  }
+
+  const hymnal = HYMNALS[destination.hymnalId];
+  // A number the hymnal has no hymn for has no destination number, and no videos.
+  const hymn =
+    destination.hymnNumber === undefined
+      ? undefined
+      : hymnal.getHymns().find(({ number }) => number === destination.hymnNumber);
+  const pianoUrl = hymn && hymnal.getAccompanimentUrl?.(hymn);
+  return [
+    { id: 'hymnal', destination },
+    ...(pianoUrl ? [{ id: 'piano', open: () => openYouTubeVideo(pianoUrl) } as const] : []),
+    ...(hymn ? [{ id: 'singing', open: () => hymnal.openRecording(hymn) } as const] : []),
+  ];
 };
 
 /** Compatibility helpers for consumers that need only one presentation field. */

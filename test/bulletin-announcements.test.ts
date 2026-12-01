@@ -102,7 +102,8 @@ describe('bulletin announcements (#562)', () => {
 
     const text = pageText();
     const heading = text.indexOf('Announcements');
-    expect(heading).toBeGreaterThan(text.indexOf('Worship Program'));
+    expect(text).toContain('Worship Service');
+    expect(heading).toBeGreaterThan(text.indexOf('Worship Service'));
     expect(text.slice(heading + 1, heading + 3)).toEqual([
       'Fellowship lunch after the service.',
       'Choir practice at 2 pm.',

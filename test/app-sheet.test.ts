@@ -271,6 +271,7 @@ describe('which popups are sheets (#867)', () => {
     expect(sheets.sort()).toEqual(
       [
         'app/(tabs)/bible/index.tsx',
+        'components/BulletinHymnSheet.tsx',
         'components/ChildrenLessonDialog.tsx',
         'components/ContrastDialog.tsx',
         'components/DafSponsorsDialog.tsx',

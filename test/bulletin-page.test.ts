@@ -1,15 +1,18 @@
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { createElement, type ComponentType } from 'react';
-import { StyleSheet } from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 
 import type { SupportedLanguage } from '@/constants/LanguageContext';
 import { customLightTheme } from '@/constants/Themes';
 import { cacheBulletin, setRefreshAvailableAt, type Bulletin } from '@/services/BulletinService';
 import { getKeyScreensBulletinResponse } from '@/services/KeyScreensFixtures';
 import { renderWithPreferences } from './helpers/render-preferences';
+import { getSheetHosts } from './helpers/sheets';
 
-// The bulletin page as a member reads it (#836–#841): the made-up bulletin
+// The bulletin page as a member reads it (#757, #836–#841): the made-up bulletin
 // the key screens show, every name in it made up.
 
 jest.mock('expo-constants', () => ({
@@ -27,16 +30,22 @@ jest.mock('expo-router', () => ({
       return null;
     },
   },
-  useLocalSearchParams: () => ({}),
+  useLocalSearchParams: () => mockParams,
+}));
+let mockParams: Record<string, string> = {};
+jest.mock('expo-network', () => ({
+  addNetworkStateListener: () => ({ remove: () => undefined }),
+  getNetworkStateAsync: async () => ({ isConnected: true, isInternetReachable: true }),
 }));
 
 jest.mock('react-native-safe-area-context', () =>
   require('react-native-safe-area-context/jest/mock').default,
 );
 
+const mockLesson = jest.fn();
 jest.mock('@/features/sabbath-school/AdultLesson', () => ({
-  findAdultLesson: async () => null,
-  formatAdultLesson: () => '',
+  findAdultLesson: async () => mockLesson() ?? null,
+  formatAdultLesson: ({ title }: { title: string }) => title,
 }));
 
 const WeeklyBulletinScreen: ComponentType = require('@/app/(tabs)/home/bulletin').default;
@@ -47,6 +56,8 @@ const WEDNESDAY = new Date(2026, 10, 25, 15, 16).getTime();
 beforeEach(async () => {
   // Each test opens on Queens, not the church the last one chose.
   await AsyncStorage.clear();
+  mockParams = {};
+  mockLesson.mockReset();
   jest.useFakeTimers({ now: WEDNESDAY });
   jest.spyOn(global, 'fetch').mockImplementation(async (url) => {
     const date = new URL(String(url)).searchParams.get('date')!;
@@ -78,6 +89,190 @@ const rowOf = (element: Element) => {
   while (row && row.type !== 'View') row = row.parent;
   return row!;
 };
+
+// The made-up bulletin, changed for one test.
+const changeBulletin = (change: (bulletin: Bulletin) => void) =>
+  jest.spyOn(global, 'fetch').mockImplementation(async (url) => {
+    const date = new URL(String(url)).searchParams.get('date')!;
+    const body = await getKeyScreensBulletinResponse(date).json();
+    change(body.bulletin);
+    return { ok: true, status: 200, json: async () => body } as Response;
+  });
+
+describe('the section headings (#757)', () => {
+  it.each([
+    ['en', 'Worship Service', 'Worship Program'],
+    ['zh', '崇拜聚會', '崇拜程序'],
+    ['zh-cn', '崇拜聚会', '崇拜程序'],
+    ['es', 'Culto de Adoración', 'Programa de Adoración'],
+  ] as const)('call the worship service what it is, in %s', async (language, heading, before) => {
+    await openBulletin(language);
+    expect(screen.getByText(heading)).toBeTruthy();
+    expect(screen.queryByText(before)).toBeNull();
+  });
+});
+
+describe('rows that open something (#757)', () => {
+  // Every tappable row: what a screen reader says it is.
+  const tappable = (name: RegExp) =>
+    [...screen.queryAllByRole('button', { name }), ...screen.queryAllByRole('link', { name })].map(
+      (row) => row.props.accessibilityLabel as string,
+    );
+  const openSheet = () => getSheetHosts(screen).find((sheet) => sheet.props.isOpen);
+
+  it("are the hymns, the Bible verses and the lesson, with no big buttons left", async () => {
+    mockLesson.mockReturnValue({ number: 9, title: 'Lesson 9: A Made-Up Lesson', url: 'https://example.org/lesson' });
+    await openBulletin();
+    expect(tappable(/^Hymn |^Open |^Read /)).toEqual([
+      'Hymn 1, Praise to the Lord',
+      'Hymn 530, It Is Well With My Soul',
+      'Hymn 694, Praise God, From Whom All Blessings',
+      'Hymn 12, Joyful, Joyful, We Adore Thee',
+      'Open Psalms 46:1-3 in the Bible reader',
+      'Hymn 684, Hear Our Prayer, O Lord',
+      'Hymn 348, The Church Has One Foundation',
+      'Hymn 690, Dismiss Us, Lord, With Blessing',
+      'Read Lesson 9: A Made-Up Lesson on the Sabbath School website',
+    ]);
+    for (const button of ['Open hymn', 'Read now', 'Read lesson', 'Search YouTube']) {
+      expect(screen.queryByText(button)).toBeNull();
+    }
+  });
+
+  it('leave people, empty slots and withheld names as plain text', async () => {
+    changeBulletin(({ queens }) => {
+      queens.hymnOfResponse = { english: '', chinese: '' };
+      queens.bibleVerses = '';
+      queens.sabbathSchoolHymns = [];
+    });
+    await openBulletin();
+    // Opening Hymns, the Hymn of Response, the Bible Verses, and the lesson,
+    // which isn't there either.
+    expect(screen.getAllByText('Not set yet')).toHaveLength(4);
+    for (const text of ['Not set yet', 'Not assigned yet', 'Name withheld', 'Jonathan P.', 'Local Church Budget']) {
+      for (const plain of screen.getAllByText(text)) {
+        let parent = plain.parent;
+        while (parent && parent.props.accessibilityRole === undefined) parent = parent.parent;
+        expect(parent?.props.accessibilityRole ?? null).toBeNull();
+      }
+    }
+    expect(tappable(/^Hymn |^Open Psalms|^Read /)).toEqual([
+      'Hymn 694, Praise God, From Whom All Blessings',
+      'Hymn 12, Joyful, Joyful, We Adore Thee',
+      'Hymn 684, Hear Our Prayer, O Lord',
+      'Hymn 690, Dismiss Us, Lord, With Blessing',
+    ]);
+  });
+
+  it.each([
+    ['zh', '第 16 首，快樂頌', '顯示這首詩歌可以開啟的內容', '在聖經閱讀器中開啟 詩篇 46:1-3'],
+    ['zh-cn', '第 16 首，快乐颂', '显示这首诗歌可以打开的内容', '在圣经阅读器中打开 诗篇 46:1-3'],
+    [
+      'es',
+      'Himno 12, Joyful, Joyful, We Adore Thee',
+      'Muestra lo que puede abrir de este himno',
+      'Abrir Salmos 46:1-3 en el lector de la Biblia',
+    ],
+  ] as const)('are named for screen readers in %s', async (language, hymn, hint, verses) => {
+    await openBulletin(language);
+    expect(screen.getByRole('button', { name: hymn })).toHaveProp('accessibilityHint', hint);
+    expect(screen.getByRole('button', { name: verses })).toBeTruthy();
+  });
+
+  it("open a hymn's choices in a sheet, and Hymnal opens its page with the way back", async () => {
+    await openBulletin();
+    expect(openSheet()).toBeUndefined();
+    await fireEvent.press(screen.getByRole('button', { name: /^Hymn 12,/ }));
+    await settle();
+    expect(openSheet()).toBeTruthy();
+    expect(screen.getByRole('header', { name: '12. Joyful, Joyful, We Adore Thee' })).toBeTruthy();
+    expect(router.push).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByTestId('bulletin-hymn-hymnal'));
+    await settle();
+    await act(async () => (getSheetHosts(screen)[0].props.onDidDisappear as () => void)());
+    await settle();
+    expect(router.push).toHaveBeenCalledTimes(1);
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/home/english-hymnal',
+      params: { backTo: '/home/bulletin', hymnNum: '12' },
+    });
+  });
+
+  it('open the hymn under a person, as in the Pastoral Prayer, not the person', async () => {
+    await openBulletin();
+    await fireEvent.press(screen.getByText('Michael H.'));
+    await settle();
+    expect(openSheet()).toBeUndefined();
+    await fireEvent.press(screen.getByText('684. Hear Our Prayer, O Lord'));
+    await settle();
+    expect(openSheet()).toBeTruthy();
+  });
+
+  it('open the Bible verses in the reader at once, with no sheet', async () => {
+    await openBulletin();
+    await fireEvent.press(screen.getByText('Psalms 46:1-3'));
+    await settle();
+    expect(openSheet()).toBeUndefined();
+    expect(router.replace).toHaveBeenCalledTimes(1);
+    expect(router.replace).toHaveBeenCalledWith({
+      pathname: '/bible',
+      params: expect.objectContaining({ backTo: '/home/bulletin', bookId: 'PSA', chapter: '46' }),
+    });
+  });
+
+  it("say both the Bible verses as typed and what opens, when the app can't read them", async () => {
+    changeBulletin(({ queens }) => {
+      queens.bibleVerses = 'John 3-5';
+    });
+    await openBulletin();
+    expect(screen.getByText('John 3-5')).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'John 3-5, Open Genesis 1:1 in the Bible reader' }),
+    ).toBeTruthy();
+  });
+
+  it('open the lesson on its website at once', async () => {
+    const openBrowser = jest.spyOn(WebBrowser, 'openBrowserAsync').mockResolvedValue({} as never);
+    mockLesson.mockReturnValue({ number: 9, title: 'Lesson 9: A Made-Up Lesson', url: 'https://example.org/lesson' });
+    await openBulletin();
+    await fireEvent.press(screen.getByRole('link', { name: /^Read Lesson 9/ }));
+    await settle();
+    expect(openSheet()).toBeUndefined();
+    expect(openBrowser).toHaveBeenCalledWith('https://example.org/lesson', expect.anything());
+  });
+
+  it("ask before leaving for YouTube with a song no hymnal has, and never open it from the row", async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    changeBulletin(({ queens }) => {
+      queens.hymnOfPraise = { english: 'A Made-Up Song No Hymnal Has', chinese: '' };
+    });
+    await openBulletin();
+    await fireEvent.press(screen.getByRole('button', { name: 'A Made-Up Song No Hymnal Has' }));
+    await settle();
+    expect(openSheet()).toBeTruthy();
+    expect(screen.getByRole('link', { name: /^Search YouTube/ })).toBeTruthy();
+    expect(openURL).not.toHaveBeenCalled();
+  });
+
+  it('open the sheet from a key-screens path, and from no real link', async () => {
+    mockParams = { popup: 'hymn' };
+    await openBulletin();
+    expect(openSheet()).toBeUndefined();
+    await act(async () => screen.unmount());
+
+    const before = process.env.EXPO_PUBLIC_KEY_SCREENS;
+    process.env.EXPO_PUBLIC_KEY_SCREENS = '1';
+    try {
+      await openBulletin();
+      expect(openSheet()).toBeTruthy();
+      expect(screen.getByRole('header', { name: '12. Joyful, Joyful, We Adore Thee' })).toBeTruthy();
+    } finally {
+      if (before === undefined) delete process.env.EXPO_PUBLIC_KEY_SCREENS;
+      else process.env.EXPO_PUBLIC_KEY_SCREENS = before;
+    }
+  });
+});
 
 describe('the week and church tabs (#840)', () => {
   it('give each label the rest of its button, so a pixel short can never wrap it', async () => {
@@ -134,6 +329,10 @@ describe('a hymn with no Chinese version (#839)', () => {
     // Brooklyn's Sabbath School hymn, 100, has none.
     expect(within(rowOf(screen.getByText('無中文版'))).getByText('100. Great Is Thy Faithfulness')).toBeTruthy();
     expect(screen.getAllByText('無中文版')).toHaveLength(1);
+    // Its row's one tap target says so too (#757).
+    expect(
+      screen.getByRole('button', { name: '第 100 首，Great Is Thy Faithfulness, 無中文版' }),
+    ).toBeTruthy();
   });
 
   it('says nothing in the English bulletin', async () => {
