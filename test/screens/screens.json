@@ -55,7 +55,7 @@
   "groups": {
     "home": "The Home tab and the pages it opens: New Member & Visitor, About, Give, Sabbath Worship, a bulletin that couldn't load and the bulletin's announcements (#562), and first-launch setup over it. Home's other pages are in other groups, for time: the hymnals and the bulletin in worship-and-you, and Team, Fellowships, Joining the Church, New Member & Visitor's steps and the two pages its visitor path adds (#823), and Give's Other Sponsors popup in bible-text (#456).",
     "bible-reading": "The Bible reader's layout: one and two translations, the header and its back arrow, text scrolled under the status bar, the popup a tapped verse opens, with a hymn and with a footnote, the chapter list, the saved verses, and Offline Bible Audio, which its audio settings open, with its narrator popup.",
-    "bible-text": "What the Bible reader shows: Chinese, Cantonese, Simplified Chinese, pinyin, and Spanish text, long chapters, and Selah. Its runner compiles the app first, so it takes the group shotCost's estimate puts lightest, and with it some of Home's pages that fit nowhere else: Team, Fellowships, Joining the Church, Give's Other Sponsors popup, and New Member & Visitor's steps with progress, Your first visit, and The Sabbath and our name (#823), which home, at its 9 minutes, had no room for.",
+    "bible-text": "What the Bible reader shows: Chinese, Cantonese, Simplified Chinese, pinyin, and Spanish text, long chapters, and Selah. Its runner compiles the app first, so it takes the group shotCost's estimate puts lightest, and with it some of Home's pages that fit nowhere else: Team, Fellowships, Joining the Church, Give's Other Sponsors popup, a hymn with no Chinese version (#839), the sheet a bulletin hymn opens (#757), and New Member & Visitor's steps with progress, Your first visit, and The Sabbath and our name (#823), which home, at its 9 minutes, had no room for.",
     "library": "The Explore tab, Sabbath School, and the Library: featured books, shelves, and each collection. Also, on the iPhone only, a children's lesson open in Quick Look (#551). Sabbath School moved here from worship-and-you in 1.7.0, whose release run took 37 minutes on that group, with the iPad's shots, against 24 on this one.",
     "worship-and-you": "Worship: the hymnals and the Weekly Bulletin, with its program (#456). Then the You tab with its open-source licenses page and its Text size and Language dialogs. Also, on the iPhone only, Bible audio playing (#551). On 1.8.0's release run (https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/actions/runs/42843605635) its iPhone and iPad shots took 12.5 minutes against 18.4 to 20.5 on the other groups, so it took the bulletin's shots. On the first run with them (https://github.com/CodeSammich/sda-church-app/actions/runs/42935088042) it was the slowest, with the most shots and its tab presses, so Sabbath Worship and the bulletin that couldn't load moved to home, whose shots were the fastest there."
   },
@@ -632,6 +632,16 @@
       "mustNotShowLines": ["\\b1\\. Praise to the Lord", "\\b13\\. New Songs"]
     },
     {
+      "name": "hymnal-no-chinese",
+      "group": "bible-text",
+      "$comment": "A link to an English hymn with no Chinese version, as from the Chinese bulletin's Brooklyn hymn (#839): 100, Great Is Thy Faithfulness, which the church's 1985 ↔ 505 sheet marks with an asterisk, says 無中文版 where a Chinese hymn's chip would be, in words with no border, since there's nothing to open. Vision may read the icon before it as a character. In Chinese only, the reader it's for. It's in bible-text, the lightest group, not with the hymnals in worship-and-you, whose iPad shots would pass 8 minutes, or home, whose iPhone and Android shots would pass 9.",
+      "path": "home/english-hymnal?hymnNum=100",
+      "variants": ["zh"],
+      "ipadVariants": ["landscape-zh"],
+      "mustShowLines": ["^100\\. ?Great Is Thy\\b", "無中文版$"],
+      "mustNotShowLines": ["505 ?· ?\\d"]
+    },
+    {
       "name": "hymnal-chinese",
       "group": "worship-and-you",
       "$comment": "An older hymnal route with an old search, highlight=平安夜, opens the hymnal page with that hymnal picked: the 506, not the 505 a Chinese interface would show first, its cover photo cropped to the carousel's 2:3 frame. Its one match, 82, comes first, with its recording labeled 演唱 (With singing) although the 506 has no piano videos yet, then the heading over the matches in the other hymnals, each under its hymnal's name, the 505's 66 first (on the phones: in the iPad's landscape shot, at 150%, it's below the fold), and no longer the hymnal's short name on each result's own line (\"505\", \"1985\", \"707 新編簡譜\"). Vision may read \"82. 平安夜\" without the space, may read the dash in a hymnal's name as 一, and reads the YouTube logo before 演唱 as a character.",
@@ -644,23 +654,20 @@
     {
       "name": "bulletin",
       "group": "worship-and-you",
-      "$comment": "The Weekly Bulletin (#456), its top: this week's date, the Special Remark banner, and the start of the Queens Sabbath School. A key-screens build shows a made-up bulletin of the Bulletin API's shape, through the same checks as a real one (services/KeyScreensFixtures.ts), so no member's name reaches the shots, and the rules can name exact lines. Its names are as the public API shortens them, with the worst cases on purpose: the Sabbath School chair has the longest first name, Anna-Katharina R., and the opening prayer three people, Grace L. / Peter W. / Mary C., each of which must stay whole on one line. At 150% on the iPhone only the chair's name is above the fold, and on the Android phone neither, while the iPad's landscape shot, at its 150%, has both. The iPad's shot is in Chinese: in English, with the second hymn's row behind the tab bar, Vision misses its You label every time, on the first run with these shots (https://github.com/CodeSammich/sda-church-app/actions/runs/42935088042), though it shows; the Chinese interface's one-character 您 isn't required. RapidOCR may drop the spaces around a slash. The date changes every week.",
+      "$comment": "The Weekly Bulletin (#456), its top: this week's date, the Special Remark banner, and the start of the Queens Sabbath School. A key-screens build shows a made-up bulletin of the Bulletin API's shape, through the same checks as a real one (services/KeyScreensFixtures.ts), so no member's name reaches the shots, and the rules can name exact lines. Its names are as the public API shortens them, with the worst cases on purpose: the Sabbath School chair has the longest first name, Anna-Katharina R., and the opening prayer three people, Grace L. / Peter W. / Mary C., each of which must stay whole on one line. Under the date, when the copy came, such as Updated 3:16 PM, or 最後更新：下午3:16 in Chinese (#836), a time that changes every run. The iPad's landscape shot, at its 150%, has both too. An iPhone and Android shot at 150% gave way to the program's at Android's largest font (#757): only the chair's name was above its fold on the iPhone, and neither on the Android phone. The iPad's shot is in Chinese: in English, with the second hymn's row behind the tab bar, Vision misses its You label every time, on the first run with these shots (https://github.com/CodeSammich/sda-church-app/actions/runs/42935088042), though it shows; the Chinese interface's one-character 您 isn't required. RapidOCR may drop the spaces around a slash. The date changes every week.",
       "path": "home/bulletin",
-      "variants": ["default", "zh", "large"],
+      "variants": ["default", "zh"],
       "ipadVariants": ["landscape-zh"],
-      "mustNotShowLines": ["^R\\.$", "^Mary C\\.$", "^Grace L\\.$"],
+      "mustNotShowLines": ["^R\\.$", "^Mary C\\.$", "^Grace L\\.$", "^TBD$"],
       "variantRules": {
         "default": {
-          "mustShowLines": ["^Weekly Bulletin$", "^This Week$", "^Next Week$", "^Thanksgiving Sabbath\\b", "^Sabbath School$", "^Anna-Katharina R\\.$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
-        },
-        "large": {
-          "mustShowLines": [{ "line": "^Anna-Katharina R\\.$", "platforms": ["ios"] }]
+          "mustShowLines": ["^Weekly Bulletin$", "^This Week$", "^Next Week$", "^Updated \\d{1,2}:\\d{2} ?[AP]M$", "^Thanksgiving Sabbath\\b", "^Sabbath School$", "^Anna-Katharina R\\.$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
         },
         "landscape-zh": {
           "mustShowLines": ["^每週週報$", "^感恩安息日", "^Anna-Katharina R\\.$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
         },
         "zh": {
-          "mustShowLines": ["^每週週報$", "^本週$", "^下週$", "^感恩安息日", "^Anna-Katharina R\\.$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
+          "mustShowLines": ["^每週週報$", "^本週$", "^下週$", "^最後更新[:：] ?[上下]午 ?\\d{1,2}:\\d{2}$", "^感恩安息日", "^Anna-Katharina R\\.$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
         }
       },
       "changesDaily": true
@@ -668,19 +675,31 @@
     {
       "name": "bulletin-program",
       "group": "worship-and-you",
-      "$comment": "The made-up bulletin's worship program, scrolled into view by section=program, in a key-screens build only (#456): its heading near the top, then the rows with a person and a hymn or prayer under them, and the hymns' and the Bible verses' buttons. The program's first hymn has a Chinese title, so the Chinese shot shows it, in Traditional although the hymnal keeps it in Simplified (#795), and the offering prayer's name is withheld, which shows in the reader's language. Vision reads each button's icon before its label, as • or a character.",
+      "$comment": "The made-up bulletin's worship program, scrolled into view by section=program, in a key-screens build only (#456): its heading near the top, under the floating title, which names the church and the Sabbath once the page has scrolled, such as Queens · Nov 28 or 皇后區 · 11月28日, not Weekly Bulletin (#837), then the rows with a person and a hymn or prayer under them. The hymns and the Bible verses are rows to tap, each with an icon before it and a › after it, with no big buttons (#757); OCR may read the icon or the › as part of the row's line, so the rows' rules allow either side, and a long title may wrap. An empty slot says Not assigned yet, never TBD (#838). The program's first hymn has a Chinese title, so the Chinese shot shows it, in Traditional although the hymnal keeps it in Simplified (#795), and the offering prayer's name is withheld, which shows in the reader's language. Its Doxology row is 頌讚, the Queens printed bulletin's word, not 讚美 right above 讚美詩 (#843). The section is Worship Service, or 崇拜聚會 as on the Queens printed bulletin (#757), not Worship Program or 崇拜程序. Its Android shot at 200% with the phone's largest font is the new rows' hardest case, and no word may break there. There OCR may read the bar beside the heading as |, and the heading may wrap, so only its first word is required. The first hymn must start beside its icon, at least 0.15 of the way across, and Blessings must stay whole. On the first run with it (https://github.com/CodeSammich/sda-church-app/actions/runs/46659945368) the icons were 1.6 times too big, which put that hymn's words under them, starting at 0.075. Beside its icon, on the next run (https://github.com/CodeSammich/sda-church-app/actions/runs/46673503962), OCR put that line at 0.217 and the next hymn's, drawn at the same place, at 0.182. The Doxology, 頌讚, also passes as 頌讃: OCR can read 讚 as its look-alike.",
       "path": "home/bulletin?section=program",
-      "variants": ["default", "zh"],
+      "variants": ["default", "zh", "xl-android-font-max"],
       "ipadVariants": ["landscape"],
+      "mustNotShowLines": ["^TBD$", "^Weekly Bulletin$", "^每週週報$", "\\bOpen hymn$", "\\bRead now$", "^Worship Program$"],
       "variantRules": {
         "default": {
-          "mustShowLines": [{ "line": "^Worship Program$", "maxTop": 0.35 }, "^Doxology$", "^Jonathan P\\.$", "^12\\. Joyful, Joyful, We Adore Thee$", "^Psalms 46:1-3$", "\\bRead now$", "^Michael H\\.$"]
+          "mustShowLines": [{ "line": "^Worship Service$", "maxTop": 0.35 }, "^Queens\\W+[A-Z][a-z]{2} \\d{1,2}$", "^Doxology$", "^Jonathan P\\.$", "\\b12\\. Joyful, Joyful, We\\b", "\\bPsalms 46:1-3\\b", "^Michael H\\.$"]
         },
         "zh": {
-          "mustShowLines": [{ "line": "^崇拜程序$", "maxTop": 0.35 }, "^16\\. ?快樂頌$", "^詩篇 ?46:1-3$", "立即閱讀$"],
-          "mustNotShowLines": ["Name withheld", "快乐颂"]
-        }
+          "mustShowLines": [{ "line": "^崇拜聚會$", "maxTop": 0.35 }, "^皇后區\\W*\\d{1,2}月\\d{1,2}日$", "^頌[讚讃]$", "\\b16\\. ?快樂頌", "詩篇 ?46:1-3\\b"],
+          "mustNotShowLines": ["Name withheld", "快乐颂", "^讚美$", "^崇拜程序$", "開啟詩歌$", "立即閱讀$"]
+        },
+        "xl-android-font-max": { "mustShowLines": ["\\bWorship\\b", { "line": "\\b694\\. Praise\\b", "minLeft": 0.15 }, "\\bBlessings$"] }
       },
+      "changesDaily": true
+    },
+    {
+      "name": "bulletin-hymn",
+      "group": "bible-text",
+      "$comment": "The sheet a hymn in the bulletin opens (#757), over the dimmed page, opened by popup=hymn in a key-screens build only: the made-up Hymn of Praise, which has all three choices, its hymnal page, Piano only and With singing. Its title and its notes may wrap. The notes aren't required: a runner whose emulator has no validated connection would show Needs the internet in place of the videos' notes (#805). No other shot can show the sheet, so it's the one shot #757 adds, in bible-text, the lightest group, not with the bulletin's others in worship-and-you.",
+      "path": "home/bulletin?popup=hymn",
+      "variants": ["default"],
+      "ipadVariants": ["landscape"],
+      "mustShowLines": ["^12\\. Joyful, Joyful\\b", "\\bHymnal\\b", "\\bPiano only\\b", "\\bWith singing\\b"],
       "changesDaily": true
     },
     {
@@ -701,6 +720,7 @@
       "path": "home/bulletin?section=announcements",
       "variants": ["default", "zh"],
       "ipadVariants": ["landscape"],
+      "mustNotShowLines": ["^TBD$"],
       "variantRules": {
         "default": {
           "mustShowLines": ["^Announcements$", "^Fellowship lunch after the service\\.$"]
@@ -900,6 +920,7 @@
         "default": {
           "mustShowLines": [
             "^Current selection",
+            "^Text size for the whole app\\b",
             { "line": "^Reset to 125%", "platforms": ["ios", "android"] },
             { "line": "^Reset to 150%", "platforms": ["ipad"] },
             { "line": "^Current selection: 150%", "platforms": ["ipad"] }

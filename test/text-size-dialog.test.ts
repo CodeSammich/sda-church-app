@@ -21,7 +21,7 @@ const languageCases = [
   {
     language: 'en' as const,
     title: 'Text size',
-    description: 'Adjust persistent app text from 100% to 200%.',
+    description: 'Text size for the whole app, from 100% to 200%.',
     current: 'Current selection: 125%',
     increase: 'Increase text size by five percent',
     reset: 'Reset to 125%',
@@ -31,7 +31,7 @@ const languageCases = [
   {
     language: 'zh' as const,
     title: '字體大小',
-    description: '將應用程式文字永久調整為 100% 至 200%。',
+    description: '整個應用程式的字體大小，從 100% 至 200%。',
     current: '目前選擇：125%',
     increase: '將字體大小增加百分之五',
     reset: '重設為 125%',
@@ -41,7 +41,7 @@ const languageCases = [
   {
     language: 'zh-cn' as const,
     title: '字体大小',
-    description: '将应用文字永久调整为 100% 至 200%。',
+    description: '整个应用的字体大小，从 100% 至 200%。',
     current: '当前选择：125%',
     increase: '将字体大小增加百分之五',
     reset: '重置为 125%',
@@ -51,8 +51,7 @@ const languageCases = [
   {
     language: 'es' as const,
     title: 'Tamaño del texto',
-    description:
-      'Ajusta de forma permanente el texto de la aplicación del 100% al 200%.',
+    description: 'Tamaño del texto de toda la aplicación, del 100% al 200%.',
     current: 'Selección actual: 125%',
     increase: 'Aumentar el tamaño del texto en cinco por ciento',
     reset: 'Restablecer al 125%',

@@ -300,8 +300,8 @@ Rules:
   its Chinese title too (第5首 讚美上主, 第413首 教會基礎), and the app in Chinese
   shows hymns 5 and 413 of the Chinese hymnal.
   - **To show TBD instead,** type `TBD`. The API sends it out blank, so the app
-    shows its own TBD in the reader's language, with no YouTube search, and the
-    printed bulletin prints its bilingual TBD.
+    shows its own "Not set yet" (尚未確定) in the reader's language, with no
+    YouTube search, and the printed bulletin prints its bilingual TBD.
   - **A week with no row gets no default.**
   - **A location with nothing else filled in gets no default,** here or in the
     `Sabbath Calendar`, counted as the app counts it
@@ -703,8 +703,9 @@ app, with no print-only fallback (#622). The print dialog had a verse picker
 until 1.6.1, which saved a print-only verse in a `PRINTED_BIBLE_VERSE_*` Script
 Property; the next **Create Word Doc…** deletes any left.
 
-Blank content remains blank in the API and renders as `TBD` in the app or as the
-bilingual printed placeholder. There are two exceptions:
+Blank content remains blank in the API and renders in the app as "Not set yet",
+or "Not assigned yet" for a person (#838), or as the bilingual printed
+placeholder. There are two exceptions:
 - a blank `Bible Verses`: the printed bulletin isn't made until it's filled in;
 - a blank `Hymn of Praise` or `Hymn of Response`: it gets its default hymn when
   the location has anything else (see [`Weekly Data`](#3-weekly-data)).
@@ -716,7 +717,8 @@ Then:
 - **App 1.6.0 and later** send their version with each request
   (`appVersion=1.6.0`), and get the bulletin with every schedule field blank,
   `Weekly Data`'s content, and `scheduleNotSet: true`. The app shows "This
-  Sabbath's schedule isn't set yet" above the rest, which shows `TBD`. It
+  Sabbath's schedule isn't set yet" above the rest, which shows "Not assigned
+  yet". It
   doesn't store that bulletin, so a copy it stored earlier, with a schedule,
   is shown instead, and the next look asks again.
 - **Older apps, and the API checks** (`verify-bulletin-api` and the external
@@ -827,24 +829,35 @@ preview, not a release channel.
 
 ### Sections and location-specific rules
 
-- Queens has separate Sabbath School and Church at Worship sections.
-- Queens `Flower Offering` appears in the worship program, not under Church at
-  Study.
-- Both Sabbath School sections show the opening and closing hymns on one row,
-  each hymn with its own button, and the week's lesson with a **Read lesson**
-  button that opens it on the Sabbath School website. If the lesson catalog
-  can't be reached, the lesson row shows `TBD`.
+- Once the page scrolls past its picture, the floating title names the church
+  and the Sabbath shown, such as `Queens · Nov 28` (`皇后區 · 11月28日`), so
+  someone checking both churches and both weeks can tell which page they're on
+  (#837).
+- Queens has separate **Sabbath School** (安息日學) and **Worship Service** (崇拜聚會,
+  as on its printed bulletin) sections, and so does Brooklyn (#757).
+- A hymn, the Bible verses and the lesson are rows to tap, with an icon and a ›, in
+  place of buttons (#757). A hymn opens a sheet with its choices, and the others open at
+  once. A row with nothing to open is plain text. See **Tappable rows** in
+  [UI/UX Design](../UI_UX.md).
+- Queens `Flower Offering` appears under **Worship Service**, not under **Sabbath
+  School**.
+- Both Sabbath School sections show the hymns on one row, **Opening Hymns**
+  (開會詩歌), each hymn its own row to tap, and under them **Closing Hymns**:
+  "Same as the opening hymns" (同開會詩歌), as the printed bulletin says it;
+  with one hymn, both in the singular (#841). Then the week's lesson, which opens on the
+  Sabbath School website. If the lesson catalog
+  can't be reached, the lesson row shows "Not set yet".
 - Brooklyn's digital Sabbath School section otherwise contains only Prayer,
   Sabbath Encouragement, and Sabbath School. Unplanned welcome, song/Bible
   verse, closing prayer, and Five Minutes Break rows are omitted.
 - The Special Music row shows the piece under its performer when the weekly
   sheet names one. Brooklyn, which has no performer column, shows the row only
-  then, with `TBD` for the performer.
+  then, with "Not assigned yet" for the performer.
 - A hymn links to whichever of the app's hymnals has it, and one that none has
-  gets a **Search YouTube** button instead (see
+  offers only **Search YouTube** (see
   [Bulletin hymn resolution](../feature_designs/bulletin_hymn_resolution.md)).
 - Brooklyn uses the label `Sabbath Encouragement`, not `Sabbath Message`.
-- After the worship program, an **Announcements** section shows the location's
+- After **Worship Service**, an **Announcements** section shows the location's
   `Weekly Data` announcement in the reader's language
   (`getBulletinAnnouncements`), with another language where a translation is
   missing (#562). A location with none has no section. Announcements don't
@@ -852,9 +865,15 @@ preview, not a release channel.
   joint-service note.
 - The bulletin doesn't link to the master spreadsheet, which only church
   accounts can open (#553).
-- Every blank content field displays `TBD`, except the Hymn of Praise and Hymn
-  of Response, which the API fills with their defaults when the location has
-  anything else. A populated field suppresses the cautious joint-service
+- Every blank field displays "Not set yet", or "Not assigned yet" for a
+  person (尚未確定 and 尚未安排 in Chinese), in words rather than `TBD`, which
+  staff may type in a cell too (#838). The exceptions are the Hymn of Praise and
+  Hymn of Response, which the API fills with their defaults when the location
+  has anything else.
+- The first name the API withholds on the page ("Name withheld", 姓名保留) has
+  a note under its row, once: "Some names are not shown in the app, for
+  privacy." (為保護隱私，部分姓名不顯示。, in Simplified for a Simplified
+  reader; #838). A populated field suppresses the cautious joint-service
   fallback note for Brooklyn, and the defaults alone never do.
 
 ### Caching and refresh
@@ -887,12 +906,23 @@ The app's side is in [`services/BulletinService.ts`](../../services/BulletinServ
   the Sabbath. Then each phone with the page open asks again at a random moment
   in the next 5 minutes, so they don't all ask in the same second. Until then,
   it keeps showing the week before.
-- A failed download keeps the stored copy, even an outdated one, and shows the
-  error. It doesn't make the copy any newer, so the next check asks again.
+- Under the date, the page says when the copy it shows was downloaded:
+  "Updated 3:16 PM", or "Updated Nov 26, 3:16 PM" for a copy from another day
+  (最後更新：下午3:16; #836).
+- A failed download keeps the stored copy, even an outdated one, and says so in
+  one line, with when that copy is from: "Couldn't update. Showing the copy
+  from 3:16 PM.", or "Couldn't update: no connection. …" when the phone has
+  none (#836). Only with no copy to show does it show the error, with **Try
+  Again**. It doesn't make the copy any newer, so the next check asks again.
 - Next Week loads lazily when opened.
 - **Refresh** downloads a new copy whatever the stored copy's age, then waits 2
   minutes before it can be tapped again. That matches the API's 120-second
-  cache, so a refresh after the wait can always get a newer copy.
+  cache, so a refresh after the wait can always get a newer copy. Then the page
+  says what it found, "Up to date. Changes are shown." or "Up to date. Nothing
+  has changed.", and counts down the wait in words, "Refresh again in 1:45",
+  also after the app is closed and opened again (#836). Staff checking an edit
+  who see "Nothing has changed" right after editing are within the API's 120
+  seconds: refresh again once the wait is over.
 - What this means for the API's limits is under
   [Bulletin API](service-limits-and-costs.md#bulletin-api-apps-script) in Service
   limits and costs.
@@ -901,12 +931,12 @@ The app's side is in [`services/BulletinService.ts`](../../services/BulletinServ
 
 The app recognizes book names in every app language, their published short forms
 (such as `Jn`, `Sal`, or 約), and same-chapter ranges. When it
-can read an entry, it shows that reference in the app's language and its **Read now**
-button opens it. For several passages, it shows and opens only the first one; for a
+can read an entry, it shows that reference in the app's language, and a tap on it
+opens it. For several passages, it shows and opens only the first one; for a
 range across chapters, it shows and opens only its first verse; and a bare book name
 opens chapter 1. An
 entry it can't read, such as an unknown book, a backwards range, or a chapter range
-like `John 3-5`, is shown as entered, and **Read now** opens Genesis 1:1 rather than
+like `John 3-5`, is shown as entered, and a tap opens Genesis 1:1 rather than
 guessing a location (`parseScriptureReference` in `services/BibleService.ts`,
 `app/(tabs)/home/bulletin.tsx`).
 
@@ -1519,7 +1549,7 @@ changes the URL and requires a coordinated mobile-app update.
 
 | Symptom | Likely cause | Corrective action |
 | --- | --- | --- |
-| App shows `TBD` for worship content | No matching intake value | Add or correct the row in `Weekly Data`. The API caches for 120 seconds, and a phone keeps its copy for up to 30 minutes, checking only when the bulletin opens, the app comes back to the front, or the week is switched. **Refresh** gets the new copy once the API's cache has expired (see [Caching and refresh](#caching-and-refresh)) |
+| App shows "Not set yet" for worship content | No matching intake value | Add or correct the row in `Weekly Data`. The API caches for 120 seconds, and a phone keeps its copy for up to 30 minutes, checking only when the bulletin opens, the app comes back to the front, or the week is switched. **Refresh** gets the new copy once the API's cache has expired (see [Caching and refresh](#caching-and-refresh)) |
 | **Create Word Doc…** says Weekly Data has no Bible Verses, or can't read them | The Sabbath's `Weekly Data → Bible Verses` cell for that location is blank, `TBD`, or has a passage the parser can't read | Close the dialog, write each passage as `Book chapter:verse`, in English or Chinese, with `;` between them, then open the dialog again. The app shows the same verse |
 | A dialog says **PERMISSION DENIED** (or `PERMISSION_DENIED`), often on a phone | The browser is signed in to more than one Google account, and Google ran the dialog's request as its first account, not the one with the sheet open. The dialog puts this explanation above the error (#751) | Open the sheet in an incognito (private) window signed in only to the church account. Or sign out of every account and sign in to the church account first |
 | API returns `No schedule found for …`, or the app says the schedule isn't set | Missing `Sabbath Calendar` date row (a deleted tab returns `Schedule sheet not found` instead; a renamed one is still found by its tag, unless it was renamed before the spreadsheet was opened after the deploy). Apps from 1.6.0 get the bulletin without its schedule instead of the error | Restore the tab and a matching Date row |

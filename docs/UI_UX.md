@@ -144,6 +144,20 @@ that app opens them in its own browser. Every link goes through `openURL` (websi
 `openInItsApp` (other apps) in `constants/ExternalLinks.ts`; `test/link-opening.test.ts`
 checks where each one opens, and that no screen opens a link itself.
 
+**Offline, a button that opens a video says so first (#805).** YouTube would only show its
+own error after taking the member out of the app. So Home's **Watch Livestream** and the
+hymnal pages' **With singing** and **Piano only** ask the phone at each tap
+(`openVideoIfOnline` in `services/OfflineVideoNotice.ts`, which uses `isPhoneOffline` from
+`hooks/usePhoneOffline.ts`). If it's offline, they show a centred notice with an X, titled
+"No connection": "Videos need the internet. Connect, then tap again." Nothing opens, nothing
+is remembered, and nothing checks in the background, so the next tap online opens the video.
+If the phone can't say within a second, the video opens as it always has (a double tap
+while waiting opens it once; on the web, where a new tab must open during the tap, the
+answer is `navigator.onLine`, read at once, and only an explicit `false` counts): a wrong "offline" would block a
+working button. The buttons look the same either way; the bulletin's hymn sheet, which has
+room for it, also dims its choices. Other YouTube links (Sermon Archive, the Sabbath School
+mission video) are not covered yet. `test/offline-video-buttons.test.ts` checks it.
+
 Large files, such as lesson PDFs of more than a few megabytes, don't open straight in
 the in-app browser. There, a phone can show a blank page until the whole file has arrived,
 which can take a minute on a slow connection. On iOS and Android, the app downloads
@@ -435,7 +449,8 @@ simple, blended colors.
     details: the Bible's Reader languages, book, chapter and verse lists, a verse's
     details and its hymns, Audio settings and the sleep timer; You's Text size,
     Language, Theme, Contrast and Share the App; Offline Bible Audio's narrators; Give's
-    Other Sponsors; and a children's lesson's download, which shows a task's progress,
+    Other Sponsors; what a hymn in the bulletin opens (#757); and a children's lesson's
+    download, which shows a task's progress,
     and Android's guidance is not to block the app with a progress dialog
     ([Android: Dialogs](https://developer.android.com/develop/ui/views/components/dialogs)).
   - **Centred dialogs stay** for questions and alerts: `showAppAlert`'s (Use mobile
@@ -480,6 +495,9 @@ simple, blended colors.
         phone.
       - Give's Other Sponsors: its whole height, so the church's EIN at its foot, which
         a grant needs, shows.
+      - A bulletin hymn's choices: their whole height, since it's a choice between them.
+        At half height, 200% text would hide the piano. Where they're taller than the screen,
+        they scroll.
       - The Bible's book, chapter and verse lists: half height, the current one in the
         middle; the rest is more of the same. On the iPhone and iPad the book list still
         opens at its top
@@ -558,6 +576,54 @@ simple, blended colors.
   large text fits, the main one first and Cancel last, and no X; a tap outside it answers
   Cancel. Code shows a notice or question with `showAppAlert`
   (`components/AppAlert.tsx`), and `test/app-alert.test.ts` fails on a system alert.
+- **Tappable rows** ([#757](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/757)):
+  A line of a page that opens something is a row to tap, not a line with a big button
+  under it. The bulletin's hymns, Bible verses and lesson came first; other pages can use
+  it later. Code draws it with `TappableRow` (`components/TappableRow.tsx`).
+  - **Look:** an icon in a circle (`primaryContainer`) that says what kind of thing it
+    opens, such as a note for a hymn, then the words, then a ›. The icon and the › are
+    blue, or gold in the dark theme (`primary`). The words are the page's own colour, no
+    heavier than normal: blue or gold words would look like section headings, which are
+    that colour. All its colours are in one place, `getTappableRowColors`.
+  - **Only a row that opens something gets them.** A person, an empty slot or a withheld
+    name is plain text, with no icon and no ›. The icon and the › show that a row can be
+    tapped by their shapes, not by colour alone, and each is at least 3:1 in both themes
+    and both contrasts (`test/tappable-row.test.ts`).
+  - **The whole row is the tap target,** at least 48 points tall. While it's pressed, it
+    fades on the circle's colour.
+  - **Size:** the icon, its circle and the › grow with the words and line up with the
+    middle of their first line. They follow the words as drawn, measured out of sight,
+    since Android 14 and later don't enlarge all text alike. Words wrap between them and
+    never break: where the icons would leave them less than 60% of the row, as at 200% on
+    a 320-point phone, or a word too little room, as with "1 Tesalonicenses" at 200%, the
+    words go under the icons and take the whole width. The hidden box they're measured
+    in has no height of its own: on a phone, though not in a browser, that would make
+    them measure 0 tall. Rows in one list can share that layout (`IconTextRow`'s
+    `alongside`), as the hymn sheet's choices do.
+  - **Screen readers** hear one button, or a link where it opens outside the app or on a
+    web page, with a label that says what it is, such as "Hymn 12, Joyful, Joyful, We
+    Adore Thee", and any note under the words, such as "No Chinese version".
+  - **One destination in the app opens at once; several open a sheet.** A Bible reference
+    opens the reader, and a number its hymnal has no hymn for opens the hymnal. Any other
+    hymn opens a sheet (`components/BulletinHymnSheet.tsx`) titled with its number and
+    name, with only the choices it has: **Hymnal**, **Piano only** and **With singing**.
+    Each choice says where it goes, and Hymnal that the words or sheet music are on a web
+    page, in Simplified for a Chinese hymn (#795). A song no hymnal has opens the sheet
+    too, with only **Search YouTube**, so nothing opens YouTube without saying so first.
+    The lesson opens its web page in the in-app browser at once.
+  - **Offline (#805):** the sheet's YouTube choices are dimmed, say "Needs the internet",
+    show a no-Wi-Fi icon in place of the ›, and open nothing. A line above them says
+    there's no connection, and screen readers hear it when it appears. Only the icon and
+    the name are dimmed: the reason, which has to be read, keeps its full colour. The
+    sheet follows the connection while it's open (`hooks/usePhoneOffline.ts`) and asks
+    the phone again at the tap. If the phone says it's online, the link opens as usual,
+    and one that can't open shows the app's usual message. Hymnal always works.
+  - **A saved copy, offline (#805):** when the page shows a copy it read from the phone's
+    storage and the phone is known to be offline, one line under "Updated" says "Offline:
+    showing the saved copy." It repeats no time, and never appears beside the "Couldn't
+    update" notice, which says it already. It follows the connection
+    (`hooks/usePhoneOffline.ts`) without downloading anything, and shows nothing while the
+    phone can't say.
 - **Switches:** A setting that's on or off, such as the Bible's Dual-language reading and
   pinyin, is one row: its name, a line about it, and a switch. A tap anywhere on the row
   turns it on or off, since older members tap the words, not the small switch (#798). A
