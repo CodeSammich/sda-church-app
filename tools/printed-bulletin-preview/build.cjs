@@ -12,7 +12,8 @@ const { IMAGE_SIZES, bulletinWeek, fakeTranslate } = require('./made-up-data.cjs
 const REPO = path.resolve(__dirname, '..', '..');
 const BIBLE = require('./bible-chapters.json').chapters;
 
-// The smallest type the printed bulletin may use (#603).
+// The smallest type the printed bulletin may use (#603), except for a long
+// Bible passage (#889); see checkStructure.
 const MIN_FONT_SIZE = 10;
 // CSS pixels to points: Docs sizes images in pixels, pages in points.
 const PX_TO_PT = 0.75;
@@ -113,7 +114,7 @@ function addTrailingParagraphs(container) {
 /** Renders one variant with the Apps Script in `source`, into a fake Doc. */
 function buildVariant(source, variant) {
   const { ctx, model, problems, logs } = makeContext(source);
-  const { bulletin, next } = bulletinWeek(variant.longWeek);
+  const { bulletin, next } = bulletinWeek(variant.longWeek, variant.bibleVerses);
   ctx.__bulletin = bulletin;
   ctx.__next = next;
   ctx.__body = model.createBody();
@@ -132,8 +133,13 @@ function buildVariant(source, variant) {
     "typeof PRINTED_BULLETIN_WORD_COPY === 'undefined' ? null : { chineseFont: PRINTED_BULLETIN_WORD_COPY.chineseFont, lineHeight: PRINTED_BULLETIN_WORD_COPY.lineHeight }",
     ctx,
   );
+  // The week's passage, and the smallest size the Apps Script prints it at
+  // (#889). An Apps Script from before that has none, so it gets no exception.
+  const smallest = vm.runInContext("typeof PRINTED_BIBLE_TEXT === 'undefined' ? null : Math.min.apply(null, PRINTED_BIBLE_TEXT.sizes)", ctx);
+  const passage = bulletin[variant.location].bibleVerseText;
   return {
     body,
+    bibleText: smallest && passage ? { smallest, texts: [passage.chinese, passage.english] } : null,
     wordCopy: wordCopy && { chineseFont: wordCopy.chineseFont, lineHeight: wordCopy.lineHeight },
     unknownCalls: [...model.unknown],
     missingUrls: [...problems.missingUrls],
@@ -181,13 +187,15 @@ function textOf(container, limit = 60) {
 }
 
 /**
- * What can be checked without drawing: every visible run at least 10 pt,
+ * What can be checked without drawing: every visible run at least 10 pt (or,
+ * for a paragraph that's exactly the week's passage in one language, at least
+ * `bibleText.smallest`),
  * every table and image within the width it sits in (the page, a booklet
  * half, a cell), and the fonts the model knows. A table or image may run into
  * its cell's padding, as the 360-point tables do in a 368-point half, but not
  * past the cell.
  */
-function checkStructure(body) {
+function checkStructure(body, bibleText = null) {
   const findings = { smallText: [], tooWide: [], unknownFonts: new Set() };
   const contentWidth = body.page.width - body.page.left - body.page.right;
 
@@ -195,9 +203,10 @@ function checkStructure(body) {
   const visit = (container, width, limit, page) => {
     container.children.forEach((child) => {
       if (child.kind === 'P') {
+        const minSize = bibleText && bibleText.texts.includes(child.text) ? bibleText.smallest : MIN_FONT_SIZE;
         runsOf(child).forEach((run) => {
           if (!FONT_TABLE[run.style.font]) findings.unknownFonts.add(run.style.font);
-          if (/\S/.test(run.text) && run.style.size < MIN_FONT_SIZE) {
+          if (/\S/.test(run.text) && run.style.size < minSize) {
             findings.smallText.push({ page, size: run.style.size, text: run.text.trim().slice(0, 50) });
           }
         });
@@ -274,7 +283,11 @@ function paragraphHtml(p, opts) {
   const align = { LEFT: 'left', CENTER: 'center', RIGHT: 'right', JUSTIFY: 'justify' }[p.align] || 'left';
   const first = p.indentFirstLine == null ? p.indentStart : p.indentFirstLine;
   const indent = `padding-left:${p.indentStart || 0}pt;padding-right:${p.indentEnd || 0}pt;text-indent:${first - (p.indentStart || 0)}pt;`;
-  return `<div class="p" style="${indent}text-align:${align};padding-top:${p.spacingBefore}pt;padding-bottom:${p.spacingAfter}pt;line-height:${lh}pt">${html.join('')}</div>`;
+  // Text under 10 pt, such as a long Bible passage (#889), sets its box's own
+  // size too: at the browser's 12 pt, each 9 pt line measured a pixel too tall.
+  // Other paragraphs keep that, so the heights of every other page don't move.
+  const ownSize = largest < MIN_FONT_SIZE && /\S/.test(p.text) ? `font-size:${largest}pt;` : '';
+  return `<div class="p" style="${ownSize}${indent}text-align:${align};padding-top:${p.spacingBefore}pt;padding-bottom:${p.spacingAfter}pt;line-height:${lh}pt">${html.join('')}</div>`;
 }
 
 function containerHtml(container, width, opts) {

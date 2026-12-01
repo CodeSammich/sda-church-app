@@ -98,7 +98,7 @@ async function measureVariants(chrome, source, variants, outDir, { screenshots, 
     await page.close();
     results[variant.name] = {
       pages: pages.map(({ page: number, heightPt, availablePt, slackPt, panels }) => ({ page: number, heightPt, availablePt, slackPt, panels })),
-      ...checkStructure(built.body),
+      ...checkStructure(built.body, built.bibleText),
       unknownCalls: built.unknownCalls,
       missingUrls: built.missingUrls,
       unknownImages: built.unknownImages,

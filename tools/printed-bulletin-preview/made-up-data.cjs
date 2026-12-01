@@ -91,8 +91,11 @@ function weekLocation(longWeek) {
   return withRosterNames(location);
 }
 
-/** This Sabbath's bulletin and next Sabbath's, as the renderers get them. */
-function bulletinWeek(longWeek) {
+/**
+ * This Sabbath's bulletin and next Sabbath's, as the renderers get them.
+ * `bibleVerses` replaces this Sabbath's passage.
+ */
+function bulletinWeek(longWeek, bibleVerses) {
   const bulletin = {
     date: DATE,
     queens: weekLocation(longWeek),
@@ -102,6 +105,10 @@ function bulletinWeek(longWeek) {
     sabbathSchoolLesson: { english: 'Lesson 7: The Faith of Abraham', chinese: '第7課 亞伯拉罕的信心' },
     communionPastor: '林恩典牧師\nPastor Grace Lin',
   };
+  if (bibleVerses) {
+    bulletin.queens.bibleVerses = bibleVerses;
+    bulletin.brooklyn.bibleVerses = bibleVerses;
+  }
   const nextQueens = weekLocation(false);
   nextQueens.pianist = person('錢百合', 'Lily Qian');
   const next = {
@@ -161,6 +168,9 @@ const VARIANTS = [
   { name: 'queens-regular-long-week', location: 'queens', format: 'regular', longWeek: true },
   { name: 'queens-communion-long-week', location: 'queens', format: 'communion', longWeek: true },
   { name: 'brooklyn-regular-long-week', location: 'brooklyn', format: 'regular', longWeek: true },
+  // Passages past their limit at 10 points, which print at 9 to fit (#889).
+  { name: 'queens-regular-long-verse', location: 'queens', format: 'regular', longWeek: false, bibleVerses: 'John 13:1-6' },
+  { name: 'brooklyn-regular-long-verse', location: 'brooklyn', format: 'regular', longWeek: false, bibleVerses: 'John 13:31-33' },
 ];
 
 module.exports = { VARIANTS, IMAGE_SIZES, ANNOUNCEMENTS, bulletinWeek, fakeTranslate };

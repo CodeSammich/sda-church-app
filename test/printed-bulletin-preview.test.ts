@@ -54,15 +54,27 @@ describe('the made-up layouts', () => {
   const source = readAppsScript(join(__dirname, '..', 'google-apps-script'));
   const built = Object.fromEntries(VARIANTS.map((variant: { name: string }) => [variant.name, buildVariant(source, variant)]));
 
-  it('covers Queens Regular, Queens Communion and Brooklyn, each in a long week too', () => {
+  it('covers Queens Regular, Queens Communion and Brooklyn, each in a long week too, and a long passage in each place', () => {
     expect(Object.keys(built).sort()).toEqual([
       'brooklyn-regular',
+      'brooklyn-regular-long-verse',
       'brooklyn-regular-long-week',
       'queens-communion',
       'queens-communion-long-week',
       'queens-regular',
+      'queens-regular-long-verse',
       'queens-regular-long-week',
     ]);
+  });
+
+  it.each(['queens-regular-long-verse', 'brooklyn-regular-long-verse'])('prints the passage in %s at 9 points, and nothing else under 10', (name) => {
+    const { body, bibleText } = built[name];
+    expect(bibleText).toMatchObject({ smallest: 9, texts: [expect.stringMatching(/\p{Script=Han}/u), expect.stringMatching(/Jesus|Son of Man/)] });
+    const small = checkStructure(body).smallText;
+    // One paragraph in each language, and nothing else.
+    expect(small.map((run: { size: number }) => run.size).every((size: number) => size === 9)).toBe(true);
+    expect(small.length).toBeGreaterThan(1);
+    expect(checkStructure(body, bibleText).smallText).toEqual([]);
   });
 
   const names: string[] = VARIANTS.map((variant: { name: string }) => variant.name);
@@ -73,7 +85,8 @@ describe('the made-up layouts', () => {
     expect(result.unknownImages).toEqual([]);
     expect(splitPages(result.body).length).toBeGreaterThan(1);
     // Today's layouts keep every run at 10 pt or more and within its width.
-    expect(checkStructure(result.body)).toEqual({ smallText: [], tooWide: [], unknownFonts: [] });
+    // A long Bible passage may be smaller (#889).
+    expect(checkStructure(result.body, result.bibleText)).toEqual({ smallText: [], tooWide: [], unknownFonts: [] });
   });
 
   it('prints the made-up announcements, Bible text and names', () => {
@@ -149,6 +162,36 @@ describe('the checks on the Doc’s structure', () => {
       [1, 'image', 375, 368],
     ]);
     expect(findings.unknownFonts).toEqual(['Comic Sans MS']);
+  });
+
+  it('allows type under 10 pt only for the week’s exact passage, down to its smallest size (#889)', () => {
+    const { body } = letterBody();
+    const bibleText = { smallest: 9, texts: ['耶穌哭了。', 'Jesus wept.'] };
+    const sized = (text: string, size: number) => body.appendParagraph(text).editAsText().setFontSize(size);
+    sized('耶穌哭了。', 9);
+    sized('Jesus wept.', 9.5);
+    sized('Jesus wept.', 8.5);
+    sized('Jesus wept. Pray.', 9);
+    sized('Announcements', 9.5);
+
+    expect(checkStructure(body, bibleText).smallText.map((run: { size: number; text: string }) => [run.text, run.size])).toEqual([
+      ['Jesus wept.', 8.5],
+      ['Jesus wept. Pray.', 9],
+      ['Announcements', 9.5],
+    ]);
+    // Without a passage, such as for an older Apps Script, nothing may be smaller.
+    expect(checkStructure(body).smallText).toHaveLength(5);
+  });
+
+  it('sizes the box of visible type under 10 pt, and leaves every other box as it was', () => {
+    const { body } = letterBody();
+    body.appendParagraph('nine').editAsText().setFontSize(9);
+    body.appendParagraph('ten').editAsText().setFontSize(10);
+    // Spacers and rules, which are smaller but show no text.
+    body.appendParagraph('').setAttributes({ FONT_SIZE: 1 });
+    body.appendParagraph(' ').editAsText().setFontSize(3);
+    const boxes = [...documentHtml(body, 'test').matchAll(/<div class="p" style="([^"]*)">/g)].map((match) => match[1]);
+    expect(boxes.filter((style) => /^font-size:/.test(style))).toEqual([expect.stringMatching(/^font-size:9pt;/)]);
   });
 
   it('draws one sheet per page, with the text escaped', () => {

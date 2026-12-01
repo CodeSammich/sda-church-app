@@ -14,7 +14,8 @@
 
 /**
  * The pastor's type rules for the printed bulletin (#603): English in Times New
- * Roman, Chinese in one Song (Ming) style face, and no text under 10 points.
+ * Roman, Chinese in one Song (Ming) style face, and no text under 10 points,
+ * except long Bible text (PRINTED_BIBLE_TEXT).
  * The Chinese font must come from Google Docs' own font list: Docs prints
  * nothing else, so a Mac font such as 宋體-繁 would print in Docs' fallback.
  * UoqMunThenKhung is the only Ming style face in that list.
@@ -41,6 +42,37 @@ var PRINTED_BULLETIN_TYPE = Object.freeze({
   subheadingSize: 11,
   headingSize: 13,
   lineSpacing: 1,
+});
+
+/**
+ * Long Bible text prints a little smaller, so it doesn't push its page over
+ * (#889): Today's Verse under the Queens Sabbath School, and Brooklyn's under
+ * the Sabbath Encouragement. It's the one exception to the 10-point minimum
+ * (#603). Its heading and reference stay at 10 points, and so does text that's
+ * short enough. The numbers were measured with the printed bulletin preview's
+ * Word copy; see
+ * docs/operations/bulletin-automation.md#long-bible-text.
+ */
+var PRINTED_BIBLE_TEXT = Object.freeze({
+  // The sizes to try, the usual one first. Text too long for the last one
+  // prints at it, and the dialog says so.
+  sizes: Object.freeze([PRINTED_BULLETIN_TYPE.bodySize, 9.5, 9]),
+  // Lines break between words, so each stops about this many ems short of
+  // its column's edge, however wide the column is.
+  lineShortfall: 0.75,
+  // Each half's room, in lines of 10-point text, less a buffer, since a
+  // passage can take a line more than countPrintedTextLines_ says. Queens' is
+  // for the verse in a week whose Sabbath School rows are all two lines: a
+  // longer row, such as three hymns, takes its extra lines from the verse.
+  // Brooklyn's is for the Encouragement and the verse together.
+  queensLines: 17,
+  brooklynLines: Object.freeze({ chinese: 41, english: 39 }),
+  // The longer rows in an ordinary Queens week (two hymns), for the dialog's
+  // check, which comes before the rows are made.
+  usualQueensExtraLines: 1,
+  // The columns the text prints in, without their padding.
+  queensWidths: Object.freeze({ chinese: 160, english: 180 }),
+  brooklynWidth: 360,
 });
 
 /**
@@ -714,11 +746,13 @@ function buildPrintedBulletinPromptHtml_(defaultDate) {
     'function showResult(result){document.getElementById("statusView").innerHTML=' +
     '"<h2>Preview ready / 预览已完成</h2><p class=\'intro\'>"+escapeHtml(result.title||"Your bulletin is ready. / 您的周刊已准备好。")+"</p>"+'+
     '(result.scheduleNotSet?"<p class=\'intro\'>The Sabbath Calendar has no schedule for this Sabbath yet, so its roster says TBD.<br>安息日日历还没有这个安息日的安排，所以名单显示为 TBD。</p>":"")+'+
+    // Says when Today's Verse was made smaller, or is still too long (#889).
+    '(result.bibleTextNote?"<p class=\'intro\'>"+escapeHtml(result.bibleTextNote).replace(/\\n/g,"<br>")+"</p>":"")+'+
     '"<a class=\'link\' href=\'"+escapeHtml(result.url)+"\'>Open Google Doc / 打开 Google 文档</a>";}' +
     'function runRequest(request){document.getElementById("submit").disabled=true;google.script.run.withSuccessHandler(function(result){' +
     'if(result&&result.requiresConfirmation){var message=result.warning+"\\n\\n"+result.warningChinese+"\\n\\nContinue anyway? / 仍要继续吗？";if(window.confirm(message)){request.confirmLongVerse=true;runRequest(request);}else{updateSubmitState();}return;}' +
     'showLoading();google.script.run.withSuccessHandler(showResult).withFailureHandler(function(error){showGenerationError(error);}).createPrintedBulletinFromRequest(request);' +
-    '}).withFailureHandler(function(error){showError(serverErrorText(error));}).getPrintedBulletinPromptWarning((promptData&&promptData.verse)||"",Boolean(request.confirmLongVerse),{englishTranslation:request.englishTranslation});}' +
+    '}).withFailureHandler(function(error){showError(serverErrorText(error));}).getPrintedBulletinPromptWarning((promptData&&promptData.verse)||"",Boolean(request.confirmLongVerse),{englishTranslation:request.englishTranslation,location:request.location,date:request.date});}' +
     'document.getElementById("locationChoices").addEventListener("click",function(event){if(event.target.classList.contains("choice")&&!event.target.disabled){locationValue=event.target.getAttribute("data-value");selectChoice("locationChoices",locationValue);updateLocationFormatAvailability();loadPromptData();}});' +
     'document.getElementById("formatChoices").addEventListener("click",function(event){if(event.target.classList.contains("choice")&&!event.target.disabled){formatValue=event.target.getAttribute("data-value");selectChoice("formatChoices",formatValue);updateLocationFormatAvailability();updateSubmitState();}});' +
     'document.getElementById("date").addEventListener("change",function(){loadPromptData();updateSubmitState();});' +
@@ -736,19 +770,22 @@ function buildPrintedBulletinPromptHtml_(defaultDate) {
   );
 }
 
-function getPrintedBulletinPromptWarning(reference, confirmed, bibleTranslations) {
+// `options` holds the dialog's englishTranslation, location and date.
+function getPrintedBulletinPromptWarning(reference, confirmed, options) {
   if (confirmed) {
     return { requiresConfirmation: false };
   }
   var passage = null;
+  var fit = null;
   if (parsePhysicalBibleReferences_(reference).length) {
     try {
-      passage = resolvePhysicalBiblePassage_(reference, bibleTranslations);
+      passage = resolvePhysicalBiblePassage_(reference, options);
+      fit = pickPrintedBibleTextSize_(getPrintedBibleTextColumnsForPrompt_(passage, options));
     } catch (error) {
       Logger.log('Could not preflight Bible passage length: ' + error);
     }
   }
-  var warning = getPhysicalBibleReferenceWarning_(reference, passage);
+  var warning = getPhysicalBibleReferenceWarning_(reference, passage, fit);
   if (!warning) {
     return { requiresConfirmation: false };
   }
@@ -761,8 +798,10 @@ function getPrintedBulletinPromptWarning(reference, confirmed, bibleTranslations
         stats.words +
         ' 个英文单词（' +
         stats.characters +
-        ' 个字符）。双语经文栏可能会有较多换行，甚至使周刊增加页数。'
-      : '这段经文较长，双语经文栏可能会有较多换行，甚至使周刊增加页数。',
+        ' 个字符）。即使缩到最小字号 ' +
+        getSmallestPrintedBibleTextSize_() +
+        ' 磅也可能放不下，使周刊增加页数。'
+      : '这段经文较长，即使缩小字号也可能放不下，使周刊增加页数。',
   };
 }
 
@@ -797,7 +836,10 @@ function getClosestSaturdayDate_(requestedDate) {
   ].join('-');
 }
 
-function getPhysicalBibleReferenceWarning_(reference, passage) {
+// A passage whose text was read is checked by whether it fits its page (#889),
+// as `fit` says (pickPrintedBibleTextSize_). One that couldn't be read is
+// judged by its verses.
+function getPhysicalBibleReferenceWarning_(reference, passage, fit) {
   var passages = parsePhysicalBibleReferences_(reference);
   if (!passages.length) {
     return '';
@@ -814,24 +856,138 @@ function getPhysicalBibleReferenceWarning_(reference, passage) {
   });
 
   var stats = passage ? getPhysicalBibleTextStats_(passage.english) : null;
-  if (stats && !wholeChapter) {
-    if (stats.words <= 180 && stats.characters <= 1000) {
+  if (stats && fit) {
+    if (fit.fits) {
       return '';
     }
   } else if (!wholeChapter && verseCount < 9) {
     return '';
   }
 
-  var estimate = wholeChapter
-    ? 'a full chapter or more'
-    : stats
-      ? 'approximately ' + stats.words + ' English words (' + stats.characters + ' characters)'
+  var estimate = stats
+    ? 'approximately ' + stats.words + ' English words (' + stats.characters + ' characters)'
+    : wholeChapter
+      ? 'a full chapter or more'
       : 'approximately ' + verseCount + ' verses';
   return (
     'This selection contains ' +
     estimate +
-    '. Longer passages can make the bilingual verse panel wrap heavily or push the bulletin onto another page. The warning is based on the fetched English text length, not just the verse count.'
+    '. Even at the smallest size, ' +
+    getSmallestPrintedBibleTextSize_() +
+    ' points, it may not fit, and can push the bulletin onto another page.'
   );
+}
+
+function getSmallestPrintedBibleTextSize_() {
+  return PRINTED_BIBLE_TEXT.sizes[PRINTED_BIBLE_TEXT.sizes.length - 1];
+}
+
+/**
+ * The size a Bible passage prints at: the largest in PRINTED_BIBLE_TEXT.sizes
+ * at which every column fits its room (#889). Both languages get the same
+ * size, so they stay in proportion. Each column is { text, width, lines }:
+ * its width in points and its room in lines of 10-point text. `fits` is false
+ * when the text is too long even at the smallest size.
+ */
+function pickPrintedBibleTextSize_(columns) {
+  var sizes = PRINTED_BIBLE_TEXT.sizes;
+  var fitting = sizes.filter(function (size) {
+    return columns.every(function (column) {
+      return countPrintedTextLines_(column.text, size, column.width) * size <= column.lines * sizes[0];
+    });
+  });
+  return fitting.length
+    ? { size: fitting[0], fits: true }
+    : { size: getSmallestPrintedBibleTextSize_(), fits: false };
+}
+
+// About how many lines `text` takes in a column `width` points wide. Its own
+// line breaks, as in poetry, start a new line, so characters alone can't
+// tell: in Queens, a passage of 533 English characters can be too long for
+// its page while one of 740 fits.
+function countPrintedTextLines_(text, size, width) {
+  var usableWidth = width - PRINTED_BIBLE_TEXT.lineShortfall * size;
+  return String(text || '').split('\n').reduce(function (count, line) {
+    return count + Math.max(1, Math.ceil(estimatePrintedTextWidth_(line.trim(), size) / usableWidth));
+  }, 0);
+}
+
+// Today's Verse in Queens. `studyRows` are the Sabbath School rows above it.
+function getPrintedQueensBibleTextColumns_(verseText, studyRows) {
+  var extraLines = studyRows
+    ? studyRows.reduce(function (total, row) {
+        var rowLines = row.map(function (value, columnIndex) {
+          return countPrintedTextLines_(
+            value,
+            PRINTED_BULLETIN_TYPE.bodySize,
+            PRINTED_QUEENS_LAYOUT.studyColumnWidths[columnIndex] - 4,
+          );
+        });
+        return total + Math.max(0, Math.max.apply(null, rowLines) - 2);
+      }, 0)
+    : PRINTED_BIBLE_TEXT.usualQueensExtraLines;
+  var lines = PRINTED_BIBLE_TEXT.queensLines - extraLines;
+  return [
+    { text: verseText.chinese, width: PRINTED_BIBLE_TEXT.queensWidths.chinese, lines: lines },
+    { text: verseText.english, width: PRINTED_BIBLE_TEXT.queensWidths.english, lines: lines },
+  ];
+}
+
+// Brooklyn's verse, under that week's Encouragement, whose length varies:
+// { chinese, english }, as it prints.
+function getPrintedBrooklynBibleTextColumns_(verseText, encouragement) {
+  return ['chinese', 'english'].map(function (language) {
+    return {
+      text: verseText[language],
+      width: PRINTED_BIBLE_TEXT.brooklynWidth,
+      lines:
+        PRINTED_BIBLE_TEXT.brooklynLines[language] -
+        countPrintedTextLines_(
+          encouragement[language],
+          PRINTED_BULLETIN_TYPE.bodySize,
+          PRINTED_BIBLE_TEXT.brooklynWidth,
+        ),
+    };
+  });
+}
+
+// The columns for the dialog's check, before the bulletin is made. Queens'
+// rows aren't known yet, so it uses an ordinary week's.
+function getPrintedBibleTextColumnsForPrompt_(passage, options) {
+  options = options || {};
+  var date = toIsoDate_(options.date);
+  return normalizePrintedBulletinLocation_(options.location) === 'brooklyn' && date
+    ? getPrintedBrooklynBibleTextColumns_(passage, getPrintedSabbathEncouragementText_(date))
+    : getPrintedQueensBibleTextColumns_(passage);
+}
+
+// Sets Bible text to a smaller size. The whole paragraph gets it, as well as
+// its text: the Word copy takes a line's height from the largest size in the
+// paragraph, which can include its end. Text at the usual size isn't touched.
+function setPrintedBibleTextSize_(paragraph, size) {
+  if (size === PRINTED_BIBLE_TEXT.sizes[0]) {
+    return;
+  }
+  var attributes = {};
+  attributes[DocumentApp.Attribute.FONT_SIZE] = size;
+  paragraph.setAttributes(attributes);
+  paragraph.editAsText().setFontSize(size);
+}
+
+// What the dialog says about Today's Verse under "Preview ready": nothing at
+// the usual size.
+function describePrintedBibleTextFit_(fit) {
+  if (!fit || (fit.fits && fit.size === PRINTED_BIBLE_TEXT.sizes[0])) {
+    return '';
+  }
+  return fit.fits
+    ? 'Today\'s Verse is long, so it prints at ' + fit.size + ' points instead of ' +
+        PRINTED_BIBLE_TEXT.sizes[0] + ' to stay on its page.\n' +
+        '今日经文较长，已从 ' + PRINTED_BIBLE_TEXT.sizes[0] + ' 磅缩小到 ' + fit.size + ' 磅，以免多出一页。'
+    : 'Today\'s Verse may not fit its page, even at ' + fit.size + ' points. Check the Doc for an ' +
+        'extra page, or use a shorter passage in Weekly Data.\n' +
+        '今日经文即使缩到 ' + fit.size + ' 磅也可能放不下。请检查 Google 文档是否多出一页，或在 ' +
+        '“Weekly Data”中换一段较短的经文。';
 }
 
 function getPhysicalBibleTextStats_(text) {
@@ -1236,6 +1392,7 @@ function createPrintedBulletinUnlocked_(
     action: action,
     url: document.getUrl(),
     scheduleNotSet: scheduleNotSet,
+    bibleTextNote: describePrintedBibleTextFit_(bulletin[location] && bulletin[location].bibleTextFit),
   };
 }
 

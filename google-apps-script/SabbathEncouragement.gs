@@ -350,33 +350,51 @@ function getSabbathBsbText_(references) {
   }).filter(Boolean).join(' ');
 }
 
+// The Encouragement as the page prints it, in both languages.
+function getPrintedSabbathEncouragementText_(date) {
+  return {
+    chinese: toPrintedTraditionalChinese_(getSabbathEncouragementPageText_(date)),
+    english: getSabbathEncouragementEnglishText_(date),
+  };
+}
+
 function appendBrooklynEncouragementPage_(body, bulletin) {
+  var encouragement = getPrintedSabbathEncouragementText_(bulletin.date);
+  // Both halves' verses print at one size, so it's picked before either (#889).
+  var verse = getPrintedSabbathEncouragementVerse_(bulletin.brooklyn, bulletin.physicalBibleTranslations);
+  bulletin.brooklyn.bibleTextFit = pickPrintedBibleTextSize_(
+    getPrintedBrooklynBibleTextColumns_(verse.text, encouragement),
+  );
   appendBookletPage_(
     body,
     function (cell) {
       // Keep all Chinese in this panel regular: no bold and no underline.
-      appendSabbathEncouragementColumn_(cell, "安息日勉勵", toPrintedTraditionalChinese_(getSabbathEncouragementPageText_(bulletin.date)), 10, false, false, false);
-      appendSabbathEncouragementVerseColumn_(
-        cell,
-        bulletin.brooklyn,
-        bulletin.physicalBibleTranslations,
-        'chinese',
-      );
+      appendSabbathEncouragementColumn_(cell, "安息日勉勵", encouragement.chinese, 10, false, false, false);
+      appendSabbathEncouragementVerseColumn_(cell, verse, 'chinese', bulletin.brooklyn.bibleTextFit.size);
     },
     function (cell) {
-      appendSabbathEncouragementColumn_(cell, "SABBATH ENCOURAGEMENT", getSabbathEncouragementEnglishText_(bulletin.date), 10, true);
-      appendSabbathEncouragementVerseColumn_(
-        cell,
-        bulletin.brooklyn,
-        bulletin.physicalBibleTranslations,
-        'english',
-      );
+      appendSabbathEncouragementColumn_(cell, "SABBATH ENCOURAGEMENT", encouragement.english, 10, true);
+      appendSabbathEncouragementVerseColumn_(cell, verse, 'english', bulletin.brooklyn.bibleTextFit.size);
     },
     false,
   );
 }
 
-function appendSabbathEncouragementVerseColumn_(cell, location, bibleTranslations, language) {
+// The verse's reference and text in each language; the reference stands in
+// for text that couldn't be read.
+function getPrintedSabbathEncouragementVerse_(location, bibleTranslations) {
+  var labels = formatPhysicalBibleReferenceLabels_(location, bibleTranslations);
+  var verseText = location && location.bibleVerseText ? location.bibleVerseText : {};
+  return {
+    labels: labels,
+    text: {
+      chinese: verseText.chinese || labels.chinese,
+      english: verseText.english || labels.english,
+    },
+  };
+}
+
+function appendSabbathEncouragementVerseColumn_(cell, verse, language, size) {
   var rule = cell.appendHorizontalRule();
   var ruleParent = rule.getParent();
   if (ruleParent && ruleParent.getType() === DocumentApp.ElementType.PARAGRAPH) {
@@ -386,12 +404,10 @@ function appendSabbathEncouragementVerseColumn_(cell, location, bibleTranslation
     setPrintedRuleParagraphSize_(ruleParent.asParagraph());
   }
 
-  var referenceLabels = formatPhysicalBibleReferenceLabels_(location, bibleTranslations);
-  var verseText = location && location.bibleVerseText ? location.bibleVerseText : {};
   var isEnglish = language === 'english';
   var heading = isEnglish ? "TODAY'S VERSE" : '今日經文';
-  var reference = referenceLabels[isEnglish ? 'english' : 'chinese'];
-  var text = verseText[isEnglish ? 'english' : 'chinese'] || reference;
+  var reference = verse.labels[language];
+  var text = verse.text[language];
 
   appendSabbathEncouragementVerseText_(
     cell,
@@ -409,6 +425,7 @@ function appendSabbathEncouragementVerseColumn_(cell, location, bibleTranslation
   paragraph.setSpacingAfter(0);
   var verseTextParagraph = paragraph.editAsText();
   styleSabbathEncouragementText_(verseTextParagraph, 10, false);
+  setPrintedBibleTextSize_(paragraph, size);
 }
 
 function appendSabbathEncouragementVerseText_(cell, text, size, bold, spacingAfter, underline) {

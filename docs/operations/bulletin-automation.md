@@ -952,8 +952,13 @@ under **Make .docx**.
 There's no Cancel or Close button: Google's X closes the dialog, as in the
 app's popups.
 
-A long passage still asks before it's printed, since it can push the bulletin
-onto another page.
+A long passage prints a little smaller to stay on its page (see
+[Long Bible text](#long-bible-text)), and **Preview ready** then says its size.
+Only a passage that may not fit even at 9 points asks before it's printed,
+since it can push the bulletin onto another page. That check comes before the
+Doc is made, so in Queens it assumes an ordinary week's Sabbath School rows;
+if the week's own rows leave too little room, **Preview ready** says so. If
+HelloAO can't be read, it goes by the number of verses, as before.
 
 The generator requires the operator to authorize Sheets, Docs, and Drive access.
 The anonymous public API never invokes the print generator.
@@ -1072,7 +1077,8 @@ The pastor's rules for the printed bulletin (#603):
   set run by run: a Doc holds one font per run, so `setPrintedFontFamilies_`
   gives the Latin font to everything and then the Chinese font to each run of
   Chinese characters and punctuation.
-- No text is smaller than 10 points. Body and table text is 10 points with
+- No text is smaller than 10 points, except a [long Bible
+  passage](#long-bible-text). Body and table text is 10 points with
   single line spacing (0.9 for the Tithe & Offering notes), panel titles 13, the
   announcement and Tithe & Offering headings 11, and the Sabbath Encouragement's headings
   12. Long announcements stay at 10 points; shorten them in the Doc.
@@ -1118,6 +1124,44 @@ by hand.
 The script knows UoqMunThenKhung's characters (`PRINTED_DEFAULT_CHINESE_FONT_COVERAGE_`)
 but not another font's. With another Chinese font set, every Chinese character
 uses it and the fallback font isn't used.
+
+### Long Bible text
+
+A long Today's Verse used to push the bulletin onto another page. Since #889 it
+prints at 9.5 or 9 points when 10 is too big, in the Queens box under the
+Sabbath School (Regular and Holy Communion) and in Brooklyn's two columns under
+the Sabbath Encouragement. Chinese and English always get the same size. The
+headings and reference stay at 10 points, and so does a passage short enough
+for 10. It's the one exception to the 10-point minimum, and it never goes under
+9. A passage too long even for 9 points prints at 9, and the dialog says so.
+
+Character counts can't tell whether a passage fits: the two languages wrap in
+columns of their own, the taller one sets the height, and poetry keeps its line
+breaks. In Queens Regular, at 10 points, one passage of 533 English characters
+was too long, while one of 740 fit. So `pickPrintedBibleTextSize_` counts each
+column's lines, from `estimatePrintedTextWidth_`, its own line breaks, and
+lines that stop about ¾ em short of the edge. It takes the largest size at
+which every column fits. The settings are in `PRINTED_BIBLE_TEXT` in
+`PrintedBulletin.gs`, in lines of 10-point text:
+
+| Where | Room for the verse |
+| --- | --- |
+| Queens | 17 lines, less one for each line past two in each Sabbath School row: 16 in an ordinary two-hymn week, and fewer with more hymns or a long lesson title |
+| Brooklyn, Chinese | 41 lines, less that week's Chinese Encouragement |
+| Brooklyn, English | 39 lines, less that week's English Encouragement |
+
+These come from the [printed bulletin preview](#printed-bulletin-preview)'s Word
+copy, which has about 10 points less room than the Doc, with real HelloAO
+passages. They include a buffer, since a passage can take a line more than
+estimated, so some that would just fit at 10 points also print smaller. Of the
+passages that fit, the tightest had about 20 points to spare in Queens Regular
+(8 in a four-hymn week), 24 in Holy Communion, and 15 in Brooklyn; a line is
+11.5 points. Measure again after changing the fonts, the column widths, or
+what's printed in these halves. No long passage was measured in Songti TC:
+print one on a Mac after the deploy.
+
+Communion's fixed passages don't change size. They fit at 10 points in both
+the BSB and the KJV.
 
 ### Printing the final version
 
@@ -1343,7 +1387,8 @@ printed-bulletin code with made-up data against a fake Google Docs, with no
 Google account, sheet, or secret, and draws each page in headless Chrome. It
 makes Queens Regular, Queens Holy Communion, and Brooklyn Regular, each for an
 ordinary week and a long one (a long sermon title, two singers, a reading of
-several verses, and four announcements).
+several verses, and four announcements). Queens and Brooklyn Regular also get a
+week whose [Bible text](#long-bible-text) prints smaller to fit.
 
 **Where the pages are.** On the pull request, open the **Printed bulletin
 preview** check's **Details**, then **Summary**. Its first line, **Download the
@@ -1357,7 +1402,8 @@ workflow can't comment on it.
 
 **When it fails.** The run fails if:
 
-- any text is under 10 points;
+- any text is under 10 points, except a paragraph that's exactly the week's
+  Bible passage, which may go down to `PRINTED_BIBLE_TEXT`'s smallest size;
 - a table or image is wider than the page, or than the booklet half or cell it
   sits in (a table may run into its cell's padding, as the 360-point tables do
   in a 368-point half);
@@ -1536,7 +1582,7 @@ changes the URL and requires a coordinated mobile-app update.
 | New quarter rows lack validation | Maintenance did not run or append failed | Reload the sheet as an editor, which is the only way to run maintenance again, then check **Extensions → Apps Script → Executions** for its errors; do not manually limit the rule to X53 |
 | Old rows disappeared | They were hidden, not deleted | Unhide them to look back; maintenance is non-destructive. The next open hides them again |
 | Google Doc is in Trash or not updated | Saved ID points to a trashed/deleted file | Run generation again; the script treats it as missing and creates a new Doc in the configured folder |
-| The Doc, or its printout, has an extra page or clipped fold content | Layout overflow or altered gutter/margins | Shorten the long text in the Doc (an announcement, a sermon title). If every week overflows, restore the renderer's panel/gutter structure; never clip text or go under 10 points to fit |
+| The Doc, or its printout, has an extra page or clipped fold content | Layout overflow or altered gutter/margins | Shorten the long text in the Doc (an announcement, a sermon title). If every week overflows, restore the renderer's panel/gutter structure; never clip text or go under 10 points to fit (only a [long Bible passage](#long-bible-text) prints smaller). If the verse is what's long, use a shorter passage in Weekly Data |
 | A Chinese character prints in a plainer font than the rest | It's a Simplified or rare character the bulletin's Chinese font lacks, so it uses the fallback font | Nothing, if it's spelled as intended. A Simplified name or title typed in Traditional prints in the bulletin's font; a rare character always prints in the fallback font. See [Type](#type) |
 | All Chinese, or all English, prints in the wrong font | `PRINTED_BULLETIN_CJK_FONT` or `PRINTED_BULLETIN_LATIN_FONT` names a font Docs doesn't offer, typed by hand | Choose a font in **Printed Bulletin → Fonts…**, or **Default** |
 | Bible reference repeats English in Chinese slot | Renderer bypassed bilingual helper | Use `formatBibleReferenceForPrint_` and the deterministic Chinese book map |
