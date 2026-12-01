@@ -578,9 +578,11 @@ simple, blended colors.
   - **Size:** the icon, its circle and the › grow with the words and line up with the
     middle of their first line. They follow the words as drawn, measured out of sight,
     since Android 14 and later don't enlarge all text alike. Words wrap between them and
-    never break: where the icons leave a word too little room, as with
-    "1 Tesalonicenses" at 200% on a small phone, the words go under the icons and take
-    the whole width. Rows in one list can share that layout (`IconTextRow`'s
+    never break: where the icons would leave them less than 60% of the row, as at 200% on
+    a 320-point phone, or a word too little room, as with "1 Tesalonicenses" at 200%, the
+    words go under the icons and take the whole width. The hidden box they're measured
+    in has no height of its own: on a phone, though not in a browser, that would make
+    them measure 0 tall. Rows in one list can share that layout (`IconTextRow`'s
     `alongside`), as the hymn sheet's choices do.
   - **Screen readers** hear one button, or a link where it opens outside the app or on a
     web page, with a label that says what it is, such as "Hymn 12, Joyful, Joyful, We
