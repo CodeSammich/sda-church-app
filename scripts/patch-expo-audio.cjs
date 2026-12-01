@@ -19,27 +19,69 @@
  * (scripts/build-android-native.mjs), and stops if it doesn't fit the
  * installed expo-audio; once applied, it changes nothing.
  * `test/expo-audio-patch.test.ts` fails if it no longer fits. When expo-audio
- * forwards these itself, delete this script.
+ * forwards these itself, delete this part.
+ *
+ * It also lets a paused notice be swiped away (#804). Android won't let anyone
+ * dismiss a media notification while its playback service runs in the
+ * foreground, and expo-audio 58's `AudioControlsService` never leaves it while
+ * paused: its `onUpdateNotification` posts the notice but ignores Media3's
+ * `startInForegroundRequired`, which turns false once a paused player's
+ * timeout runs out. The patch leaves the foreground then, as Media3's own
+ * service does, if the listener paused (not a dead zone or a phone call),
+ * keeping the notice and the media session, so the earbuds' Play still reaches
+ * the player. It sets the timeout from PAUSED_AUDIO_TIMEOUT_MS,
+ * and clears the notice where leaving the foreground stopped clearing it. When
+ * expo-audio does this itself, delete this part.
  *
  *   node scripts/patch-expo-audio.cjs
+ *
+ * A test build can shorten the timeout, for instance to a minute:
+ *
+ *   ANDROID_PAUSED_AUDIO_TIMEOUT_MS=60000 npm run build:android:apk:debug:intel
  */
 const fs = require('node:fs');
 const path = require('node:path');
 
 const MARKER = 'Patched by scripts/patch-expo-audio.cjs';
 
-const TARGET = path.join(
-  'expo-audio',
-  'android',
-  'src',
-  'main',
-  'java',
-  'expo',
-  'modules',
-  'audio',
-  'service',
-  'MetadataInjectingPlayer.kt',
-);
+const serviceFile = (name) =>
+  path.join('expo-audio', 'android', 'src', 'main', 'java', 'expo', 'modules', 'audio', 'service', name);
+
+const TARGET = serviceFile('MetadataInjectingPlayer.kt');
+const SERVICE_TARGET = serviceFile('AudioControlsService.kt');
+
+/**
+ * How long a paused player keeps the audio notice in the foreground, where it
+ * can't be swiped away: 10 minutes, Media3's own default and its upper limit
+ * (`MediaSessionService.DEFAULT_FOREGROUND_SERVICE_TIMEOUT_MS`).
+ */
+const PAUSED_AUDIO_TIMEOUT_MS = 10 * 60 * 1000;
+const PAUSED_AUDIO_TIMEOUT_VARIABLE = 'ANDROID_PAUSED_AUDIO_TIMEOUT_MS';
+const MIN_PAUSED_AUDIO_TIMEOUT_MS = 1000;
+
+/**
+ * The timeout to build with: PAUSED_AUDIO_TIMEOUT_MS, or a shorter one from
+ * ANDROID_PAUSED_AUDIO_TIMEOUT_MS for a test build. A store build refuses one,
+ * so a test value can't ship.
+ */
+const pausedAudioTimeoutMs = (env = process.env, { storeBuild = false } = {}) => {
+  const requested = env[PAUSED_AUDIO_TIMEOUT_VARIABLE];
+  if (requested === undefined || requested === '') return PAUSED_AUDIO_TIMEOUT_MS;
+  if (storeBuild) {
+    throw new Error(
+      `${PAUSED_AUDIO_TIMEOUT_VARIABLE} is for test builds. Unset it for a store build, ` +
+        `which keeps paused audio's notice for ${PAUSED_AUDIO_TIMEOUT_MS / 60000} minutes.`,
+    );
+  }
+  const value = Number(requested);
+  if (!Number.isInteger(value) || value < MIN_PAUSED_AUDIO_TIMEOUT_MS || value > PAUSED_AUDIO_TIMEOUT_MS) {
+    throw new Error(
+      `${PAUSED_AUDIO_TIMEOUT_VARIABLE} must be whole milliseconds from ${MIN_PAUSED_AUDIO_TIMEOUT_MS} ` +
+        `to ${PAUSED_AUDIO_TIMEOUT_MS}, Media3's limit. Got: ${requested}`,
+    );
+  }
+  return value;
+};
 
 // The end of expo-audio 58's listener: its last override, then the class's
 // closing brace. The forwarding methods go between them.
@@ -121,41 +163,163 @@ const patchMetadataInjectingPlayer = (source) => {
   );
 };
 
-/** Patches the installed expo-audio. Returns what it did. */
-const patchInstalledExpoAudio = (nodeModules = path.join(__dirname, '..', 'node_modules')) => {
-  const file = path.join(nodeModules, TARGET);
+const TIMEOUT_CALL = /setForegroundServiceTimeoutMs\(\d+L\)/;
+
+// expo-audio 58.0.12's AudioControlsService, as [what's there, what it becomes].
+// Each must be found exactly once.
+const serviceEdits = (timeoutMs) => [
+  [
+    `  override fun onCreate() {
+    super.onCreate()
+`,
+    `  override fun onCreate() {
+    super.onCreate()
+    // ${MARKER} (#804): how long a paused player keeps the
+    // service in the foreground, where its notice can't be swiped away.
+    setForegroundServiceTimeoutMs(${timeoutMs}L)
+`,
+  ],
+  [
+    `  override fun onUpdateNotification(session: MediaSession, startInForegroundRequired: Boolean) {
+    postOrStartForegroundNotification(startInForegroundRequired)
+  }
+`,
+    `  override fun onUpdateNotification(session: MediaSession, startInForegroundRequired: Boolean) {
+    postOrStartForegroundNotification(startInForegroundRequired)
+    // ${MARKER} (#804): Media3 stops asking for the foreground
+    // once a paused player's timeout runs out. Leave it then, as Media3's own service
+    // does, so the notice can be swiped away. The media session stays, so the earbuds'
+    // Play still reaches the player, and playing comes back to the foreground.
+    if (!startInForegroundRequired) {
+      appContext?.let {
+        it.mainQueue.launch { leaveForegroundIfPaused(session) }
+      } ?: leaveForegroundIfPaused(session)
+    }
+  }
+
+  private fun leaveForegroundIfPaused(session: MediaSession) {
+    val playable = currentPlayable ?: return
+    // Only once the listener has paused. A player waiting out a dead zone or an error
+    // still wants to play, and one a call paused (isPaused) plays again after it: both
+    // keep the foreground they'll need to. A replaced session's last update isn't a pause.
+    val listenerPaused = !playable.player.playWhenReady && !playable.isPaused
+    if (session == mediaSession && isSessionAdded(session) && listenerPaused) {
+      stopForeground(STOP_FOREGROUND_DETACH)
+    }
+  }
+`,
+  ],
+  [
+    `    playable?.assignBasicMediaSession()
+    currentPlayable = null
+    stopForeground(STOP_FOREGROUND_REMOVE)
+`,
+    `    playable?.assignBasicMediaSession()
+    // ${MARKER} (#804): a notice left after leaving the
+    // foreground isn't the service's, so stopForeground no longer removes it.
+    hideNotification()
+    currentPlayable = null
+    stopForeground(STOP_FOREGROUND_REMOVE)
+`,
+  ],
+  [
+    `  override fun onDestroy() {
+    super.onDestroy()
+`,
+    `  // ${MARKER} (#804): closing the app from the recent apps
+  // screen, or the service ending, takes a paused notice with it, as it did when the
+  // service never left the foreground.
+  override fun onTaskRemoved(rootIntent: Intent?) {
+    super.onTaskRemoved(rootIntent)
+    // Queued behind the updates super just made, which can leave the foreground first.
+    appContext?.let {
+      it.mainQueue.launch { hideNotificationUnlessPlaying() }
+    } ?: hideNotificationUnlessPlaying()
+  }
+
+  private fun hideNotificationUnlessPlaying() {
+    if (currentPlayable?.player?.isPlaying != true) hideNotification()
+  }
+
+  override fun onDestroy() {
+    super.onDestroy()
+    hideNotification()
+`,
+  ],
+];
+
+/**
+ * Returns `source` with the paused-notice edits made, with the timeout updated
+ * if they are already there, or null if it isn't the service this patch knows.
+ */
+const patchAudioControlsService = (source, timeoutMs = PAUSED_AUDIO_TIMEOUT_MS) => {
+  if (source.includes(MARKER)) {
+    return TIMEOUT_CALL.test(source)
+      ? source.replace(TIMEOUT_CALL, `setForegroundServiceTimeoutMs(${timeoutMs}L)`)
+      : null;
+  }
+  let patched = source;
+  for (const [original, replacement] of serviceEdits(timeoutMs)) {
+    if (patched.split(original).length !== 2) return null;
+    patched = patched.replace(original, () => replacement);
+  }
+  return patched;
+};
+
+const defaultNodeModules = path.join(__dirname, '..', 'node_modules');
+
+const patchFile = (file, patch) => {
   if (!fs.existsSync(file)) return { status: 'missing', file };
   const source = fs.readFileSync(file, 'utf8');
-  const patched = patchMetadataInjectingPlayer(source);
+  const patched = patch(source);
   if (patched === null) return { status: 'unknown', file };
   if (patched === source) return { status: 'already', file };
   fs.writeFileSync(file, patched);
   return { status: 'patched', file };
 };
 
+/** Patches the installed expo-audio. Returns what it did to each file. */
+const patchInstalledExpoAudio = ({
+  nodeModules = defaultNodeModules,
+  pausedTimeoutMs = PAUSED_AUDIO_TIMEOUT_MS,
+} = {}) => [
+  patchFile(path.join(nodeModules, TARGET), patchMetadataInjectingPlayer),
+  patchFile(path.join(nodeModules, SERVICE_TARGET), (source) => patchAudioControlsService(source, pausedTimeoutMs)),
+];
+
 /** Patches the installed expo-audio, or throws if it can't. */
-const ensureExpoAudioPatched = (nodeModules) => {
-  const { status, file } = patchInstalledExpoAudio(nodeModules);
-  if (status === 'patched') {
-    console.log(`Patched expo-audio's media session listener: ${file}`);
-  } else if (status !== 'already') {
-    throw new Error(
-      `scripts/patch-expo-audio.cjs doesn't fit the installed expo-audio (${status}: ${file}). ` +
-        "Without it, Android's media notification doesn't follow chapter changes (#804). " +
-        'See the script for what to check.',
-    );
+const ensureExpoAudioPatched = (options = {}) => {
+  for (const { status, file } of patchInstalledExpoAudio(options)) {
+    if (status === 'patched') {
+      console.log(`Patched expo-audio's media session for the notification: ${file}`);
+    } else if (status !== 'already') {
+      throw new Error(
+        `scripts/patch-expo-audio.cjs doesn't fit the installed expo-audio (${status}: ${file}). ` +
+          "Without it, Android's media notification doesn't follow chapter changes, and a paused one " +
+          "can't be swiped away (#804). See the script for what to check.",
+      );
+    }
+  }
+  const timeoutMs = options.pausedTimeoutMs ?? PAUSED_AUDIO_TIMEOUT_MS;
+  if (timeoutMs !== PAUSED_AUDIO_TIMEOUT_MS) {
+    console.log(`Test build: paused audio's notice can be swiped away after ${timeoutMs} ms.`);
   }
 };
 
 if (require.main === module) {
-  ensureExpoAudioPatched();
+  ensureExpoAudioPatched({ pausedTimeoutMs: pausedAudioTimeoutMs() });
 }
 
 module.exports = {
   MARKER,
   FORWARDED,
   TARGET,
+  SERVICE_TARGET,
+  PAUSED_AUDIO_TIMEOUT_MS,
+  PAUSED_AUDIO_TIMEOUT_VARIABLE,
+  pausedAudioTimeoutMs,
   patchMetadataInjectingPlayer,
+  patchAudioControlsService,
   patchInstalledExpoAudio,
   ensureExpoAudioPatched,
 };

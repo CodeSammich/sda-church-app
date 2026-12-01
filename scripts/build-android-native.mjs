@@ -122,10 +122,15 @@ const run = (command, args, cwd = projectRoot, environment = process.env) => {
 mkdirSync(resolve(projectRoot, 'build'), { recursive: true });
 
 // expo-audio 58's media session misses the player's events, so the media
-// notification wouldn't follow chapter changes or pauses (#804). Gradle builds
-// expo-audio from node_modules, so fix it there first.
-const { ensureExpoAudioPatched } = require('./patch-expo-audio.cjs');
-ensureExpoAudioPatched();
+// notification wouldn't follow chapter changes or pauses, and its service never
+// lets a paused notice be swiped away (#804). Gradle builds expo-audio from
+// node_modules, so fix it there first. A debug-signed test build may shorten the
+// paused notice's timeout with ANDROID_PAUSED_AUDIO_TIMEOUT_MS; a store build
+// refuses it.
+const { ensureExpoAudioPatched, pausedAudioTimeoutMs } = require('./patch-expo-audio.cjs');
+ensureExpoAudioPatched({
+  pausedTimeoutMs: pausedAudioTimeoutMs(process.env, { storeBuild: !isDebugSigning }),
+});
 
 // react-native-screens' Android sheet stayed below the screen with animations
 // off, leaving only its dim (#867), and could freeze the app (#888). Gradle

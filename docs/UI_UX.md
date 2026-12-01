@@ -626,13 +626,20 @@ simple, blended colors.
     from (#804). When the next chapter starts, the same controls change their words and
     their progress bar starts again. The app doesn't publish them again mid-playback:
     that makes a new media session, and Android's shade drops its player when the old
-    one goes. On Android, paused controls can't be swiped away until the app is closed
-    from the recent apps screen. Android doesn't let anyone dismiss a media notification while
+    one goes. On Android, paused controls stay for 10 minutes, then can be swiped away, as
+    in most media apps (#804). Android doesn't let anyone dismiss a media notification while
     its playback service runs in the foreground
-    ([Android 14 behavior changes](https://developer.android.com/about/versions/14/behavior-changes-all#non-dismissable-notifications)),
-    and expo-audio 58 keeps that service in the foreground while paused, where Media3's
-    own service lets it go 10 minutes after a pause
-    ([`DEFAULT_FOREGROUND_SERVICE_TIMEOUT_MS`](https://developer.android.com/reference/androidx/media3/session/MediaSessionService#DEFAULT_FOREGROUND_SERVICE_TIMEOUT_MS())).
+    ([Android 14 behavior changes](https://developer.android.com/about/versions/14/behavior-changes-all#non-dismissable-notifications)).
+    Media3's own service leaves the foreground 10 minutes after a pause
+    ([`DEFAULT_FOREGROUND_SERVICE_TIMEOUT_MS`](https://developer.android.com/reference/androidx/media3/session/MediaSessionService#DEFAULT_FOREGROUND_SERVICE_TIMEOUT_MS())),
+    and a patch to expo-audio 58, which never did, makes it do the same once the listener
+    has paused (`scripts/patch-expo-audio.cjs`). A chapter waiting for a connection, or
+    paused by a phone call, keeps its controls, since it plays again by itself after. The
+    media session isn't ended, so Play on the controls or the earbuds still picks up where
+    the chapter paused, and brings the controls back, while the phone keeps the app in
+    memory. Once Android has closed the app, Play does nothing until the app is opened:
+    expo-audio has no playback resumption. Closing the app from the recent apps screen
+    still takes paused controls with it.
 - **Future-Proofing:** It shifts your design from "Standard App" to a custom "Digital
   Sanctuary."
 
