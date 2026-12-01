@@ -179,7 +179,22 @@ function NativeSheet(props: AppSheetProps) {
   const measured = useRef({ ...NOTHING_MEASURED });
   const [measureTick, setMeasureTick] = useState(0);
 
-  // Opening: the content mounts, at the height it had last time.
+  // The phone closes a sheet itself for Back, a swipe down or a tap on the
+  // dim, and shows it again only once isOpen has gone from false to true.
+  // When JavaScript is busy, as while the reader follows Bible audio, the
+  // next tap can open it again before React has drawn it closed. isOpen then
+  // stayed true, so the sheet, and every menu that shares it, never opened
+  // again (#888). One still open after the phone closed it is shown in a new
+  // native sheet, by its key.
+  const [nativeDismissals, setNativeDismissals] = useState(0);
+  const [nativeSheet, setNativeSheet] = useState(0);
+  useEffect(() => {
+    if (visible) setNativeSheet(nativeDismissals);
+    // Only as the phone closes it: one opened later goes from false to true.
+  }, [nativeDismissals]);
+
+  // Opening, also in a new native sheet: the content mounts, at the height it
+  // had last time.
   useEffect(() => {
     if (!visible) return;
     setMounted(true);
@@ -189,7 +204,7 @@ function NativeSheet(props: AppSheetProps) {
     measured.current = { ...NOTHING_MEASURED };
     setDetents(initialDetents());
     // Only on opening, or at a new size: initialDetents reads these.
-  }, [detentKey, formSheet, height, visible]);
+  }, [detentKey, formSheet, height, nativeSheet, visible]);
 
   // Closing: the content stays until the sheet has gone, and onClosed then
   // comes once, when the sheet says so or, if it never does, the fallback.
@@ -305,12 +320,17 @@ function NativeSheet(props: AppSheetProps) {
 
   return (
     <FormSheet
+      key={nativeSheet}
       isOpen={visible}
       detents={[...fractions]}
       prefersGrabberVisible
       preferredCornerRadius="systemDefault"
       nativeContainerStyle={{ backgroundColor: theme.colors.floatingSurface }}
-      onNativeDismiss={onDismiss}
+      onNativeDismiss={() => {
+        // In the same update as the owner closing it.
+        setNativeDismissals((count) => count + 1);
+        onDismiss();
+      }}
       onDetentChanged={(event) => setDetentIndex(Math.max(0, event.nativeEvent.index))}
       onDidDisappear={() => {
         if (!visible) closed();
