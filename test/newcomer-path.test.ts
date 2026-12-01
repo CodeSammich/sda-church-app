@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, fireEvent, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, waitFor, within } from '@testing-library/react-native';
 import { type ComponentType, createElement, createRef } from 'react';
 import { AccessibilityInfo, Animated, StyleSheet } from 'react-native';
 import {
@@ -307,7 +307,9 @@ describe('Your first visit (#815)', () => {
     const view = await renderWithPreferences(createElement(FirstVisitScreen));
     expect(view.getAllByTestId('first-visit-location')).toHaveLength(3);
     expect(view.getAllByText('Saturdays from 10:00\u00a0AM')).toHaveLength(2);
-    expect(view.getAllByText('Worship and sermon at 11:40\u00a0AM')).toHaveLength(2);
+    const [elmhurst, brooklyn] = view.getAllByTestId('first-visit-location');
+    expect(within(elmhurst).getByText('Worship and sermon at 11:40\u00a0AM')).toBeTruthy();
+    expect(within(brooklyn).getByText('Worship and sermon at 11:30\u00a0AM')).toBeTruthy();
     expect(view.getByText('Thursdays, 6:30 – 9:00\u00a0PM')).toBeTruthy();
     expect(view.getByText('76-06 41st Ave, Elmhurst, Queens, NY 11373')).toBeTruthy();
     expect(view.getAllByText('Get Directions')).toHaveLength(3);
@@ -318,7 +320,9 @@ describe('Your first visit (#815)', () => {
   it('writes Chinese times by hand', async () => {
     const view = await renderWithPreferences(createElement(FirstVisitScreen), { language: 'zh' });
     expect(view.getAllByText('每週六 上午10:00開始')).toHaveLength(2);
-    expect(view.getAllByText('崇拜聚會與證道：上午11:40')).toHaveLength(2);
+    const [elmhurst, brooklyn] = view.getAllByTestId('first-visit-location');
+    expect(within(elmhurst).getByText('崇拜聚會與證道：上午11:40')).toBeTruthy();
+    expect(within(brooklyn).getByText('崇拜聚會與證道：上午11:30')).toBeTruthy();
     expect(view.getByText('每週四 晚上6:30–9:00')).toBeTruthy();
   });
 
@@ -522,7 +526,7 @@ describe("Your first visit's lines at the largest text (#823)", () => {
 });
 
 describe('Sabbath Worship, from the shared schedule (#823)', () => {
-  it('shows every time and floor as it did before the schedule moved to constants/ChurchData.ts', async () => {
+  it('shows every time and floor, with Brooklyn worship at 11:30 and its lunch at 1:00', async () => {
     const WorshipScreen: ComponentType = require('@/app/(tabs)/home/worship').default;
     const view = await renderWithPreferences(createElement(WorshipScreen));
     const described = (await view.findAllByText(/^Saturday, /)).map((text) => text.props.children);
@@ -535,8 +539,8 @@ describe('Sabbath Worship, from the shared schedule (#823)', () => {
       'Saturday, 2:00 PM • 2nd Floor',
       'Saturday, 3:00 - 6:00 PM • 2nd Floor',
       'Saturday, 10:00 - 11:30 AM • 3rd Floor',
-      'Saturday, 11:40 AM - 12:30 PM • 3rd Floor',
-      'Saturday, 12:30 - 1:00 PM • 3rd Floor',
+      'Saturday, 11:30 AM - 1:00 PM • 3rd Floor',
+      'Saturday, 1:00 PM • 3rd Floor',
     ]);
   });
 });

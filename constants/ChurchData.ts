@@ -66,9 +66,11 @@ export interface SabbathEvent {
 /**
  * Each church's Saturday, in order: one list, which Sabbath Worship and Your
  * first visit both read (#823), so a changed time changes everywhere at once.
- * The worship service's start moves between 11:30 and 11:40 from week to
- * week; the app gives the later, so no one arrives after it has begun (the
- * church, 2026-11-27).
+ * Elmhurst's worship service starts between 11:30 and 11:40 from week to
+ * week, and the app gives 11:40 (the church, 2026-11-27). Brooklyn's is
+ * 11:30 AM to 1:00 PM, as its printed bulletin says (the maintainer,
+ * 2026-12-01). Its lunch was at 12:30 PM, so it now starts when worship ends,
+ * which the pastor is asked to confirm (#825).
  */
 export const SABBATH_SCHEDULES: Readonly<Record<'elmhurst' | 'brooklyn', readonly SabbathEvent[]>> = {
   elmhurst: [
@@ -82,8 +84,8 @@ export const SABBATH_SCHEDULES: Readonly<Record<'elmhurst' | 'brooklyn', readonl
   ],
   brooklyn: [
     { name: 'brooklynSS', kind: 'sabbathSchool', start: '10:00 AM', end: '11:30 AM', floors: ['f3'], icon: 'music-note' },
-    { name: 'brooklynWorship', kind: 'worship', start: '11:40 AM', end: '12:30 PM', floors: ['f3'], icon: 'church' },
-    { name: 'brooklynLunch', kind: 'lunch', start: '12:30 PM', end: '1:00 PM', floors: ['f3'], icon: 'silverware-fork-knife' },
+    { name: 'brooklynWorship', kind: 'worship', start: '11:30 AM', end: '1:00 PM', floors: ['f3'], icon: 'church' },
+    { name: 'brooklynLunch', kind: 'lunch', start: '1:00 PM', floors: ['f3'], icon: 'silverware-fork-knife' },
   ],
 };
 
