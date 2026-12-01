@@ -88,14 +88,15 @@ export const DIMMED_OPACITY = 0.65;
 // A choice's icon, in points at 100%.
 const ICON_SIZE = 26;
 
+const isChinese = (language: SupportedLanguage) => language === 'zh' || language === 'zh-cn';
+
 const getChoiceWords = (choice: BulletinHymnChoice, language: SupportedLanguage) => {
   const copy = COPY[language] || COPY.en;
   const { pianoOnly, withSinging } = getHymnLinkLabels(language);
   switch (choice.id) {
     case 'hymnal': {
       const webPage = getHymnWebPageNote(choice.destination.hymnalId, language);
-      const isChinese = language === 'zh' || language === 'zh-cn';
-      return { label: copy.hymnal, note: `${copy.hymnalNote}${isChinese ? '' : ' '}${webPage}` };
+      return { label: copy.hymnal, note: `${copy.hymnalNote}${isChinese(language) ? '' : ' '}${webPage}` };
     }
     case 'piano':
       return { label: pianoOnly, note: copy.pianoNote };
@@ -130,7 +131,8 @@ const getChoiceRow = (
         text: words.label,
         variant: 'titleMedium',
         color: colors.text,
-        fontWeight: '600',
+        // Bold Chinese is heavy, so it's semibold at most.
+        fontWeight: isChinese(language) ? '600' : '700',
         opacity: unavailable ? DIMMED_OPACITY : 1,
       },
       {
