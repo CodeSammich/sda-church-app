@@ -143,9 +143,9 @@ parentheses, such as `(KJV)`, is ignored. It reads only the first passage:
 
 On the bulletin, an entry that parses is shown as its parsed reference in the app
 language, so only the first passage of a multi-passage entry appears; one that doesn't
-parse keeps its entered text. Its **Read now** button opens the current app language's
+parse keeps its entered text. A tap on it (#757) opens the current app language's
 default translation at that reference, or at Genesis 1:1, and scrolls to the first
-requested verse without selecting it. Blank and `TBD` fields have no button.
+requested verse without selecting it. Blank and `TBD` fields can't be tapped.
 
 - **No Auth:** The build scripts download the BSB, Reina-Valera, and original-language
   texts with no API keys. This aligns with Tenet 1, 2, and 3 by avoiding user-tracked tokens

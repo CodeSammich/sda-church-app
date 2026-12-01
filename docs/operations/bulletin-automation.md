@@ -833,14 +833,19 @@ preview, not a release channel.
   and the Sabbath shown, such as `Queens · Nov 28` (`皇后區 · 11月28日`), so
   someone checking both churches and both weeks can tell which page they're on
   (#837).
-- Queens has separate Sabbath School and Church at Worship sections.
-- Queens `Flower Offering` appears in the worship program, not under Church at
-  Study.
+- Queens has separate **Sabbath School** (安息日學) and **Worship Service** (崇拜聚會,
+  as on its printed bulletin) sections, and so does Brooklyn (#757).
+- A hymn, the Bible verses and the lesson are rows to tap, with an icon and a ›, in
+  place of buttons (#757). A hymn opens a sheet with its choices, and the others open at
+  once. A row with nothing to open is plain text. See **Tappable rows** in
+  [UI/UX Design](../UI_UX.md).
+- Queens `Flower Offering` appears under **Worship Service**, not under **Sabbath
+  School**.
 - Both Sabbath School sections show the hymns on one row, **Opening Hymns**
-  (開會詩歌), each hymn with its own button, and under them **Closing Hymns**:
+  (開會詩歌), each hymn its own row to tap, and under them **Closing Hymns**:
   "Same as the opening hymns" (同開會詩歌), as the printed bulletin says it;
-  with one hymn, both in the singular (#841). Then the week's lesson with a **Read lesson**
-  button that opens it on the Sabbath School website. If the lesson catalog
+  with one hymn, both in the singular (#841). Then the week's lesson, which opens on the
+  Sabbath School website. If the lesson catalog
   can't be reached, the lesson row shows "Not set yet".
 - Brooklyn's digital Sabbath School section otherwise contains only Prayer,
   Sabbath Encouragement, and Sabbath School. Unplanned welcome, song/Bible
@@ -849,10 +854,10 @@ preview, not a release channel.
   sheet names one. Brooklyn, which has no performer column, shows the row only
   then, with "Not assigned yet" for the performer.
 - A hymn links to whichever of the app's hymnals has it, and one that none has
-  gets a **Search YouTube** button instead (see
+  offers only **Search YouTube** (see
   [Bulletin hymn resolution](../feature_designs/bulletin_hymn_resolution.md)).
 - Brooklyn uses the label `Sabbath Encouragement`, not `Sabbath Message`.
-- After the worship program, an **Announcements** section shows the location's
+- After **Worship Service**, an **Announcements** section shows the location's
   `Weekly Data` announcement in the reader's language
   (`getBulletinAnnouncements`), with another language where a translation is
   missing (#562). A location with none has no section. Announcements don't
@@ -926,12 +931,12 @@ The app's side is in [`services/BulletinService.ts`](../../services/BulletinServ
 
 The app recognizes book names in every app language, their published short forms
 (such as `Jn`, `Sal`, or 約), and same-chapter ranges. When it
-can read an entry, it shows that reference in the app's language and its **Read now**
-button opens it. For several passages, it shows and opens only the first one; for a
+can read an entry, it shows that reference in the app's language, and a tap on it
+opens it. For several passages, it shows and opens only the first one; for a
 range across chapters, it shows and opens only its first verse; and a bare book name
 opens chapter 1. An
 entry it can't read, such as an unknown book, a backwards range, or a chapter range
-like `John 3-5`, is shown as entered, and **Read now** opens Genesis 1:1 rather than
+like `John 3-5`, is shown as entered, and a tap opens Genesis 1:1 rather than
 guessing a location (`parseScriptureReference` in `services/BibleService.ts`,
 `app/(tabs)/home/bulletin.tsx`).
 

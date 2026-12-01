@@ -44,7 +44,7 @@ UI language currently supported by the bulletin.
 | A correct number has a mistyped title | Treat the number as primary and repair the title from the catalog. |
 | Only a title was entered | Match every hymnal's titles, allowing a misspelling; a song no hymnal has keeps its typed title. |
 | The hymn is only in another hymnal, such as the 506 or a 707 | Show its number and title with that hymnal's short name, such as `61. 奇异恩典（中文 506）`, and open that hymnal. |
-| Text cannot be recognized | Display the submitted text unchanged, with no hymn-number link, and offer a **Search YouTube** button for the text as typed. |
+| Text cannot be recognized | Display the submitted text unchanged, with no hymn-number link, and offer only **Search YouTube**, for the text as typed. |
 | Both fields are blank | Display the localized empty state and provide no action. |
 
 Cross-hymnal mappings are curated number equivalences in
@@ -81,12 +81,29 @@ The resolver looks in every hymnal on the hymnal page (`HYMNALS` in
   and bigrams are worked out once, and each answer is looked up once: the bulletin
   redraws every second while its refresh countdown runs.
 - **YouTube.** An answer no hymnal has gets `youtubeSearchQuery`, the text as typed, and
-  the bulletin shows **Search YouTube** in place of **Open hymn**. It opens like the
+  its sheet offers only **Search YouTube**. It opens like the
   hymnal page's recordings (`openYouTubeSearch`): in the YouTube app where one is
   installed.
 
 Only the 1985 and the 505 have a cross-reference table, so a 506 or 707 hymn shows in
 Chinese whatever the app's language.
+
+### What a hymn opens (#757)
+
+A hymn's row opens a sheet (`components/BulletinHymnSheet.tsx`) with only the choices it
+has (`getBulletinHymnChoices`), from the hymnal page's own lookups in `HYMNALS`:
+
+| Choice | Shown for | Opens |
+| --- | --- | --- |
+| **Hymnal** | A hymn with a `destination` | Its page in the app, as before. It says that the words or sheet music open on a web page, in the hymnal page's own words (`getHymnWebPageNote`, #795). |
+| **Piano only** | A hymn with an accompaniment (`getAccompanimentUrl`) | That video on YouTube. |
+| **With singing** | Every hymn in a hymnal's list | `openRecording`: its recording, or a YouTube search for it. |
+| **Search YouTube** | A `youtubeSearchQuery` | A YouTube search for the text as typed. |
+
+A destination without a `hymnNumber` has only its hymnal, so its row opens that at once.
+A song with only **Search YouTube** still gets the sheet, so nothing leaves the app
+without saying so. Offline, only **Hymnal** can be tapped (#805). See **Tappable rows** in
+[UI/UX Design](../UI_UX.md).
 
 ### The reader's script (#795)
 

@@ -193,8 +193,8 @@ asset.
 
 The hymnal page (`features/hymnal/HymnalScreen.tsx`), which lists the English hymnal
 alongside the Chinese ones, retains each hymnal's search while the user visits the external
-page and returns. The one hymn a link opens, such as the bulletin's **Open hymn**, says
-under its title that it opens on a web page, and for a Chinese hymnal that the words there
+page and returns. The one hymn a link opens, such as **Hymnal** for a hymn in the
+bulletin (#757), says under its title that it opens on a web page, and for a Chinese hymnal that the words there
 are in Simplified, since no Traditional copy is online (#795). Every hymn's title says the
 same to a screen reader. The Bible link's way back reopens the page with the same hymn or search.
 This preserves the user's place without importing the external content into the app.
