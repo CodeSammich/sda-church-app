@@ -11,14 +11,13 @@ stay outside the blocks.
 ## 1.10.0 store submission: everything since 1.9.0
 
 Not submitted to the stores yet: 1.9.1 and 1.9.2 went to testers only. The blocks below
-cover what changed from 1.9.0 through the 1.9.2 work and what has merged into
-`release-candidate` since (Home's card titles at large text sizes, and the Android audio
-notification fix, which Play's "other fixes" and the App Store's "other fixes and
-improvements" cover). 1.10.0's own features are listed under
-[To add when merged](#to-add-when-merged) and are **not** in the blocks yet.
+cover most of what changed from 1.9.0 through 1.9.2, but **not its biggest change, the
+bottom sheets** (#867). Play's "other fixes" and the App Store's "other fixes and
+improvements" cover 1.9.2's Android audio notification fix. The sheets and 1.10.0's own
+features are listed under [To add](#to-add) and are **not** in the blocks yet.
 
 The App Store and Google Play stay at 1.9.0 until 1.10.0, so this covers what changed
-from 1.9.0 to 1.10.0's work so far, 1.9.1's changes merged into 1.9.2's list. Before pasting, check
+from 1.9.0 to 1.9.2, 1.9.1's changes merged into 1.9.2's list. Before pasting, check
 that each store's public version is 1.9.0; if one is older, its text needs that
 version's changes too.
 
@@ -42,23 +41,41 @@ The two stores' texts differ:
 - **Only the Chinese texts** say that the Fellowship page calls the Saturday service
   安息日崇拜 (#854). The other languages never showed 主日崇拜.
 
-### To add when merged
+### To add
 
-1.10.0's features are not built yet. When each merges, add a plain line for it to every
-block above (App Store: all three languages and Spanish; Play: all six tags, within 500
-characters each, dropping smaller items first) and delete it from this list. Drafts in
-English, with no issue numbers:
+Add a plain line for each of these to every block below (App Store: English, both
+Chinese scripts and Spanish; Play: all six tags, within 500 characters each, dropping
+smaller items first), then delete it from this list. Check each against the final app,
+and use its names. Drafts in English, with no issue numbers.
 
-- New Member & Visitor: a guided path for people new to the church, with your progress shown.
-- Bible verses: new buttons on the verse sheet.
-- The printed bulletin: polish.
-- Verse of the day.
-- Greek and Hebrew in the Bible.
-- Bible book list: Testament and section headings in colour (built, on its own branch,
-  merge pending).
+**Already in 1.9.2, so add it now, first in every block:**
 
-Also check before pasting that the Worship time on the Home and Fellowship pages
-reads 11:30 (the 11:30 fix is its own branch and may be merged first).
+- Menus now open as sheets, the way your phone's own menus do. Most popups are now
+  sheets, so also reword the line about the arrow "in popups", in every language that has
+  it, to match where the arrow still shows.
+
+**1.10.0: add each one when it merges, and leave out any that doesn't:**
+
+- New Member & Visitor: a step-by-step guide for visitors and new members, with what to
+  expect on your first visit.
+- Bulletin: tap a hymn for its choices, such as the hymnal, piano only or with singing.
+- Bulletin: shows when it was last updated, and keeps the church and date in view.
+- Bible verses: Save and Share are now at the top, with the verse's hymns below.
+- Today's Verse: a new list of verses, with the church's own picks on most Sabbaths.
+- Bible: the book list's Testament and section headings are in colour.
+- Language and Theme: the choices are easier to see on a dark background.
+- Offline: videos that need the internet say so.
+- Android: menus no longer freeze the app while Bible audio plays.
+- Android: you can swipe away the notification for Bible audio once it's been paused for
+  10 minutes.
+- iPhone and iPad: lists open at your current choice.
+
+The printed bulletin's changes are for staff, so they don't go in the store text. Greek
+and Hebrew are planned for 1.11.0.
+
+Before pasting, check that the worship times on the Sabbath Worship and Your first visit
+pages match: both say 11:40 AM at both churches, and Brooklyn's is waiting for the
+pastor to confirm it.
 
 ### App Store
 
