@@ -378,7 +378,8 @@ simple, blended colors.
         measured depends on where the titles are, so they can't move back and forth. A
         phone measures it before it draws the list, and again if the size changes; a
         browser, just after. Words never break to make a title fit, and text is never
-        made smaller.
+        made smaller. If a word still doesn't fit with the titles across the top, the
+        space beside it narrows, to no less than 4 points; a still wider word breaks.
       - **Screen readers** read each title once, whole, as a heading before its books.
         Beside its books, a thin, unseen heading above the first one says it, and the
         title itself is hidden from them.

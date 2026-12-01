@@ -1,4 +1,4 @@
-import { BibleBookList, getBookListColors, getTitleShift, titlesFitBeside } from '@/components/BibleBookList';
+import { BibleBookList, getBookListColors, getRowPadding, getTitleShift, titlesFitBeside } from '@/components/BibleBookList';
 import { SheetContext } from '@/components/SheetContext';
 import type { TextScale } from '@/constants/AppPreferences';
 import type { SupportedLanguage } from '@/constants/LanguageContext';
@@ -419,6 +419,61 @@ describe('titles too large to go beside their books (#866)', () => {
     expect(titles()).toEqual({ beside: TITLED, across: [] });
   });
 
+  it('narrows the padding for a word that still doesn’t fit across the top, and only there', async () => {
+    const padding = (widest: number, beside = false) => getRowPadding({ beside, boxWidth: 382, widest });
+    // 350 points between 16 at each end, 2 of them spare, and then down to 4.
+    expect([100, 348, 349, 350, 360, 372, 400].map((widest) => padding(widest))).toEqual([16, 16, 15, 15, 10, 4, 4]);
+    // Beside their books, every word fits as it is.
+    expect(padding(400, true)).toBe(16);
+  });
+
+  it.each<[SupportedLanguage, string, number]>([
+    // Pentateuco, or any other word of a title, and all five of 詩歌智慧書.
+    ['es', 'Salmos', 360],
+    ['zh', '詩篇', 72],
+  ])('in %s, keeps the names, titles, headings and check mark in line as it does, and goes back', async (language, name, titleWidth) => {
+    const { layOut, screen, style, titles } = await renderList({ language });
+    const testament = screen.getByText(language === 'zh' ? '舊約' : 'Antiguo Testamento');
+    const measure = async (title: number, word: number) => {
+      await layOut('book-group-law', { width: 382, height: 230 });
+      await layOut('book-list-title-words', { width: title, height: 9000 });
+      await layOut('book-list-book-words', { width: word, height: 3000 });
+      const row = StyleSheet.flatten(screen.getByRole('button', { name }).props.style as ViewStyle) ?? {};
+      expect(row.minHeight).toBeGreaterThanOrEqual(MIN_TAP_TARGET);
+      if (titles().beside.length > 0) return [row.paddingHorizontal, style('book-list-check').marginEnd];
+      return [
+        row.paddingHorizontal,
+        style('book-list-check').marginEnd,
+        style('book-group-band-law').paddingHorizontal,
+        (StyleSheet.flatten(testament.props.style as ViewStyle) ?? {}).paddingHorizontal,
+      ];
+    };
+    // A name's word, then a title's: the same for both, so they stay in line.
+    expect(await measure(18, 360)).toEqual([10, -10, 10, 20]);
+    expect(await measure(titleWidth, 300)).toEqual([10, -10, 10, 20]);
+    // Far too wide: the least padding, and no less.
+    expect(await measure(titleWidth, 600)).toEqual([4, -4, 4, 14]);
+    // Everything fits with the usual padding again.
+    expect(await measure(18, 300)).toEqual([16, -16, 16, 26]);
+    await layOut('book-list-title-words', { width: 18, height: 22 });
+    expect(await measure(18, 300)).toEqual([16, -16, 16, 26]);
+  });
+
+  it.each<[SupportedLanguage, SupportedLanguage]>([
+    ['zh', 'zh'],
+    ['zh-cn', 'zh-cn'],
+    ['en', 'zh'],
+  ])('in %s reading %s, moves the titles across the top rather than split a Chinese name', async (language, translationLanguage) => {
+    const { get, layOut, titles } = await renderList({ language, translationLanguage });
+    const words = textOf(getRenderedNodes({ toJSON: () => get('book-list-book-words').toJSON() })[0]).split('\n');
+    expect(words).toContain(BIBLE_BOOK_NAMES['1TH'][translationLanguage]);
+    // Its width at 260%, on a 360-point phone. 308 points are left across the box.
+    await layOut('book-group-law', { width: 340, height: 600 });
+    await layOut('book-list-title-words', { width: 47, height: 57 });
+    await layOut('book-list-book-words', { width: 291, height: 57 * words.length });
+    expect(titles()).toEqual({ beside: [], across: TITLED });
+  });
+
   it('measures words out of sight, in a box with no height of its own', async () => {
     const { get, screen } = await renderList({ language: 'en', translationLanguage: 'zh' });
     const measure = getRenderedNodes(screen).find(({ children }) =>
@@ -430,14 +485,14 @@ describe('titles too large to go beside their books (#866)', () => {
     expect(style).not.toHaveProperty('height');
     expect(style).not.toHaveProperty('bottom');
     expect(measure.props).toMatchObject({ accessibilityElementsHidden: true, pointerEvents: 'none' });
-    // One to a line, so the width is the widest word's. A line may break
-    // between Chinese characters, so one stands for its name.
+    // One to a line, so the width is the widest word's. A Chinese name is one word.
     const words = (id: string) => textOf(getRenderedNodes({ toJSON: () => get(id).toJSON() })[0]).split('\n');
     expect(words('book-list-title-words')).toEqual(
       expect.arrayContaining(['Law', 'History', 'Poetry', 'and', 'Wisdom', 'Paul’s', 'Letters']),
     );
-    expect(words('book-list-book-words')).toEqual(expect.arrayContaining(['Thessalonians)', '創']));
-    expect(words('book-list-book-words')).not.toContain('創世記');
+    expect(words('book-list-book-words')).toEqual(
+      expect.arrayContaining(['Thessalonians)', '創世記', '帖撒羅尼迦前書']),
+    );
     // As bold as the selected book, which is wider than the others.
     const bookWords = getRenderedNodes({ toJSON: () => get('book-list-book-words').toJSON() }).find(({ type }) => type === 'Text')!;
     expect(StyleSheet.flatten(bookWords.props.style as ViewStyle)).toMatchObject({ fontSize: 16, fontWeight: '700' });

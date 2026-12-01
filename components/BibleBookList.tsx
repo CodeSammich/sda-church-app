@@ -9,7 +9,6 @@ import {
   getBookListGroups,
 } from '@/constants/BibleSections';
 import type { SupportedLanguage } from '@/constants/LanguageContext';
-import { CHINESE_CHARACTER } from '@/constants/LineBreaks';
 import { type AppTheme, useAppTheme } from '@/constants/Themes';
 import { formatTwoLanguageName, getBookListName, type TwoLanguageName } from '@/services/BibleNames';
 import { getPopupSurfaceStyle } from '@/styles/PopupStyles';
@@ -82,6 +81,8 @@ export const getBookListColors = ({ colors, dark }: Pick<AppTheme, 'colors' | 'd
 };
 
 const ROW_PADDING_HORIZONTAL = 16;
+// The least it's ever narrowed to (getRowPadding).
+const ROW_PADDING_LEAST = 4;
 const ROW_PADDING_VERTICAL = 12;
 const BOX_MARGIN = 10;
 const PANEL_PADDING = 8;
@@ -136,6 +137,23 @@ export const titlesFitBeside = ({
 };
 
 /**
+ * The padding at each end of the books' names, and of the titles across the
+ * top. Even there, at the largest text sizes, the widest word may not fit with
+ * the usual padding, so it narrows, as far as ROW_PADDING_LEAST, rather than
+ * break the word or shrink the text. It depends only on what's measured, as
+ * titlesFitBeside does.
+ */
+export const getRowPadding = ({
+  beside,
+  boxWidth,
+  widest,
+}: Readonly<{ beside: boolean; boxWidth: number; widest: number }>) => {
+  if (beside) return ROW_PADDING_HORIZONTAL;
+  const room = Math.floor((boxWidth - widest - SPARE) / 2);
+  return Math.max(ROW_PADDING_LEAST, Math.min(room, ROW_PADDING_HORIZONTAL));
+};
+
+/**
  * How far to move a title from the middle of its panel to the middle of the
  * part of the panel that shows, without leaving the panel. All in points,
  * with `top` and `offset` from the top of the list.
@@ -154,15 +172,12 @@ export const getTitleShift = ({
   return Math.max(-room, Math.min((shownFrom + shownTo) / 2 - (top + height / 2), room));
 };
 
-/** The pieces of some text that a line never breaks inside. It may break between Chinese characters. */
-const getWords = (texts: readonly string[]) => [
-  ...new Set(
-    texts
-      .flatMap((text) => text.split(/\s+/))
-      .map((word) => CHINESE_CHARACTER.exec(word)?.[0] ?? word)
-      .filter(Boolean),
-  ),
-];
+/**
+ * The words in some text, each of which should stay on one line. A line could
+ * break between any two Chinese characters, but a Chinese name counts as one
+ * word, so 帖撒羅尼迦前書 isn't split where it would fit across the box.
+ */
+const getWords = (texts: readonly string[]) => [...new Set(texts.flatMap((text) => text.split(/\s+/)).filter(Boolean))];
 
 const nameParts = ({ appName, name }: TwoLanguageName) => (appName ? [name, `(${appName})`] : [name]);
 
@@ -268,12 +283,10 @@ export function BibleBookList<Book extends ListBook>({
   // The sheet's own colour, or the web popup's.
   const sheet = useContext(SheetContext).surfaceColor ?? getPopupSurfaceStyle(theme).backgroundColor;
   const colors = getBookListColors(theme, sheet);
-  const styles = useMemo(() => createStyles(textScale), [textScale]);
 
   const groups = useMemo(() => getBookListGroups(books, language), [books, language]);
   const direction = getBookGroupTitleDirection(language);
   const vertical = direction === 'vertical';
-  const titleText = [styles.title, vertical && styles.verticalTitle];
 
   // What decides where the titles go, measured as drawn. Android 14 and later
   // enlarge small text more than large, so sizes worked out from the phone's
@@ -308,6 +321,15 @@ export function BibleBookList<Book extends ListBook>({
     measureNow(firstBox.current, ({ width }) => setBoxWidth(width));
   }, [bookWords, textScale, titleWords]);
   const beside = titlesFitBeside({ book, boxWidth, direction, groups, textScale, title });
+  // A vertical title is measured by its characters, but goes across the top whole.
+  const longestTitle = vertical ? Math.max(0, ...groups.map((group) => [...(group.title ?? '')].length)) : 1;
+  const rowPadding = getRowPadding({
+    beside,
+    boxWidth,
+    widest: Math.max(book.width, longestTitle * title.width),
+  });
+  const styles = useMemo(() => createStyles(textScale, rowPadding), [rowPadding, textScale]);
+  const titleText = [styles.title, vertical && styles.verticalTitle];
 
   // Each title beside its books moves by a transform, which changes no layout.
   // The list's height comes only from its layout: a scroll event can come
@@ -466,10 +488,10 @@ export function BibleBookList<Book extends ListBook>({
   );
 }
 
-const createStyles = (textScale: TextScale) =>
+const createStyles = (textScale: TextScale, rowPadding: number) =>
   StyleSheet.create({
     band: {
-      paddingHorizontal: ROW_PADDING_HORIZONTAL,
+      paddingHorizontal: rowPadding,
       paddingVertical: 10,
     },
     booksBeside: {
@@ -495,7 +517,7 @@ const createStyles = (textScale: TextScale) =>
     // own: at 125% on a 360-point phone, 1 Thessalonians did. Its icon has
     // space of its own on each side.
     check: {
-      marginEnd: -ROW_PADDING_HORIZONTAL,
+      marginEnd: -rowPadding,
       marginStart: -scaleTypographyMetric(3, textScale),
     },
     content: {
@@ -546,7 +568,7 @@ const createStyles = (textScale: TextScale) =>
       flexDirection: 'row',
       flexWrap: 'wrap',
       minHeight: MIN_TAP_TARGET,
-      paddingHorizontal: ROW_PADDING_HORIZONTAL,
+      paddingHorizontal: rowPadding,
       paddingVertical: ROW_PADDING_VERTICAL,
     },
     selectedName: {
@@ -562,7 +584,7 @@ const createStyles = (textScale: TextScale) =>
       fontWeight: '700',
       lineHeight: scaleTypographyMetric(19, textScale),
       marginBottom: 2 - BOX_MARGIN,
-      paddingHorizontal: BOX_MARGIN + ROW_PADDING_HORIZONTAL,
+      paddingHorizontal: BOX_MARGIN + rowPadding,
       paddingTop: 12,
     },
     title: {
