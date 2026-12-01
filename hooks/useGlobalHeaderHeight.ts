@@ -88,6 +88,22 @@ export const fitHeaderTitleScale = (titleWidth: number, room: number) => {
 };
 
 /**
+ * The least width, in points, for a title's text on one line at `scale`: two
+ * points more than its words, the two fitHeaderTitleScale keeps spare. 0 where
+ * the title isn't measured yet, or wraps. React Native measures text by how far
+ * each letter moves the next one along. But Android 15 and later, for an app
+ * that targets them (`useBoundsForWidth`), also wrap a line whose letters, as
+ * drawn, are wider than its box. In a box exactly as wide as its words, "Your
+ * first visit" was a tenth of a pixel too wide, and "visit" went to a second
+ * line that the box, measured for one, hid (#823).
+ */
+export const getHeaderTitleMinWidth = (titleWidth: number, scale: number, room: number) => {
+  const width = titleWidth * scale + 2;
+  // A hair over, as when a title is shrunk to exactly the room, isn't too wide.
+  return titleWidth > 0 && width <= room + 0.01 ? width : 0;
+};
+
+/**
  * The title's font size at `scale` of `fontSize`: smaller, in whole pixels
  * (#797). Android draws text at a whole number of pixels, rounding a size up,
  * so a title shrunk just enough to fit on one line grew back by up to a pixel

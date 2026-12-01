@@ -139,7 +139,12 @@ describe('the Word copy for printing on a Mac (#627)', () => {
 
   // The Apps Script services, faked: the Doc in its folder, the Drive export,
   // and Utilities' zip.
-  const setup = (overrides: { properties?: Record<string, string>; exportCode?: number; trashed?: boolean } = {}) => {
+  const setup = (overrides: {
+    properties?: Record<string, string>;
+    exportCode?: number;
+    trashed?: boolean;
+    documentXml?: string;
+  } = {}) => {
     const properties: Record<string, string> = {
       'PHYSICAL_BULLETIN_DOC_ID_QUEENS_2026-11-07': 'doc-1',
       ...overrides.properties,
@@ -199,7 +204,7 @@ describe('the Word copy for printing on a Mac (#627)', () => {
           }
           return [
             part('[Content_Types].xml', '<Types/>'),
-            part('word/document.xml', DOCUMENT_XML),
+            part('word/document.xml', overrides.documentXml ?? DOCUMENT_XML),
             part('word/styles.xml', STYLES_XML),
             part('word/media/image1.png', 'png'),
           ];
@@ -358,18 +363,31 @@ describe('the Word copy for printing on a Mac (#627)', () => {
     expect(html).not.toMatch(/Cancel|取消|Close \/ 关闭|google\.script\.host\.close/);
   });
 
-  it('says in Fonts… that Songti TC is in the .docx, on a Mac', () => {
-    const context = loadAppsScript({
-      PropertiesService: { getScriptProperties: () => ({ getProperty: () => null }) },
+  it('always prints Chinese in Songti TC, whatever the Doc font Script Properties say, and keeps English in its font', () => {
+    // The Doc as exported after IT set other Chinese and fallback fonts.
+    const documentXml = DOCUMENT_XML.replaceAll('UoqMunThenKhung', 'Iansui').replaceAll(
+      'Noto Sans SC',
+      'Chocolate Classical Sans',
+    );
+    const { context, created } = setup({
+      documentXml,
+      properties: {
+        PRINTED_BULLETIN_CJK_FONT: 'Iansui',
+        PRINTED_BULLETIN_CJK_FALLBACK_FONT: 'Chocolate Classical Sans',
+        PRINTED_BULLETIN_LATIN_FONT: 'Georgia',
+      },
     });
-    const html = runInContext(
-      'buildPrintedBulletinFontsHtml_(getPrintedBulletinFontSettings_())',
-      context,
-    ) as string;
 
-    expect(html).toContain("Songti TC (宋體-繁) isn't here: Google Docs can't print it.");
-    expect(html).toContain('The .docx from step 3 of Create Word Doc… has it, on a Mac.');
-    expect(html).toContain('这里没有宋体-繁（Songti TC）');
-    expect(html).not.toContain('<option value="Songti TC"');
+    runInContext(`createPrintedBulletinWordCopy({ date: '2026-11-07', location: 'queens' })`, context);
+
+    const xml = created[0].parts['word/document.xml'];
+    const songti = '<w:rFonts w:ascii="Songti TC" w:hAnsi="Songti TC" w:cs="Songti TC" w:eastAsia="Songti TC"/>';
+    const [title, english] = paragraphs(xml);
+    expect(title).toContain(songti);
+    expect(english).toContain(`${songti}<w:sz w:val="20"/></w:rPr><w:t>张`);
+    expect(english).toContain('<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Songti TC"/>');
+    // No run keeps the Doc's Chinese or fallback font, and every East Asian font is Songti TC.
+    expect(xml).not.toMatch(/Iansui|Chocolate Classical Sans|UoqMunThenKhung|Noto Sans SC/);
+    expect(xml.match(/<w:rFonts\b[^>]*>/g)?.every((tag) => tag.includes('w:eastAsia="Songti TC"'))).toBe(true);
   });
 });

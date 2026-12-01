@@ -1098,7 +1098,7 @@ on a 13-inch iPad Pro Simulator (`ipad.device` in `screens.json`). The maintaine
 no iPad, so these shots, and a check on a member's iPad through TestFlight before each App
 Store release, are how iPad layouts get tested.
 
-- **Which shots.** Each screen's `ipadVariants`, 90 shots: every key screen in landscape,
+- **Which shots.** Each screen's `ipadVariants`, 99 shots: every key screen in landscape,
   where a wide screen changes the most, and in the language its checks read (`landscape`,
   `landscape-zh`, `landscape-zh-cn`, `landscape-es`); the screens a wide screen changes
   most in portrait too (`default`: Home, New Member & Visitor, the Bible, Explore, the
