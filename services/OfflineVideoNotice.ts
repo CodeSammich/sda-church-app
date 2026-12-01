@@ -23,8 +23,10 @@ export const OFFLINE_CHECK_LIMIT_MS = 1000;
 
 const showNotice = () => showAppAlert(TITLE, OFFLINE_VIDEO_MESSAGE);
 
-// A tap while the last one is still being answered or opened does nothing.
-let busy = false;
+// A tap while the phone is still being asked does nothing. Only the question
+// counts, not the opening: a link that never finished opening would leave
+// every video button dead.
+let asking = false;
 
 /**
  * The phone's answer, or online if it takes longer than the limit. A late
@@ -56,14 +58,13 @@ export const openVideoIfOnline = (open: () => void | Promise<void>): Promise<voi
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return showNotice();
     return open();
   }
-  if (busy) return Promise.resolve();
-  busy = true;
+  if (asking) return Promise.resolve();
+  asking = true;
   return (async () => {
-    try {
-      if (await isOfflineWithinLimit()) showNotice();
-      else await open();
-    } finally {
-      busy = false;
-    }
+    const offline = await isOfflineWithinLimit().finally(() => {
+      asking = false;
+    });
+    if (offline) showNotice();
+    else await open();
   })();
 };

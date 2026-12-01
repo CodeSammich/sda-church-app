@@ -128,6 +128,18 @@ describe('a tap that waits for the phone', () => {
     await openVideoIfOnline(open);
     expect(open).toHaveBeenCalledTimes(2);
   });
+
+  it('keeps working when a video never finishes opening', async () => {
+    jest.mocked(getNetworkStateAsync).mockResolvedValue(ONLINE);
+    const stuck = jest.fn(() => new Promise<void>(() => undefined));
+    void openVideoIfOnline(stuck);
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(stuck).toHaveBeenCalledTimes(1);
+
+    const next = jest.fn();
+    await openVideoIfOnline(next);
+    expect(next).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('on the web', () => {
