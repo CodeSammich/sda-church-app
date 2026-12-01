@@ -53,9 +53,9 @@
     "landscape-xl": { "orientation": "landscape", "textScale": 2 }
   },
   "groups": {
-    "home": "The Home tab and the pages it opens: Discover, About, Give, Sabbath Worship, a bulletin that couldn't load and the bulletin's announcements (#562), and first-launch setup over it. Home's other pages are in other groups, for time: the hymnals and the bulletin in worship-and-you, and Team, Fellowships, Joining the Church and Give's Other Sponsors popup in bible-text (#456).",
+    "home": "The Home tab and the pages it opens: New Member & Visitor, About, Give, Sabbath Worship, a bulletin that couldn't load and the bulletin's announcements (#562), and first-launch setup over it. Home's other pages are in other groups, for time: the hymnals and the bulletin in worship-and-you, and Team, Fellowships, Joining the Church, New Member & Visitor's steps and the two pages its visitor path adds (#823), and Give's Other Sponsors popup in bible-text (#456).",
     "bible-reading": "The Bible reader's layout: one and two translations, the header and its back arrow, text scrolled under the status bar, the popup a tapped verse opens, with a hymn and with a footnote, the chapter list, the saved verses, and Offline Bible Audio, which its audio settings open, with its narrator popup.",
-    "bible-text": "What the Bible reader shows: Chinese, Cantonese, Simplified Chinese, pinyin, and Spanish text, long chapters, and Selah. Its runner compiles the app first, so it takes the group shotCost's estimate puts lightest, and with it some of Home's pages that fit nowhere else: Team, Fellowships, Joining the Church, and Give's Other Sponsors popup.",
+    "bible-text": "What the Bible reader shows: Chinese, Cantonese, Simplified Chinese, pinyin, and Spanish text, long chapters, and Selah. Its runner compiles the app first, so it takes the group shotCost's estimate puts lightest, and with it some of Home's pages that fit nowhere else: Team, Fellowships, Joining the Church, Give's Other Sponsors popup, and New Member & Visitor's steps with progress, Your first visit, and The Sabbath and our name (#823), which home, at its 9 minutes, had no room for.",
     "library": "The Explore tab, Sabbath School, and the Library: featured books, shelves, and each collection. Also, on the iPhone only, a children's lesson open in Quick Look (#551). Sabbath School moved here from worship-and-you in 1.7.0, whose release run took 37 minutes on that group, with the iPad's shots, against 24 on this one.",
     "worship-and-you": "Worship: the hymnals and the Weekly Bulletin, with its program (#456). Then the You tab with its open-source licenses page and its Text size and Language dialogs. Also, on the iPhone only, Bible audio playing (#551). On 1.8.0's release run (https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/actions/runs/42843605635) its iPhone and iPad shots took 12.5 minutes against 18.4 to 20.5 on the other groups, so it took the bulletin's shots. On the first run with them (https://github.com/CodeSammich/sda-church-app/actions/runs/42935088042) it was the slowest, with the most shots and its tab presses, so Sabbath Worship and the bulletin that couldn't load moved to home, whose shots were the fastest there."
   },
@@ -731,14 +731,48 @@
     {
       "name": "discover",
       "group": "home",
-      "$comment": "xl-ios-large-text: the app at 200% with the iPhone's accessibility-large text, held to 3.2× by the combined cap. The cards stay two a row at every size (#387), so their titles, icons and heights grow with the text up to the largest size at which the grid's widest word fits a card, and stop there: \"About Denomination\" must keep \"Denomination\" whole instead of breaking it as \"Den / omination\", and \"Locations\" must start past the middle, beside it. On the Android phone \"Denomination\" must also be at least 34% of the screen's width: until 1.9.2 the titles stopped at the default 1.25× while the icons grew on, and it was 32%, small under a large icon; at its cap it's 36%. xl-android-font-max is the same case on Android, at its largest font. es-default-text is Spanish at the app's default 125%: on the Android phone's 384 points, \"Compañerismo\" was wider than its card's title, and the text shrank to fit (#324); the title now has its card's whole width, and it must still show whole. Its ñ may read as another letter.",
+      "$comment": "New Member & Visitor (#823) before any step is opened: the church's name over the page's title in its picture (#817), the two paths, I'm visiting chosen to begin with, and its steps on a line. Untouched, it counts its steps (\"4 steps\"), never \"0 of 4\", and the first step shows Start here, not Next. es-default-text is Spanish at the app's default 125%: on the Android phone's 384 points the two choices sit side by side and wrap only between words, so visita ends a line whole. OCR may read an apostrophe or an accented letter as another mark. discover-steps checks the steps with progress, in the dark theme, and at the largest text. The cards' grid it had until 1.10.0 is gone, and with it the checks on its titles; Home's grid keeps them.",
       "path": "home/discover",
-      "variants": ["default", "zh", "es-default-text", "xl-ios-large-text", "xl-android-font-max"],
+      "variants": ["default", "zh", "es-default-text"],
       "ipadVariants": ["default", "landscape"],
       "variantRules": {
-        "es-default-text": { "mustShowLines": ["^Compa.erismo$"] },
-        "xl-ios-large-text": { "mustShowLines": ["\\bDenomination$", { "line": "^Locations\\b", "minLeft": 0.5 }] },
-        "xl-android-font-max": { "mustShowLines": [{ "line": "\\bDenomination$", "minWidth": 0.34 }, { "line": "^Locations\\b", "minLeft": 0.5 }] }
+        "default": {
+          "mustShowLines": ["^New York Chinese\\b", "^I.m visiting$", "^I.m new here$", "^Plan your visit$", "^4 steps$", "^Your first visit$", "^Start here$"],
+          "mustNotShowLines": ["^0 of\\b"]
+        },
+        "zh": { "mustShowLines": ["^紐約華人基督復臨安息日會$", "^我是訪客$", "^我是新會友$", "^共 ?4 ?步$", "^首次到訪$", "^從這裡開始$"] },
+        "es-default-text": { "mustShowLines": ["\\bvisita$", "^Planea tu visita$", "^Empieza aqu.$"] }
+      }
+    },
+    {
+      "name": "discover-steps",
+      "group": "bible-text",
+      "$comment": "New Member & Visitor's steps with progress (#828): state=visited shows the new member's path with its first two steps opened, in a key-screens build only, and section=steps scrolls to the path's title, as the bulletin's section=program does. The count is in words, \"2 of 5 visited\", and the third step, About Denomination, shows Next. The check marks and the filled line are pictures OCR can't read, so test/newcomer-path.test.ts checks them. dark is the night blue cards in the dark theme, at the default size. At 3.2× (xl-ios-large-text, and xl-android-font-max, Android's largest font) the step titles keep their size until the path's widest word, Denomination, would break inside, then shrink together, just enough to keep it whole, so no line may end in, or be, a piece of it; the count wraps, so only its start is checked. On the Android phone its third step's title is above the tab bar, so Denomination must show whole too. Until #897's fix it broke there as \"About Deno / mination\", with the rest behind the tab bar: the rules looked for three other pieces, and none asked for the word.",
+      "path": "home/discover?state=visited&section=steps",
+      "variants": ["dark", "xl-ios-large-text", "xl-android-font-max"],
+      "ipadVariants": ["landscape"],
+      "variantRules": {
+        "dark": { "mustShowLines": ["^Get to know us$", "^2 of 5 visited$", "^About Denomination$", "^Next$"] },
+        "xl-ios-large-text": { "mustShowLines": ["^2 of 5\\b", "^Fellowship$"], "mustNotShowLines": ["\\bDen(?!omination)\\w*$", "^e?n?o?m?i?n?a?t?ion$"] },
+        "xl-android-font-max": { "mustShowLines": ["^2 of 5\\b", "^Fellowship$", "\\bDenomination$"], "mustNotShowLines": ["\\bDen(?!omination)\\w*$", "^e?n?o?m?i?n?a?t?ion$"] }
+      }
+    },
+    {
+      "name": "first-visit",
+      "group": "bible-text",
+      "$comment": "Your first visit (#815, #823), the visitor path's first step: where and when each place meets, from the schedule Sabbath Worship reads (SABBATH_SCHEDULES), the address #808 put at the top of New Member & Visitor, and Get Directions. The checks match any time, so a changed schedule changes no rule here. The header's title must show whole in each shot: on the Android phone it read \"Your first\" until #897's fix, its last word wrapped out of sight, and no rule looked at the title. zh-large is Traditional Chinese at 150%, its times written out by hand (上午, never AM): the worship line wraps on the Android phone, so only its start is checked.",
+      "path": "home/first-visit",
+      "variants": ["default", "zh-large"],
+      "ipadVariants": ["landscape"],
+      "variantRules": {
+        "default": {
+          "mustShowLines": ["^Your first visit$", "^Where and when$", "^Elmhurst Church$", "^Saturdays from \\d{1,2}:\\d\\d ?AM$", "^Worship and sermon at \\d{1,2}:\\d\\d ?AM$", "^Get Directions$"]
+        },
+        "zh-large": {
+          "mustShowLines": ["^首次到訪$", "^地點與時間$", "^艾姆赫斯特教會$", "^每週六 ?上午 ?\\d{1,2}[:：]\\d\\d ?開始$", "^崇拜聚會與證道"],
+          "mustNotShowLines": ["\\bAM\\b"]
+        },
+        "landscape": { "mustShowLines": ["^Your first visit$"] }
       }
     },
     {
@@ -803,6 +837,15 @@
         "default": { "mustShowLines": ["^Jonathan Applewood-Sinclair$", "^Senior Pastor$"] },
         "zh": { "mustShowLines": ["^陳立恆$", "^主任牧師$"] }
       }
+    },
+    {
+      "name": "sabbath-and-name",
+      "group": "bible-text",
+      "$comment": "The Sabbath and our name (#816, #823), the visitor path's second step: the two words someone from outside asks about first, a sentence each. In bible-text, the lightest group, as Fellowships is, with the rest of #823's new shots.",
+      "path": "home/sabbath-and-name",
+      "variants": ["default"],
+      "ipadVariants": ["landscape"],
+      "mustShowLines": ["^The Sabbath and our name$", "^The Sabbath$", "^The Sabbath is Saturday\\b", "^Our name$"]
     },
     {
       "name": "fellowship",
