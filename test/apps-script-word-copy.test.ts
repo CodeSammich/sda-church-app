@@ -69,6 +69,38 @@ describe('the Word copy for printing on a Mac (#627)', () => {
     expect(title).toContain('<w:spacing w:val="10"/>');
   });
 
+  describe('a paragraph whose end is still Docs’ 11 points (#889)', () => {
+    const lineOf = (...runs: Array<[text: string, halfPoints?: number]>) => {
+      const xml =
+        '<w:p><w:pPr><w:spacing w:line="240" w:lineRule="auto"/><w:rPr><w:sz w:val="22"/></w:rPr></w:pPr>' +
+        runs
+          .map(([text, size]) => `<w:r w:rsidR="00A1"><w:rPr>${size ? `<w:sz w:val="${size}"/>` : ''}</w:rPr><w:t xml:space="preserve">${text}</w:t></w:r>`)
+          .join('') +
+        '</w:p>';
+      const context = loadAppsScript({ testXml: xml });
+      const converted = runInContext(
+        `convertPrintedDocxDocumentXml_(testXml, { chineseFonts: [], lineHeight: 1.15, defaultSize: 11, defaultMultiple: 1 })`,
+        context,
+      ) as string;
+      return Number(converted.match(/w:line="(\d+)" w:lineRule="exact"/)![1]) / 20;
+    };
+
+    it('takes small text’s line height from the text alone', () => {
+      expect(lineOf(['Jesus wept.', 13])).toBe(7.5); // 6.5 × 1.15 = 7.475
+      expect(lineOf(['耶穌', 18], ['哭了。', 17])).toBe(10.35); // the larger, 9
+      // Spaces on their own don't count.
+      expect(lineOf(['Jesus wept.', 13], [' ', 22])).toBe(7.5);
+    });
+
+    it('leaves usual and mixed text, and blank spacers, as they were', () => {
+      expect(lineOf(['Chairman', 20])).toBe(12.65);
+      expect(lineOf(['Jesus', 13], ['wept.', 20])).toBe(12.65);
+      // Text without its own size is the default 11 points.
+      expect(lineOf(['Jesus', 13], ['wept.'])).toBe(12.65);
+      expect(lineOf([' ', 10])).toBe(12.65);
+    });
+  });
+
   it('leaves paragraphs with pictures, and empty ones, as they were, and drops the document grid', () => {
     const converted = convert();
     const picture = '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline>cover</wp:inline></w:drawing></w:r></w:p>';

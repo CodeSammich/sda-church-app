@@ -213,9 +213,9 @@ GitHub's code scanning default setup and have no workflow file.
   change `google-apps-script/` or the tool, and by hand. Not a required check: it
   doesn't run on other PRs.
 - Draws every printed bulletin layout from the PR's Apps Script, with made-up data and a
-  fake Google Docs, and uploads the pages as PNGs. Fails on type under 10 points,
-  anything wider than its booklet half, or a half that no longer fits. It reads no
-  secrets. See
+  fake Google Docs, and uploads the pages as PNGs. Fails on type under 10 points
+  (except a long Bible passage), anything wider than its booklet half, or a half
+  that no longer fits. It reads no secrets. See
   [Printed bulletin preview](operations/bulletin-automation.md#printed-bulletin-preview).
 
 ### `PR Version Check` (`.github/workflows/pr-check.yml`)
