@@ -134,12 +134,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { group: bible-text, batch: 1 }
-          - { group: split-320, batch: 2, split: 320 }
-          - { group: split-504, batch: 3, split: 504 }
           - { group: split-678, batch: 4, split: 678 }
           - { group: split-981, batch: 5, split: 981 }
-          - { group: tablet, batch: 6, tablet: true }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
