@@ -845,21 +845,6 @@ describe('card titles that grow with the text size (1.9.2)', () => {
   // where the cards' titles stopped at 1.25× while their icons grew (#387).
   const androidShots = planChecks(loadConfig(), 'android');
   const androidShot = (name: string) => androidShots.find((candidate: { name: string }) => candidate.name === name);
-  const discoverAt3x: Line[] = [
-    {text: "9:41", box: [0.033, 0.000, 0.143, 0.030]},
-    {text: "New Member", box: [0.028, 0.143, 0.872, 0.076]},
-    {text: "& Visitor", box: [0.037, 0.220, 0.554, 0.062]},
-    {text: "About", box: [0.081, 0.360, 0.153, 0.028]},
-    {text: "Locations &", box: [0.554, 0.362, 0.269, 0.023]},
-    {text: "Denomination", box: [0.085, 0.391, 0.317, 0.024]},
-    {text: "History", box: [0.550, 0.390, 0.179, 0.031]},
-    {text: "Meet Our", box: [0.085, 0.637, 0.215, 0.023]},
-    {text: "Joining the", box: [0.550, 0.635, 0.264, 0.030]},
-    {text: "Home", box: [0.096, 0.922, 0.139, 0.024]},
-    {text: "Bible", box: [0.325, 0.919, 0.124, 0.028]},
-    {text: "Explore", box: [0.529, 0.922, 0.168, 0.026]},
-    {text: "You", box: [0.787, 0.921, 0.099, 0.027]},
-  ];
   const homeZhAt150: Line[] = [
     {text: "今日經文", box: [0.268, 0.050, 0.468, 0.063]},
     {text: "分享經文", box: [0.436, 0.289, 0.239, 0.032]},
@@ -878,28 +863,8 @@ describe('card titles that grow with the text size (1.9.2)', () => {
     lines.map((each) => (each.text === text ? { ...each, box: [each.box[0], each.box[1], width, each.box[3]] } : each));
   const moveLeft = (lines: Line[], text: string, left: number) =>
     lines.map((each) => (each.text === text ? { ...each, box: [left, each.box[1], each.box[2], each.box[3]] } : each));
-  // What it read with the titles growing to the largest size that fits two
-  // cards a row (https://github.com/CodeSammich/sda-church-app/actions/runs/46087123574).
-  const grown = widen(discoverAt3x, 'Denomination', 0.364);
-
-  it('catch a title that stayed small at 3.2× text', () => {
-    expect(checkShot(androidShot('discover-xl-android-font-max'), discoverAt3x)).toEqual([
-      '/\\bDenomination$/ is 32% of the width wide, not at least 34%',
-    ]);
-    expect(checkShot(androidShot('discover-xl-android-font-max'), grown)).toEqual([]);
-  });
-
-  it('catch the cards no longer two a row at 3.2× text', () => {
-    // A card a row puts "Locations" at the left, under "Denomination".
-    expect(checkShot(androidShot('discover-xl-android-font-max'), moveLeft(grown, 'Locations &', 0.085))).toEqual([
-      '/^Locations\\b/ starts 9% of the way across, not at least 50%',
-    ]);
-    expect(checkShot(shot('discover-xl-ios-large-text'), moveLeft(grown, 'Locations &', 0.085))).toEqual([
-      '/^Locations\\b/ starts 9% of the way across, not at least 50%',
-    ]);
-    expect(checkShot(shot('discover-xl-ios-large-text'), grown)).toEqual([]);
-  });
-
+  // New Member & Visitor's grid, which these checks also watched until 1.10.0,
+  // became a list of steps (#823); Home's grid is the one left.
   it("catch Home's Chinese card titles held small, or no longer two a row, at 150% on the Android phone", () => {
     expect(checkShot(androidShot('home-zh-large'), homeZhAt150)).toEqual([
       '/^觀看直播$/ is 16% of the width wide, not at least 20%',
@@ -912,5 +877,55 @@ describe('card titles that grow with the text size (1.9.2)', () => {
     ]);
     // The iPhone's wider screen leaves less of a margin, so it isn't checked there.
     expect(checkShot(shot('home-zh-large'), homeZhAt150)).toEqual([]);
+  });
+});
+
+describe("New Member & Visitor's words on the Android phone (#823)", () => {
+  // What RapidOCR read before the fixes, with no rule to catch either
+  // (https://github.com/CodeSammich/sda-church-app/actions/runs/46624195479).
+  const androidShots = planChecks(loadConfig(), 'android');
+  const androidShot = (name: string) => androidShots.find((candidate: { name: string }) => candidate.name === name);
+  const tabs: Line[] = [
+    {text: "Home", box: [0.094, 0.922, 0.142, 0.026]},
+    {text: "Bible", box: [0.328, 0.919, 0.122, 0.029]},
+    {text: "Explore", box: [0.529, 0.921, 0.169, 0.028]},
+    {text: "You", box: [0.785, 0.920, 0.104, 0.029]},
+  ];
+  const reword = (lines: Line[], from: string, to: string) =>
+    lines.map((each) => (each.text === from ? { ...each, text: to } : each));
+
+  it("catch the header's title cut short", () => {
+    const cut: Line[] = [
+      {text: "Your first", box: [0.260, 0.053, 0.190, 0.024]},
+      {text: "Where and when", box: [0.038, 0.237, 0.399, 0.025]},
+      {text: "Elmhurst Church", box: [0.081, 0.303, 0.363, 0.023]},
+      {text: "Saturdays from 10:00 AM", box: [0.156, 0.343, 0.464, 0.020]},
+      {text: "Worship and sermon at 11:40 AM", box: [0.156, 0.374, 0.608, 0.022]},
+      {text: "Get Directions", box: [0.193, 0.519, 0.254, 0.021]},
+      ...tabs,
+    ];
+    expect(checkShot(androidShot('first-visit-default'), cut)).toEqual(['no line matches /^Your first visit$/']);
+    expect(checkShot(androidShot('first-visit-default'), reword(cut, 'Your first', 'Your first visit'))).toEqual([]);
+  });
+
+  it('catch a step title broken anywhere inside a word, or the word hidden', () => {
+    const broken: Line[] = [
+      {text: "Get to know us", box: [0.031, 0.157, 0.721, 0.052]},
+      {text: "2 of 5 visited", box: [0.029, 0.214, 0.563, 0.049]},
+      {text: "Fellowship", box: [0.267, 0.298, 0.481, 0.053]},
+      {text: "About Deno", box: [0.281, 0.822, 0.508, 0.041]},
+      ...tabs,
+    ];
+    const check = (lines: Line[]) => checkShot(androidShot('discover-steps-xl-android-font-max'), lines);
+    const missing = 'no line matches /\\bDenomination$/';
+    const piece = (text: string, pattern: string) => `"${text}" matches /${pattern}/, which must not show`;
+    expect(check(broken)).toEqual([missing, piece('About Deno', '\\bDen(?!omination)\\w*$')]);
+    expect(check(reword(broken, 'About Deno', 'Denominat'))).toEqual([
+      missing,
+      piece('Denominat', '\\bDen(?!omination)\\w*$'),
+    ]);
+    expect(check(reword(broken, 'About Deno', 'mination'))).toEqual([missing, piece('mination', '^e?n?o?m?i?n?a?t?ion$')]);
+    expect(check(reword(broken, 'About Deno', 'About'))).toEqual([missing]);
+    for (const whole of ['Denomination', 'About Denomination']) expect(check(reword(broken, 'About Deno', whole))).toEqual([]);
   });
 });
