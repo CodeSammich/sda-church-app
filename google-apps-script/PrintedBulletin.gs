@@ -1578,7 +1578,10 @@ function setPrintedDocxEastAsiaFonts_(xml, chineseFonts) {
  * The Word copy's document.xml: Songti TC for Chinese, no document grid for the
  * lines to snap to, and an exact line height on every paragraph without a
  * picture. The height is `lineHeight` times the paragraph's largest font size,
- * times its own line spacing (0.9 for the Tithe & Offering notes).
+ * times its own line spacing (0.9 for the Tithe & Offering notes). Where all the
+ * text is smaller than usual, which only long Bible text is (#889), only the
+ * text counts: the paragraph's end can keep Docs' own 11 points, which would
+ * make every line 12.65 points tall, however small the text.
  */
 function convertPrintedDocxDocumentXml_(xml, options) {
   var lineHeight = options.lineHeight;
@@ -1593,6 +1596,10 @@ function convertPrintedDocxDocumentXml_(xml, options) {
     var sizes = (paragraph.match(/<w:sz w:val="\d+"/g) || []).map(function (size) {
       return Number(size.match(/\d+/)[0]) / 2;
     });
+    var textSizes = getPrintedDocxTextSizes_(paragraph, defaultSize);
+    if (textSizes.length && Math.max.apply(null, textSizes) < PRINTED_BULLETIN_TYPE.bodySize) {
+      sizes = textSizes;
+    }
     var largest = sizes.length ? Math.max.apply(null, sizes) : defaultSize;
     var properties = (paragraph.match(/<w:pPr>[\s\S]*?<\/w:pPr>/) || [''])[0];
     // The paragraph's own w:spacing, not a run's letter spacing, which is also
@@ -1623,6 +1630,18 @@ function convertPrintedDocxDocumentXml_(xml, options) {
     return paragraph.replace(properties, withSpacing);
   });
   return setPrintedDocxEastAsiaFonts_(converted, options.chineseFonts);
+}
+
+// The size, in points, of each of a paragraph's runs that shows text.
+function getPrintedDocxTextSizes_(paragraph, defaultSize) {
+  return (paragraph.match(/<w:r(?:\s[^>]*)?>[\s\S]*?<\/w:r>/g) || [])
+    .filter(function (run) {
+      return /\S/.test(run.replace(/<[^>]*>/g, ''));
+    })
+    .map(function (run) {
+      var size = run.match(/<w:sz w:val="(\d+)"/);
+      return size ? Number(size[1]) / 2 : defaultSize;
+    });
 }
 
 function tryOpenExistingPrintedBulletinDocument_(

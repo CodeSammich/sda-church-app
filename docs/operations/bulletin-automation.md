@@ -1181,13 +1181,17 @@ the Word copy's lines don't get taller. The settings are in
 less room than the Doc. Then the finished code's own sizes were drawn on 4,184
 full pages, each as a Word copy and a Doc: Queens Regular and Holy Communion,
 Queens with four hymns, and with a long lesson title as well, and Brooklyn in
-all 52 Encouragement weeks. About a third of the pages used passages from
+all 52 Encouragement weeks. Nearly 40% of the pages used passages from
 chapters that weren't used to set the limits. Nothing it said would fit
 overflowed, and the tightest had 7.7 points to spare. The preview's English
 Encouragement is filler, so a real translation can leave more or less room.
 No long passage has been measured in Songti TC yet. The [Songti TC
 preview](#songti-tc-preview) draws some on the release PR, but only a real print
-after the deploy can confirm them. Measure again after changing the fonts, the
+after the deploy can confirm them. It also has to show the size Google gives
+each paragraph's end. If that's Docs' own 11 points, the verse's lines still
+follow its text, but the 10-point text around it prints taller than the preview
+draws it, and a nearly full page can run over. Measure again after changing the
+fonts, the
 line height, the column widths, or what's printed in these halves.
 
 Communion's fixed passages don't change size. They fit at 10 points in both
@@ -1228,7 +1232,10 @@ it already has, and changes only `word/document.xml` and `word/styles.xml`:
 - Songti's lines are taller in Word than UoqMunThenKhung's are in Docs. With
   only the font changed, a Queens Regular bulletin ran to four pages. So each
   paragraph of text gets an exact line height: 1.15 times its largest font
-  size, times its own line spacing. Set `PRINTED_BULLETIN_WORD_LINE_HEIGHT` to
+  size, times its own line spacing. Where all the text is under 10 points,
+  which only [long Bible text](#long-bible-text) is, its own size sets the
+  height, even if the paragraph's end is larger. Set
+  `PRINTED_BULLETIN_WORD_LINE_HEIGHT` to
   change the 1.15 without a deploy; values outside 0.8 to 2 are ignored.
 - A paragraph with a picture (the cover, the QR codes, the logo) keeps its own
   spacing, since an exact height would crop the picture. Empty `<w:p/>`
