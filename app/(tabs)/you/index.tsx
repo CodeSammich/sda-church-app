@@ -24,6 +24,7 @@ import {
 } from '@/constants/Themes';
 import { useGlobalHeaderHeight } from '@/hooks/useGlobalHeaderHeight';
 import { useHeroUnderStatusBar } from '@/hooks/useHeroUnderStatusBar';
+import { useTopAfterOtherTabs } from '@/hooks/useTopAfterOtherTabs';
 import { useContentColumnScale } from '@/hooks/useContentColumnScale';
 import packageJson from '@/package.json';
 import { getScreenshotPopup } from '@/services/ScreenshotRoute';
@@ -174,6 +175,7 @@ export default function YouScreen() {
     if (screenshotPopup === 'contrast') setShowContrast(true);
     if (screenshotPopup === 'share-app') setShowShareApp(true);
   }, [popup]);
+  const scrollRef = useTopAfterOtherTabs('/you');
   const { heroUnderStatusBar, onHeroLayout, onScroll } = useHeroUnderStatusBar();
   const labels = allLabels[language as keyof typeof allLabels] || allLabels.en;
   // Phones only: the web streams Bible audio (#556).
@@ -184,6 +186,7 @@ export default function YouScreen() {
     <>
       <Stack.Screen options={{ title: labels.title, heroUnderStatusBar } as any} />
       <ScrollView
+        ref={scrollRef}
         style={NavigationStyles.container}
         contentContainerStyle={styles.content}
         onScroll={onScroll}

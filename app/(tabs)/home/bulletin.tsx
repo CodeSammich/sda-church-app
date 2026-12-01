@@ -45,6 +45,7 @@ import {
   getNextBulletinRolloverAt,
   getRefreshAvailableAt,
   getUpcomingSabbathDates,
+  getCompactQuarterLabel,
   hasBulletinValue,
   isBulletinLocationEmpty,
   readCachedBulletin,
@@ -597,12 +598,6 @@ const getLocalizedMetadataValue = (
     return translated;
   }
   return `${translated}\n${original}`;
-};
-
-const getCompactQuarterLabel = (quarter: string | undefined) => {
-  if (!hasBulletinValue(quarter)) return '';
-  const quarterNumber = quarter?.match(/[1-4]/)?.[0];
-  return quarterNumber ? `Q${quarterNumber}` : quarter!.trim();
 };
 
 export default function WeeklyBulletinScreen() {
@@ -1645,7 +1640,7 @@ export default function WeeklyBulletinScreen() {
                       >
                         {formatDate(week.date)}
                       </Text>
-                      {getCompactQuarterLabel(week.bulletin?.quarter) && (
+                      {getCompactQuarterLabel(week.bulletin?.quarter, language) && (
                         <Text
                           accessibilityLabel={`${labels.metadata.quarter}: ${week.bulletin?.quarter}`}
                           variant="labelLarge"
@@ -1657,7 +1652,7 @@ export default function WeeklyBulletinScreen() {
                             },
                           ]}
                         >
-                          {getCompactQuarterLabel(week.bulletin?.quarter)}
+                          {getCompactQuarterLabel(week.bulletin?.quarter, language)}
                         </Text>
                       )}
                     </View>
