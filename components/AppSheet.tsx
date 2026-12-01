@@ -194,6 +194,20 @@ function NativeSheet(props: AppSheetProps) {
     // Only as the phone closes it: one opened later goes from false to true.
   }, [nativeDismissals]);
 
+  // What it opens at goes in the update that opens it. Android sets where a
+  // sheet rests only then, and the native sheet may be one that just showed
+  // another at another height: after Reader languages, the book list's opened
+  // at full height, with its content laid out for half.
+  const openingAs = visible ? `${detentKey}:${height}:${formSheet}` : null;
+  const [openedAs, setOpenedAs] = useState(openingAs);
+  if (openingAs !== openedAs) {
+    setOpenedAs(openingAs);
+    if (openingAs !== null) {
+      setDetentIndex(0);
+      setDetents(initialDetents());
+    }
+  }
+
   // Opening, also in a new native sheet: the content mounts, at the height it
   // had last time.
   useEffect(() => {
