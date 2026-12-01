@@ -52,7 +52,9 @@ export const getBackTarget = (
     route === '/home/about-my-church' ||
     route === '/home/team' ||
     route === '/home/baptism' ||
-    route === '/home/fellowship'
+    route === '/home/fellowship' ||
+    route === '/home/first-visit' ||
+    route === '/home/sabbath-and-name'
   ) {
     return '/home/discover';
   }

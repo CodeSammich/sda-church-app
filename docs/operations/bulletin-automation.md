@@ -96,7 +96,7 @@ the church's Workspace terms during annual maintenance.
 | `test/apps-script-bulletin-merge.test.ts` | Intake mapping and precedence regression tests |
 | `test/apps-script-schedule-assignment-checks.test.ts` | Roster conflict highlighting and unknown-name warning tests |
 | `test/apps-script-bulletin-resilience.test.ts` | Renamed and moved tabs and columns found by their tags, bulletins without their schedule, and changeovers kept for older apps |
-| `test/apps-script-printed-type.test.ts` | The printed bulletin's type rules (#603) and **Printed Bulletin → Fonts…** (#624) |
+| `test/apps-script-printed-type.test.ts` | The printed bulletin's type rules (#603) and the font Script Properties (#624, #887) |
 | `test/apps-script-word-copy.test.ts` | The Word copy for printing on a Mac (#627) |
 | `test/apps-script-hymnal-data.test.ts` | The generated `HymnalData.gs` and the printed hymn lookup (#619) |
 | `test/apps-script-announcements.test.ts`, `test/apps-script-dialog-announcements.test.ts` | `Weekly Data`'s announcements, and the **Create Word Doc…** dialog's (#562) |
@@ -457,7 +457,7 @@ who opens the workbook: a simple `onOpen` runs only for a user with permission
 to edit, never for one who can only view or comment
 ([Google](https://developers.google.com/apps-script/guides/triggers#onopene)).
 It is intentionally quiet and does not require an email allowlist. The visible
-custom menu exposes only **Create Word Doc…** and **Fonts…**; maintenance and
+custom menu exposes only **Create Word Doc…**; maintenance and
 setup operations stay hidden. `onOpen` builds the
 menu before anything else, because a simple trigger stops at 30 seconds: an
 open that runs out of time in the upkeep still has the menu. Each upkeep step
@@ -1115,30 +1115,29 @@ Simplified forms Japanese shares (国, 会), but not most Simplified-only ones
 儹匉咷嗐嘬噝墁戥挓揝搋摞杴橛汊洑玎璫癤瞅矬碡磣秸窨綹繸纍羢臌荽菢蒺蔯蔻薅虼蝘蝻蟥蠓訇誆讟賙跐蹧躥醡鍤鏇鏊鐏颻餂饈騌騸鴞鵀鶘鶿鸇鸕麀麃鼫. Each character it lacks prints in the fallback font, alone; the rest of the name
 or verse stays in UoqMunThenKhung.
 
-Any operator can change the Chinese and English fonts without a deploy, in
-**Printed Bulletin → Fonts…** (#624). Each lists only fonts in Docs'
-**Font → More fonts** list, plus **Default**. The fonts apply to every bulletin
-made after that, by anyone; a Doc already made changes only when it's made
-again. Another font can change the line heights, so check that the next Doc
-still fits its pages.
-
-| Slot | Default | Other choices |
-| --- | --- | --- |
-| Chinese | UoqMunThenKhung (Ming) | Noto Sans TC, Chocolate Classical Sans, Iansui |
-| English | Times New Roman | Georgia, EB Garamond |
-
-The dialog saves the Script Properties below. Each can also be set by hand, in
-**Extensions → Apps Script → Project Settings → Script properties**, to a font
-name from Docs' **Font → More fonts** list; the dialog keeps a font set that
-way. The next **Create Word Doc…** uses it, and deleting the property, or
-choosing **Default**, goes back to the default. The fallback font is set only
-by hand.
+There is no font menu in the sheet (the **Fonts…** dialog was removed in #887).
+IT changes a font without a deploy, in **Extensions → Apps Script → Project
+Settings → Script properties**, by setting one of the properties below to a font
+name from Docs' **Font → More fonts** list. The next **Create Word Doc…** uses
+it, and deleting the property goes back to the default. A Doc already made
+changes only when it's made again. A name Docs doesn't offer prints in Docs'
+own fallback font, so delete the property to undo it. Another font can change
+the line heights, so check that the next Doc still fits its pages. These
+properties change only the Doc's Chinese and English and its printouts. They
+never change the Word copy's Chinese, which is always Songti TC (see
+[Printing the final version](#printing-the-final-version)).
 
 | Script property | Default | Used for |
 | --- | --- | --- |
 | `PRINTED_BULLETIN_CJK_FONT` | `UoqMunThenKhung` | All Chinese |
 | `PRINTED_BULLETIN_LATIN_FONT` | `Times New Roman` | English, digits, and Latin punctuation |
 | `PRINTED_BULLETIN_CJK_FALLBACK_FONT` | `Noto Sans SC` | Each Chinese character UoqMunThenKhung lacks |
+
+**Check after the deploy that removes Fonts… (#887).** A font chosen earlier in
+Fonts… is still a Script Property, and now nothing in the sheet shows it. In
+the script's **Project Settings → Script properties**, look at the three
+properties above. If one is set and isn't wanted, delete it to return to the
+default. If someone set it on purpose, leave it. The code never deletes them.
 
 The script knows UoqMunThenKhung's characters (`PRINTED_DEFAULT_CHINESE_FONT_COVERAGE_`)
 but not another font's. With another Chinese font set, every Chinese character
@@ -1258,7 +1257,7 @@ translation and a wrapped title too, start one em further in, the width of
 `1. ` in Times New Roman (`alignPrintedNumberedList_`). The block moves in by
 half the room its widest line leaves (estimated from the characters), so it
 still sits in the middle of the column. The .docx conversion leaves the indents
-alone. With another English font chosen in **Fonts…**, a hymn's first line can
+alone. With another English font set in `PRINTED_BULLETIN_LATIN_FONT`, a hymn's first line can
 sit a point or so off the indent. A single hymn stays centred, like every other
 row. The closing sings the same hymns, so
 the **Closing Hymns** row, after the lesson, says `同開會詩歌` (`同開會唱詩` in
@@ -1563,7 +1562,7 @@ changes the URL and requires a coordinated mobile-app update.
 | Google Doc is in Trash or not updated | Saved ID points to a trashed/deleted file | Run generation again; the script treats it as missing and creates a new Doc in the configured folder |
 | The Doc, or its printout, has an extra page or clipped fold content | Layout overflow or altered gutter/margins | Shorten the long text in the Doc (an announcement, a sermon title). If every week overflows, restore the renderer's panel/gutter structure; never clip text or go under 10 points to fit |
 | A Chinese character prints in a plainer font than the rest | It's a Simplified or rare character the bulletin's Chinese font lacks, so it uses the fallback font | Nothing, if it's spelled as intended. A Simplified name or title typed in Traditional prints in the bulletin's font; a rare character always prints in the fallback font. See [Type](#type) |
-| All Chinese, or all English, prints in the wrong font | `PRINTED_BULLETIN_CJK_FONT` or `PRINTED_BULLETIN_LATIN_FONT` names a font Docs doesn't offer, typed by hand | Choose a font in **Printed Bulletin → Fonts…**, or **Default** |
+| All Chinese, or all English, prints in the wrong font | `PRINTED_BULLETIN_CJK_FONT` or `PRINTED_BULLETIN_LATIN_FONT` names a font Docs doesn't offer, typed by hand | Delete the property in Script properties (or fix the name) to return to the default |
 | Bible reference repeats English in Chinese slot | Renderer bypassed bilingual helper | Use `formatBibleReferenceForPrint_` and the deterministic Chinese book map |
 | Hymn English appears in Chinese slot | A manually supplied Chinese value was overwritten | Preserve the supplied side; only the missing side may use `PrintedHymnLookup.gs` and `HymnalData.gs` |
 | A QR code is missing | The slot is reserved (Zelle in Queens; Brooklyn has none), the deployed script predates the mobile app code, or that code isn't in Drive | Check [Footer QR codes](#footer-qr-codes) and the Drive file name before changing the layout |
