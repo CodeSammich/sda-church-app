@@ -360,9 +360,10 @@ function getPrintedSabbathEncouragementText_(date) {
 
 function appendBrooklynEncouragementPage_(body, bulletin) {
   var encouragement = getPrintedSabbathEncouragementText_(bulletin.date);
-  // Both halves' verses print at one size, so it's picked before either (#889).
+  // Each half's verse gets its own size, to fit under that half's
+  // Encouragement (#889).
   var verse = getPrintedSabbathEncouragementVerse_(bulletin.brooklyn, bulletin.physicalBibleTranslations);
-  bulletin.brooklyn.bibleTextFit = pickPrintedBibleTextSize_(
+  bulletin.brooklyn.bibleTextFit = pickPrintedBibleTextSizes_(
     getPrintedBrooklynBibleTextColumns_(verse.text, encouragement),
   );
   appendBookletPage_(
@@ -370,11 +371,11 @@ function appendBrooklynEncouragementPage_(body, bulletin) {
     function (cell) {
       // Keep all Chinese in this panel regular: no bold and no underline.
       appendSabbathEncouragementColumn_(cell, "安息日勉勵", encouragement.chinese, 10, false, false, false);
-      appendSabbathEncouragementVerseColumn_(cell, verse, 'chinese', bulletin.brooklyn.bibleTextFit.size);
+      appendSabbathEncouragementVerseColumn_(cell, verse, 'chinese', bulletin.brooklyn.bibleTextFit.chinese.size);
     },
     function (cell) {
       appendSabbathEncouragementColumn_(cell, "SABBATH ENCOURAGEMENT", encouragement.english, 10, true);
-      appendSabbathEncouragementVerseColumn_(cell, verse, 'english', bulletin.brooklyn.bibleTextFit.size);
+      appendSabbathEncouragementVerseColumn_(cell, verse, 'english', bulletin.brooklyn.bibleTextFit.english.size);
     },
     false,
   );

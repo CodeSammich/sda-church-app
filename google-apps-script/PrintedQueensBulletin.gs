@@ -97,7 +97,7 @@ function appendScheduleTable_(cell, bulletin, nextBulletin) {
   ], bulletin, nextBulletin);
 }
 
-function appendStudyPanel_(cell, bulletin) {
+function appendStudyPanel_(cell, bulletin, format) {
   var location = bulletin.queens;
   appendPanelHeading_(
     cell,
@@ -118,7 +118,7 @@ function appendStudyPanel_(cell, bulletin) {
     rowPaddingBottom: PRINTED_QUEENS_LAYOUT.studyRowPaddingBottom,
     numberedListGap: PRINTED_QUEENS_LAYOUT.studyHymnGap,
   });
-  appendBibleReadingPanel_(cell, location, true, bulletin.physicalBibleTranslations, studyRows);
+  appendBibleReadingPanel_(cell, location, true, bulletin.physicalBibleTranslations, studyRows, format);
 }
 
 function appendWorshipPanel_(cell, bulletin, includeClosingRows) {
@@ -194,8 +194,9 @@ function appendCommunionPanel_(cell, bulletin) {
 }
 
 // `studyRows` are the rows printed above it, which its verse shares the half
-// with; a long verse prints smaller to fit under them (#889).
-function appendBibleReadingPanel_(cell, location, showPlaceholder, bibleTranslations, studyRows) {
+// with. A long verse prints smaller to fit under them, each language at its
+// own size (#889). A Communion bulletin has a little more room.
+function appendBibleReadingPanel_(cell, location, showPlaceholder, bibleTranslations, studyRows, format) {
   var reference = formatBibleReferenceForPrint_(location);
   if ((!reference || isPhysicalTbd_(reference)) && !showPlaceholder) {
     return;
@@ -207,8 +208,8 @@ function appendBibleReadingPanel_(cell, location, showPlaceholder, bibleTranslat
     chinese: verseText.chinese || referenceLabels.chinese,
     english: verseText.english || referenceLabels.english,
   };
-  location.bibleTextFit = pickPrintedBibleTextSize_(
-    getPrintedQueensBibleTextColumns_(printedText, studyRows),
+  location.bibleTextFit = pickPrintedBibleTextSizes_(
+    getPrintedQueensBibleTextColumns_(printedText, studyRows, format),
   );
   var table = cell.appendTable([
     ['今日經文', "Today's Verse"],
@@ -241,12 +242,10 @@ function appendBibleReadingPanel_(cell, location, showPlaceholder, bibleTranslat
         }
       } else {
         var verseCell = row.getCell(columnIndex);
+        var verseSize = location.bibleTextFit[columnIndex === 0 ? 'chinese' : 'english'].size;
         for (var childIndex = 0; childIndex < verseCell.getNumChildren(); childIndex += 1) {
           if (verseCell.getChild(childIndex).getType() === DocumentApp.ElementType.PARAGRAPH) {
-            setPrintedBibleTextSize_(
-              verseCell.getChild(childIndex).asParagraph(),
-              location.bibleTextFit.size,
-            );
+            setPrintedBibleTextSize_(verseCell.getChild(childIndex).asParagraph(), verseSize);
           }
         }
       }
@@ -277,7 +276,7 @@ function renderCommunionPrintedBulletinDocument_(body, bulletin, nextBulletin) {
   appendBookletPage_(
     body,
     function (cell) {
-      appendStudyPanel_(cell, bulletin);
+      appendStudyPanel_(cell, bulletin, 'communion');
     },
     function (cell) {},
     false,

@@ -25,9 +25,11 @@ const pt = (n) => (n >= 0 ? `+${Math.round(n)}` : `−${by(n) === 'under 1' ? '<
  * `head` and `base` map each variant's name to its result: pages (measured
  * in Chrome) plus smallText, tooWide, unknownCalls, missingUrls,
  * unknownImages and unknownFonts (from build.cjs). `base` may be null.
- * `realCheck` names what settles a half that was already over.
+ * `realCheck` names what settles a half that was already over. A variant in
+ * `mustFit` fails if any half overflows, even one that's over on the base: its
+ * long Bible text is there to show that it fits (#889).
  */
-function evaluate(head, base, { realCheck = 'a real Doc' } = {}) {
+function evaluate(head, base, { realCheck = 'a real Doc', mustFit = [] } = {}) {
   const failures = [];
   const notes = [];
   const rows = [];
@@ -51,7 +53,10 @@ function evaluate(head, base, { realCheck = 'a real Doc' } = {}) {
       let status = 'fits';
       if (region.slack < 0) {
         const over = `${name}, ${region.name}: overflows by ${by(region.slack)} pt`;
-        if (!base) {
+        if (mustFit.includes(name)) {
+          status = 'overflows';
+          failures.push(`${over}; this layout must fit`);
+        } else if (!base) {
           status = 'overflows';
           failures.push(over);
         } else if (was === null) {

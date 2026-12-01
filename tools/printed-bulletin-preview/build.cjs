@@ -135,7 +135,7 @@ function buildVariant(source, variant) {
   );
   // The week's passage, and the smallest size the Apps Script prints it at
   // (#889). An Apps Script from before that has none, so it gets no exception.
-  const smallest = vm.runInContext("typeof PRINTED_BIBLE_TEXT === 'undefined' ? null : Math.min.apply(null, PRINTED_BIBLE_TEXT.sizes)", ctx);
+  const smallest = vm.runInContext("typeof PRINTED_BIBLE_TEXT === 'undefined' ? null : PRINTED_BIBLE_TEXT.minimumSize", ctx);
   const passage = bulletin[variant.location].bibleVerseText;
   return {
     body,
@@ -258,12 +258,18 @@ function paragraphHtml(p, opts) {
   const runs = runsOf(p);
   let lineHeight = 0;
   let largest = 0;
+  // Visible text under 10 pt, such as a long Bible passage (#889), takes its
+  // line height from its box alone. Otherwise the box's 12 pt, and Chinese and
+  // English fonts that don't line up, make lines a pixel or two too tall at
+  // some sizes: nearly a fifth at 3.5 pt. Other paragraphs keep that, so the
+  // heights of every other page don't move.
+  const small = /\S/.test(p.text) && runs.every((run) => run.style.size < MIN_FONT_SIZE);
   const html = runs.map((run) => {
     const f = fontFor(run.style, wordCopy);
     lineHeight = Math.max(lineHeight, f.ratio * run.style.size);
     largest = Math.max(largest, run.style.size);
     const s = run.style;
-    return `<span style="font-family:${esc(f.family)};font-size:${s.size}pt;font-weight:${s.bold ? 700 : 400};font-style:${s.italic ? 'italic' : 'normal'};text-decoration:${s.underline ? 'underline' : 'none'}">${esc(run.text)}</span>`;
+    return `<span style="font-family:${esc(f.family)};font-size:${s.size}pt;font-weight:${s.bold ? 700 : 400};font-style:${s.italic ? 'italic' : 'normal'};text-decoration:${s.underline ? 'underline' : 'none'}${small ? ';line-height:0' : ''}">${esc(run.text)}</span>`;
   });
   if (!runs.length) {
     const f = fontFor(p.base, wordCopy);
@@ -283,10 +289,7 @@ function paragraphHtml(p, opts) {
   const align = { LEFT: 'left', CENTER: 'center', RIGHT: 'right', JUSTIFY: 'justify' }[p.align] || 'left';
   const first = p.indentFirstLine == null ? p.indentStart : p.indentFirstLine;
   const indent = `padding-left:${p.indentStart || 0}pt;padding-right:${p.indentEnd || 0}pt;text-indent:${first - (p.indentStart || 0)}pt;`;
-  // Text under 10 pt, such as a long Bible passage (#889), sets its box's own
-  // size too: at the browser's 12 pt, each 9 pt line measured a pixel too tall.
-  // Other paragraphs keep that, so the heights of every other page don't move.
-  const ownSize = largest < MIN_FONT_SIZE && /\S/.test(p.text) ? `font-size:${largest}pt;` : '';
+  const ownSize = small ? `font-size:${largest}pt;` : '';
   return `<div class="p" style="${ownSize}${indent}text-align:${align};padding-top:${p.spacingBefore}pt;padding-bottom:${p.spacingAfter}pt;line-height:${lh}pt">${html.join('')}</div>`;
 }
 

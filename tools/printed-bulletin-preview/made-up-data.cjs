@@ -168,9 +168,14 @@ const VARIANTS = [
   { name: 'queens-regular-long-week', location: 'queens', format: 'regular', longWeek: true },
   { name: 'queens-communion-long-week', location: 'queens', format: 'communion', longWeek: true },
   { name: 'brooklyn-regular-long-week', location: 'brooklyn', format: 'regular', longWeek: true },
-  // Passages past their limit at 10 points, which print at 9 to fit (#889).
-  { name: 'queens-regular-long-verse', location: 'queens', format: 'regular', longWeek: false, bibleVerses: 'John 13:1-6' },
-  { name: 'brooklyn-regular-long-verse', location: 'brooklyn', format: 'regular', longWeek: false, bibleVerses: 'John 13:31-33' },
+  // Long passages that print smaller to fit, each language at its own size
+  // (#889). These must fit, whatever the base does: see fit-check.cjs.
+  { name: 'queens-regular-english-smaller', location: 'queens', format: 'regular', longWeek: false, bibleVerses: 'John 13:1-6', mustFit: true },
+  { name: 'queens-regular-chinese-smaller', location: 'queens', format: 'regular', longWeek: false, bibleVerses: 'John 13:25-30', mustFit: true },
+  { name: 'queens-regular-very-long-verse', location: 'queens', format: 'regular', longWeek: false, bibleVerses: 'John 13:1-17', mustFit: true },
+  { name: 'queens-communion-very-long-verse', location: 'queens', format: 'communion', longWeek: false, bibleVerses: 'John 13:1-17', mustFit: true },
+  { name: 'brooklyn-regular-long-verse', location: 'brooklyn', format: 'regular', longWeek: false, bibleVerses: 'John 13:31-33', mustFit: true },
+  { name: 'brooklyn-regular-very-long-verse', location: 'brooklyn', format: 'regular', longWeek: false, bibleVerses: 'John 13:1-6', mustFit: true },
 ];
 
 module.exports = { VARIANTS, IMAGE_SIZES, ANNOUNCEMENTS, bulletinWeek, fakeTranslate };

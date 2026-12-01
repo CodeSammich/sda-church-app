@@ -952,13 +952,14 @@ under **Make .docx**.
 There's no Cancel or Close button: Google's X closes the dialog, as in the
 app's popups.
 
-A long passage prints a little smaller to stay on its page (see
-[Long Bible text](#long-bible-text)), and **Preview ready** then says its size.
-Only a passage that may not fit even at 9 points asks before it's printed,
-since it can push the bulletin onto another page. That check comes before the
-Doc is made, so in Queens it assumes an ordinary week's Sabbath School rows;
-if the week's own rows leave too little room, **Preview ready** says so. If
-HelloAO can't be read, it goes by the number of verses, as before.
+A long passage prints smaller to stay on its page, each language at its own
+size (see [Long Bible text](#long-bible-text)). **Preview ready** then gives
+both sizes, such as "Chinese 10 points, English 8.5 points". Under 8 points, it
+adds that the text may be hard to read and a shorter passage is an option. That's
+advice: it doesn't stop the bulletin or limit the size. The dialog asks first
+only when a passage may not fit even at the smallest size, 1 point. That check
+comes before the Doc is made, so for Queens it assumes an ordinary week's
+Sabbath School rows. If the text can't be read, it doesn't ask.
 
 The generator requires the operator to authorize Sheets, Docs, and Drive access.
 The anonymous public API never invokes the print generator.
@@ -1127,38 +1128,67 @@ uses it and the fallback font isn't used.
 
 ### Long Bible text
 
-A long Today's Verse used to push the bulletin onto another page. Since #889 it
-prints at 9.5 or 9 points when 10 is too big, in the Queens box under the
-Sabbath School (Regular and Holy Communion) and in Brooklyn's two columns under
-the Sabbath Encouragement. Chinese and English always get the same size. The
-headings and reference stay at 10 points, and so does a passage short enough
-for 10. It's the one exception to the 10-point minimum, and it never goes under
-9. A passage too long even for 9 points prints at 9, and the dialog says so.
+A long Today's Verse used to push the bulletin onto another page. Since #889,
+it prints smaller to stay on its page, in the Queens box under the Sabbath
+School (Regular and Holy Communion) and in both of Brooklyn's halves under the
+Sabbath Encouragement.
 
-Character counts can't tell whether a passage fits: the two languages wrap in
-columns of their own, the taller one sets the height, and poetry keeps its line
-breaks. In Queens Regular, at 10 points, one passage of 533 English characters
-was too long, while one of 740 fit. So `pickPrintedBibleTextSize_` counts each
-column's lines, from `estimatePrintedTextWidth_`, its own line breaks, and
-lines that stop about ¾ em short of the edge. It takes the largest size at
-which every column fits. The settings are in `PRINTED_BIBLE_TEXT` in
-`PrintedBulletin.gs`, in lines of 10-point text:
+- **Each language gets its own size:** the largest that fits, going down half
+  a point at a time from 10. If only the English is too long, the Chinese
+  stays at 10, and the other way round. Headings and references stay at 10.
+- **There's no readability minimum.** This is the maintainer's decision
+  (2026-12-01), and the one exception to the 10-point minimum (#603). Very long
+  passages, and poetry (which keeps its line breaks), can print too small to
+  read. In the preview, all of Isaiah 40:1–30 prints at 1.5 and 2 points in
+  Queens, and Psalm 23 prints at 1.5 points in Brooklyn in a week with a long
+  Encouragement. The Bible text is never shortened or changed, so the only fix
+  is a shorter passage.
+- **The smallest size is 1 point.** Word stores sizes as whole half points, at
+  least 2 ([MS-OI29500 17.18.42](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-oi29500/2d0bf5fa-cdf4-4e5f-9a49-d3b3e0a2a35c)),
+  and the Word copy reads only whole half points. The spacer paragraphs already
+  use 1 point in Docs, but they're empty: visible text that small hasn't been
+  checked in a real Doc. Text too long even for 1 point, such as all of Psalm
+  119, prints at 1 point, and the dialog says it may not fit.
 
-| Where | Room for the verse |
+**How it counts.** A character count can't tell whether a passage fits: each
+language wraps in its own column, and poetry keeps its line breaks. In Queens
+Regular, at 10 points, one passage of 533 English characters was too long,
+while one of 740 fit. So `pickPrintedBibleTextSize_` adds up each line's
+character widths (`estimatePrintedTextWidth_`) and counts the lines it takes.
+The verse is counted cautiously: a line may stop up to 1.25 characters (Chinese)
+or 2 ems (English) short of the edge. In the preview, that never came out too
+low, at any size from 10 to 1 point. The text around it (Queens' Sabbath School
+rows and Brooklyn's Encouragement) is counted at its most likely length, since
+overcounting it would take room from the verse. Each language must fit its own
+room, with 8 points to spare:
+
+| Where | Room for each language's verse |
 | --- | --- |
-| Queens | 17 lines, less one for each line past two in each Sabbath School row: 16 in an ordinary two-hymn week, and fewer with more hymns or a long lesson title |
-| Brooklyn, Chinese | 41 lines, less that week's Chinese Encouragement |
-| Brooklyn, English | 39 lines, less that week's English Encouragement |
+| Queens Regular | 215 points, less 11.5 for each line past two in a Sabbath School row: 203.5 in an ordinary two-hymn week, and less with more hymns or a long lesson title |
+| Queens Holy Communion | 220 points, less the same |
+| Brooklyn, Chinese | 488 points, less 11.5 for each line of that week's Chinese Encouragement |
+| Brooklyn, English | 463 points, less 11.5 for each line of that week's English Encouragement |
 
-These come from the [printed bulletin preview](#printed-bulletin-preview)'s Word
-copy, which has about 10 points less room than the Doc, with real HelloAO
-passages. They include a buffer, since a passage can take a line more than
-estimated, so some that would just fit at 10 points also print smaller. Of the
-passages that fit, the tightest had about 20 points to spare in Queens Regular
-(8 in a four-hymn week), 24 in Holy Communion, and 15 in Brooklyn; a line is
-11.5 points. Measure again after changing the fonts, the column widths, or
-what's printed in these halves. No long passage was measured in Songti TC:
-print one on a Mac after the deploy.
+The languages' rooms don't depend on each other: in Queens they share a row as
+tall as the taller one, and in Brooklyn they're in different halves. In the
+Doc, a character UoqMunThenKhung lacks makes its line taller, so all of a
+Chinese passage's lines count as 1.45 times their size if it has one, though
+the Word copy's lines don't get taller. The settings are in
+`PRINTED_BIBLE_TEXT` in `PrintedBulletin.gs`.
+
+**How it was measured.** The rooms come from the
+[printed bulletin preview](#printed-bulletin-preview)'s Word copy, which has
+less room than the Doc. Then the finished code's own sizes were drawn on 4,184
+full pages, each as a Word copy and a Doc: Queens Regular and Holy Communion,
+Queens with four hymns, and with a long lesson title as well, and Brooklyn in
+all 52 Encouragement weeks. About a third of the pages used passages from
+chapters that weren't used to set the limits. Nothing it said would fit
+overflowed, and the tightest had 7.7 points to spare. The preview's English
+Encouragement is filler, so a real translation can leave more or less room.
+No long passage has been measured in Songti TC yet. The [Songti TC
+preview](#songti-tc-preview) draws some on the release PR, but only a real print
+after the deploy can confirm them. Measure again after changing the fonts, the
+line height, the column widths, or what's printed in these halves.
 
 Communion's fixed passages don't change size. They fit at 10 points in both
 the BSB and the KJV.
@@ -1387,8 +1417,10 @@ printed-bulletin code with made-up data against a fake Google Docs, with no
 Google account, sheet, or secret, and draws each page in headless Chrome. It
 makes Queens Regular, Queens Holy Communion, and Brooklyn Regular, each for an
 ordinary week and a long one (a long sermon title, two singers, a reading of
-several verses, and four announcements). Queens and Brooklyn Regular also get a
-week whose [Bible text](#long-bible-text) prints smaller to fit.
+several verses, and four announcements). It also draws weeks whose
+[Bible text](#long-bible-text) prints smaller to fit: Queens with only the
+English, only the Chinese, and both smaller, Queens Holy Communion, and
+Brooklyn.
 
 **Where the pages are.** On the pull request, open the **Printed bulletin
 preview** check's **Details**, then **Summary**. Its first line, **Download the
@@ -1404,6 +1436,8 @@ workflow can't comment on it.
 
 - any text is under 10 points, except a paragraph that's exactly the week's
   Bible passage, which may go down to `PRINTED_BIBLE_TEXT`'s smallest size;
+- any part of a long Bible text week overflows, even if it's over on the base
+  branch too (`mustFit` in `made-up-data.cjs`);
 - a table or image is wider than the page, or than the booklet half or cell it
   sits in (a table may run into its cell's padding, as the 360-point tables do
   in a 368-point half);
@@ -1463,8 +1497,8 @@ The bulletin is printed from its [Word copy](#printing-the-final-version) on
 a Mac, in Songti TC, a font that comes only with macOS. So the release PR into
 `main` also gets the **Printed Bulletin Songti Preview** workflow
 (`.github/workflows/printed-bulletin-songti-preview.yml`, #852). It draws the
-same layouts and pages on a macOS runner (`preview.cjs --word-copy`) as the
-Word copy prints:
+same layouts and pages, the long Bible text included, on a macOS runner
+(`preview.cjs --word-copy`) as the Word copy prints:
 
 - Chinese is drawn in Songti TC, which is preinstalled on GitHub's macOS 26
   image (`/System/Library/Fonts/Supplemental/Songti.ttc`), not downloaded on

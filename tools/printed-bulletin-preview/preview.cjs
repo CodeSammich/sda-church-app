@@ -135,7 +135,8 @@ async function main() {
     fs.rmSync(work, { recursive: true, force: true });
   }
 
-  const outcome = evaluate(head, before, { realCheck: args.wordCopy ? 'a real print' : 'a real Doc' });
+  const mustFit = variants.filter((v) => v.mustFit).map((v) => v.name);
+  const outcome = evaluate(head, before, { realCheck: args.wordCopy ? 'a real print' : 'a real Doc', mustFit });
   const pageCounts = Object.fromEntries(Object.keys(head).map((name) => [name, head[name].pages.length]));
   const summary = summaryMarkdown(outcome, { baseLabel: base && `${base.label} (${base.sha.slice(0, 8)})`, pageCounts, wordCopy: args.wordCopy && (args.wordFont || WORD_COPY_DEFAULTS.chineseFont) });
   fs.writeFileSync(path.join(args.out, 'summary.md'), summary);
