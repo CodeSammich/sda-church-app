@@ -77,7 +77,9 @@ describe('openVideoIfOnline', () => {
     await openVideoIfOnline(open);
     jest.mocked(getNetworkStateAsync).mockRejectedValue(new Error('no answer'));
     await openVideoIfOnline(open);
-    expect(open).toHaveBeenCalledTimes(2);
+    jest.mocked(getNetworkStateAsync).mockResolvedValue(undefined as unknown as NetworkState);
+    await openVideoIfOnline(open);
+    expect(open).toHaveBeenCalledTimes(3);
     expect(alertText()).toBeNull();
   });
 });

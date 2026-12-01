@@ -6,7 +6,13 @@ import { useCallback, useEffect, useState } from 'react';
  * Asks the phone now whether it's offline. If it can't say, it counts as
  * online, so a link opens as it always has (#805).
  */
-export const isPhoneOffline = () => getNetworkStateAsync().then(isOfflineNetworkState, () => false);
+export const isPhoneOffline = async () => {
+  try {
+    return isOfflineNetworkState(await getNetworkStateAsync());
+  } catch {
+    return false;
+  }
+};
 
 /**
  * Whether the phone is offline, followed while `watching`, such as while a
