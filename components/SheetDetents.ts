@@ -49,14 +49,23 @@ export type SheetDetents = readonly number[];
 /** The detents before anything is measured: medium, expandable to large. */
 export const DEFAULT_SHEET_DETENTS: readonly number[] = [SHEET_MEDIUM, 1];
 
-/** The widest Material makes a bottom sheet (`material_bottom_sheet_max_width`). */
+/**
+ * The widest Material makes a bottom sheet, at any screen size:
+ * `material_bottom_sheet_max_width`, by way of the theme react-native-screens
+ * gives its sheets. test/sheet-width.test.ts fails if either may have changed.
+ */
 export const ANDROID_SHEET_MAX_WIDTH = 640;
 
 /**
- * How wide Android's sheet should be, before it says: its window's width, up
- * to Material's limit. Beside a system bar down one side it's narrower.
+ * How wide to lay out Android's sheet before it says: its window's width, less
+ * what's down its sides, up to Material's limit. Material keeps a sheet clear
+ * of system bars, but not of a camera cutout, which the insets include too, so
+ * this may be a little narrower than the sheet. Any wider would cut its X off.
  */
-export const getAndroidSheetWidth = (windowWidth: number) => Math.min(windowWidth, ANDROID_SHEET_MAX_WIDTH);
+export const getAndroidSheetWidth = (
+  windowWidth: number,
+  insets: Readonly<{ left: number; right: number }>,
+) => Math.min(windowWidth - insets.left - insets.right, ANDROID_SHEET_MAX_WIDTH);
 
 /** Material's drag handle: a 48-dp row above the content. */
 export const ANDROID_DRAG_HANDLE_HEIGHT = 48;

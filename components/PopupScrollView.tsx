@@ -372,15 +372,18 @@ export function PopupFlatList<ItemT>({
     { onLayout: onListLayout, onContentSizeChange, onScroll, scrollEventThrottle },
     flash,
   );
-  const scrollDown = () =>
-    listRef.current?.scrollToOffset({ offset: getScrollDownOffset(metrics), animated: true });
   const { nestedScrollEnabled } = useContext(SheetContext);
 
   // The current choice, once the layout has settled, in the middle of the
   // list: again each time the list settles at a new height, as a sheet does
   // while it opens (iOS stopped short at chapter 9 of 23 when it scrolled
-  // once, before the sheet had its height), until the member scrolls it.
+  // once, before the sheet had its height), until the member scrolls it, by
+  // hand or with the ⌄.
   const memberScrolled = useRef(false);
+  const scrollDown = () => {
+    memberScrolled.current = true;
+    listRef.current?.scrollToOffset({ offset: getScrollDownOffset(metrics), animated: true });
+  };
   const revealedFor = useRef('');
   useEffect(() => {
     if (memberScrolled.current || selectedIndex === undefined || selectedIndex < 1) return;
@@ -408,10 +411,10 @@ export function PopupFlatList<ItemT>({
   const onScrollToIndexFailed = useCallback(
     ({ averageItemLength, index }: { averageItemLength: number; index: number }) => {
       listRef.current?.scrollToOffset({ animated: false, offset: averageItemLength * index });
-      setTimeout(
-        () => listRef.current?.scrollToIndex({ animated: false, index, viewPosition: 0.5 }),
-        REVEAL_SETTLE_MS,
-      );
+      setTimeout(() => {
+        if (memberScrolled.current) return;
+        listRef.current?.scrollToIndex({ animated: false, index, viewPosition: 0.5 });
+      }, REVEAL_SETTLE_MS);
     },
     [],
   );

@@ -328,7 +328,7 @@ function NativeSheet(props: AppSheetProps) {
   // FormSheet passes a style on to its native sheet in place of its own,
   // which is the rest of this one.
   const startingSize = android
-    ? { style: [styles.host, { width: getAndroidSheetWidth(windowWidth) }] }
+    ? { style: [styles.host, { width: getAndroidSheetWidth(windowWidth, insets) }] }
     : undefined;
 
   return (
