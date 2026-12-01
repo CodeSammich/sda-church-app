@@ -217,11 +217,8 @@ function BookRow({
       )}
       {/* Each name moves to a second line whole when both don't fit on one,
           rather than breaking inside it: 帖撒羅尼迦前書, then
-          (1 Thessalonians), at the largest text sizes. The check mark is
-          part of the text, joined to its last word by a no-break space, so
-          it's just after the name, clear of the panel, and isn't left alone
-          on the next line. */}
-      {nameParts(name).map((part, index, parts) => (
+          (1 Thessalonians), at the largest text sizes. */}
+      {nameParts(name).map((part) => (
         <Text
           key={part}
           style={[
@@ -231,20 +228,19 @@ function BookRow({
           ]}
         >
           {part}
-          {selected && index === parts.length - 1 && (
-            <>
-              {'\u00a0'}
-              <AppIcon
-                color={colors.selected}
-                name="check"
-                size={22}
-                testID="book-list-check"
-                textScale={textScale}
-              />
-            </>
-          )}
         </Text>
       ))}
+      {selected && (
+        <AppIcon
+          color={colors.selected}
+          name="check"
+          pointerEvents="none"
+          size={22}
+          style={styles.check}
+          testID="book-list-check"
+          textScale={textScale}
+        />
+      )}
     </TouchableOpacity>
   );
 }
@@ -297,10 +293,11 @@ export function BibleBookList<Book extends ListBook>({
     const line = height / Math.max(1, words.length);
     set((current) => (current.width === width && current.line === line ? current : { width, line }));
   };
-  // On a phone, they're measured before the list is drawn, so no title is
-  // drawn beside its books and then moved, which would also change the list's
-  // height. onLayout comes later, once JavaScript is free (#888), and reports
-  // the changes after that, such as a new width. A browser measures only later.
+  // On a phone, they're also measured before the list is drawn. If its sheet
+  // has its width by then (#888), no title is drawn beside its books and then
+  // moved, which would also change the list's height. onLayout comes later,
+  // once JavaScript is free, and reports every change after that, such as a
+  // new width. A browser measures only later.
   const titleWordsView = useRef<HostView>(null);
   const bookWordsView = useRef<HostView>(null);
   const firstBox = useRef<HostView>(null);
@@ -492,6 +489,14 @@ const createStyles = (textScale: TextScale) =>
     },
     centeredText: {
       textAlign: 'center',
+    },
+    // Just after the name. It may use the empty space at the row's end, up to
+    // the panel but never over it, so fewer names leave it on a line of its
+    // own: at 125% on a 360-point phone, 1 Thessalonians did. Its icon has
+    // space of its own on each side.
+    check: {
+      marginEnd: -ROW_PADDING_HORIZONTAL,
+      marginStart: -scaleTypographyMetric(3, textScale),
     },
     content: {
       paddingBottom: BOX_MARGIN,
