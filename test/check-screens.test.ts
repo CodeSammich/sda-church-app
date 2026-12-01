@@ -262,7 +262,7 @@ describe('screen rules', () => {
     const after = planChecks(loadConfig(), 'android').find(
       (candidate: { name: string }) => candidate.name === 'bible-cuv-after-spanish-default',
     );
-    const list = (names: string[]) => names.map((name, index) => line(name, 0.6 + index * 0.05));
+    const list = (names: string[]) => [line('Book', 0.55), ...names.map((name, index) => line(name, 0.6 + index * 0.05))];
     const cuv = ['以斯帖記 (Esther)', 'Poetry and Wisdom', '約伯記 (Job)', '詩篇 (Psalms)', '箴言 (Proverbs)'];
     expect(checkShot(after, list(cuv))).toEqual([]);
     // RapidOCR may miss the Chinese.
@@ -284,6 +284,9 @@ describe('screen rules', () => {
     expect(checkShot(after, list(['約伯記 (Job)', 'Poetry and Wisdom', '詩篇 (Psalms)', '箴言 (Proverbs)']))).toEqual([
       '/\\bWisdom\\b/ is not above /[(（]Job\\b/',
     ]);
+    // Squeezed, while the sheet waited for its size (#888): everything else shows.
+    const squeezed = [line('Bo', 0.54), line('ok', 0.57), ...list(cuv).slice(1)];
+    expect(checkShot(after, squeezed)).toEqual(['no line matches /^Book$/']);
   });
 
   it('checks the top of the iPhone\'s book list, which still opens there (#876)', () => {
@@ -291,7 +294,7 @@ describe('screen rules', () => {
     // at the top of the list, as the popup did before #867.
     const iphone = shot('bible-cuv-after-spanish-default');
     const read = ['Old Testament', 'Law', '(Genesis)', '(Exodus)', '(Leviticus)', '(Numbers)', 'History', '(Joshua)'];
-    const list = (names: string[]) => names.map((name, index) => line(name, 0.6 + index * 0.04));
+    const list = (names: string[]) => [line('Book', 0.55), ...names.map((name, index) => line(name, 0.6 + index * 0.04))];
     expect(checkShot(iphone, list(read))).toEqual([]);
     // The Spanish names, kept after the link.
     expect(checkShot(iphone, list(['Law', 'Génesis (Genesis)', 'Éxodo (Exodus)', 'Levítico (Leviticus)']))).toEqual([
@@ -310,7 +313,7 @@ describe('screen rules', () => {
     );
     // What Vision read on release PR #861's run 46129151454.
     const read = ['Old Testament', '(Genesis)', '(Exodus)', '(Leviticus)', '(Numbers)', '(Deuteronomy)', 'History', '(Joshua)'];
-    const list = (names: string[]) => names.map((name, index) => line(name, 0.27 + index * 0.05));
+    const list = (names: string[]) => [line('Book', 0.2), ...names.map((name, index) => line(name, 0.27 + index * 0.05))];
     expect(checkShot(ipad, list(read))).toEqual([]);
     expect(checkShot(ipad, list(read.filter((name) => name !== 'History')))).toEqual(['no line matches /\\bHistory\\b/']);
     expect(checkShot(ipad, list([...read.slice(0, 6), '(Joshua)', 'History']))).toEqual([

@@ -524,6 +524,18 @@ simple, blended colors.
     appears in place at once. react-native-screens' Android sheet stayed below the
     screen then, with only its dim showing, so the app patches it before each Android
     build (`scripts/patch-react-native-screens.cjs`).
+  - **Sheets never make Android's main thread wait for JavaScript.** When JavaScript
+    was waiting for the main thread too, as it does each time it reads the Bible audio
+    player, the app froze (#888). The same script patches the one event in
+    react-native-screens' sheet that did.
+  - **A sheet's content has its width from the start.** Android's sheet tells React
+    Native its size only once it's on screen, and JavaScript takes that in when it's
+    free, so `AppSheet` lays its content out at the width it should have: its window's,
+    less what's down its sides, up to Material's 640 dp. The sheet's real size replaces
+    it when it comes.
+  - **A sheet's content has the height its sheet is at.** Its size goes in the update
+    that opens it, since the phone sets where it rests only then, and it stays at the
+    height the member chose when its window changes size, as the phone's sheet does.
   - **One component:** `AppSheet` (`components/AppSheet.tsx`) draws every sheet, with
     react-native-screens' `FormSheet`. It's from that package's experimental API
     (`react-native-screens/experimental`), its only native sheet that isn't a route:

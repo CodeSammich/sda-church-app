@@ -3,6 +3,7 @@ import { SheetContext, type SheetContextValue } from '@/components/SheetContext'
 import {
   DEFAULT_SHEET_DETENTS,
   getAndroidSheetFrame,
+  getAndroidSheetWidth,
   getIosSheetFrame,
   getSheetDetents,
   getVisibleSheetHeight,
@@ -179,17 +180,47 @@ function NativeSheet(props: AppSheetProps) {
   const measured = useRef({ ...NOTHING_MEASURED });
   const [measureTick, setMeasureTick] = useState(0);
 
-  // Opening: the content mounts, at the height it had last time.
+  // The phone closes a sheet itself for Back, a swipe down or a tap on the
+  // dim, and shows it again only once isOpen has gone from false to true.
+  // When JavaScript is busy, as while the reader follows Bible audio, the
+  // next tap can open it again before React has drawn it closed. isOpen then
+  // stayed true, so the sheet, and every menu that shares it, never opened
+  // again (#888). One still open after the phone closed it is shown in a new
+  // native sheet, by its key.
+  const [nativeDismissals, setNativeDismissals] = useState(0);
+  const [nativeSheet, setNativeSheet] = useState(0);
+  useEffect(() => {
+    if (visible) setNativeSheet(nativeDismissals);
+    // Only as the phone closes it: one opened later goes from false to true.
+  }, [nativeDismissals]);
+
+  // What it opens at goes in the update that opens it. Android sets where a
+  // sheet rests only then, and the native sheet may be one that just showed
+  // another at another height: after Reader languages, the book list's opened
+  // at full height, with its content laid out for half. Only then does it go
+  // back to its first height: the phone keeps the height a sheet is at when
+  // its window changes size, so its content must too.
+  const opening = visible ? nativeSheet : null;
+  const [opened, setOpened] = useState(opening);
+  if (opening !== opened) {
+    setOpened(opening);
+    if (opening !== null) {
+      setDetentIndex(0);
+      setDetents(initialDetents());
+    }
+  }
+
+  // Opening, also in a new native sheet: the content mounts, at the height it
+  // had last time.
   useEffect(() => {
     if (!visible) return;
     setMounted(true);
     presented.current = true;
-    setDetentIndex(0);
     held.current = false;
     measured.current = { ...NOTHING_MEASURED };
     setDetents(initialDetents());
     // Only on opening, or at a new size: initialDetents reads these.
-  }, [detentKey, formSheet, height, visible]);
+  }, [detentKey, formSheet, height, nativeSheet, visible]);
 
   // Closing: the content stays until the sheet has gone, and onClosed then
   // comes once, when the sheet says so or, if it never does, the fallback.
@@ -303,14 +334,32 @@ function NativeSheet(props: AppSheetProps) {
     </View>
   );
 
+  // Android's sheet tells React Native its size only once it's on screen, and
+  // JavaScript takes it in when it's free (#888). Until then its content was
+  // as wide as its widest row: while Bible audio played, a sheet showed
+  // squeezed to under half its width, and the book list scrolled past the
+  // current book, its wrapped rows taller than they ended up. So it starts at
+  // the width it should have; its real size replaces this one when it comes.
+  // FormSheet passes a style on to its native sheet in place of its own,
+  // which is the rest of this one.
+  const startingSize = android
+    ? { style: [styles.host, { width: getAndroidSheetWidth(windowWidth, insets) }] }
+    : undefined;
+
   return (
     <FormSheet
+      key={nativeSheet}
+      {...startingSize}
       isOpen={visible}
       detents={[...fractions]}
       prefersGrabberVisible
       preferredCornerRadius="systemDefault"
       nativeContainerStyle={{ backgroundColor: theme.colors.floatingSurface }}
-      onNativeDismiss={onDismiss}
+      onNativeDismiss={() => {
+        // In the same update as the owner closing it.
+        setNativeDismissals((count) => count + 1);
+        onDismiss();
+      }}
       onDetentChanged={(event) => setDetentIndex(Math.max(0, event.nativeEvent.index))}
       onDidDisappear={() => {
         if (!visible) closed();
@@ -370,6 +419,7 @@ const styles = StyleSheet.create({
     paddingLeft: Platform.OS === 'ios' ? 12 : 24,
     paddingRight: 12,
   },
+  host: { left: 0, position: 'absolute', top: 0 },
   root: { flexDirection: 'column' },
   webRoot: { flexShrink: 1, minHeight: 0, paddingTop: 16 },
 });
