@@ -3,6 +3,12 @@ import { addNetworkStateListener, getNetworkStateAsync, type NetworkState } from
 import { useCallback, useEffect, useState } from 'react';
 
 /**
+ * Asks the phone now whether it's offline. If it can't say, it counts as
+ * online, so a link opens as it always has (#805).
+ */
+export const isPhoneOffline = () => getNetworkStateAsync().then(isOfflineNetworkState, () => false);
+
+/**
  * Whether the phone is offline, followed while `watching`, such as while a
  * sheet with links to YouTube is open (#805). It keeps its last answer after
  * that, so a sheet doesn't change as it closes. Until the phone answers, or
@@ -39,7 +45,7 @@ export function usePhoneOffline(watching: boolean) {
   }, [watching]);
 
   const checkOffline = useCallback(async () => {
-    const now = await getNetworkStateAsync().then(isOfflineNetworkState, () => false);
+    const now = await isPhoneOffline();
     setOffline(now);
     return now;
   }, []);

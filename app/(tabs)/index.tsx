@@ -29,6 +29,7 @@ import {
   loadVerseOfTheDayText,
 } from '@/services/VerseOfTheDayText';
 import { updateVerseOfTheDayWidget } from '@/services/VerseOfTheDayWidget';
+import { openVideoIfOnline } from '@/services/OfflineVideoNotice';
 import { getSunTimes } from '@/services/SunTimesService';
 import { readCachedText, writeCachedText } from '@/services/CacheStore';
 import { createNavigationStyles } from '@/styles/NavigationStyles';
@@ -514,7 +515,7 @@ export default function HomeScreen() {
               darkImageSource={EXTERNAL_BRAND_ASSETS.youtubeIcon.dark}
               imageContentScale={EXTERNAL_BRAND_ICON_CONTENT_SCALE.youtube}
               color={theme.colors.cardBgColors.livestream}
-              onPress={openSabbathStream}
+              onPress={() => void openVideoIfOnline(openSabbathStream)}
               style={styles.gridCell}
               showArrow={false}
             />

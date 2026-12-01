@@ -140,6 +140,18 @@ that app opens them in its own browser. Every link goes through `openURL` (websi
 `openInItsApp` (other apps) in `constants/ExternalLinks.ts`; `test/link-opening.test.ts`
 checks where each one opens, and that no screen opens a link itself.
 
+**Offline, a button that opens a video says so first (#805).** YouTube would only show its
+own error after taking the member out of the app. So Home's **Watch Livestream** and the
+hymnal pages' **With singing** and **Piano only** ask the phone at each tap
+(`openVideoIfOnline` in `services/OfflineVideoNotice.ts`, which uses `isPhoneOffline` from
+`hooks/usePhoneOffline.ts`). If it's offline, they show a centred notice with an X, titled
+"No connection": "Videos need the internet. Connect, then tap again." Nothing opens, nothing
+is remembered, and nothing checks in the background, so the next tap online opens the video.
+If the phone can't say, the video opens as it always has: a wrong "offline" would block a
+working button. The buttons look the same either way; the bulletin's hymn sheet, which has
+room for it, also dims its choices. Other YouTube links (Sermon Archive, the Sabbath School
+mission video) are not covered yet. `test/offline-video-buttons.test.ts` checks it.
+
 Large files, such as lesson PDFs of more than a few megabytes, don't open straight in
 the in-app browser. There, a phone can show a blank page until the whole file has arrived,
 which can take a minute on a slow connection. On iOS and Android, the app downloads

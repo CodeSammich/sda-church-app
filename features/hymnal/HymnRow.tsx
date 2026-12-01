@@ -6,6 +6,7 @@ import {
   EXTERNAL_BRAND_ICON_CONTENT_SCALE,
 } from '@/constants/ExternalBrandAssets';
 import { openYouTubeVideo } from '@/constants/ExternalLinks';
+import { openVideoIfOnline } from '@/services/OfflineVideoNotice';
 import { DESIGN_TOKENS } from '@/constants/Layout';
 import { useAppTheme } from '@/constants/Themes';
 import { memo } from 'react';
@@ -217,7 +218,7 @@ export const HymnRow = memo(function HymnRow({
         <View style={styles.bottomSection}>
           <TouchableRipple
             accessibilityHint={labels.youtubeHint}
-            onPress={() => hymnal.openRecording(hymn)}
+            onPress={() => void openVideoIfOnline(() => hymnal.openRecording(hymn))}
             style={styles.flexButton}
           >
             <View style={styles.buttonContent}>
@@ -243,7 +244,7 @@ export const HymnRow = memo(function HymnRow({
               />
               <TouchableRipple
                 accessibilityHint={labels.youtubeHint}
-                onPress={() => openYouTubeVideo(accompanimentUrl)}
+                onPress={() => void openVideoIfOnline(() => openYouTubeVideo(accompanimentUrl))}
                 style={styles.flexButton}
               >
                 <View style={styles.buttonContent}>
