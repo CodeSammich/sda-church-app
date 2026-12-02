@@ -190,7 +190,8 @@ describe('rows that open something (#757)', () => {
     expect(screen.getByRole('button', { name: verses })).toBeTruthy();
   });
 
-  it("open a hymn's choices in a sheet, and Hymnal opens its page with the way back", async () => {
+  // Offline only at the tap, so the bulletin itself downloads as usual.
+  const openHymnalFromSheet = async (offlineAtTap = false) => {
     await openBulletin();
     expect(openSheet()).toBeUndefined();
     await fireEvent.press(screen.getByRole('button', { name: /^Hymn 12,/ }));
@@ -199,10 +200,24 @@ describe('rows that open something (#757)', () => {
     expect(screen.getByRole('header', { name: '12. Joyful, Joyful, We Adore Thee' })).toBeTruthy();
     expect(router.push).not.toHaveBeenCalled();
 
+    if (offlineAtTap) mockNetwork = { isConnected: false, isInternetReachable: false };
     await fireEvent.press(screen.getByTestId('bulletin-hymn-hymnal'));
     await settle();
     await act(async () => (getSheetHosts(screen)[0].props.onDidDisappear as () => void)());
     await settle();
+  };
+
+  it("open a hymn's choices in a sheet, and Hymnal opens the hymn's sheet music at once (#795)", async () => {
+    const openBrowser = jest.spyOn(WebBrowser, 'openBrowserAsync').mockResolvedValue({} as never);
+    await openHymnalFromSheet();
+    expect(openBrowser).toHaveBeenCalledTimes(1);
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it("open the hymn's page in the app from Hymnal offline, with the way back", async () => {
+    const openBrowser = jest.spyOn(WebBrowser, 'openBrowserAsync').mockResolvedValue({} as never);
+    await openHymnalFromSheet(true);
+    expect(openBrowser).not.toHaveBeenCalled();
     expect(router.push).toHaveBeenCalledTimes(1);
     expect(router.push).toHaveBeenCalledWith({
       pathname: '/home/english-hymnal',
