@@ -1,6 +1,7 @@
 import { BulletinHymnSheet } from '@/components/BulletinHymnSheet';
 import type { SupportedLanguage } from '@/constants/LanguageContext';
 import { getSortedChinese505Hymns } from '@/features/hymnal/Chinese505Hymnal';
+import { getEnglishHymnUrl } from '@/features/hymnal/EnglishHymnal';
 import {
   type BulletinHymnPresentation,
   getBulletinHymnChoices,
@@ -8,6 +9,7 @@ import {
 } from '@/services/BulletinHymnalService';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { addNetworkStateListener, getNetworkStateAsync, type NetworkState } from 'expo-network';
+import * as WebBrowser from 'expo-web-browser';
 import { createElement, useState } from 'react';
 import { AccessibilityInfo, Linking, Platform, StyleSheet } from 'react-native';
 import { renderWithPreferences } from './helpers/render-preferences';
@@ -121,15 +123,15 @@ describe('the sheet', () => {
   it.each([
     [
       'en',
-      'Hymnal, Its page in this app. The sheet music opens on a web page.',
+      'Hymnal, The sheet music opens on a web page.',
       'Piano only, Accompaniment, on YouTube',
       'With singing, Recordings, on YouTube',
     ],
-    ['zh', '詩歌本, 應用程式內的詩歌頁面。歌詞在網頁上開啟，只有簡體字版。', '鋼琴伴奏, YouTube 伴奏影片', '演唱, YouTube 演唱影片'],
-    ['zh-cn', '诗歌本, 应用内的诗歌页面。歌词在网页上打开。', '钢琴伴奏, YouTube 伴奏视频', '演唱, YouTube 演唱视频'],
+    ['zh', '詩歌本, 歌詞在網頁上開啟，只有簡體字版。', '鋼琴伴奏, YouTube 伴奏影片', '演唱, YouTube 演唱影片'],
+    ['zh-cn', '诗歌本, 歌词在网页上打开。', '钢琴伴奏, YouTube 伴奏视频', '演唱, YouTube 演唱视频'],
     [
       'es',
-      'Himnario, Su página en esta app. La partitura se abre en una página web.',
+      'Himnario, La partitura se abre en una página web.',
       'Solo piano, Acompañamiento, en YouTube',
       'Cantado, Grabaciones, en YouTube',
     ],
@@ -137,8 +139,8 @@ describe('the sheet', () => {
     'says in %s what each choice opens, and that the words are on a web page (#795)',
     async (language, hymnal, piano, singing) => {
       await show(language);
-      // Hymnal stays in the app. The others leave it, so they're links.
-      expect(screen.getByRole('button', { name: hymnal })).toBeTruthy();
+      // Each one leaves the app, so each is a link.
+      expect(screen.getByRole('link', { name: hymnal })).toBeTruthy();
       expect(screen.getByRole('link', { name: piano })).toBeTruthy();
       expect(screen.getByRole('link', { name: singing })).toBeTruthy();
     },
@@ -146,7 +148,7 @@ describe('the sheet', () => {
 
   it('says an outside page is in Simplified when an English reader gets a Chinese hymn', async () => {
     await show('en', hymn('', 'en', '第1首 聖哉真神'));
-    expect(screen.getByText('Its page in this app. The words open on a web page, in Simplified Chinese.')).toBeTruthy();
+    expect(screen.getByText('The words open on a web page, in Simplified Chinese.')).toBeTruthy();
     expect(screen.queryByTestId('bulletin-hymn-piano')).toBeNull();
   });
 
@@ -174,17 +176,28 @@ describe('the sheet', () => {
     }
   });
 
-  it('opens the hymn in the app once the sheet has gone', async () => {
+  it('opens the hymn’s own page of sheet music or words once the sheet has gone, a tap sooner (#795)', async () => {
+    const openBrowser = jest.spyOn(WebBrowser, 'openBrowserAsync').mockResolvedValue({} as never);
     await show();
     await choose('hymnal');
     expect(sheetIsOpen()).toBe(false);
-    expect(onOpenHymnal).not.toHaveBeenCalled();
+    expect(openBrowser).not.toHaveBeenCalled();
     await sheetCloses();
-    expect(onOpenHymnal).toHaveBeenCalledWith({
-      hymnalId: 'sdah-1985-en',
-      hymnNumber: 12,
-      route: '/home/english-hymnal',
-    });
+    // The page the hymnal's card for it opens, in the app's own browser,
+    // without the hymnal on the way.
+    expect(openBrowser).toHaveBeenCalledTimes(1);
+    expect(openBrowser.mock.calls[0][0]).toBe(getEnglishHymnUrl(12));
+    expect(onOpenHymnal).not.toHaveBeenCalled();
+    openBrowser.mockRestore();
+  });
+
+  it('opens the hymnal in the app for a hymn it has no number for, which needs no connection', async () => {
+    const presentation = { displayText: '1', destination: { hymnalId: 'chinese-hymnal-505', route: '/home/chinese-505-hymnal' } } as const;
+    await show('en', presentation as never);
+    expect(screen.getByRole('button', { name: 'Hymnal, Its page in this app.' })).toBeTruthy();
+    await choose('hymnal');
+    await sheetCloses();
+    expect(onOpenHymnal).toHaveBeenCalledWith(presentation.destination);
     expect(openURL).not.toHaveBeenCalled();
   });
 
@@ -246,12 +259,24 @@ describe('the sheet offline (#805)', () => {
     expect(StyleSheet.flatten(screen.getByText('Hymnal').props.style).opacity).toBe(1);
   });
 
-  it('still opens the hymn in the app', async () => {
+  it('still opens the hymn, in the app, and says so', async () => {
     jest.mocked(getNetworkStateAsync).mockResolvedValue(OFFLINE);
     await show();
+    expect(screen.getByRole('button', { name: 'Hymnal, Its page in this app.' })).toBeTruthy();
     await choose('hymnal');
     await sheetCloses();
     expect(onOpenHymnal).toHaveBeenCalledTimes(1);
+    expect(openURL).not.toHaveBeenCalled();
+  });
+
+  it("opens the hymn in the app when the phone has only just gone offline, though it said web page", async () => {
+    await show();
+    expect(screen.getByRole('link', { name: 'Hymnal, The sheet music opens on a web page.' })).toBeTruthy();
+    jest.mocked(getNetworkStateAsync).mockResolvedValue(OFFLINE);
+    await choose('hymnal');
+    await sheetCloses();
+    expect(onOpenHymnal).toHaveBeenCalledTimes(1);
+    expect(openURL).not.toHaveBeenCalled();
   });
 
   it('covers a song with only a YouTube search', async () => {
