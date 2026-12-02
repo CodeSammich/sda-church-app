@@ -16,6 +16,24 @@ export const useBibleAudioPlayerStatus = (
   player: AudioPlayer & BibleAudioQueueControls,
 ) => useAudioPlayerStatus(player) as BibleAudioStatus;
 
+/** The player's status now. */
+export const getBibleAudioStatus = (player: AudioPlayer & BibleAudioQueueControls) =>
+  player.currentStatus as BibleAudioStatus;
+
+/**
+ * Calls `listener` with each status the player reports, outside React, so
+ * that what changes about once a second needn't redraw a page (#906).
+ */
+export const subscribeBibleAudioStatus = (
+  player: AudioPlayer & BibleAudioQueueControls,
+  listener: (status: BibleAudioStatus) => void,
+) => {
+  const subscription = player.addListener('playbackStatusUpdate', (status) =>
+    listener(status as BibleAudioStatus),
+  );
+  return () => subscription.remove();
+};
+
 /**
  * Calls `onError` once for each playback error. expo-audio reports an error
  * in a single status event, which a React render can miss.
