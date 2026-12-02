@@ -175,7 +175,7 @@ export const customLightTheme = {
     // it (#669). See docs/UI_UX.md.
     floatingSurface: '#FFFFFF',
     floatingSelected: '#E3F2FD',
-    // A sheet, and the choice cards on it: the same two, except in the dark
+    // A sheet, and the chosen card on it: the same two, except in the dark
     // theme's high contrast.
     sheetSurface: '#FFFFFF',
     sheetControl: '#E3F2FD',
@@ -324,10 +324,10 @@ export const customDarkTheme: AppTheme = {
     // like the light theme's white, clearly not the page, for older eyes.
     floatingSurface: '#00405C',
     floatingSelected: '#0B2C3D',
-    // A sheet covers half the screen or more, and all of that in night blue
-    // was too much blue. So it's a neutral dark grey, and the choice cards on
-    // it are night blue.
-    sheetSurface: '#242426',
+    // A whole sheet of night blue was too much blue, with nothing darker
+    // behind its cards. So a sheet of any height is the page's own colour, the
+    // darkest, and the chosen card on it is night blue.
+    sheetSurface: DARK_THEME_COLORS.background,
     sheetControl: '#00405C',
 
     // UI Variants & Boundaries

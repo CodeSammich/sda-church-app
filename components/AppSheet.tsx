@@ -58,8 +58,8 @@ import { FormSheet } from 'react-native-screens/experimental';
  *   next and is native, such as Quick Look (hooks/useAfterSheetCloses.ts).
  * - **Look:** the platform's own corners, and `sheetSurface`: the floating
  *   bars' colour (#593, #669), except in the dark theme's high contrast. There
- *   it's a neutral dark grey, since a whole sheet of the bars' night blue was
- *   too much blue.
+ *   it's the page's own near-black at any height, so the cards and buttons on
+ *   it stand out, since a whole sheet of the bars' night blue was too much.
  * - **iPad:** Apple's centred form sheet, which the system sizes. **The web:**
  *   no native sheets, so it keeps the centred popup.
  *

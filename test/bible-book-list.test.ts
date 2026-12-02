@@ -127,7 +127,7 @@ describe('the book list’s colours (#866)', () => {
   describe.each([
     ['light', 'high', 'phone', '#FFFFFF', '#FAF4EF', '#F2E6DF'],
     ['light', 'standard', 'phone', '#FAF4EF', '#EFE9E4', '#DDD8D3'],
-    ['dark', 'high', 'phone', '#242426', '#2E2E2F', '#3F3E3E'],
+    ['dark', 'high', 'phone', '#080808', '#141313', '#272624'],
     ['dark', 'standard', 'phone', '#211F18', '#2C2922', '#3C3A32'],
     ['light', 'high', 'web', '#F2E6DF', '#FAF4EF', '#D6CBC5'],
     ['light', 'standard', 'web', '#F2E6DF', '#FAF4EF', '#D6CBC5'],
@@ -165,7 +165,7 @@ describe('the book list’s colours (#866)', () => {
   });
 
   it.each([
-    ['on a phone’s sheet', '#242426', '#2E2E2F', '#3F3E3E'],
+    ['on a phone’s sheet', '#080808', '#141313', '#272624'],
     ['on the web’s popup', undefined, '#141313', '#272624'],
   ])('are drawn %s', async (_name, sheet, box, panel) => {
     const theme = getAppTheme(true);
