@@ -913,14 +913,14 @@
     {
       "name": "you",
       "group": "worship-and-you",
-      "$comment": "The settings: Contrast, with the choice it reads, high contrast unless a member changed it (#669), Offline Bible Audio, which lists the Bible audio downloaded for listening offline (#556), and Announcement notifications, the last, the switch for the notice of the church's announcements (#709), off until the member turns it on; the web has neither. The tablets' landscape shots may leave it below the fold, so its rule is for the phones. Since 1.7.0 added Contrast, About & Support's items, Share the App (#555) and Help & Feedback (#541), sit below the tab bar on every phone, so they aren't required here; share-app checks its popup. The Android tablet saves no text size, so Text size must read 150%, the size a tablet starts at (#695).",
+      "$comment": "The settings: Contrast, with the choice it reads, high contrast unless a member changed it (#669), Offline Bible Audio, which lists the Bible audio downloaded for listening offline (#556), and Announcement notifications, the last, the switch for the notice of the church's announcements (#709), off until the member turns it on; the web has neither. Its rule is for the iPhone: Android's phone wraps its name onto two lines, which puts the row behind the tab bar, and the tablets' landscape shots leave it below the fold. Since 1.7.0 added Contrast, About & Support's items, Share the App (#555) and Help & Feedback (#541), sit below the tab bar on every phone, so they aren't required here; share-app checks its popup. The Android tablet saves no text size, so Text size must read 150%, the size a tablet starts at (#695).",
       "path": "you",
       "variants": ["default", "dark", "large", "zh", "zh-cn", "android-display-large"],
       "ipadVariants": ["default", "landscape", "zh", "zh-cn"],
       "androidTabletVariants": ["default", "zh", "zh-cn", "landscape"],
       "variantRules": {
-        "default": { "mustShowLines": ["^Contrast$", "^High contrast$", "^Offline Bible Audio$", { "line": "^Announcement notifications$", "platforms": ["ios", "android"] }, { "line": "^Current: 150%$", "platforms": ["android-tablet"] }] },
-        "zh": { "mustShowLines": ["^對比度$", "^高對比度$", "^離線聖經音訊$", { "line": "^報告事項通知$", "platforms": ["ios", "android"] }, { "line": "^目前：150%$", "platforms": ["android-tablet"] }] },
+        "default": { "mustShowLines": ["^Contrast$", "^High contrast$", "^Offline Bible Audio$", { "line": "^Announcement notifications$", "platforms": ["ios"] }, { "line": "^Current: 150%$", "platforms": ["android-tablet"] }] },
+        "zh": { "mustShowLines": ["^對比度$", "^高對比度$", "^離線聖經音訊$", { "line": "^報告事項通知$", "platforms": ["ios"] }, { "line": "^目前：150%$", "platforms": ["android-tablet"] }] },
         "es": { "mustShowLines": ["^Contraste$", "^Alto contraste$", { "line": "^Actual: 150%$", "platforms": ["android-tablet"] }] }
       }
     },
