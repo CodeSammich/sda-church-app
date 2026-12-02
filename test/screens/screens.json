@@ -776,17 +776,17 @@
     {
       "name": "discover",
       "group": "home",
-      "$comment": "New Member & Visitor (#823) before any step is opened: the church's name over the page's title in its picture (#817), the two paths, I'm visiting chosen to begin with, and its steps on a line. Untouched, it counts its steps (\"4 steps\"), never \"0 of 4\", and the first step shows Start here, not Next. es-default-text is Spanish at the app's default 125%: on the Android phone's 384 points the two choices sit side by side and wrap only between words, so visita ends a line whole. OCR may read an apostrophe or an accented letter as another mark. discover-steps checks the steps with progress, in the dark theme, and at the largest text. The cards' grid it had until 1.10.0 is gone, and with it the checks on its titles; Home's grid keeps them.",
+      "$comment": "New Member & Visitor (#823) before any step is opened: the page's title in its picture, the two paths, I'm visiting chosen to begin with, and its steps on a line. Untouched, it counts its steps (\"4 steps\"), never \"0 of 4\", and no church name, welcome line, Start here or Next shows. es-default-text is Spanish at the app's default 125%: on the Android phone's 384 points the two choices sit side by side and wrap only between words, so visita ends a line whole. OCR may read an apostrophe or an accented letter as another mark. discover-steps checks the steps with progress, in the dark theme, and at the largest text. The cards' grid it had until 1.10.0 is gone, and with it the checks on its titles; Home's grid keeps them.",
       "path": "home/discover",
       "variants": ["default", "zh", "es-default-text"],
       "ipadVariants": ["default", "landscape"],
       "variantRules": {
         "default": {
-          "mustShowLines": ["^New York Chinese\\b", "^I.m visiting$", "^I.m new here$", "^Plan your visit$", "^4 steps$", "^Your first visit$", "^Start here$"],
-          "mustNotShowLines": ["^0 of\\b"]
+          "mustShowLines": ["^New Member\\b", "^I.m visiting$", "^I.m new here$", "^Plan your visit$", "^4 steps$", "^Your first visit$"],
+          "mustNotShowLines": ["^0 of\\b", "^New York Chinese\\b", "^Welcome!", "^Start here$"]
         },
-        "zh": { "mustShowLines": ["^紐約華人基督復臨安息日會$", "^我是訪客$", "^我是新會友$", "^共 ?4 ?步$", "^首次到訪$", "^從這裡開始$"] },
-        "es-default-text": { "mustShowLines": ["\\bvisita$", "^Planea tu visita$", "^Empieza aqu.$"] }
+        "zh": { "mustShowLines": ["^我是訪客$", "^我是新會友$", "^共 ?4 ?步$", "^首次到訪$"], "mustNotShowLines": ["紐約華人", "^歡迎", "^從這裡開始$"] },
+        "es-default-text": { "mustShowLines": ["\\bvisita$", "^Planea tu visita$"], "mustNotShowLines": ["^¡?Bienvenido", "^Empieza aqu.$"] }
       }
     },
     {
@@ -797,7 +797,7 @@
       "variants": ["dark", "xl-ios-large-text", "xl-android-font-max"],
       "ipadVariants": ["landscape"],
       "variantRules": {
-        "dark": { "mustShowLines": ["^Get to know us$", "^2 of 5 visited$", "^About Denomination$", "^Next$"] },
+        "dark": { "mustShowLines": ["^Get to know us$", "^2 of 5 visited$", "^About Denomination$"], "mustNotShowLines": ["^Next$"] },
         "xl-ios-large-text": { "mustShowLines": ["^2 of 5\\b", "^Fellowship$"], "mustNotShowLines": ["\\bDen(?!omination)\\w*$", "^e?n?o?m?i?n?a?t?ion$"] },
         "xl-android-font-max": { "mustShowLines": ["^2 of 5\\b", "^Fellowship$", "\\bDenomination$"], "mustNotShowLines": ["\\bDen(?!omination)\\w*$", "^e?n?o?m?i?n?a?t?ion$"] }
       }

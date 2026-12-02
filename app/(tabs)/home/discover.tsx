@@ -9,9 +9,9 @@ import {
 import { WrappingButton as Button } from '@/components/WrappingButton';
 import { scaleTypographyMetric } from '@/constants/AppPreferences';
 import { TabBarSpacer } from '@/constants/BottomTabHeightContext';
-import { CHURCH_BUILDING_IMAGE_URL, CHURCH_LEGAL_NAME } from '@/constants/ExternalLinks';
+import { CHURCH_BUILDING_IMAGE_URL } from '@/constants/ExternalLinks';
 import { LanguageContext } from '@/constants/LanguageContext';
-import { contentColumnStyle, contentColumnWithin } from '@/constants/Layout';
+import { contentColumnStyle } from '@/constants/Layout';
 import { useTextSize } from '@/constants/TextSizeContext';
 import { useAppTheme } from '@/constants/Themes';
 import { useContentColumnScale } from '@/hooks/useContentColumnScale';
@@ -50,8 +50,8 @@ type StepCopy = Readonly<{ title: string; description: string }>;
 export const DISCOVER_LABELS = {
   en: {
     title: 'New Member & Visitor',
-    churchName: CHURCH_LEGAL_NAME,
-    intro: 'Welcome! Start with the path that fits you.',
+    // For screen readers, which hear the two paths as one choice.
+    choosePath: 'Choose a path',
     paths: { visiting: "I'm visiting", 'new-here': "I'm new here" },
     pathTitles: { visiting: 'Plan your visit', 'new-here': 'Get to know us' },
     steps: {
@@ -68,14 +68,11 @@ export const DISCOVER_LABELS = {
     stepOf: (step: number, total: number) => `Step ${step} of ${total}`,
     visited: 'visited',
     notVisited: 'not yet visited',
-    next: 'Next',
-    startHere: 'Start here',
     startAgain: 'Start again',
   },
   zh: {
     title: '新會友／訪客',
-    churchName: '紐約華人基督復臨安息日會',
-    intro: '歡迎！請從適合你的路線開始。',
+    choosePath: '選擇路線',
     paths: { visiting: '我是訪客', 'new-here': '我是\u200b新會友' },
     pathTitles: { visiting: '計劃你的到訪', 'new-here': '認識我們' },
     steps: {
@@ -92,14 +89,11 @@ export const DISCOVER_LABELS = {
     stepOf: (step: number, total: number) => `第 ${step} 步，共 ${total} 步`,
     visited: '已看過',
     notVisited: '尚未看過',
-    next: '下一步',
-    startHere: '從這裡開始',
     startAgain: '重新開始',
   },
   'zh-cn': {
     title: '新会友／访客',
-    churchName: '纽约华人基督复临安息日会',
-    intro: '欢迎！请从适合你的路线开始。',
+    choosePath: '选择路线',
     paths: { visiting: '我是访客', 'new-here': '我是\u200b新会友' },
     pathTitles: { visiting: '计划你的到访', 'new-here': '认识我们' },
     steps: {
@@ -116,14 +110,11 @@ export const DISCOVER_LABELS = {
     stepOf: (step: number, total: number) => `第 ${step} 步，共 ${total} 步`,
     visited: '已看过',
     notVisited: '尚未看过',
-    next: '下一步',
-    startHere: '从这里开始',
     startAgain: '重新开始',
   },
   es: {
     title: 'Nuevo miembro & Visitante',
-    churchName: 'Iglesia Adventista del Séptimo Día China de Nueva York',
-    intro: '¡Bienvenido! Empieza por el camino que mejor te quede.',
+    choosePath: 'Elige un camino',
     paths: { visiting: 'Estoy de visita', 'new-here': 'Soy nuevo aquí' },
     pathTitles: { visiting: 'Planea tu visita', 'new-here': 'Conócenos' },
     steps: {
@@ -140,8 +131,6 @@ export const DISCOVER_LABELS = {
     stepOf: (step: number, total: number) => `Paso ${step} de ${total}`,
     visited: 'visto',
     notVisited: 'aún no visto',
-    next: 'Siguiente',
-    startHere: 'Empieza aquí',
     startAgain: 'Empezar de nuevo',
   },
 };
@@ -276,22 +265,12 @@ export default function DiscoverScreen() {
         scrollEventThrottle={16}
         contentContainerStyle={{ paddingTop: 0 }}
       >
-        {/* The church's name above the page's title, in its picture (#817). */}
         <ImageBackground
           source={{ uri: CHURCH_BUILDING_IMAGE_URL }}
           style={[NavigationStyles.heroHeader, { paddingTop: headerHeight + 6, paddingBottom: 24 }]}
           resizeMode="cover"
         >
           <LinearGradient colors={theme.gradients.heroOverlay} style={StyleSheet.absoluteFill} />
-          <Text
-            style={[
-              styles.churchName,
-              contentColumnWithin(20, columnScale),
-              { color: theme.dark ? theme.colors.onSurface : theme.colors.onSecondary },
-            ]}
-          >
-            {labels.churchName}
-          </Text>
           <PaperText
             variant="headlineSmall"
             style={[
@@ -304,9 +283,8 @@ export default function DiscoverScreen() {
         </ImageBackground>
 
         <View style={[styles.body, contentColumnStyle(columnScale)]}>
-          <Text style={[styles.intro, { color: theme.colors.onBackground }]}>{labels.intro}</Text>
           <NewcomerPathPicker
-            label={labels.intro}
+            label={labels.choosePath}
             choices={(['visiting', 'new-here'] as const).map((id) => ({
               id,
               label: labels.paths[id],
@@ -355,26 +333,10 @@ export default function DiscoverScreen() {
 
 const createStyles = (textScale: Parameters<typeof scaleTypographyMetric>[1]) =>
   StyleSheet.create({
-    churchName: {
-      fontSize: scaleTypographyMetric(13, textScale),
-      fontWeight: '600',
-      letterSpacing: 0.3,
-      lineHeight: scaleTypographyMetric(18, textScale),
-      marginBottom: 4,
-      textAlign: 'left',
-      textShadowColor: 'rgba(0,0,0,0.6)',
-      textShadowOffset: { width: 0, height: 1 },
-      textShadowRadius: 3,
-    },
     body: {
       paddingHorizontal: 16,
       paddingTop: 20,
       paddingBottom: 8,
-    },
-    intro: {
-      fontSize: scaleTypographyMetric(16, textScale),
-      lineHeight: scaleTypographyMetric(22, textScale),
-      marginBottom: 12,
     },
     pathHeading: {
       marginBottom: 14,

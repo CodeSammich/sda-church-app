@@ -931,8 +931,7 @@ the church one step at a time. Before 1.10.0 it was a grid of six cards in no or
 reader could follow, and a guest's first questions (what to expect, why Saturday, whom to
 ask) had no answer anywhere (#815, #816, #817).
 
-- **The page:** the church's photo with its name over the page's title (#817); one line
-  of welcome; a choice of two paths, **I'm visiting**, chosen to begin with so the page is
+- **The page:** the church's photo with the page's title; a choice of two paths, **I'm visiting**, chosen to begin with so the page is
   never blank, and **I'm new here**; that path's steps; then **Contact the church**.
   - **I'm visiting:** Your first visit, The Sabbath and our name, Meet Our Team,
     Fellowship.
@@ -942,8 +941,7 @@ ask) had no answer anywhere (#815, #816, #817).
 - **Steps on a line:** each step is a full-width card with its title, a line saying
   what's inside, and an arrow. Beside it, a numbered circle is joined to the next by a
   line. An opened step's circle fills with a check mark, and the line fills down to the
-  next step. The next step shows a **Next** chip, or **Start here** before any is
-  opened. Under the path's title, a count in words: "2 of 4 visited", or "4 steps" while
+  next step. Under the path's title, a count in words: "2 of 4 visited", or "4 steps" while
   none is, so an untouched page looks calm, not empty.
 - **Your first visit** (`app/(tabs)/home/first-visit.tsx`, #815) is the visitor's first
   step:
