@@ -83,7 +83,7 @@ describe("the Sabbath countdown's card (#593)", () => {
     expect(home).toMatch(/timerValueSubtle: \{[^}]*textAlign: 'center',/);
     expect(card).toContain('fontSize: countdownFontSize,');
     // The phone's text size applies on top, so it's divided out first.
-    expect(home).toMatch(/getCountdownFontSize\(getContentWidth\(windowWidth, effectiveTextScale\), effectiveTextScale\) \/ fontScale;/);
+    expect(home).toMatch(/getCountdownFontSize\(getContentWidth\(windowWidth, effectiveTextScale\), effectiveTextScale, days\) \/ fontScale;/);
   });
 
   it.each([
@@ -101,6 +101,25 @@ describe("the Sabbath countdown's card (#593)", () => {
   ])('keeps the widest timer, "6d 23:59:59", on one line at %s', (_case, width, scale) => {
     const contentWidth = getContentWidth(width, scale);
     expect(11 * 0.6 * getCountdownFontSize(contentWidth, scale)).toBeLessThanOrEqual(contentWidth - 2 * 20 - 2 * 16);
+  });
+
+  it.each([
+    ['200% on a 375-point iPhone', 375, 2],
+    ["the iPhone's largest text, 3.2×, on a 375-point iPhone", 375, 3.2],
+    ['150% in a 320-point iPad window', 320, 1.5],
+  ])('keeps the widest Chinese timer, "6天 23:59:59", on one line at %s (#799)', (_case, width, scale) => {
+    const contentWidth = getContentWidth(width, scale);
+    // 天 is a full em, and the other ten characters are 0.6 em each.
+    const drawn = (10 * 0.6 + 1) * getCountdownFontSize(contentWidth, scale, '天');
+    expect(drawn).toBeLessThanOrEqual(contentWidth - 2 * 20 - 2 * 16 + 1e-9);
+    // No smaller than the English one where both have room.
+    expect(getCountdownFontSize(1032, 1, '天')).toBe(getCountdownFontSize(1032, 1));
+  });
+
+  it('counts days with 天 in Chinese, and starts again when the language changes (#799)', () => {
+    expect(home).toContain("const days = language === 'zh' || language === 'zh-cn' ? '天' : 'd';");
+    expect(home).toContain("const dStr = d > 0 ? `${d}${days} ` : '';");
+    expect(home).toContain('}, [days, useGps, sunsets]);');
   });
 
   it('greets the Sabbath during the Sabbath, in every language, as it did before #593', () => {

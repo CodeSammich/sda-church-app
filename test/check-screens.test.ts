@@ -202,6 +202,8 @@ describe('popup shots (#372)', () => {
     for (const greek of ['Griego koiné (original)', 'Griego koine (original)']) {
       expect(checkShot(spanish, read(['Luke 2:14 (Lucas)'], greek))).toEqual([]);
       expect(checkShot(spanish, read(['Luke 2:14', '(Lucas)'], greek))).toEqual([]);
+      // Vision read the X beside it as part of the title (run 46754774867).
+      expect(checkShot(spanish, read(['× Luke 2:14 (Lucas)'], greek))).toEqual([]);
     }
     expect(checkShot(spanish, read(['Luke 2:14'], 'Griego koiné (original)'))).toEqual(['no line matches /\\(Lucas\\)/']);
     expect(checkShot(spanish, [...read(['Luke 2:14 (Lucas)'], 'Griego koiné (original)'), line('Compartir Versículo', 0.9)])).toEqual([
@@ -348,6 +350,20 @@ describe('screen rules', () => {
     expect(checkShot(shot('bible-dual-back-xl'), namesCut)).toEqual(['no line matches /BSB/', 'no line matches /[Cc]UV/']);
   });
 
+  it("finds Your first visit's lines where Vision reads an icon before them, and only there", () => {
+    // Run 46754774867's iPhone.
+    const english = ['Your first visit', 'Where and when', 'Elmhurst Church', '[o Saturdays from 10:00 AM', 'Å Worship and sermon at 11:40 AM', '• Get Directions'];
+    const chinese = ['首次到訪', '地點與時間', '艾姆赫斯特教會', '5 每週六上午10:00開始', 'A 崇拜聚會與證道：上午11:40'];
+    const tabs = (labels: string[]) => labels.map((label) => line(label, 0.96));
+    const read = (texts: string[]) => texts.map((text, index) => line(text, 0.09 + index * 0.06));
+    const page = [...read(english), ...tabs(['Home', 'Bible', 'Explore', 'You'])];
+    expect(checkShot(shot('first-visit-default'), page)).toEqual([]);
+    expect(checkShot(shot('first-visit-zh-large'), [...read(chinese), ...tabs(['首頁', '聖經', '探索', '您'])])).toEqual([]);
+    // Other words before one still fail.
+    const other = page.map((each) => (each.text === '• Get Directions' ? line('Tap to Get Directions', 0.5) : each));
+    expect(checkShot(shot('first-visit-default'), other)).toEqual(['no line matches /^(?:\\S{1,3} )?Get Directions$/']);
+  });
+
   it('catches tab labels that wrap, or rise out of an overgrown tab bar, at about 4× text (#380)', () => {
     const tabs = (labels: string[], y: number) => labels.map((label) => line(label, y));
     expect(checkShot(shot('explore-xl-ios-large-text'), tabs(['Home', 'Bible', 'Explore', 'You'], 0.944))).toEqual([]);
@@ -395,12 +411,22 @@ describe('screen rules', () => {
     expect(checkShot(after, [...list([cuv[0], 'Poetry and Wisdom', ...cuv.slice(1)]), history])).toEqual([
       '/\\bWisdom\\b/ starts 10% of the way across, not at least 50%',
       '/[(（]Job\\b/ is not above /\\bWisdom\\b/',
+      '/[(（]Psalms\\b/ is not above /\\bWisdom\\b/',
     ]);
     expect(checkShot(after, [...list(cuv), history, bookGroupTitle('Poetry and Wisdom', 0.6)])).toEqual([
       '/[(（]Job\\b/ is not above /\\bWisdom\\b/',
+      '/[(（]Psalms\\b/ is not above /\\bWisdom\\b/',
     ]);
     // A long group's title that stays in the middle of its panel, out of sight.
     expect(checkShot(after, [...list(cuv), ...title.slice(1)])).toEqual(['no line matches /\\bHistory\\b/']);
+    // What Vision read on the iPhone in run 46754774867: 約伯記 (Job) came out as
+    // "#962j0k)", which is fine, but History's panel and title were missing.
+    const iphone = shot('bible-cuv-after-spanish-default');
+    const read = ['E*Ж*2 (Nehemiah)', 'W#TФGZ (Esther)', '#962j0k)', '## (Psalms) V', 'FXE (Proverbs)'];
+    const iphoneList = [line('Book', 0.56), ...read.map((text, index) => line(text, 0.62 + index * 0.05))];
+    const wisdom = bookGroupTitle('Wisdom', 0.83);
+    expect(checkShot(iphone, [...iphoneList, wisdom, bookGroupTitle('History', 0.64)])).toEqual([]);
+    expect(checkShot(iphone, [...iphoneList, wisdom])).toEqual(['no line matches /\\bHistory\\b/']);
     // Squeezed, while the sheet waited for its size (#888): everything else shows.
     const squeezed = [line('Bo', 0.54), line('ok', 0.57), ...list(cuv).slice(1), ...title];
     expect(checkShot(after, squeezed)).toEqual(['no line matches /^Book$/']);

@@ -164,7 +164,7 @@ if (!existsSync(androidRoot) || forcePrebuild || packageChanged) {
     'expo',
     'prebuild',
     '--template',
-    'expo-template-bare-minimum@58.0.35',
+    'expo-template-bare-minimum@58.0.36',
     '--platform',
     'android',
     '--clean',

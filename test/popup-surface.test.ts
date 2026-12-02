@@ -41,7 +41,7 @@ describe('popup surfaces', () => {
         { theme },
       );
       const [sheet] = getSheetHosts(screen);
-      expect(sheet.props.nativeContainerBackgroundColor).toBe(theme.colors.floatingSurface);
+      expect(sheet.props.nativeContainerBackgroundColor).toBe(theme.colors.sheetSurface);
       // -1: the system's own corners.
       expect(sheet.props.preferredCornerRadius).toBe(-1);
     },

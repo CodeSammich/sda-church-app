@@ -75,6 +75,7 @@ interface consistent and spiritually focused while minimizing retinal distractio
 | **Background**    | #F2E6DF  | #080808 | **The Canvas.** A warm low-glare light canvas and render-matched near-black evening canvas. |
 | **Surface (Cards/Containers)**  | #FAF4EF  | #14130F | **The Object.** Warm cards lift clearly from their respective canvases. |
 | **Floating Surface**  | #FFFFFF  | #00405C | **What floats over a page.** The tab bar, the Bible's card and the header's buttons stand clearly apart from the canvas, so older eyes with presbyopia can tell they're on top and pressable (#589). |
+| **Sheet Surface**     | #FFFFFF  | #080808 | **Bottom sheets, at any height.** The floating surface's colour, except in the dark theme's high contrast. A whole sheet of night blue was too much blue, with nothing darker behind its cards, so it's the page's near-black. The chosen card is night blue (#00405C, `sheetControl`), and the others are plain. |
 | **Surface Variant**    | #F1F3F4  | #211F18 | **Secondary UI.** Search bars, unselected controls, and subtle grouped UI. |
 | **On Surface**   | #1A1A1A  | #F3EDE1 | **The Ink.** Warm-white dark-mode text mitigates **Irradiation Illusion** ([NIH/PMC3939872](https://pmc.ncbi.nlm.nih.gov/articles/PMC3939872/)) and stays visually dominant over gold annotations. |
 | **On Surface Variant**   | #606060  | #BDB5A2 | **Muted Intent.** Warm neutral content recedes without becoming illegible. |
@@ -376,8 +377,12 @@ simple, blended colors.
       - **Colors:** titles and panels are neutral. Of the books and titles, only the
         selected book uses the primary color. Its check mark is just after its name, and
         may use the empty space at the row's end, so fewer names leave it on a line of its
-        own. Testament headings use the color too, on their own lines above the boxes. On
-        the light theme's white sheet, the box is `surface` and the panel is `background`.
+        own. Testament headings use the color too, on their own lines above the boxes:
+        centered, 18 points at 100%, and smaller only where one of their words wouldn't fit
+        whole. They divide the list, so they line up with neither the books nor the
+        titles. The chapter and verse lists' rows stay at the start, as Material asks
+        ([Lists](https://m3.material.io/components/lists/guidelines)): the main text in
+        the same place in every row. On the light theme's white sheet, the box is `surface` and the panel is `background`.
         Elsewhere, either one may be too close to the sheet's own color, or near black or
         brown on the dark theme's blue. There, `onSurface` is mixed into the sheet's
         color: 5% for the box and 13% for the panel. The light web popup keeps the
@@ -595,10 +600,12 @@ simple, blended colors.
     - **The title stays readable beside them:** on one line, drawn smaller down to
       80%, as a page's title is (#797); past that it wraps between its words, smaller
       only where a word wouldn't fit whole (`fitPopupTitleScale`).
-  - **Look:** the platform's own corners, and the colour of the floating bars
-    (`floatingSurface`): white, or the warm off-white in standard contrast, in the
-    light theme; the brand's night blue, or near-black in standard contrast, in the
-    dark. So a sheet stands out from the dimmed page as the tab bar does from the page,
+  - **Look:** the platform's own corners, and `sheetSurface`: white, or the warm
+    off-white in standard contrast, in the light theme; the page's
+    near-black (#080808), or warm near-black (#211F18) in standard contrast, in the dark. It's the floating
+    bars' colour everywhere but the dark theme's high contrast, where a whole sheet
+    of their night blue was too much blue. There, night blue is for the chosen card
+    (`sheetControl`). In every theme, the other cards are plain (`surface`). So a sheet stands out from the dimmed page as the tab bar does from the page,
     with no outline of its own. The grabber and the dim follow the app's theme, not
     only the phone's, as the keyboard and the system's pickers do: the app tells the
     system its light or dark (`Appearance.setColorScheme`), or leaves it to the phone
@@ -932,8 +939,7 @@ the church one step at a time. Before 1.10.0 it was a grid of six cards in no or
 reader could follow, and a guest's first questions (what to expect, why Saturday, whom to
 ask) had no answer anywhere (#815, #816, #817).
 
-- **The page:** the church's photo with its name over the page's title (#817); one line
-  of welcome; a choice of two paths, **I'm visiting**, chosen to begin with so the page is
+- **The page:** the church's photo with the page's title; a choice of two paths, **I'm visiting**, chosen to begin with so the page is
   never blank, and **I'm new here**; that path's steps; then **Contact the church**.
   - **I'm visiting:** Your first visit, The Sabbath and our name, Meet Our Team,
     Fellowship.
@@ -943,8 +949,7 @@ ask) had no answer anywhere (#815, #816, #817).
 - **Steps on a line:** each step is a full-width card with its title, a line saying
   what's inside, and an arrow. Beside it, a numbered circle is joined to the next by a
   line. An opened step's circle fills with a check mark, and the line fills down to the
-  next step. The next step shows a **Next** chip, or **Start here** before any is
-  opened. Under the path's title, a count in words: "2 of 4 visited", or "4 steps" while
+  next step. Under the path's title, a count in words: "2 of 4 visited", or "4 steps" while
   none is, so an untouched page looks calm, not empty.
 - **Your first visit** (`app/(tabs)/home/first-visit.tsx`, #815) is the visitor's first
   step:

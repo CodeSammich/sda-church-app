@@ -172,12 +172,12 @@
     {
       "name": "bible-cuv-after-spanish",
       "group": "bible-text",
-      "$comment": "The Spanish Bible was open with the CUV underneath, then a link opens the CUV. Its book names must replace the Spanish ones, which once stayed until a restart (#373). The interface is English, as when the bug showed. The book pill names the book in the app's language since #723, Psalms whichever translation's names are loaded, so the shot opens the book list instead, by popup=book in the preview build, where the CUV's names show with the app's in parentheses: 創世記 (Genesis). A stale list would read Génesis (Genesis), Éxodo (Exodus). Vision reads an English shot in English first and may miss the Chinese, so the rules need only the English after its parenthesis, which the list showed none of before #723; the text readers may drop an accent. Each group's title is in a panel at the end of its books, in the app's language (#866), so it must start in the right half of the screen, which a title above its books doesn't. On the iPad, Vision may read the dimmed page beside the popup into a line, so the titles aren't anchored. Since #867 the book list is a sheet that opens at half height with the current book, Psalms, in the middle, so the rules check the books around it, that the Poetry and Wisdom title is beside them, in the middle of its group and so below Job, that History, 12 books long, has its title beside Esther, its last, so it has moved down to stay in view, and that no Spanish name shows there (Proverbios, Eclesiastés, Ester). Until #876 the iPhone's and iPad's lists opened at or near their top, so where Wisdom and History fall there is untested: look at them in the first iOS run. The title must read Book on a line of its own (#888): while Android's sheet waited for its size, it was laid out at under half its width, and its title wrapped as Bo, then ok, while every other rule here passed.",
+      "$comment": "The Spanish Bible was open with the CUV underneath, then a link opens the CUV. Its book names must replace the Spanish ones, which once stayed until a restart (#373). The interface is English, as when the bug showed. The book pill names the book in the app's language since #723, Psalms whichever translation's names are loaded, so the shot opens the book list instead, by popup=book in the preview build, where the CUV's names show with the app's in parentheses: 創世記 (Genesis). A stale list would read Génesis (Genesis), Éxodo (Exodus). Vision reads an English shot in English first and may miss the Chinese, so the rules need only the English after its parenthesis, which the list showed none of before #723; the text readers may drop an accent. Each group's title is in a panel at the end of its books, in the app's language (#866), so it must start in the right half of the screen, which a title above its books doesn't. On the iPad, Vision may read the dimmed page beside the popup into a line, so the titles aren't anchored. Since #867 the book list is a sheet that opens at half height with the current book, Psalms, in the middle, so the rules check the books around it, that the Poetry and Wisdom title is beside them, in the middle of its group and so below Psalms (and Job on Android, since Vision read 約伯記 (Job) as \"#962j0k)\" on the iPhone, run 46754774867), that History, 12 books long, has its title beside Esther, its last, so it has moved down to stay in view, and that no Spanish name shows there (Proverbios, Eclesiastés, Ester). Until #876 the iPhone's and iPad's lists opened at or near their top, so where Wisdom and History fall there is untested: look at them in the first iOS run. The title must read Book on a line of its own (#888): while Android's sheet waited for its size, it was laid out at under half its width, and its title wrapped as Bo, then ok, while every other rule here passed.",
       "path": "bible?bookId=PSA&chapter=23&translationId=cmn_cuv&popup=book",
       "settings": { "translation": "spa_r09", "dualLanguage": true, "supportingTranslation": "cmn_cuv", "pinyin": false },
       "variants": ["default"],
       "ipadVariants": ["landscape"],
-      "mustShowLines": [{ "line": "\\bWisdom\\b", "minLeft": 0.5 }, { "line": "[(（]Job\\b", "above": "\\bWisdom\\b" }, "[(（]Psalms\\b", "[(（]Proverbs\\b", { "line": "\\bHistory\\b", "minLeft": 0.5 }, "^Book$"],
+      "mustShowLines": [{ "line": "\\bWisdom\\b", "minLeft": 0.5 }, { "line": "[(（]Job\\b", "above": "\\bWisdom\\b", "platforms": ["android"] }, { "line": "[(（]Psalms\\b", "above": "\\bWisdom\\b" }, "[(（]Proverbs\\b", { "line": "\\bHistory\\b", "minLeft": 0.5 }, "^Book$"],
       "mustNotShowLines": ["Salmos", "^[EÉ]xodo\\b", "^Lev[ií]tico\\b", "^N[uú]meros\\b", "^Proverbios\\b", "^Eclesiast[eé]s\\b", "^Ester\\b"]
     },
     {
@@ -243,7 +243,7 @@
       "settings": { "dualLanguage": false, "pinyin": false },
       "variants": ["default", "standard-contrast-dark", "es-default-text"],
       "ipadVariants": ["landscape"],
-      "mustShowLines": ["^Luke 2:14\\b", { "line": "Glory to God in the highest", "platforms": ["ios"] }],
+      "mustShowLines": ["^(?:[×xX✕] ?)?Luke 2:14\\b", { "line": "Glory to God in the highest", "platforms": ["ios"] }],
       "mustNotShowLines": ["^(Close|Cerrar)$", "\\b(Share Verse|Compartir Vers[ií]culo)$", "^(\\S ?)?(Hymns?|Himnos?)$", "^(\\S ?)?(Save|Guardar)$"],
       "variantRules": {
         "default": { "mustShowLines": [{ "line": "^Koine Greek\\b", "platforms": ["ios", "android"] }, { "line": "^Source: Statistical Restoration\\b", "platforms": ["ios"] }] },
@@ -776,17 +776,17 @@
     {
       "name": "discover",
       "group": "home",
-      "$comment": "New Member & Visitor (#823) before any step is opened: the church's name over the page's title in its picture (#817), the two paths, I'm visiting chosen to begin with, and its steps on a line. Untouched, it counts its steps (\"4 steps\"), never \"0 of 4\", and the first step shows Start here, not Next. es-default-text is Spanish at the app's default 125%: on the Android phone's 384 points the two choices sit side by side and wrap only between words, so visita ends a line whole. OCR may read an apostrophe or an accented letter as another mark. discover-steps checks the steps with progress, in the dark theme, and at the largest text. The cards' grid it had until 1.10.0 is gone, and with it the checks on its titles; Home's grid keeps them.",
+      "$comment": "New Member & Visitor (#823) before any step is opened: the page's title in its picture, the two paths, I'm visiting chosen to begin with, and its steps on a line. Untouched, it counts its steps (\"4 steps\"), never \"0 of 4\", and no church name, welcome line, Start here or Next shows. es-default-text is Spanish at the app's default 125%: on the Android phone's 384 points the two choices sit side by side and wrap only between words, so visita ends a line whole. OCR may read an apostrophe or an accented letter as another mark. discover-steps checks the steps with progress, in the dark theme, and at the largest text. The cards' grid it had until 1.10.0 is gone, and with it the checks on its titles; Home's grid keeps them.",
       "path": "home/discover",
       "variants": ["default", "zh", "es-default-text"],
       "ipadVariants": ["default", "landscape"],
       "variantRules": {
         "default": {
-          "mustShowLines": ["^New York Chinese\\b", "^I.m visiting$", "^I.m new here$", "^Plan your visit$", "^4 steps$", "^Your first visit$", "^Start here$"],
-          "mustNotShowLines": ["^0 of\\b"]
+          "mustShowLines": ["^New Member\\b", "^I.m visiting$", "^I.m new here$", "^Plan your visit$", "^4 steps$", "^Your first visit$"],
+          "mustNotShowLines": ["^0 of\\b", "^New York Chinese\\b", "^Welcome!", "^Start here$"]
         },
-        "zh": { "mustShowLines": ["^紐約華人基督復臨安息日會$", "^我是訪客$", "^我是新會友$", "^共 ?4 ?步$", "^首次到訪$", "^從這裡開始$"] },
-        "es-default-text": { "mustShowLines": ["\\bvisita$", "^Planea tu visita$", "^Empieza aqu.$"] }
+        "zh": { "mustShowLines": ["^我是訪客$", "^我是新會友$", "^共 ?4 ?步$", "^首次到訪$"], "mustNotShowLines": ["紐約華人", "^歡迎", "^從這裡開始$"] },
+        "es-default-text": { "mustShowLines": ["\\bvisita$", "^Planea tu visita$"], "mustNotShowLines": ["^¡?Bienvenido", "^Empieza aqu.$"] }
       }
     },
     {
@@ -797,7 +797,7 @@
       "variants": ["dark", "xl-ios-large-text", "xl-android-font-max"],
       "ipadVariants": ["landscape"],
       "variantRules": {
-        "dark": { "mustShowLines": ["^Get to know us$", "^2 of 5 visited$", "^About Denomination$", "^Next$"] },
+        "dark": { "mustShowLines": ["^Get to know us$", "^2 of 5 visited$", "^About Denomination$"], "mustNotShowLines": ["^Next$"] },
         "xl-ios-large-text": { "mustShowLines": ["^2 of 5\\b", "^Fellowship$"], "mustNotShowLines": ["\\bDen(?!omination)\\w*$", "^e?n?o?m?i?n?a?t?ion$"] },
         "xl-android-font-max": { "mustShowLines": ["^2 of 5\\b", "^Fellowship$", "\\bDenomination$"], "mustNotShowLines": ["\\bDen(?!omination)\\w*$", "^e?n?o?m?i?n?a?t?ion$"] }
       }
@@ -805,16 +805,16 @@
     {
       "name": "first-visit",
       "group": "bible-text",
-      "$comment": "Your first visit (#815, #823), the visitor path's first step: where and when each place meets, from the schedule Sabbath Worship reads (SABBATH_SCHEDULES), the address #808 put at the top of New Member & Visitor, and Get Directions. The checks match any time, so a changed schedule changes no rule here. The header's title must show whole in each shot: on the Android phone it read \"Your first\" until #897's fix, its last word wrapped out of sight, and no rule looked at the title. zh-large is Traditional Chinese at 150%, its times written out by hand (上午, never AM): the worship line wraps on the Android phone, so only its start is checked.",
+      "$comment": "Your first visit (#815, #823), the visitor path's first step: where and when each place meets, from the schedule Sabbath Worship reads (SABBATH_SCHEDULES), the address #808 put at the top of New Member & Visitor, and Get Directions. The checks match any time, so a changed schedule changes no rule here. The header's title must show whole in each shot: on the Android phone it read \"Your first\" until #897's fix, its last word wrapped out of sight, and no rule looked at the title. zh-large is Traditional Chinese at 150%, its times written out by hand (上午, never AM): the worship line wraps on the Android phone, so only its start is checked. Vision read each line's icon as one or two characters before its words on the iPhone, such as \"[o Saturdays\" (run 46754774867), so up to three may come first.",
       "path": "home/first-visit",
       "variants": ["default", "zh-large"],
       "ipadVariants": ["landscape"],
       "variantRules": {
         "default": {
-          "mustShowLines": ["^Your first visit$", "^Where and when$", "^Elmhurst Church$", "^Saturdays from \\d{1,2}:\\d\\d ?AM$", "^Worship and sermon at \\d{1,2}:\\d\\d ?AM$", "^Get Directions$"]
+          "mustShowLines": ["^Your first visit$", "^Where and when$", "^Elmhurst Church$", "^(?:\\S{1,3} )?Saturdays from \\d{1,2}:\\d\\d ?AM$", "^(?:\\S{1,3} )?Worship and sermon at \\d{1,2}:\\d\\d ?AM$", "^(?:\\S{1,3} )?Get Directions$"]
         },
         "zh-large": {
-          "mustShowLines": ["^首次到訪$", "^地點與時間$", "^艾姆赫斯特教會$", "^每週六 ?上午 ?\\d{1,2}[:：]\\d\\d ?開始$", "^崇拜聚會與證道"],
+          "mustShowLines": ["^首次到訪$", "^地點與時間$", "^艾姆赫斯特教會$", "^(?:\\S{1,3} )?每週六 ?上午 ?\\d{1,2}[:：]\\d\\d ?開始$", "^(?:\\S{1,3} )?崇拜聚會與證道"],
           "mustNotShowLines": ["\\bAM\\b"]
         },
         "landscape": { "mustShowLines": ["^Your first visit$"] }

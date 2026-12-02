@@ -120,14 +120,14 @@ const getSpoken = (screen: Parameters<typeof getRenderedNodes>[0]) => {
 };
 
 describe('the book list’s colours (#866)', () => {
-  const phone = (theme: AppTheme) => theme.colors.floatingSurface;
+  const phone = (theme: AppTheme) => theme.colors.sheetSurface;
   // The web's popup is the page's colour in both contrast settings.
   const web = (theme: AppTheme) => getPopupSurfaceStyle(theme).backgroundColor;
 
   describe.each([
     ['light', 'high', 'phone', '#FFFFFF', '#FAF4EF', '#F2E6DF'],
     ['light', 'standard', 'phone', '#FAF4EF', '#EFE9E4', '#DDD8D3'],
-    ['dark', 'high', 'phone', '#00405C', '#0C4963', '#20566D'],
+    ['dark', 'high', 'phone', '#080808', '#141313', '#272624'],
     ['dark', 'standard', 'phone', '#211F18', '#2C2922', '#3C3A32'],
     ['light', 'high', 'web', '#F2E6DF', '#FAF4EF', '#D6CBC5'],
     ['light', 'standard', 'web', '#F2E6DF', '#FAF4EF', '#D6CBC5'],
@@ -165,7 +165,7 @@ describe('the book list’s colours (#866)', () => {
   });
 
   it.each([
-    ['on a phone’s sheet', '#00405C', '#0C4963', '#20566D'],
+    ['on a phone’s sheet', '#080808', '#141313', '#272624'],
     ['on the web’s popup', undefined, '#141313', '#272624'],
   ])('are drawn %s', async (_name, sheet, box, panel) => {
     const theme = getAppTheme(true);
@@ -268,7 +268,12 @@ describe('the book list’s groups (#866)', () => {
     expect([flexWrap, paddingVertical]).toEqual(['wrap', 12]);
     // The rows fill everything beside the panel.
     const group = getRenderedNodes(screen).find(({ props }) => props.testID === 'book-group-poetry')!;
-    expect(StyleSheet.flatten((group.children![0] as Node).props.style as ViewStyle)).toMatchObject({ flex: 1 });
+    // Without flexShrink, iOS pushed a long group's panel off the side (#876).
+    expect(StyleSheet.flatten((group.children![0] as Node).props.style as ViewStyle)).toMatchObject({
+      flex: 1,
+      flexShrink: 1,
+      minWidth: 0,
+    });
     await fireEvent.press(row);
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onSelect).toHaveBeenCalledWith({ id: 'PRO', name: 'Proverbs' });
@@ -437,7 +442,29 @@ describe('titles too large to go beside their books (#866)', () => {
     expect(padding(400, true)).toBe(16);
   });
 
-  it('keeps the names, titles, headings and check mark in line as it narrows, and goes back', async () => {
+  it('centres the Testaments, larger than the names and titles, each word whole', async () => {
+    const { layOut, screen } = await renderList({ language: 'es' });
+    const heading = () =>
+      StyleSheet.flatten(screen.getByText('Antiguo Testamento').props.style as TextStyle) ?? {};
+    const full = heading().fontSize as number;
+    expect(heading().textAlign).toBe('center');
+    expect(full).toBeGreaterThan(17);
+    await layOut('book-group-law', { width: 300, height: 230 });
+    // "Testamento" is 330 points wide at its full size, and narrower as it shrinks.
+    const layWords = async () => {
+      for (const word of screen.getAllByTestId('word-measure', { includeHiddenElements: true })) {
+        const { fontSize } = StyleSheet.flatten(word.props.style as TextStyle) ?? {};
+        const width = (word.props.children === 'Testamento' ? 330 : 200) * ((fontSize as number) / full);
+        await fireEvent(word, 'layout', { nativeEvent: { layout: { height: 24, width, x: 0, y: 0 } } });
+      }
+    };
+    await layWords();
+    await layWords();
+    expect(heading().fontSize).toBeLessThan(full);
+    expect((330 * (heading().fontSize as number)) / full).toBeLessThanOrEqual(298);
+  });
+
+  it('keeps the names, titles and check mark in line as it narrows, and goes back', async () => {
     const { layOut, screen, style, titles } = await renderList({ language: 'es' });
     const measure = async (title: number, word: number) => {
       await layOut('book-group-law', { width: 382, height: 230 });
@@ -445,24 +472,21 @@ describe('titles too large to go beside their books (#866)', () => {
       await layOut('book-list-title-words-17', { width: title, height: 9000 });
       await layOut('book-list-book-words', { width: word, height: 3000 });
       const row = StyleSheet.flatten(screen.getByRole('button', { name: 'Salmos' }).props.style as ViewStyle) ?? {};
-      const testament = StyleSheet.flatten(screen.getByText('Antiguo Testamento').props.style as ViewStyle) ?? {};
       expect(row.minHeight).toBeGreaterThanOrEqual(MIN_TAP_TARGET);
       expect(titles()).toEqual({ beside: [], across: TITLED });
       return [
         row.paddingHorizontal,
         style('book-list-check').marginEnd,
         style('book-group-band-law').paddingHorizontal,
-        testament.paddingHorizontal,
       ];
     };
     // A name's word, then a title's.
-    expect(await measure(100, 360)).toEqual([10, -10, 10, 20]);
-    expect(await measure(360, 300)).toEqual([10, -10, 10, 20]);
-    // Far too wide: the least padding, and no less. With the box's margin,
-    // the headings are 16 points from the edge, as with no boxes.
-    expect(await measure(100, 600)).toEqual([6, -6, 6, 16]);
+    expect(await measure(100, 360)).toEqual([10, -10, 10]);
+    expect(await measure(360, 300)).toEqual([10, -10, 10]);
+    // Far too wide: the least padding, and no less.
+    expect(await measure(100, 600)).toEqual([6, -6, 6]);
     // Everything fits with the usual padding again.
-    expect(await measure(100, 300)).toEqual([16, -16, 16, 26]);
+    expect(await measure(100, 300)).toEqual([16, -16, 16]);
   });
 
   it.each<[SupportedLanguage, SupportedLanguage]>([
@@ -580,7 +604,7 @@ describe('titles across the top that shrink to keep their words whole (#866)', (
     ['en', 'Prophets', 69, 113, 69, 355, 17, 22],
   ])('in %s, all share one size at 357% where %s doesn’t fit at 17', async (language, widest, title, book, chars, boxWidth, size, lineHeight) => {
     const theme = getAppTheme(false);
-    const list = await renderList({ language, sheet: theme.colors.floatingSurface, theme });
+    const list = await renderList({ language, sheet: theme.colors.sheetSurface, theme });
     const hiddenWords = (id: string) =>
       textOf(getRenderedNodes({ toJSON: () => list.get(id).toJSON() }).find(({ type }) => type === 'Text')!).split('\n');
     const real = new Set(BIBLE_SECTIONS.filter(({ books }) => books.length > 1).flatMap(({ name }) => name[language].split(' ')));
@@ -601,7 +625,7 @@ describe('titles across the top that shrink to keep their words whole (#866)', (
     );
     expect(new Set(drawn.map((each) => JSON.stringify([each.fontSize, each.fontWeight, each.lineHeight, each.color]))).size).toBe(1);
     expect(drawn[0]).toMatchObject({ fontSize: size, fontWeight: '700', lineHeight });
-    expect(drawn[0].color).toBe(getBookListColors(theme, theme.colors.floatingSurface).title);
+    expect(drawn[0].color).toBe(getBookListColors(theme, theme.colors.sheetSurface).title);
     // Only they shrink: a book's name keeps its size, and screen readers hear the same.
     const name = list.screen.getByText(BIBLE_BOOK_NAMES.PRO[language], hidden);
     expect(StyleSheet.flatten(name.props.style as TextStyle)).toMatchObject({ fontSize: 16, lineHeight: 22 });

@@ -181,6 +181,14 @@ export const hasBulletinValue = (value: string | undefined) => {
   return Boolean(normalized && normalized.toUpperCase() !== 'TBD');
 };
 
+/** The quarter's chip: Q4, or 第4季 in Chinese, where a Q isn't a word (#799). */
+export const getCompactQuarterLabel = (quarter: string | undefined, language: string) => {
+  if (!hasBulletinValue(quarter)) return '';
+  const quarterNumber = quarter?.match(/[1-4]/)?.[0];
+  if (!quarterNumber) return quarter!.trim();
+  return language === 'zh' || language === 'zh-cn' ? `第${quarterNumber}季` : `Q${quarterNumber}`;
+};
+
 const announcementText = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 
 /**

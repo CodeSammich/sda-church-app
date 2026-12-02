@@ -17,7 +17,7 @@ describe('LanguageDialog', () => {
         { theme },
       );
 
-      expect(getSheetColor(screen)).toBe(theme.colors.floatingSurface);
+      expect(getSheetColor(screen)).toBe(theme.colors.sheetSurface);
       expect(screen.getByTestId('language-dialog-scroll')).toBeTruthy();
     },
   );

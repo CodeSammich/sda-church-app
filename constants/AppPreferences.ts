@@ -69,9 +69,10 @@ export const getDefaultTextScale = (
 
 /**
  * The most the app's text size and the phone's may add up to, since the two
- * multiply: 3.2×, just above the iPhone's own largest text (about 3.1×). So the
- * app never shows text larger than the phone alone can, a size apps already
- * handle, where the app at 200% with the iPhone's largest text was about 6×.
+ * multiply: 3.2×, just above the iPhone's second-largest text (3.143×). At its
+ * largest (3.571×), the app's own size stays at 100%. So the app never adds to
+ * a size past 3.2×, where the app at 200% with the iPhone's largest text was
+ * about 7×.
  */
 export const MAX_COMBINED_TEXT_SCALE = 3.2;
 

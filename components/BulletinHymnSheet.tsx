@@ -7,6 +7,7 @@ import { EXTERNAL_BRAND_ASSETS, EXTERNAL_BRAND_ICON_CONTENT_SCALE } from '@/cons
 import { LanguageContext, type SupportedLanguage } from '@/constants/LanguageContext';
 import { type AppTheme, useAppTheme } from '@/constants/Themes';
 import { getHymnLinkLabels, getHymnWebPageNote } from '@/features/hymnal/HymnalLabels';
+import { HYMNALS } from '@/features/hymnal/Hymnals';
 import { useAfterSheetCloses } from '@/hooks/useAfterSheetCloses';
 import { usePhoneOffline } from '@/hooks/usePhoneOffline';
 import {
@@ -90,14 +91,15 @@ const ICON_SIZE = 26;
 
 const isChinese = (language: SupportedLanguage) => language === 'zh' || language === 'zh-cn';
 
-const getChoiceWords = (choice: BulletinHymnChoice, language: SupportedLanguage) => {
+const getChoiceWords = (choice: BulletinHymnChoice, language: SupportedLanguage, offline: boolean) => {
   const copy = COPY[language] || COPY.en;
   const { pianoOnly, withSinging } = getHymnLinkLabels(language);
   switch (choice.id) {
-    case 'hymnal': {
-      const webPage = getHymnWebPageNote(choice.destination.hymnalId, language);
-      return { label: copy.hymnal, note: `${copy.hymnalNote}${isChinese(language) ? '' : ' '}${webPage}` };
-    }
+    case 'hymnal':
+      return {
+        label: copy.hymnal,
+        note: hymnalOpensWords(choice, offline) ? getHymnWebPageNote(choice.destination.hymnalId, language) : copy.hymnalNote,
+      };
     case 'piano':
       return { label: pianoOnly, note: copy.pianoNote };
     case 'singing':
@@ -107,10 +109,21 @@ const getChoiceWords = (choice: BulletinHymnChoice, language: SupportedLanguage)
   }
 };
 
+/**
+ * Whether Hymnal opens the hymn's words, or sheet music, on their web page
+ * (#795): straight there, a tap fewer than its page in the app, whose card
+ * opens the same page. Offline, or for a hymn it can't name, it opens that
+ * page in the app, as it did, which doesn't need the internet.
+ */
+export const hymnalOpensWords = (choice: BulletinHymnChoice, offline: boolean) =>
+  choice.id === 'hymnal' && choice.destination.hymnNumber !== undefined && !offline;
+
 type ChoiceRow = Readonly<{
   choice: BulletinHymnChoice;
-  /** Opens YouTube, and the phone is offline. Only Hymnal opens in the app. */
+  /** Opens YouTube, and the phone is offline. Hymnal then opens its page in the app. */
   unavailable: boolean;
+  /** Hymnal, opening the words on their web page. */
+  opensWords: boolean;
   lines: readonly [label: IconTextLine, note: IconTextLine];
 }>;
 
@@ -121,11 +134,12 @@ const getChoiceRow = (
   theme: AppTheme,
 ): ChoiceRow => {
   const colors = getTappableRowColors(theme);
-  const words = getChoiceWords(choice, language);
+  const words = getChoiceWords(choice, language, offline);
   const unavailable = offline && choice.id !== 'hymnal';
   return {
     choice,
     unavailable,
+    opensWords: hymnalOpensWords(choice, offline),
     lines: [
       {
         text: words.label,
@@ -145,7 +159,7 @@ const getChoiceRow = (
 };
 
 function Choice({
-  row: { choice, lines, unavailable },
+  row: { choice, lines, opensWords, unavailable },
   allLines,
   onPress,
 }: Readonly<{ row: ChoiceRow; allLines: readonly IconTextLine[]; onPress: () => void }>) {
@@ -155,15 +169,15 @@ function Choice({
   return (
     <Pressable
       accessibilityLabel={lines.map(({ text }) => text).join(', ')}
-      // YouTube is outside the app, so its choices are links.
-      accessibilityRole={choice.id === 'hymnal' ? 'button' : 'link'}
+      // What opens outside the app is a link.
+      accessibilityRole={choice.id !== 'hymnal' || opensWords ? 'link' : 'button'}
       accessibilityState={{ disabled: unavailable }}
       disabled={unavailable}
       onPress={onPress}
       style={({ pressed }) => [
         styles.choice,
         { borderTopColor: theme.colors.outlineVariant },
-        pressed && [styles.pressed, { backgroundColor: theme.colors.floatingSelected }],
+        pressed && [styles.pressed, { backgroundColor: theme.colors.sheetControl }],
         !unavailable && Platform.OS === 'web' && styles.webPressable,
       ]}
       testID={`bulletin-hymn-${choice.id}`}
@@ -216,12 +230,13 @@ type BulletinHymnSheetProps = Readonly<{
 
 /**
  * What a hymn in the bulletin can open (#757), so one tap on its row offers
- * them all in place of a button that led to one: its page in the app, and on
- * YouTube its piano accompaniment, for churches without a pianist, and its
- * recordings. Each says where it goes before it's tapped (#795).
+ * them all in place of a button that led to one: its words or sheet music on
+ * their web page, and on YouTube its piano accompaniment, for churches without
+ * a pianist, and its recordings. Each says where it goes before it's tapped
+ * (#795).
  *
- * Without a connection, the YouTube choices are dimmed and say they need the
- * internet, rather than opening YouTube on its own error (#805). The app asks
+ * Without a connection, Hymnal opens the hymn's page in the app instead, and
+ * the YouTube choices are dimmed and say they need the internet, rather than opening YouTube on its own error (#805). The app asks
  * the phone again at the tap, in case it has only just gone offline. If the
  * phone then says it's online and the link still can't open, the app's usual
  * message says so (`openInItsApp`).
@@ -253,12 +268,16 @@ export function BulletinHymnSheet({ hymn, visible, onDismiss, onOpenHymnal }: Bu
     if (opening.current) return;
     opening.current = true;
     try {
-      if (choice.id !== 'hymnal' && (await checkOffline())) return;
+      // Asked at the tap too, in case the phone has only just gone offline.
+      const offlineNow = await checkOffline();
+      if (choice.id !== 'hymnal' && offlineNow) return;
       const closed = afterSheetCloses();
       onDismiss();
       await closed;
-      if (choice.id === 'hymnal') onOpenHymnal(choice.destination);
-      else choice.open();
+      if (choice.id !== 'hymnal') choice.open();
+      else if (hymnalOpensWords(choice, offlineNow)) {
+        HYMNALS[choice.destination.hymnalId].openHymn(choice.destination.hymnNumber!);
+      } else onOpenHymnal(choice.destination);
     } finally {
       opening.current = false;
     }

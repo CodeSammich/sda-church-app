@@ -1,6 +1,7 @@
 import { useRevealWhenSelected } from '@/components/PopupScrollView';
 import { AppIcon, type MaterialCommunityIconName } from '@/components/AppIcon';
 import { getFloatingSurfaceStyle } from '@/components/CapsuleTabBar';
+import { SheetContext } from '@/components/SheetContext';
 import { scaleTypographyMetric, TEXT_SCALE_MIN } from '@/constants/AppPreferences';
 import type { SupportedLanguage } from '@/constants/LanguageContext';
 import {
@@ -15,7 +16,7 @@ import {
   type ThemeKind,
   type ThemeMode,
 } from '@/constants/Themes';
-import type { ReactNode } from 'react';
+import { type ReactNode, useContext } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { RadioButton, Text } from 'react-native-paper';
 
@@ -52,22 +53,24 @@ export const THEME_ICONS: Record<ThemeMode, MaterialCommunityIconName> = {
 };
 
 /**
- * A choice card's colours (#867). The cards sit on a sheet in the floating
- * surface (white, night blue #00405C, or standard contrast's warm shades) and
- * the setup page, so the fill is the deeper `floatingSelected` shade, never
- * the theme's `surfaceVariant`, which is the sheet's own colour in the dark
- * theme and looked muddy. The border is the muted text colour (at least 3:1
- * on the sheet) and the chosen card's is the accent: gold in the dark theme,
- * blue in the light, thicker, with the same-coloured radio button. Older
- * members need the chosen card to read without colour alone, so its border is
- * also thicker.
+ * A choice card's colours (#867), on a sheet (`onSheet`) or the setup page.
+ * Only the chosen card is filled with blue, or its standard contrast shade.
+ * The others are plain, as in Reader languages' Bible and Dual Bible: when
+ * every card was blue, the chosen one was hard to pick out. Every card has a
+ * border of at least 3:1, so the plain ones still read as choices where their
+ * fill is the sheet's own. Older members need the chosen card to read without
+ * colour alone, so its border, the accent, is also thicker, and its radio
+ * button is filled.
  */
-export const getChoiceCardColors = (theme: AppTheme, selected: boolean) => ({
-  fill: theme.colors.floatingSelected,
-  border: selected ? theme.colors.primary : theme.colors.onSurfaceVariant,
-  borderWidth: selected ? 3 : 1,
-  radio: selected ? theme.colors.primary : theme.colors.onSurfaceVariant,
-});
+export const getChoiceCardColors = (theme: AppTheme, selected: boolean, onSheet = false) => {
+  const chosenFill = onSheet ? theme.colors.sheetControl : theme.colors.floatingSelected;
+  return {
+    fill: selected ? chosenFill : theme.colors.surface,
+    border: selected ? theme.colors.primary : theme.colors.onSurfaceVariant,
+    borderWidth: selected ? 3 : 1,
+    radio: selected ? theme.colors.primary : theme.colors.onSurfaceVariant,
+  };
+};
 
 /**
  * A choice drawn as a card: a picture of what it does, then its label, with
@@ -103,7 +106,7 @@ export function ChoiceCard({
   const theme = useAppTheme();
   // The current choice shows when a sheet of them opens (#867).
   const reveal = useRevealWhenSelected(selected);
-  const colors = getChoiceCardColors(theme, selected);
+  const colors = getChoiceCardColors(theme, selected, useContext(SheetContext).surfaceColor !== undefined);
   return (
     <Pressable
       ref={reveal.ref}
