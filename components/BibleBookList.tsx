@@ -1,6 +1,7 @@
 import { AppIcon } from '@/components/AppIcon';
 import { PopupScrollView, useRevealWhenSelected } from '@/components/PopupScrollView';
 import { SheetContext } from '@/components/SheetContext';
+import { useWordFit } from '@/components/WidestWord';
 import { scaleTypographyMetric, type TextScale } from '@/constants/AppPreferences';
 import {
   type BookGroupTitleDirection,
@@ -30,6 +31,7 @@ import {
   type NativeSyntheticEvent,
   Platform,
   StyleSheet,
+  Text as NativeText,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -381,6 +383,11 @@ export function BibleBookList<Book extends ListBook>({
     [rowPadding, textScale, titleSize],
   );
   const titleText = [styles.title, vertical && styles.verticalTitle];
+  // A Testament's heading shrinks only where one of its words is too wide. It's
+  // drawn as the words are measured, with React Native's own Text.
+  const headingWords = useMemo(() => getWords(groups.flatMap(({ testament }) => testament ?? [])), [groups]);
+  const headingText = getTestamentStyle(textScale);
+  const heading = useWordFit({ words: headingWords, text: headingText, room: boxWidth });
 
   // Each title beside its books moves by a transform, which changes no layout.
   // The list's height comes only from its layout: a scroll event can come
@@ -422,6 +429,7 @@ export function BibleBookList<Book extends ListBook>({
       onScroll={onScroll}
       testID="book-list"
     >
+      {heading.measure}
       {/* Each word on a line of its own, out of sight. */}
       <View
         accessibilityElementsHidden
@@ -451,9 +459,20 @@ export function BibleBookList<Book extends ListBook>({
         return (
           <Fragment key={group.id}>
             {group.testament && (
-              <Text accessibilityRole="header" style={[styles.testament, { color: colors.testament }]}>
+              <NativeText
+                accessibilityRole="header"
+                style={[
+                  styles.testament,
+                  headingText,
+                  {
+                    color: colors.testament,
+                    fontSize: headingText.fontSize * heading.fit,
+                    lineHeight: headingText.lineHeight * heading.fit,
+                  },
+                ]}
+              >
                 {group.testament}
-              </Text>
+              </NativeText>
             )}
             <View
               onLayout={({ nativeEvent: { layout } }) => {
@@ -541,6 +560,13 @@ const getTitleStyle = (size: number, textScale: TextScale) =>
     fontWeight: '700',
     lineHeight: scaleTypographyMetric((TITLE_LINE_HEIGHT * size) / TITLE_SIZE, textScale),
   }) as const;
+// Larger than the names and the titles, since it heads every group under it.
+const getTestamentStyle = (textScale: TextScale) =>
+  ({
+    fontSize: scaleTypographyMetric(18, textScale),
+    fontWeight: '700',
+    lineHeight: scaleTypographyMetric(24, textScale),
+  }) as const;
 const getVerticalTitleStyle = (textScale: TextScale) => ({ fontSize: scaleTypographyMetric(18, textScale) });
 const getNameStyle = (textScale: TextScale) => ({
   fontSize: scaleTypographyMetric(16, textScale),
@@ -555,8 +581,15 @@ const createStyles = (textScale: TextScale, rowPadding: number, titleSize: numbe
       paddingHorizontal: rowPadding,
       paddingVertical: 10,
     },
+    // flexShrink, which `flex: 1` leaves at 0 (#876). On iOS, a title can start
+    // across the top and then move beside its books. Yoga keeps the books'
+    // height as their flex basis, and in a row that's their width. Without
+    // flexShrink, a group taller than its books' space was wide enough to push
+    // its panel off the side: History's 12 books put theirs at 556 points of a
+    // 420-point box.
     booksBeside: {
       flex: 1,
+      flexShrink: 1,
       minWidth: 0,
     },
     box: {
@@ -636,15 +669,14 @@ const createStyles = (textScale: TextScale, rowPadding: number, titleSize: numbe
     spokenTitle: {
       height: 1,
     },
-    // Small and close to its first box, so the list stays quick to scroll. It
-    // lines up with the books' names.
+    // Centred across the boxes, over both the books and their groups' titles:
+    // it divides the list, so it doesn't line up with either. It's closer to
+    // its first box than to the box above it.
     testament: {
-      fontSize: scaleTypographyMetric(14, textScale),
-      fontWeight: '700',
-      lineHeight: scaleTypographyMetric(19, textScale),
-      marginBottom: 2 - BOX_MARGIN,
-      paddingHorizontal: BOX_MARGIN + rowPadding,
-      paddingTop: 12,
+      marginBottom: 6 - BOX_MARGIN,
+      paddingHorizontal: BOX_MARGIN,
+      paddingTop: 18,
+      textAlign: 'center',
     },
     title: getTitleStyle(TITLE_SIZE, textScale),
     verticalPanel: {
