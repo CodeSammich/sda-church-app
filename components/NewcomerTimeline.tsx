@@ -30,10 +30,6 @@ export interface NewcomerTimelineLabels {
   stepOf: (step: number, total: number) => string;
   visited: string;
   notVisited: string;
-  /** The chip on the step to open next. */
-  next: string;
-  /** The same chip before any step is opened. */
-  startHere: string;
 }
 
 export interface NewcomerTimelineControl {
@@ -111,7 +107,7 @@ export const getNewcomerTitleRoom = (width: number, circle: number) =>
  * New Member & Visitor's path (#823): its steps top to bottom, joined by a
  * line, each a numbered circle beside a card that opens the step's page. An
  * opened step's circle fills with a check mark, and the line fills down to the
- * next step, which shows a chip. Nothing is locked: every step opens at any
+ * next step. Nothing is locked: every step opens at any
  * time, in any order. Screen readers hear each step's number, name and whether
  * it's been opened; the circles and the line are decoration, hidden from them.
  */
@@ -121,7 +117,6 @@ export function NewcomerTimeline({ steps, visited, celebrate, labels, controlRef
   const { fontScale } = useWindowDimensions();
   const total = steps.length;
   const nextIndex = steps.findIndex((step) => !visited.includes(step.id));
-  const nothingVisited = steps.every((step) => !visited.includes(step.id));
 
   useEffect(watchReduceMotion, []);
 
@@ -254,17 +249,13 @@ export function NewcomerTimeline({ steps, visited, celebrate, labels, controlRef
       {steps.map((step, index) => {
         const isVisited = visited.includes(step.id);
         const isNext = index === nextIndex;
-        const chip = isNext ? (nothingVisited ? labels.startHere : labels.next) : null;
         const { pop, fill } = valuesFor(step.id);
         const above = index > 0 ? valuesFor(steps[index - 1].id).fill : null;
         const spoken = [
           labels.stepOf(index + 1, total),
           step.title.replace(/\u200b/gu, ''),
           isVisited ? labels.visited : labels.notVisited,
-          chip,
-        ]
-          .filter(Boolean)
-          .join(', ');
+        ].join(', ');
         return (
           <Pressable
             key={step.id}
@@ -380,11 +371,6 @@ export function NewcomerTimeline({ steps, visited, celebrate, labels, controlRef
                 />
               </View>
               <Text style={[styles.description, { color: theme.colors.onSurfaceVariant }]}>{step.description}</Text>
-              {chip ? (
-                <View style={[styles.chip, { backgroundColor: theme.colors.floatingSelected, borderColor: theme.colors.primary }]}>
-                  <Text style={[styles.chipText, { color: theme.colors.primary }]}>{chip}</Text>
-                </View>
-              ) : null}
             </View>
           </Pressable>
         );
@@ -487,18 +473,5 @@ const createStyles = (
       fontSize: scaleTypographyMetric(15, textScale) * titleFit,
       lineHeight: scaleTypographyMetric(21, textScale) * titleFit,
       marginTop: 4,
-    },
-    chip: {
-      alignSelf: 'flex-start',
-      borderRadius: 999,
-      borderWidth: 1,
-      marginTop: 10,
-      paddingHorizontal: 12,
-      paddingVertical: 4,
-    },
-    chipText: {
-      fontSize: scaleTypographyMetric(14, textScale) * titleFit,
-      fontWeight: '700',
-      lineHeight: scaleTypographyMetric(20, textScale) * titleFit,
     },
   });

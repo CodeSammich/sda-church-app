@@ -153,8 +153,6 @@ const LABELS = {
   stepOf: (step: number, total: number) => `Step ${step} of ${total}`,
   visited: 'visited',
   notVisited: 'not yet visited',
-  next: 'Next',
-  startHere: 'Start here',
 };
 const STEPS = ['Your first visit', 'The Sabbath and our name', 'Meet Our Team', 'Fellowship'].map((title, index) => ({
   id: `step-${index + 1}`,
@@ -186,7 +184,7 @@ describe('the progress line (#827)', () => {
     const labels = view.getAllByRole('button').map((button) => button.props.accessibilityLabel);
     expect(labels).toEqual([
       'Step 1 of 4, Your first visit, visited',
-      'Step 2 of 4, The Sabbath and our name, not yet visited, Next',
+      'Step 2 of 4, The Sabbath and our name, not yet visited',
       'Step 3 of 4, Meet Our Team, not yet visited',
       'Step 4 of 4, Fellowship, not yet visited',
     ]);
@@ -199,10 +197,12 @@ describe('the progress line (#827)', () => {
     expect(view.queryByTestId('newcomer-step-check-step-2', { includeHiddenElements: true })).toBeNull();
   });
 
-  it('starts the reader off calmly: a Start here chip, and nothing marked', async () => {
-    const view = await renderTimeline([]);
-    expect(view.getByText('Start here')).toBeTruthy();
-    expect(view.queryByText('Next')).toBeNull();
+  it('marks no step with words, before any is opened or after', async () => {
+    for (const visited of [[], ['step-1']]) {
+      const view = await renderTimeline(visited);
+      expect(view.queryByText(/^(Start here|Next)$/)).toBeNull();
+      await view.unmount();
+    }
   });
 
   it('pops a just-opened step’s check mark in, and any touch ends the movement', async () => {
@@ -249,7 +249,10 @@ describe('New Member & Visitor (#823)', () => {
     expect(visiting.props.accessibilityLabel).toBe("I'm visiting");
     expect(visiting.props.accessibilityState).toEqual({ checked: true });
     expect(newHere.props.accessibilityState).toEqual({ checked: false });
-    expect(view.getByText('New York Chinese Seventh-day Adventist Church')).toBeTruthy();
+    // The title alone: no church name over it, and no welcome line.
+    expect(view.getByText('New Member & Visitor')).toBeTruthy();
+    expect(view.queryByText(/^New York Chinese|^Welcome!/)).toBeNull();
+    expect(view.getByLabelText('Choose a path')).toBeTruthy();
     expect(view.getAllByRole('button').filter((button) => /^Step \d of 4/.test(button.props.accessibilityLabel))).toHaveLength(4);
     expect(view.getByText('Contact the church')).toBeTruthy();
     expect(view.queryByTestId('newcomer-closing')).toBeNull();
@@ -260,7 +263,7 @@ describe('New Member & Visitor (#823)', () => {
   it('marks a step when its page opens, and shows it checked on coming back', async () => {
     const view = await renderWithPreferences(createElement(DiscoverScreen));
     await waitFor(() => expect(view.getByText('4 steps')).toBeTruthy());
-    await fireEvent.press(view.getByLabelText('Step 1 of 4, Your first visit, not yet visited, Start here'));
+    await fireEvent.press(view.getByLabelText('Step 1 of 4, Your first visit, not yet visited'));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/home/first-visit', params: { backTo: '/home/discover' } });
     // Coming back to the page.
     await act(async () => {
@@ -269,7 +272,8 @@ describe('New Member & Visitor (#823)', () => {
     });
     await waitFor(() => expect(view.getByText('1 of 4 visited')).toBeTruthy());
     expect(view.getByLabelText('Step 1 of 4, Your first visit, visited')).toBeTruthy();
-    expect(view.getByText('Next')).toBeTruthy();
+    // The title says enough: no church name over it, welcome line or chip.
+    expect(view.queryByText(/^(Next|Start here|Welcome!.*|New York Chinese.*)$/)).toBeNull();
 
     await fireEvent.press(view.getByText('Start again'));
     await waitFor(() => expect(view.getByText('4 steps')).toBeTruthy());
@@ -469,7 +473,6 @@ describe('step titles at the largest text (#828)', () => {
     expect(widthAt(alike)).toBeGreaterThan(room);
     // The card's other words go with the title.
     expect(fontSizeOf(view.getByText(steps[0].description)) / size).toBeCloseTo(15 / 18, 5);
-    expect(fontSizeOf(view.getByText(labels.startHere)) / size).toBeCloseTo(14 / 18, 5);
   });
 
   it('keep each circle level with its title’s first line, as tall as the phone draws it', async () => {
