@@ -206,7 +206,7 @@ This is the reviewed, final-owner intake sheet, filled in week by week. Keep
 one row per Sabbath and location. Its columns:
 
 ```text
-Date | Location | Announcements | Bible Verses |
+Date | Location | Announcements | Announcements 2 | Bible Verses |
 English Sermon Title | Chinese Sermon Title |
 Sabbath School Hymn 1 | Sabbath School Hymn 2 | Sabbath School Hymn 3 |
 Hymn of Praise | Special Music Title | Hymn of Response
@@ -267,6 +267,10 @@ Rules:
   the bulletin prints it Chinese beside English, unnumbered. A selected cell
   shows this as help text, which **Create Word Doc…** puts on the column
   (`WEEKLY_DATA_ANNOUNCEMENTS_HELP_TEXT`).
+- `Announcements 2` holds a second announcement, read the same way (#862). Two
+  is the most, for brevity. Either can be empty; a sheet without the column
+  has one. The app lists them in order, and the print numbers them. The same help
+  text is on its cells.
 - It's machine-translated into the app's languages
   ([how and why](../feature_designs/announcements.md#its-machine-translated-into-every-language)),
   and a line typed in Chinese prints as typed. Check names in the Google Doc

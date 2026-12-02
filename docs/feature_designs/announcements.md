@@ -33,6 +33,14 @@ chose one column with one announcement instead: it's less to fill in, and two
 columns were paired line by line, so a Chinese line typed alone was matched to the
 first English line, not the one it translated.
 
+**A second column, `Announcements 2` (#862),** holds a second announcement, read the
+same way. A second one used to mean a new line inside the cell (Ctrl+Enter), which
+was easy to forget, while the sheet uses separate columns for other multi-part items.
+Two is the most, for brevity; a third would need a new decision. The upkeep adds the
+column like `Announcements`, at the far right, to drag next to it. Header matching
+reads a name with a number after it as a column of its own, so `Announcements` is
+never read from `Announcements 2`.
+
 Three other places were weighed:
 
 - **The `Special Remark` cell in the
@@ -122,8 +130,8 @@ stays language-neutral, so it doesn't close the door on the next language:
   more entry in `BULLETIN_ANNOUNCEMENT_LANGUAGES` and one more field, which older
   versions ignore, and the app reads it once it has that language. The printed
   bulletin prints only the Chinese and the English, side by side.
-- **Counts** stay open too: the API sends a list, with one announcement at most
-  today, so more could come back without breaking older app versions.
+- **Counts** stay open too: the API sends a list, two at most since #862, and older
+  app versions show every item in it.
 
 ### The app shows it after the program
 
@@ -171,7 +179,8 @@ describes.
 ## The API's shape
 
 Each location's `announcements` is a list of `{ english, chinese, spanish }`, with
-the cell's one announcement or none, and a field for each language of
+one for each of `Announcements` and `Announcements 2` that has any text, and a field
+for each language of
 `BULLETIN_ANNOUNCEMENT_LANGUAGES` ([no one-way doors](#languages-no-one-way-doors)):
 
 ```json

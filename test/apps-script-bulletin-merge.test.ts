@@ -28,8 +28,9 @@ const WEEKLY_HEADERS = [
   'Date', 'Location', 'Bible Verses', 'English Sermon Title', 'Chinese Sermon Title',
   'Sabbath School Hymn 1', 'Sabbath School Hymn 2', 'Sabbath School Hymn 3',
   'Hymn of Praise', 'Special Music Title', 'Hymn of Response',
-  // Since #562, read by name like the rest, so last here.
+  // Since #562 and #862, read by name like the rest, so last here.
   'Announcements',
+  'Announcements 2',
 ];
 
 const createSheet = (name: string, headers: string[], rows: string[][] = []) => ({
@@ -447,10 +448,11 @@ describe('Apps Script bulletin response merging', () => {
     const shuffled = [...WEEKLY_HEADERS, 'Notes'].reverse();
     const row = ['2026-11-07', 'Queens', 'John 10:11-16', 'The Good Shepherd', '好牧人',
       '第12首', '', '', 'AH 1', 'It Is Well', '第452首', 'Fellowship lunch after the service.',
-      'a note'].reverse();
+      'Prayer meeting on Wednesday.', 'a note'].reverse();
     expect(readWeeklyRow(shuffled, row)).toMatchObject({
-      // The typed lines, which buildBulletin_ then translates.
-      announcements: ['Fellowship lunch after the service.'],
+      // Each cell's typed lines, which buildBulletin_ then translates, with
+      // Announcements 2 before Announcements in the sheet (#862).
+      announcements: [['Fellowship lunch after the service.'], ['Prayer meeting on Wednesday.']],
       bibleVerses: 'John 10:11-16',
       sermonTitle: { english: 'The Good Shepherd', chinese: '好牧人' },
       sabbathSchoolHymns: ['第12首'],
@@ -488,6 +490,7 @@ describe('Apps Script bulletin response merging', () => {
   it('still reads a tab with the English and Chinese hymn columns from before #558', () => {
     expect(getMissingColumns(INTAKE_HEADERS)).toEqual([
       'Weekly Data: Announcements',
+      'Weekly Data: Announcements 2',
       'Weekly Data: Sabbath School Hymn 1',
       'Weekly Data: Sabbath School Hymn 2',
       'Weekly Data: Sabbath School Hymn 3',

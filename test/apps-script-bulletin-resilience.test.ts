@@ -21,8 +21,9 @@ const WEEKLY_HEADERS = [
   'Date', 'Location', 'Bible Verses', 'English Sermon Title', 'Chinese Sermon Title',
   'Sabbath School Hymn 1', 'Sabbath School Hymn 2', 'Sabbath School Hymn 3',
   'Hymn of Praise', 'Special Music Title', 'Hymn of Response',
-  // Since #562, read by name like the rest, so last here.
+  // Since #562 and #862, read by name like the rest, so last here.
   'Announcements',
+  'Announcements 2',
 ];
 
 const SABBATH = '2026-11-07';
@@ -996,9 +997,9 @@ describe('the public API', () => {
 describe('announcements (#562)', () => {
   // Announcements in column C, where it's added by hand, before the tab's
   // other columns: it's read by name wherever it is.
-  const headers = ['Date', 'Location', 'Announcements', ...WEEKLY_HEADERS.slice(2, -1)];
-  const weeklyRow = (location: string, announcements: string) =>
-    [SABBATH, location, announcements, 'John 10:11-16', 'The Good Shepherd', '好牧人', '', '', '', '', '', ''];
+  const headers = ['Date', 'Location', 'Announcements', 'Announcements 2', ...WEEKLY_HEADERS.slice(2, -2)];
+  const weeklyRow = (location: string, announcements: string, second = '') =>
+    [SABBATH, location, announcements, second, 'John 10:11-16', 'The Good Shepherd', '好牧人', '', '', '', '', '', ''];
   const announcementsWorkbook = () =>
     createWorkbook({
       'Sabbath Calendar': [SCHEDULE_HEADERS, scheduleRow()],
@@ -1016,7 +1017,7 @@ describe('announcements (#562)', () => {
     });
 
   it('reads the column by name, in column C as in the sheet', () => {
-    expect(headers.slice(0, 4)).toEqual(['Date', 'Location', 'Announcements', 'Bible Verses']);
+    expect(headers.slice(0, 5)).toEqual(['Date', 'Location', 'Announcements', 'Announcements 2', 'Bible Verses']);
     expect(weeklyRow('Queens', 'x')).toHaveLength(headers.length);
   });
 
@@ -1039,6 +1040,35 @@ describe('announcements (#562)', () => {
     ]);
     // Only the list goes out, not the cells it came from.
     expect(JSON.stringify(response)).not.toContain('announcementText');
+  });
+
+  it('sends Announcements 2 as a second one, and the second alone when the first is empty (#862)', () => {
+    const workbook = (queens: [string, string]) =>
+      createWorkbook({
+        'Sabbath Calendar': [SCHEDULE_HEADERS, scheduleRow()],
+        'Weekly Data': [headers, weeklyRow('Queens', ...queens), weeklyRow('Brooklyn', '')],
+        'Name Dictionary': [['English Name', 'Chinese Name'], ['Ada Lin', '林愛達']],
+        Leadership: [['Pastors', 'Elders'], ['Ada Lin', 'Ben Hall']],
+      });
+    const announcements = (queens: [string, string]) =>
+      JSON.parse(
+        runInContext(
+          `doGet({ parameter: { date: '${SABBATH}', appVersion: '1.9.0' } }).text`,
+          withTranslator(load(workbook(queens))),
+        ) as string,
+      ).bulletin.queens.announcements;
+    expect(announcements(['Fellowship lunch after the service.', '查經班改到週三。'])).toEqual([
+      {
+        english: '[en] Fellowship lunch after the service.',
+        chinese: '[zh-TW] Fellowship lunch after the service.',
+        spanish: '[es] Fellowship lunch after the service.',
+      },
+      { english: '[en] 查經班改到週三。', chinese: '查經班改到週三。', spanish: '[es] 查經班改到週三。' },
+    ]);
+    expect(announcements(['', 'TBD'])).toEqual([]);
+    expect(announcements(['', '查經班改到週三。'])).toEqual([
+      { english: '[en] 查經班改到週三。', chinese: '查經班改到週三。', spanish: '[es] 查經班改到週三。' },
+    ]);
   });
 
   it('prints the same ones, in Chinese and English', () => {

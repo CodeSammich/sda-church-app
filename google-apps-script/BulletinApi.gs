@@ -125,10 +125,12 @@ var BULLETIN_LOCATION_CONTENT_FIELDS = Object.freeze([
 // These headers are intentionally concise so final owners can correct a week's
 // content directly without an append-only response workflow.
 var BULLETIN_INTAKE_SCHEMA = Object.freeze([
-  // The week's announcement, for the app and the printed bulletin alike
-  // (#562): one, kept short, in any language. buildBulletin_
-  // machine-translates it into every language of BULLETIN_ANNOUNCEMENT_LANGUAGES.
+  // The week's announcements, for the app and the printed bulletin alike
+  // (#562): one a cell, kept short, in any language, and a second in its own
+  // column (#862). buildBulletin_ machine-translates them into every language
+  // of BULLETIN_ANNOUNCEMENT_LANGUAGES. Two at most, for brevity.
   { headers: ['Announcements'], path: ['announcementText'] },
+  { headers: ['Announcements 2'], path: ['announcementText2'] },
   { headers: ['Bible Verses'], path: ['bibleVerses'] },
   { headers: ['English Sermon Title'], path: ['sermonTitle', 'english'] },
   { headers: ['Chinese Sermon Title'], path: ['sermonTitle', 'chinese'] },
@@ -194,6 +196,7 @@ var BULLETIN_SHEET_COLUMNS = Object.freeze({
     'Date',
     'Location',
     'Announcements',
+    'Announcements 2',
     'Bible Verses',
     'English Sermon Title',
     'Chinese Sermon Title',
@@ -968,29 +971,41 @@ function splitBulletinAnnouncementLines_(value) {
     });
 }
 
-// The announcement the API sends for a location (#562): the cell, kept as
-// written, in every language of BULLETIN_ANNOUNCEMENT_LANGUAGES, as a list of
-// one, or none for a blank cell. The cell holds one announcement, kept short,
-// and the list leaves room for more without breaking older app versions. Its
-// lines are translated one by one, so a line break stays one; a language
-// is sent only when every line has it. If neither English nor Chinese came
-// out whole, it's sent as typed, as the English.
-function translateBulletinAnnouncements_(lines) {
-  if (!Array.isArray(lines) || !lines.length) {
+// The announcements the API sends for a location: one for each cell with any
+// (#562, #862), kept as written, in every language of
+// BULLETIN_ANNOUNCEMENT_LANGUAGES, or none. Each cell's lines are given as a
+// list; a list of lines alone is one cell. Every line is translated, in one
+// batch for both cells, one by one, so a line break stays one; a language is
+// sent only when every line of that announcement has it. If neither English
+// nor Chinese came out whole, it's sent as typed, as the English. Older app
+// versions show each announcement in the list.
+function translateBulletinAnnouncements_(cells) {
+  if (!Array.isArray(cells) || !cells.length) {
     return [];
   }
-  var translated = translateBulletinAnnouncementLines_(lines);
-  var announcement = {};
-  BULLETIN_ANNOUNCEMENT_LANGUAGES.forEach(function (language) {
-    var parts = translated.map(function (line) {
-      return line[language.field];
-    });
-    announcement[language.field] = parts.every(Boolean) ? parts.join('\n') : '';
-  });
-  if (!announcement.english && !announcement.chinese) {
-    announcement.english = lines.join('\n');
+  if (typeof cells[0] === 'string') {
+    cells = [cells];
   }
-  return [announcement];
+  cells = cells.filter(function (lines) {
+    return Array.isArray(lines) && lines.length > 0;
+  });
+  var translated = translateBulletinAnnouncementLines_([].concat.apply([], cells));
+  var start = 0;
+  return cells.map(function (lines) {
+    var own = translated.slice(start, start + lines.length);
+    start += lines.length;
+    var announcement = {};
+    BULLETIN_ANNOUNCEMENT_LANGUAGES.forEach(function (language) {
+      var parts = own.map(function (line) {
+        return line[language.field];
+      });
+      announcement[language.field] = parts.every(Boolean) ? parts.join('\n') : '';
+    });
+    if (!announcement.english && !announcement.chinese) {
+      announcement.english = lines.join('\n');
+    }
+    return announcement;
+  });
 }
 
 // An announcement's lines, each in every language of
@@ -1280,9 +1295,15 @@ function populateBulletinIntake_(location, intakeRows) {
       );
     });
   });
-  // The cell's lines; buildBulletin_ makes them the announcement the API sends.
-  location.announcements = splitBulletinAnnouncementLines_(location.announcementText);
+  // Each cell's lines, for a cell with any; buildBulletin_ makes them the
+  // announcements the API sends. A sheet without Announcements 2 has one.
+  location.announcements = [location.announcementText, location.announcementText2]
+    .map(splitBulletinAnnouncementLines_)
+    .filter(function (lines) {
+      return lines.length > 0;
+    });
   delete location.announcementText;
+  delete location.announcementText2;
   // A blank Hymn of Praise or Hymn of Response gets its default. A typed TBD
   // goes out blank instead, so the app shows its own TBD in the reader's
   // language, with no YouTube search for "TBD", and the printed bulletin its
@@ -1570,10 +1591,13 @@ function findFirstHeaderIndex_(headers, candidates) {
     ) {
       var candidate = normalizedCandidates[candidateIndex];
       // Imported spreadsheet headers may include translated text after a
-      // newline. Matching a normalized prefix keeps the mapping stable.
+      // newline. Matching a normalized prefix keeps the mapping stable. A
+      // header that only adds a number, such as Announcements 2 (#862), is a
+      // column of its own.
       if (
         normalizedHeader === candidate ||
-        normalizedHeader.indexOf(candidate + ' ') === 0
+        (normalizedHeader.indexOf(candidate + ' ') === 0 &&
+          !/^\d+$/.test(normalizedHeader.slice(candidate.length + 1)))
       ) {
         return index;
       }
