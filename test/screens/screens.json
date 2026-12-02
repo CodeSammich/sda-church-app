@@ -720,11 +720,11 @@
     {
       "name": "bulletin-hymn",
       "group": "bible-text",
-      "$comment": "The sheet a hymn in the bulletin opens (#757), over the dimmed page, opened by popup=hymn in a key-screens build only: the made-up Hymn of Praise, which has all three choices, its hymnal page, Piano only and With singing. Its title and its notes may wrap. The notes aren't required: a runner whose emulator has no validated connection would show Needs the internet in place of the videos' notes (#805). No other shot can show the sheet, so it's the one shot #757 adds, in bible-text, the lightest group, not with the bulletin's others in worship-and-you.",
+      "$comment": "The sheet a hymn in the bulletin opens (#757), over the dimmed page, opened by popup=hymn in a key-screens build only: the made-up Hymn of Praise, which has all three choices, its hymnal page, Piano only and With singing. Its title and its notes may wrap. The notes aren't required: a runner whose emulator has no validated connection would show Needs the internet in place of the videos' notes (#805). Vision can read Piano as Plano, so either passes. No other shot can show the sheet, so it's the one shot #757 adds, in bible-text, the lightest group, not with the bulletin's others in worship-and-you.",
       "path": "home/bulletin?popup=hymn",
       "variants": ["default"],
       "ipadVariants": ["landscape"],
-      "mustShowLines": ["^12\\. Joyful, Joyful\\b", "\\bHymnal\\b", "\\bPiano only\\b", "\\bWith singing\\b"],
+      "mustShowLines": ["^12\\. Joyful, Joyful\\b", "\\bHymnal\\b", "\\bP[il]ano only\\b", "\\bWith singing\\b"],
       "changesDaily": true
     },
     {
@@ -1087,17 +1087,21 @@
     {
       "name": "language",
       "group": "worship-and-you",
-      "$comment": "The Language sheet, opened by popup=language (#372): an X beside its title and no Close button (#464), and each language a card with a picture of the tab bar in it (#681), named only in its own language (#867), so no English name such as Traditional Chinese under it. It opens at its whole height, so all four show at once. Its title is also on the You screen behind it, and English is the language the You screen names, so the rules require Español, which only the sheet shows. dark shows a sheet in the dark theme's high contrast, the night blue of the floating bars (#867).",
+      "$comment": "The Language sheet, opened by popup=language (#372): an X beside its title and no Close button (#464), and each language a card with a picture of the tab bar in it (#681), named only in its own language (#867), so no English name such as Traditional Chinese under it. It opens at its whole height, so all four show at once. Its title is also on the You screen behind it, and English is the language the You screen names, so the rules require Español, which only the sheet shows. On the iPad in landscape, the sheet is too short for all four: since #904 its list scrolls, and its bottom fade and ⌄ button cover Español (in 1.9.2 the list couldn't scroll, and the last card was cut off at its foot), so there it requires a word of the Spanish card's tab bar, Inicio or Explorar, above the fade. Only the sheet shows them too. dark shows a sheet in the dark theme's high contrast, the night blue of the floating bars (#867).",
       "path": "you?popup=language",
       "variants": ["default", "dark"],
       "ipadVariants": ["landscape"],
-      "mustShowLines": ["^Español$"],
-      "mustNotShowLines": ["^Close$", "^Traditional Chinese", "^Simplified Chinese", "^Spanish$"]
+      "mustNotShowLines": ["^Close$", "^Traditional Chinese", "^Simplified Chinese", "^Spanish$"],
+      "variantRules": {
+        "default": { "mustShowLines": ["^Español$"] },
+        "dark": { "mustShowLines": ["^Español$"] },
+        "landscape": { "mustShowLines": ["^(Inicio|Explorar)$"] }
+      }
     },
     {
       "name": "theme",
       "group": "worship-and-you",
-      "$comment": "The Theme dialog, opened by popup=theme: each theme a card with a picture of a page and its tab bar in it, light and dark side by side for System and Sunrise/Sunset (#681), with an X beside its title. Its title is also on the You screen behind it, so the rules require System's description, which only the dialog shows. xl-dark is the dark theme at 200% text: the sheet opens with Dark, the last option and the current one, scrolled into view with its description, which shows that a full-height sheet scrolls (#867). Before that fix on Android, and #876 on the iPhone, it didn't, and Dark was cut off. At 200% the description can wrap after \"Always use the\", which the text readers read as a line of its own, so its rule matches either the start or the end (\"dark theme\").",
+      "$comment": "The Theme dialog, opened by popup=theme: each theme a card with a picture of a page and its tab bar in it, light and dark side by side for System and Sunrise/Sunset (#681), with an X beside its title. Its title is also on the You screen behind it, so the rules require System's description, which only the dialog shows. On the iPad in landscape, the sheet is too short for all four, and it opens at the current choice, Light, with System scrolled above it (#876, #904), so there it requires Light's description instead. xl-dark is the dark theme at 200% text: the sheet opens with Dark, the last option and the current one, scrolled into view with its description, which shows that a full-height sheet scrolls (#867). Before that fix on Android, and #876 on the iPhone, it didn't, and Dark was cut off. At 200% the description can wrap after \"Always use the\", which the text readers read as a line of its own, so its rule matches either the start or the end (\"dark theme\").",
       "path": "you?popup=theme",
       "variants": [
         "default",
@@ -1117,7 +1121,7 @@
         },
         "landscape": {
           "mustShowLines": [
-            "^Follow your device"
+            "^Always use the light theme"
           ]
         },
         "xl-dark": {

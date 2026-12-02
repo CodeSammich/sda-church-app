@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { labelsFitSideBySide, labelWordsFit } from '@/components/WrappingActionButton';
-import { getContentWidth, getCountdownFontSize } from '@/constants/Layout';
+import { COUNTDOWN_DAY_SCALE, getContentWidth, getCountdownFontSize } from '@/constants/Layout';
 
 // Home's verse card: 24 points each side, the buttons' row 16 more, and 12
 // between the two buttons.
@@ -71,6 +71,7 @@ describe("the Sabbath countdown's card (#593)", () => {
   it('shows three lines, what it counts to, the timer, and the place, with no date', () => {
     const card = home.slice(home.indexOf('{/* Sabbath Countdown Widget */}'), home.indexOf('<View style={styles.grid}>'));
     expect(card.indexOf('labels.isSabbath : labels.sabbathStarts')).toBeLessThan(card.indexOf("countdown || '--:--:--'"));
+    expect(card.indexOf("countdown.includes(days)")).toBeLessThan(card.indexOf('labels.locationDefault'));
     expect(card.indexOf("countdown || '--:--:--'")).toBeLessThan(card.indexOf('labels.locationDefault'));
     // The timer always has its own line, so nothing measures whether it fits
     // beside the words, and the date is gone: the timer already says when.
@@ -109,11 +110,19 @@ describe("the Sabbath countdown's card (#593)", () => {
     ['150% in a 320-point iPad window', 320, 1.5],
   ])('keeps the widest Chinese timer, "6天 23:59:59", on one line at %s (#799)', (_case, width, scale) => {
     const contentWidth = getContentWidth(width, scale);
-    // 天 is a full em, and the other ten characters are 0.6 em each.
-    const drawn = (10 * 0.6 + 1) * getCountdownFontSize(contentWidth, scale, '天');
+    // 天 is a full em at COUNTDOWN_DAY_SCALE of the size, and the other ten
+    // characters are 0.6 em each.
+    const drawn = (10 * 0.6 + COUNTDOWN_DAY_SCALE) * getCountdownFontSize(contentWidth, scale, '天');
     expect(drawn).toBeLessThanOrEqual(contentWidth - 2 * 20 - 2 * 16 + 1e-9);
     // No smaller than the English one where both have room.
     expect(getCountdownFontSize(1032, 1, '天')).toBe(getCountdownFontSize(1032, 1));
+  });
+
+  it("draws 天 smaller than the digits, so it isn't taller than them", () => {
+    const card = home.slice(home.indexOf('{/* Sabbath Countdown Widget */}'), home.indexOf('<View style={styles.grid}>'));
+    expect(COUNTDOWN_DAY_SCALE).toBeLessThanOrEqual(0.7);
+    expect(card).toContain("{days === '天' && countdown.includes(days) ? (");
+    expect(card).toContain('<NativeText style={{ fontSize: countdownFontSize * COUNTDOWN_DAY_SCALE }}>{days}</NativeText>');
   });
 
   it('counts days with 天 in Chinese, and starts again when the language changes (#799)', () => {
