@@ -138,14 +138,14 @@ describe('AppSheet (#867)', () => {
     );
 
   it.each([customLightTheme, customDarkTheme])(
-    "is a native sheet with a grabber, the platform's corners, and the $dark floating bars' colour",
+    "is a native sheet with a grabber, the platform's corners, and its sheet colour (dark: $dark)",
     async (theme) => {
       const screen = await renderSheet(jest.fn(), theme);
       const [sheet] = getSheetHosts(screen);
       expect(sheet.props.isOpen).toBe(true);
       expect(sheet.props.prefersGrabberVisible).toBe(true);
       expect(sheet.props.preferredCornerRadius).toBe(-1);
-      expect(sheet.props.nativeContainerBackgroundColor).toBe(theme.colors.floatingSurface);
+      expect(sheet.props.nativeContainerBackgroundColor).toBe(theme.colors.sheetSurface);
       expect(screen.getByText('Sleep timer')).toBeTruthy();
       expect(screen.getByText('30 minutes')).toBeTruthy();
     },

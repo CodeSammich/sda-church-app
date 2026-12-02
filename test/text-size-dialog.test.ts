@@ -62,7 +62,7 @@ const languageCases = [
 
 describe('TextSizeDialog', () => {
   it.each([customLightTheme, customDarkTheme])(
-    'is a sheet the colour of the $dark theme\'s floating bars (#867)',
+    'is a sheet the colour of the $dark theme\'s other sheets (#867)',
     async (theme) => {
       const screen = await renderWithPreferences(
         createElement(TextSizeDialog, {
@@ -72,7 +72,7 @@ describe('TextSizeDialog', () => {
         { theme },
       );
 
-      expect(getSheetColor(screen)).toBe(theme.colors.floatingSurface);
+      expect(getSheetColor(screen)).toBe(theme.colors.sheetSurface);
       expect(screen.getByTestId('text-size-dialog-scroll')).toBeTruthy();
     },
   );

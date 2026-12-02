@@ -120,14 +120,14 @@ const getSpoken = (screen: Parameters<typeof getRenderedNodes>[0]) => {
 };
 
 describe('the book list’s colours (#866)', () => {
-  const phone = (theme: AppTheme) => theme.colors.floatingSurface;
+  const phone = (theme: AppTheme) => theme.colors.sheetSurface;
   // The web's popup is the page's colour in both contrast settings.
   const web = (theme: AppTheme) => getPopupSurfaceStyle(theme).backgroundColor;
 
   describe.each([
     ['light', 'high', 'phone', '#FFFFFF', '#FAF4EF', '#F2E6DF'],
     ['light', 'standard', 'phone', '#FAF4EF', '#EFE9E4', '#DDD8D3'],
-    ['dark', 'high', 'phone', '#00405C', '#0C4963', '#20566D'],
+    ['dark', 'high', 'phone', '#080808', '#141313', '#272624'],
     ['dark', 'standard', 'phone', '#211F18', '#2C2922', '#3C3A32'],
     ['light', 'high', 'web', '#F2E6DF', '#FAF4EF', '#D6CBC5'],
     ['light', 'standard', 'web', '#F2E6DF', '#FAF4EF', '#D6CBC5'],
@@ -165,7 +165,7 @@ describe('the book list’s colours (#866)', () => {
   });
 
   it.each([
-    ['on a phone’s sheet', '#00405C', '#0C4963', '#20566D'],
+    ['on a phone’s sheet', '#080808', '#141313', '#272624'],
     ['on the web’s popup', undefined, '#141313', '#272624'],
   ])('are drawn %s', async (_name, sheet, box, panel) => {
     const theme = getAppTheme(true);
@@ -604,7 +604,7 @@ describe('titles across the top that shrink to keep their words whole (#866)', (
     ['en', 'Prophets', 69, 113, 69, 355, 17, 22],
   ])('in %s, all share one size at 357% where %s doesn’t fit at 17', async (language, widest, title, book, chars, boxWidth, size, lineHeight) => {
     const theme = getAppTheme(false);
-    const list = await renderList({ language, sheet: theme.colors.floatingSurface, theme });
+    const list = await renderList({ language, sheet: theme.colors.sheetSurface, theme });
     const hiddenWords = (id: string) =>
       textOf(getRenderedNodes({ toJSON: () => list.get(id).toJSON() }).find(({ type }) => type === 'Text')!).split('\n');
     const real = new Set(BIBLE_SECTIONS.filter(({ books }) => books.length > 1).flatMap(({ name }) => name[language].split(' ')));
@@ -625,7 +625,7 @@ describe('titles across the top that shrink to keep their words whole (#866)', (
     );
     expect(new Set(drawn.map((each) => JSON.stringify([each.fontSize, each.fontWeight, each.lineHeight, each.color]))).size).toBe(1);
     expect(drawn[0]).toMatchObject({ fontSize: size, fontWeight: '700', lineHeight });
-    expect(drawn[0].color).toBe(getBookListColors(theme, theme.colors.floatingSurface).title);
+    expect(drawn[0].color).toBe(getBookListColors(theme, theme.colors.sheetSurface).title);
     // Only they shrink: a book's name keeps its size, and screen readers hear the same.
     const name = list.screen.getByText(BIBLE_BOOK_NAMES.PRO[language], hidden);
     expect(StyleSheet.flatten(name.props.style as TextStyle)).toMatchObject({ fontSize: 16, lineHeight: 22 });
