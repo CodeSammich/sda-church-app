@@ -1,3 +1,5 @@
+import type { MaterialCommunityIconName } from '@/components/AppIcon';
+import { InfoCards, withoutNumber } from '@/components/InfoCards';
 import { VerseHero } from '@/components/VerseHero';
 import {
   BAPTISM_MEANING_DATA,
@@ -19,6 +21,14 @@ import { useContext, useMemo } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Card, List, Text } from 'react-native-paper';
 import { TabBarSpacer } from '@/constants/BottomTabHeightContext';
+
+// Truth, fellowship, sacraments and prayer, in the order DoctrineData has them.
+const PILLAR_ICONS: readonly MaterialCommunityIconName[] = [
+  'book-open-variant',
+  'account-group',
+  'cup-water',
+  'hands-pray',
+];
 
 export default function BaptismScreen() {
   const { language } = useContext(LanguageContext);
@@ -230,31 +240,14 @@ export default function BaptismScreen() {
           >
             {pillars.intro}
           </Text>
-          {pillars.items.map((pillar: any, index: number) => (
-            <Card
-              key={index}
-              style={[DocumentStyles.card, { marginBottom: 12 }]}
-              mode="outlined"
-            >
-              <Card.Content>
-                <Text
-                  variant="titleMedium"
-                  style={[
-                    BaptismStyles.cardTitle,
-                    { fontWeight: 'bold', color: theme.colors.onSurface },
-                  ]}
-                >
-                  {pillar.title}
-                </Text>
-                <Text
-                  variant="bodyMedium"
-                  style={[DocumentStyles.description, { marginTop: 4 }]}
-                >
-                  {pillar.desc}
-                </Text>
-              </Card.Content>
-            </Card>
-          ))}
+          <InfoCards
+            cards={pillars.items.map((pillar, index) => ({
+              icon: PILLAR_ICONS[index],
+              text: pillar.desc,
+              title: withoutNumber(pillar.title),
+            }))}
+            testID="church-life-pillars"
+          />
           {pillars.footer && (
             <Text
               variant="bodyMedium"
@@ -323,61 +316,37 @@ export default function BaptismScreen() {
 
         <View style={DocumentStyles.section}>
           <Text variant="titleLarge" style={[DocumentStyles.sectionTitle, { color: theme.colors.onSurface, borderBottomColor: theme.colors.outlineVariant }]}>{labels.vowsTitle}</Text>
-            <Card style={DocumentStyles.card} mode="outlined">
-              <Card.Content>
-                {vows.map((vow, idx) => (
-                  <Text
-                    key={idx}
-                    style={[DocumentStyles.description, { marginBottom: 8 }]}
-                  >
-                    {idx + 1}. {vow}
-                  </Text>
-                ))}
-              </Card.Content>
-            </Card>
+            <InfoCards cards={vows.map((vow) => ({ text: vow }))} testID="baptismal-vows" />
         </View>
 
         <View style={DocumentStyles.section}>
           <Text variant="titleLarge" style={[DocumentStyles.sectionTitle, { color: theme.colors.onSurface, borderBottomColor: theme.colors.outlineVariant }]}>{labels.commandmentsTitle}</Text>
-            <Card style={DocumentStyles.card} mode="outlined">
-              <Card.Content>
-                {commandments.intro && (
-                  <Text
-                    variant="bodyMedium"
-                    style={[
-                      DocumentStyles.description,
-                      { marginBottom: 16, fontWeight: 'bold' },
-                    ]}
-                  >
-                    {commandments.intro}
-                  </Text>
-                )}
-                {commandments.items.map((cmd: string, idx: number) => (
-                  <Text
-                    key={idx}
-                    style={[DocumentStyles.description, { marginBottom: 12 }]}
-                  >
-                    {cmd}
-                  </Text>
-                ))}
-                {commandments.citation && (
-                  <Text
-                    variant="labelSmall"
-                    style={[
-                      BaptismStyles.reference,
-                      {
-                        textAlign: 'right',
-                        marginTop: 8,
-                        fontStyle: 'italic',
-                        color: theme.colors.onSurfaceVariant,
-                      },
-                    ]}
-                  >
-                    {commandments.citation}
-                  </Text>
-                )}
-              </Card.Content>
-            </Card>
+            {commandments.intro && (
+              <Text
+                variant="bodyMedium"
+                style={[
+                  DocumentStyles.description,
+                  { color: theme.colors.onSurface, fontWeight: 'bold', marginBottom: 12 },
+                ]}
+              >
+                {commandments.intro}
+              </Text>
+            )}
+            <InfoCards
+              cards={commandments.items.map((commandment) => ({ text: withoutNumber(commandment) }))}
+              testID="ten-commandments"
+            />
+            {commandments.citation && (
+              <Text
+                variant="labelSmall"
+                style={[
+                  BaptismStyles.reference,
+                  { color: theme.colors.onSurfaceVariant, fontStyle: 'italic', textAlign: 'right' },
+                ]}
+              >
+                {commandments.citation}
+              </Text>
+            )}
         </View>
 
         <View style={DocumentStyles.section}>
@@ -406,52 +375,27 @@ export default function BaptismScreen() {
                 >
                   {diet.scripture}
                 </Text>
-                <Text
-                  variant="labelLarge"
-                  style={[
-                    BaptismStyles.supportingText,
-                    { fontWeight: 'bold', marginBottom: 8 },
-                  ]}
-                >
-                  {diet.summaryTitle}
-                </Text>
-                <List.Item
-                  title={diet.land}
-                  titleNumberOfLines={0}
-                  titleStyle={BaptismStyles.listBody}
-                />
-                <List.Item
-                  title={diet.water}
-                  titleNumberOfLines={0}
-                  titleStyle={BaptismStyles.listBody}
-                />
-                <List.Item
-                  title={diet.insects}
-                  titleNumberOfLines={0}
-                  titleStyle={BaptismStyles.listBody}
-                />
-                <List.Item
-                  title={diet.birds}
-                  titleNumberOfLines={0}
-                  titleStyle={BaptismStyles.listBody}
-                />
-                <View
-                  style={{
-                    marginTop: 8,
-                    padding: 12,
-                    backgroundColor: theme.colors.surfaceVariant,
-                    borderRadius: 8,
-                  }}
-                >
-                  <Text
-                    variant="bodyMedium"
-                    style={[DocumentStyles.description, { fontStyle: 'italic' }]}
-                  >
-                    {diet.lifestyle}
-                  </Text>
-                </View>
               </Card.Content>
             </Card>
+            <Text
+              variant="labelLarge"
+              style={[
+                BaptismStyles.supportingText,
+                { color: theme.colors.onSurface, fontWeight: 'bold', marginBottom: 8 },
+              ]}
+            >
+              {diet.summaryTitle}
+            </Text>
+            <InfoCards
+              cards={[
+                { icon: 'cow', text: withoutNumber(diet.land) },
+                { icon: 'fish', text: withoutNumber(diet.water) },
+                { icon: 'bird', text: withoutNumber(diet.birds) },
+                { icon: 'bug', text: withoutNumber(diet.insects) },
+                { icon: 'heart-pulse', text: diet.lifestyle },
+              ]}
+              testID="adventist-lifestyle"
+            />
         </View>
         <TabBarSpacer />
       </ScrollView>
@@ -466,10 +410,6 @@ const createBaptismStyles = (textScale: TextScale) => StyleSheet.create({
     fontWeight: '700',
   },
   cardTitle: {
-    fontSize: scaleTypographyMetric(16, textScale),
-    lineHeight: scaleTypographyMetric(22, textScale),
-  },
-  listBody: {
     fontSize: scaleTypographyMetric(16, textScale),
     lineHeight: scaleTypographyMetric(22, textScale),
   },

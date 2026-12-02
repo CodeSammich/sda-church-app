@@ -1,4 +1,4 @@
-import { AppSheet } from '@/components/AppSheet';
+import { AppSheet, SHEET_REOPEN_GAP_MS } from '@/components/AppSheet';
 import { getRevealOffset } from '@/components/PopupScrollView';
 import {
   ANDROID_DRAG_HANDLE_HEIGHT,
@@ -15,8 +15,8 @@ import { customDarkTheme, customLightTheme } from '@/constants/Themes';
 import { act, fireEvent } from '@testing-library/react-native';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { createElement, useState } from 'react';
-import { Dimensions, Platform, StyleSheet, Text } from 'react-native';
+import { createElement, useEffect, useState } from 'react';
+import { Dimensions, Platform, StyleSheet, Text, type ViewStyle } from 'react-native';
 import { renderWithPreferences } from './helpers/render-preferences';
 import { getSheetHosts } from './helpers/sheets';
 
@@ -121,6 +121,8 @@ describe('the current choice shows when a sheet opens (#867)', () => {
   });
 });
 
+type SheetNode = ReturnType<typeof getSheetHosts>[number];
+
 describe('AppSheet (#867)', () => {
   const renderSheet = (onDismiss = jest.fn(), theme = customLightTheme) =>
     renderWithPreferences(
@@ -136,14 +138,14 @@ describe('AppSheet (#867)', () => {
     );
 
   it.each([customLightTheme, customDarkTheme])(
-    "is a native sheet with a grabber, the platform's corners, and the $dark floating bars' colour",
+    "is a native sheet with a grabber, the platform's corners, and its sheet colour (dark: $dark)",
     async (theme) => {
       const screen = await renderSheet(jest.fn(), theme);
       const [sheet] = getSheetHosts(screen);
       expect(sheet.props.isOpen).toBe(true);
       expect(sheet.props.prefersGrabberVisible).toBe(true);
       expect(sheet.props.preferredCornerRadius).toBe(-1);
-      expect(sheet.props.nativeContainerBackgroundColor).toBe(theme.colors.floatingSurface);
+      expect(sheet.props.nativeContainerBackgroundColor).toBe(theme.colors.sheetSurface);
       expect(screen.getByText('Sleep timer')).toBeTruthy();
       expect(screen.getByText('30 minutes')).toBeTruthy();
     },
@@ -183,6 +185,32 @@ describe('AppSheet (#867)', () => {
       expect(rootHeight).toBeLessThanOrEqual(frame.largeHeight);
     },
   );
+
+  it("lets its content shrink to the sheet on iOS, whose first layout has no height (#876)", async () => {
+    // That layout makes every `flex: 1` view as tall as its content, and Yoga
+    // keeps that as its flex basis once the sheet has its size. Only
+    // flexShrink, 0 unless set, brings it back to the sheet's height, so every
+    // view that grows, from the sheet down to its content, needs it.
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const screen = await renderSheet();
+    const growing: Record<string, unknown>[] = [];
+    const findContent = (node: SheetNode, ancestors: SheetNode[]): boolean => {
+      const children = (node.children ?? []).filter((child): child is SheetNode => typeof child !== 'string');
+      if (node.type === 'Text' && node.children?.includes('30 minutes')) {
+        growing.push(
+          ...ancestors
+            .map(({ props }) => StyleSheet.flatten(props.style as ViewStyle) ?? {})
+            .filter(({ flex, flexGrow }) => Number(flex ?? flexGrow ?? 0) > 0),
+        );
+        return true;
+      }
+      return children.some((child) => findContent(child, [...ancestors, child]));
+    };
+    expect(findContent(getSheetHosts(screen)[0], [])).toBe(true);
+    // The sheet's frame, its column, and the body under its title.
+    expect(growing.length).toBeGreaterThanOrEqual(3);
+    for (const style of growing) expect(style).toMatchObject({ flexShrink: 1 });
+  });
 
   it('is a centred popup on the web, which has no native sheets', async () => {
     jest.replaceProperty(Platform, 'OS', 'web');
@@ -247,6 +275,143 @@ describe('AppSheet (#867)', () => {
   });
 });
 
+describe('a sheet the phone closes opens again (#888)', () => {
+  // The phone closes a sheet itself for Back, a swipe down or a tap on the
+  // dim, and shows it again only once isOpen has gone from false to true. Its
+  // content mounts once for each native sheet.
+  const renderLists = async () => {
+    const mounted = jest.fn();
+    let openBooks = () => {};
+    function Content() {
+      useEffect(() => mounted(), []);
+      return createElement(Text, null, 'Genesis');
+    }
+    // As on the Bible page, where several lists take turns in one sheet.
+    function Lists() {
+      const [list, setList] = useState<'chapter' | 'book' | null>('chapter');
+      openBooks = () => setList('book');
+      return createElement(AppSheet, {
+        children: createElement(Content),
+        closeLabel: 'Close',
+        onDismiss: () => setList(null),
+        testID: 'test-sheet',
+        title: list === 'book' ? 'Book' : 'Chapter',
+        visible: list !== null,
+      });
+    }
+    const screen = await renderWithPreferences(createElement(Lists));
+    const closeByPhone = () => (getSheetHosts(screen)[0].props.onNativeDismiss as () => void)();
+    return { closeByPhone, mounted, openBooks: () => openBooks(), screen };
+  };
+
+  it('in a new native sheet, when the next tap comes before React draws it closed', async () => {
+    const { closeByPhone, mounted, openBooks, screen } = await renderLists();
+    expect(mounted).toHaveBeenCalledTimes(1);
+    // JavaScript was busy, so React handles both together, and isOpen stays true.
+    await act(async () => {
+      closeByPhone();
+      openBooks();
+    });
+    expect(getSheetHosts(screen)).toHaveLength(1);
+    expect(getSheetHosts(screen)[0].props.isOpen).toBe(true);
+    expect(screen.getByText('Book')).toBeTruthy();
+    expect(mounted).toHaveBeenCalledTimes(2);
+
+    // And again, as often as it happens.
+    await act(async () => {
+      closeByPhone();
+      openBooks();
+    });
+    expect(getSheetHosts(screen)[0].props.isOpen).toBe(true);
+    expect(mounted).toHaveBeenCalledTimes(3);
+  });
+
+  it('otherwise once the last one has gone, as isOpen goes from false to true (#905)', async () => {
+    jest.useFakeTimers();
+    const { closeByPhone, mounted, openBooks, screen } = await renderLists();
+    await act(async () => closeByPhone());
+    expect(getSheetHosts(screen)[0].props.isOpen).toBe(false);
+    await act(async () => openBooks());
+    expect(getSheetHosts(screen)[0].props.isOpen).toBe(false);
+    // The phone never said it had gone, so just after the fallback, in a new one.
+    await act(() => jest.advanceTimersByTimeAsync(SHEET_REOPEN_GAP_MS));
+    await act(() => jest.advanceTimersByTimeAsync(1));
+    expect(getSheetHosts(screen)[0].props.isOpen).toBe(true);
+    expect(mounted).toHaveBeenCalledTimes(2);
+    jest.useRealTimers();
+  });
+});
+
+describe('a sheet opens again only a second after it closed (#905)', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  // As on the Bible page: Reader languages closes, and Chapter opens soon after.
+  const renderMenus = async () => {
+    let show = (_menu: 'languages' | 'chapter' | null) => {};
+    function Menus() {
+      const [menu, setMenu] = useState<'languages' | 'chapter' | null>('languages');
+      show = setMenu;
+      return createElement(AppSheet, {
+        children: createElement(Text, null, menu),
+        closeLabel: 'Close',
+        onDismiss: () => setMenu(null),
+        testID: 'test-sheet',
+        title: menu === 'chapter' ? 'Chapter' : 'Reader languages',
+        visible: menu !== null,
+      });
+    }
+    const screen = await renderWithPreferences(createElement(Menus));
+    const isOpen = () => getSheetHosts(screen)[0]?.props.isOpen === true;
+    const closeByPhone = async () => {
+      await act(async () => (getSheetHosts(screen)[0].props.onNativeDismiss as () => void)());
+      await act(async () => (getSheetHosts(screen)[0].props.onDidDisappear as () => void)());
+    };
+    const open = (menu: 'chapter' | null) => act(async () => show(menu));
+    const wait = (ms: number) => act(() => jest.advanceTimersByTimeAsync(ms));
+    return { closeByPhone, isOpen, open, screen, wait };
+  };
+
+  it.each(['android', 'ios'] as const)('waits out the rest of that second, then opens, on %s', async (os) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    const { closeByPhone, isOpen, open, screen, wait } = await renderMenus();
+    expect(isOpen()).toBe(true);
+    await closeByPhone();
+    await wait(300);
+    await open('chapter');
+    expect(isOpen()).toBe(false);
+    await wait(699);
+    expect(isOpen()).toBe(false);
+    await wait(1);
+    expect(isOpen()).toBe(true);
+    expect(screen.getByText('chapter')).toBeTruthy();
+  });
+
+  it('opens at once a second or more after it closed', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const { closeByPhone, isOpen, open, wait } = await renderMenus();
+    await closeByPhone();
+    await wait(SHEET_REOPEN_GAP_MS);
+    await open('chapter');
+    expect(isOpen()).toBe(true);
+  });
+
+  it('stays closed if it is closed again while it waits', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const { closeByPhone, isOpen, open, wait } = await renderMenus();
+    await closeByPhone();
+    await open('chapter');
+    await open(null);
+    await wait(2000);
+    expect(isOpen()).toBe(false);
+  });
+
+  it('opens at once the first time', async () => {
+    const { isOpen } = await renderMenus();
+    expect(isOpen()).toBe(true);
+  });
+});
+
 describe('which popups are sheets (#867)', () => {
   const sources = (() => {
     const files: string[] = [];
@@ -271,6 +436,7 @@ describe('which popups are sheets (#867)', () => {
     expect(sheets.sort()).toEqual(
       [
         'app/(tabs)/bible/index.tsx',
+        'components/BulletinHymnSheet.tsx',
         'components/ChildrenLessonDialog.tsx',
         'components/ContrastDialog.tsx',
         'components/DafSponsorsDialog.tsx',

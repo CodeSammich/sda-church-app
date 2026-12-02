@@ -255,6 +255,19 @@ describe("children's lesson downloads", () => {
     expect(lessonDaysOf(SABBATH)).toEqual({ from: '2026-10-31', until: '2026-10-31' });
   });
 
+  it('zero-pads single-digit months and days, and needs both catalog dates to use them', () => {
+    expect(lessonDaysOf(day('2026-03-04'), day('2026-03-01'), day('2026-03-07'))).toEqual({
+      from: '2026-03-01',
+      until: '2026-03-07',
+    });
+    // Only one date: the week both kinds share, Sunday March 1 to Friday March 6.
+    expect(lessonDaysOf(day('2026-03-04'), day('2026-03-01'))).toEqual({ from: '2026-03-01', until: '2026-03-06' });
+    expect(lessonDaysOf(day('2026-03-04'), undefined, day('2026-03-07'))).toEqual({
+      from: '2026-03-01',
+      until: '2026-03-06',
+    });
+  });
+
   it('name each copy for its age group and guide, which the viewer shows, and its address', () => {
     expect(lessonFileName('junior', PDF)).toMatch(/^junior-[0-9a-f]{8}\.pdf$/);
     expect(lessonFileName('junior', PDF)).not.toBe(lessonFileName('junior', OTHER_PDF));

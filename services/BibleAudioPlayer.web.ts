@@ -661,6 +661,15 @@ export const useBibleAudioPlayerStatus = (player: BibleAudioPlayerWeb) => {
   return status;
 };
 
+/** The player's status now. */
+export const getBibleAudioStatus = (player: BibleAudioPlayerWeb) => ({ ...player.getStatus() });
+
+/** Calls `listener` with each status the player reports, outside React (#906). */
+export const subscribeBibleAudioStatus = (
+  player: BibleAudioPlayerWeb,
+  listener: (status: ReturnType<BibleAudioPlayerWeb['getStatus']>) => void,
+) => player.subscribe(() => listener({ ...player.getStatus() }));
+
 // The web player switches to the next host itself on a media error.
 export const useBibleAudioSourceErrors = (
   _player: BibleAudioPlayerWeb,

@@ -56,6 +56,7 @@ describe('Chinese 506 hymnal recordings', () => {
           crossReference: () => '',
           crossReferenceLabel: () => '',
           crossReferenceHint: '',
+          noChineseVersion: '',
         },
         styles: createHymnRowStyles(1, 1, false),
         onOpenScripture: jest.fn(),

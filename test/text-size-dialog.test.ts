@@ -21,7 +21,7 @@ const languageCases = [
   {
     language: 'en' as const,
     title: 'Text size',
-    description: 'Adjust persistent app text from 100% to 200%.',
+    description: 'Text size for the whole app, from 100% to 200%.',
     current: 'Current selection: 125%',
     increase: 'Increase text size by five percent',
     reset: 'Reset to 125%',
@@ -30,20 +30,20 @@ const languageCases = [
   },
   {
     language: 'zh' as const,
-    title: '字體大小',
-    description: '將應用程式文字永久調整為 100% 至 200%。',
+    title: '文字大小',
+    description: '整個應用程式的文字大小，從 100% 至 200%。',
     current: '目前選擇：125%',
-    increase: '將字體大小增加百分之五',
+    increase: '將文字大小增加百分之五',
     reset: '重設為 125%',
     removedPreviewLabel: '即時預覽',
     preview: '「我從前是眼瞎的，如今能看見了。」— 約\u2060翰\u2060福\u2060音\u00a09:25',
   },
   {
     language: 'zh-cn' as const,
-    title: '字体大小',
-    description: '将应用文字永久调整为 100% 至 200%。',
+    title: '文字大小',
+    description: '整个应用的文字大小，从 100% 至 200%。',
     current: '当前选择：125%',
-    increase: '将字体大小增加百分之五',
+    increase: '将文字大小增加百分之五',
     reset: '重置为 125%',
     removedPreviewLabel: '实时预览',
     preview: '“我从前是眼瞎的，如今能看见了。”— 约\u2060翰\u2060福\u2060音\u00a09:25',
@@ -51,8 +51,7 @@ const languageCases = [
   {
     language: 'es' as const,
     title: 'Tamaño del texto',
-    description:
-      'Ajusta de forma permanente el texto de la aplicación del 100% al 200%.',
+    description: 'Tamaño del texto de toda la aplicación, del 100% al 200%.',
     current: 'Selección actual: 125%',
     increase: 'Aumentar el tamaño del texto en cinco por ciento',
     reset: 'Restablecer al 125%',
@@ -63,7 +62,7 @@ const languageCases = [
 
 describe('TextSizeDialog', () => {
   it.each([customLightTheme, customDarkTheme])(
-    'is a sheet the colour of the $dark theme\'s floating bars (#867)',
+    'is a sheet the colour of the $dark theme\'s other sheets (#867)',
     async (theme) => {
       const screen = await renderWithPreferences(
         createElement(TextSizeDialog, {
@@ -73,7 +72,7 @@ describe('TextSizeDialog', () => {
         { theme },
       );
 
-      expect(getSheetColor(screen)).toBe(theme.colors.floatingSurface);
+      expect(getSheetColor(screen)).toBe(theme.colors.sheetSurface);
       expect(screen.getByTestId('text-size-dialog-scroll')).toBeTruthy();
     },
   );
@@ -187,17 +186,17 @@ describe('TextSizeDialog', () => {
       { language: 'zh-cn', setTextScale },
     );
 
-    await fireEvent.press(screen.getByLabelText('将字体大小增加百分之五'));
+    await fireEvent.press(screen.getByLabelText('将文字大小增加百分之五'));
     await waitFor(() => {
       expect(
-        screen.getByText('无法保存字体大小。请再试一次。'),
+        screen.getByText('无法保存文字大小。请再试一次。'),
       ).toBeTruthy();
     });
 
-    await fireEvent.press(screen.getByLabelText('将字体大小增加百分之五'));
+    await fireEvent.press(screen.getByLabelText('将文字大小增加百分之五'));
     expect(setTextScale).toHaveBeenCalledTimes(2);
     expect(setTextScale).toHaveBeenLastCalledWith(1.35);
-    expect(screen.queryByText('无法保存字体大小。请再试一次。')).toBeNull();
+    expect(screen.queryByText('无法保存文字大小。请再试一次。')).toBeNull();
     expect(onDismiss).not.toHaveBeenCalled();
   });
 
@@ -222,8 +221,8 @@ describe('TextSizeDialog', () => {
       { language: 'zh', textScale: 1.5 },
     );
     expect(beside.queryByText('100%')).toBeNull();
-    expect(beside.getByLabelText('將字體大小減少百分之五')).toBeTruthy();
-    expect(beside.getByLabelText('將字體大小增加百分之五')).toBeTruthy();
+    expect(beside.getByLabelText('將文字大小減少百分之五')).toBeTruthy();
+    expect(beside.getByLabelText('將文字大小增加百分之五')).toBeTruthy();
     // 約翰福音 9:25 moves to the next line whole, never with 9:25 alone.
     expect(beside.getByText('「我從前是眼瞎的，如今能看見了。」— 約\u2060翰\u2060福\u2060音\u00a09:25')).toBeTruthy();
     beside.unmount();

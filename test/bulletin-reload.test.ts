@@ -14,6 +14,11 @@ import { renderWithPreferences } from './helpers/render-preferences';
 // When the bulletin page asks the Bulletin API again (#702): it shows a stored
 // copy at once and asks for a newer one only once that copy is out of date.
 
+jest.mock('expo-network', () => ({
+  addNetworkStateListener: () => ({ remove: () => undefined }),
+  getNetworkStateAsync: async () => ({ isConnected: true, isInternetReachable: true }),
+}));
+
 jest.mock('expo-constants', () => ({
   __esModule: true,
   default: { expoConfig: { version: '1.6.0' } },
@@ -188,7 +193,10 @@ describe('bulletin page reloads (#702)', () => {
     await act(async () => requests[0].fail());
     await settle();
     expect(isShowing('Grace Abounds')).toBe(true);
-    expect(isShowing('Bulletin request failed (503)')).toBe(true);
+    // A line says so, and when the copy is from (#836), rather than a
+    // bulletin that couldn't load above one that did.
+    expect(isShowing("Couldn't update. Showing the copy from 9:29 AM.")).toBe(true);
+    expect(isShowing('This bulletin could not be loaded.')).toBe(false);
 
     // The failure didn't make the copy any newer.
     await wait(MINUTE);

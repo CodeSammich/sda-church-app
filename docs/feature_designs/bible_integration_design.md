@@ -143,9 +143,9 @@ parentheses, such as `(KJV)`, is ignored. It reads only the first passage:
 
 On the bulletin, an entry that parses is shown as its parsed reference in the app
 language, so only the first passage of a multi-passage entry appears; one that doesn't
-parse keeps its entered text. Its **Read now** button opens the current app language's
+parse keeps its entered text. A tap on it (#757) opens the current app language's
 default translation at that reference, or at Genesis 1:1, and scrolls to the first
-requested verse without selecting it. Blank and `TBD` fields have no button.
+requested verse without selecting it. Blank and `TBD` fields can't be tapped.
 
 - **No Auth:** The build scripts download the BSB, Reina-Valera, and original-language
   texts with no API keys. This aligns with Tenet 1, 2, and 3 by avoiding user-tracked tokens
@@ -473,8 +473,9 @@ each platform, what's backed up, and what the store policies say.
 
 - **Mechanism:** React Native `Share.share` on iOS and Android. On web, the Web Share API
   when the browser has it.
-- **Implementation:** **Share Verse** in the verse details sheet, and **Share** in the
-  bar that appears while verses are selected (press and hold a verse to start).
+- **Implementation:** the share button in the verse details sheet's title row ("Share
+  Verse" to screen readers, #870), and **Share** in the bar that appears while verses
+  are selected (press and hold a verse to start).
 - **Payload:** Plain text only: the verse text in quotes, then a line with the reference
   and translation, such as `— John 3:16 (BSB)`. Several selected verses are joined, and the
   reference lists their ranges (for example `John 3:1-4, 16`). The text has no link back to

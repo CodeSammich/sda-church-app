@@ -1,14 +1,16 @@
 import { AppIcon } from '@/components/AppIcon';
+import { BibleBookList } from '@/components/BibleBookList';
 import { UIStateContext } from '@/components/GlobalHeader';
 import { PinyinRubyText } from '@/components/PinyinRubyText';
 import { PopupHeader } from '@/components/PopupHeader';
+import { SheetTitleButton } from '@/components/SheetTitleButton';
 import { SwitchRow } from '@/components/SwitchRow';
 import { WrappingButton as Button } from '@/components/WrappingButton';
 import { AppSheet } from '@/components/AppSheet';
 import { PopupFlatList, PopupScrollView, RevealIfSelected } from '@/components/PopupScrollView';
+import { VerseHymnsSection } from '@/components/VerseHymnsSection';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setIsAudioActiveAsync } from 'expo-audio';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { addNetworkStateListener } from 'expo-network';
 import {
@@ -44,7 +46,6 @@ import {
   type TextScale,
 } from '@/constants/AppPreferences';
 import { useBottomTabHeight } from '@/constants/BottomTabHeightContext';
-import { type BookListHeading, getBookListRows, isBookListHeading } from '@/constants/BibleSections';
 import {
   CAPSULE_STACK_GAP,
   getCapsuleBottomGap,
@@ -70,11 +71,13 @@ import {
 } from '@/services/AndroidBackgroundAudioGuidance';
 import { logForAudioE2e } from '@/services/AudioE2eLog';
 import { BibleAudioResumeTracker } from '@/services/BibleAudioResume';
+import { useBibleAudioPlayer, useBibleAudioSourceErrors } from '@/services/BibleAudioPlayer';
 import {
-  useBibleAudioPlayer,
-  useBibleAudioPlayerStatus,
-  useBibleAudioSourceErrors,
-} from '@/services/BibleAudioPlayer';
+  AudioPositionView,
+  createAudioPositionStore,
+  useBibleAudioShownStatus,
+  useFromAudioPosition,
+} from '@/services/BibleAudioStatusUpdates';
 import {
   buildBibleAudioQueue,
   shouldStopBibleAudioAtChapterEnd,
@@ -141,7 +144,6 @@ import {
   formatBookReference,
   formatChapterTitle,
   formatTwoLanguageName,
-  getBookListName,
   getBookPillName,
   getPickerItemName,
   getSearchBooks,
@@ -186,8 +188,8 @@ import {
   recordForScreenshot,
 } from '@/services/ScreenshotRoute';
 import { useNavigationStyles } from '@/styles/NavigationStyles';
-import { formatHymnScriptureReference, getHymnsForVerse } from '@/features/hymnal/HymnScripture';
-import { getHymnalShortLabel, getHymnTitle } from '@/features/hymnal/HymnalLabels';
+import { keepLeadingNumber } from '@/constants/LineBreaks';
+import { getHymnsForVerse } from '@/features/hymnal/HymnScripture';
 import { HYMNALS } from '@/features/hymnal/Hymnals';
 import { getPopupSurfaceStyle, getPopupWidthStyle, usePopupMaxHeight } from '@/styles/PopupStyles';
 import { getVerseNumberColumnWidth } from '@/styles/ReaderStyles';
@@ -304,6 +306,8 @@ const uiLabels = {
     hymnsAction: (count: number) => (count === 1 ? 'Hymn' : 'Hymns'),
     verseHymnsTitle: 'Hymns on this verse',
     verseHymnHint: 'Opens the hymn in the hymnal',
+    // Only a verse with 5 or more hymns has it (#870).
+    showAllHymns: (count: number) => `Show all ${count} hymns`,
     audioPlayer: 'Bible audio',
     audio: 'Audio',
     narrator: 'Narrator',
@@ -388,6 +392,7 @@ const uiLabels = {
     hymnsAction: () => '詩歌',
     verseHymnsTitle: '這節經文的詩歌',
     verseHymnHint: '在詩歌本中開啟這首詩歌',
+    showAllHymns: (count: number) => `顯示全部 ${count} 首詩歌`,
     audioPlayer: '聖經有聲書',
     audio: '有聲書',
     narrator: '朗讀者',
@@ -470,6 +475,7 @@ const uiLabels = {
     hymnsAction: () => '诗歌',
     verseHymnsTitle: '这节经文的诗歌',
     verseHymnHint: '在诗歌本中打开这首诗歌',
+    showAllHymns: (count: number) => `显示全部 ${count} 首诗歌`,
     audioPlayer: '圣经有声书',
     audio: '有声书',
     narrator: '朗读者',
@@ -554,6 +560,7 @@ const uiLabels = {
     hymnsAction: (count: number) => (count === 1 ? 'Himno' : 'Himnos'),
     verseHymnsTitle: 'Himnos de este versículo',
     verseHymnHint: 'Abre el himno en el himnario',
+    showAllHymns: (count: number) => `Ver los ${count} himnos`,
     audioPlayer: 'Audio de la Biblia',
     audio: 'Audio',
     narrator: 'Narrador',
@@ -864,7 +871,6 @@ export default function BibleScreen() {
     | 'chapter'
     | 'verse'
     | 'verse-detail'
-    | 'verse-hymns'
     | 'saved'
     | null
   >(null);
@@ -1159,7 +1165,11 @@ export default function BibleScreen() {
   // Audio playback state
   const [isPlaying, setIsPlaying] = useState(false);
   const [isAudioLoading, setIsAudioLoading] = useState(false);
-  const [audioPositionMillis, setAudioPositionMillis] = useState(0);
+  // Where the audio is, kept out of React state: the player reports it about
+  // once a second, and only the time, the progress bar and the verse being
+  // read need it, so the whole page needn't redraw (#906).
+  const [audioPosition] = useState(createAudioPositionStore);
+  const setAudioPositionMillis = audioPosition.set;
   const [audioDurationMillis, setAudioDurationMillis] = useState(0);
   const [sleepTimerSetting, setSleepTimerSetting] = useState<SleepTimerSetting>(null);
   const [sleepTimerVisible, setSleepTimerVisible] = useState(false);
@@ -1178,7 +1188,12 @@ export default function BibleScreen() {
     keepAudioSessionActive: true,
     preferredForwardBufferDuration: NATIVE_AUDIO_FORWARD_BUFFER_SECONDS,
   });
-  const audioStatus = useBibleAudioPlayerStatus(audioPlayer);
+  // The page redraws only when more than the time changes. Every status, the
+  // time included, goes to handleAudioStatus without a redraw (#906).
+  const handleAudioStatusRef = useRef<(status: BibleAudioStatus) => void>(() => {});
+  const [audioStatus, latestAudioStatus] = useBibleAudioShownStatus(audioPlayer, (status) =>
+    handleAudioStatusRef.current(status),
+  );
   const loadedAudioUrlRef = useRef<string | null>(null);
   // `isLoaded` briefly becomes false while ExoPlayer seeks into an unbuffered
   // range. Track whether this source has loaded at least once so a seek
@@ -1479,17 +1494,21 @@ export default function BibleScreen() {
     isThisChapterAudioLoaded && book && audioRecording
       ? { recording: audioRecording, bookId: book.id, chapter: chapterNum }
       : null;
-  useEffect(() => {
-    // A chapter that just finished is forgotten (below), not saved at its end.
+  // Saved each time the position moves, without a redraw (#906). A chapter
+  // that just finished is forgotten (below), not saved at its end.
+  const noteAudioResume = useRef(() => {});
+  noteAudioResume.current = () => {
     if (!audioResumePlace || !audioStatus.playing || audioStatus.didJustFinish) return;
-    audioResume.note({ ...audioResumePlace, positionMillis: audioPositionMillis });
-  }, [audioPositionMillis]);
+    audioResume.note({ ...audioResumePlace, positionMillis: audioPosition.get() });
+  };
+  useEffect(() => audioPosition.subscribe(() => noteAudioResume.current()), [audioPosition]);
   // Another chapter chosen, or the next one the audio moved on to, forgets the
   // place in the last.
   useEffect(() => {
     if (book) audioResume.follow({ bookId: book.id, chapter: chapterNum });
   }, [book?.id, chapterNum]);
-  const readingVerse =
+  // The page redraws when this verse changes, not each time the position does.
+  const readingVerse = useFromAudioPosition(audioPosition, (audioPositionMillis) =>
     isThisChapterAudioLoaded &&
     audioVerseTimes?.key === audioVerseTimesKey &&
     audioVerseTimes.times &&
@@ -1498,7 +1517,8 @@ export default function BibleScreen() {
           audioVerseTimes.times,
           (scrubPositionMillis ?? audioPositionMillis) / 1000,
         )
-      : null;
+      : null,
+  );
   // The reader keeps the verse being read aloud in the middle of the text
   // showing, scrolling as the narrator reaches each verse and when the text
   // around it changes size. Verse 1 shows the chapter's start, with its
@@ -1526,7 +1546,7 @@ export default function BibleScreen() {
   useEffect(() => {
     if (readingVerse !== null) {
       logForAudioE2e(
-        `${book?.id} ${chapterNum}:${readingVerse} is being read at ${Math.round(scrubPositionMillis ?? audioPositionMillis)} ms`,
+        `${book?.id} ${chapterNum}:${readingVerse} is being read at ${Math.round(scrubPositionMillis ?? audioPosition.get())} ms`,
       );
     }
     if (followsReadingVerse.current) followReadingVerse(readingVerse);
@@ -1626,7 +1646,9 @@ export default function BibleScreen() {
     }
   };
 
-  useEffect(() => {
+  // Every status the player reports, the time included, without a redraw
+  // (#906).
+  handleAudioStatusRef.current = (status) => {
     // React may consume a queued pre-seek event after seekTo has completed.
     // Use one fresh snapshot for readiness, position, and playback. A queued
     // playing event from the previous chapter must not cancel this source's
@@ -1686,7 +1708,7 @@ export default function BibleScreen() {
       scheduleNativeAutoplayRetry();
     }
 
-    if (audioStatus.didJustFinish) {
+    if (status.didJustFinish) {
       // The next Play of a chapter played to its end starts at its beginning.
       audioResume.finish();
       // Android's AudioPlaylist advances ExoPlayer to the next media item
@@ -1728,7 +1750,7 @@ export default function BibleScreen() {
         releaseNativeAudioFocus();
       }
     }
-  }, [audioStatus, isLastChapter]);
+  };
 
   // A queued audio transition can happen while React is suspended in the
   // background. Catch the reader up to the chapter
@@ -1832,7 +1854,7 @@ export default function BibleScreen() {
     loadedUrl: loadedAudioUrlRef,
     sourceReady: audioSourceReadyRef,
     getReaderTarget: getReaderAudioTarget,
-    getPositionMillis: () => Math.max(getCurrentAudioPositionMillis(), audioPositionMillis),
+    getPositionMillis: () => Math.max(getCurrentAudioPositionMillis(), audioPosition.get()),
     getSavedPositionMillis: (target) => {
       const millis =
         target.chapter && audioRecording
@@ -2118,7 +2140,7 @@ export default function BibleScreen() {
     if (seekController.pendingPositionMillis !== null) return seekController.pendingPositionMillis;
     const nativePositionMillis = audioPlayer.currentStatus.currentTime * 1000;
     if (Number.isFinite(nativePositionMillis)) return nativePositionMillis;
-    return audioStatus.currentTime * 1000;
+    return latestAudioStatus.current.currentTime * 1000;
   };
 
   const skipAudio = (offsetMillis: number) => {
@@ -3314,16 +3336,18 @@ export default function BibleScreen() {
   // would try go with it, so the capture can tell a network failure from the
   // app's.
   const screenshotPlayStarted = useRef(false);
-  const recordScreenshotAudio = () =>
+  const recordScreenshotAudio = () => {
+    const status = latestAudioStatus.current;
     recordForScreenshot('audio', {
-      playing: audioStatus.playing,
-      currentTime: audioStatus.currentTime,
-      duration: audioStatus.duration,
-      isBuffering: audioStatus.isBuffering,
-      error: audioStatus.error ?? null,
-      source: audioStatus.activeSourceUrl ?? null,
+      playing: status.playing,
+      currentTime: status.currentTime,
+      duration: status.duration,
+      isBuffering: status.isBuffering,
+      error: status.error ?? null,
+      source: status.activeSourceUrl ?? null,
       sources: selectedAudioUrlsRef.current,
     });
+  };
   useEffect(() => {
     if (screenshotPlayStarted.current || !chapterData || !isScreenshotPlay(paramPlay)) return;
     if (book?.id !== paramBookId || chapterNum !== Number(paramChapter)) return;
@@ -3332,7 +3356,6 @@ export default function BibleScreen() {
     recordScreenshotAudio();
     void toggleAudio();
   }, [audioReaderEntries.length, book?.id, chapterData, chapterNum, paramBookId, paramChapter, paramPlay]);
-  const screenshotAudioSecond = Math.floor(audioStatus.currentTime || 0);
   useEffect(() => {
     if (screenshotPlayStarted.current) recordScreenshotAudio();
   }, [
@@ -3340,8 +3363,19 @@ export default function BibleScreen() {
     audioStatus.error,
     audioStatus.isBuffering,
     audioStatus.playing,
-    screenshotAudioSecond,
   ]);
+  // And each new second of play, without redrawing the page (#906).
+  const recordScreenshotAudioRef = useRef(recordScreenshotAudio);
+  recordScreenshotAudioRef.current = recordScreenshotAudio;
+  useEffect(() => {
+    let second = -1;
+    return audioPosition.subscribe(() => {
+      const now = Math.floor(latestAudioStatus.current.currentTime || 0);
+      if (!screenshotPlayStarted.current || now === second) return;
+      second = now;
+      recordScreenshotAudioRef.current();
+    });
+  }, [audioPosition]);
 
   const supportingVerses = useMemo(
     () => indexChapterVerses(supportingChapterData),
@@ -3832,24 +3866,16 @@ export default function BibleScreen() {
   const closeModal = () => setModalType(null);
 
   // The selection sheet's list, and which row is the current choice, which
-  // shows when it opens (#867).
-  const selectionRows: (
-    | (typeof BibleService.SUPPORTED_TRANSLATIONS)[number]
-    | BibleService.TranslationBook
-    | BookListHeading
-    | number
-  )[] =
+  // shows when it opens (#867). The books have their own, BibleBookList.
+  const selectionRows: ((typeof BibleService.SUPPORTED_TRANSLATIONS)[number] | number)[] =
     sheetType === 'translation'
       ? BibleService.SUPPORTED_TRANSLATIONS.filter(
           (translation) =>
             translationSelectionRole === 'primary' || translation.id !== supportedTranslation.id,
         )
-      : sheetType === 'book'
-        ? // Under Testament and section headings (#807).
-          getBookListRows(books, language)
-        : sheetType === 'verse'
-          ? Array.from({ length: chapterData?.numberOfVerses || 0 }, (_, i) => i + 1)
-          : Array.from({ length: book?.numberOfChapters || 0 }, (_, i) => i + 1);
+      : sheetType === 'verse'
+        ? Array.from({ length: chapterData?.numberOfVerses || 0 }, (_, i) => i + 1)
+        : Array.from({ length: book?.numberOfChapters || 0 }, (_, i) => i + 1);
   const isCurrentSelection = (item: (typeof selectionRows)[number]) =>
     (sheetType === 'translation' &&
       typeof item === 'object' &&
@@ -3857,7 +3883,6 @@ export default function BibleScreen() {
         (translationSelectionRole === 'primary'
           ? supportedTranslation.id
           : selectedSupportingTranslation.id)) ||
-    (sheetType === 'book' && typeof item === 'object' && item.id === book?.id) ||
     (sheetType === 'chapter' && item === chapterNum);
 
   // Every Bible sheet's title row: centred, at the Bible's own text size.
@@ -3867,6 +3892,31 @@ export default function BibleScreen() {
     headerTextScale: bibleUiTextScale,
     headerVariant: 'titleLarge' as const,
   };
+
+  // A verse's Save and Share, as icons in its sheet's title row (#870), so
+  // the verse and its original language get the room the buttons took. Save
+  // shows whether the verse is saved, by a filled or outline bookmark.
+  const selectedVerseSaved = isVerseSaved(selectedVerseNum || 0);
+  const verseSheetActions = (
+    <>
+      <SheetTitleButton
+        icon={selectedVerseSaved ? 'bookmark' : 'bookmark-outline'}
+        label={labels.saveAction}
+        onPress={() => toggleSavedVerses([selectedVerseNum || 0])}
+        selected={selectedVerseSaved}
+        testID="verse-save"
+        textScale={bibleUiTextScale}
+      />
+      <SheetTitleButton
+        icon="share-variant"
+        label={labels.share}
+        onPress={handleShare}
+        testID="verse-share"
+        textScale={bibleUiTextScale}
+        variant="filled"
+      />
+    </>
+  );
 
   // Saved verses' title row, in its full-screen popup.
   const renderPopupHeader = (title: string, onClose: () => void) => (
@@ -4597,118 +4647,123 @@ export default function BibleScreen() {
                   )}
                 </View>
               )}
-              <View
-                style={[
-                  ReaderStyles.audioTimelineRow,
-                  // The line for no connection shows instead (#801).
-                  !!audioOfflineLine && styles.hiddenAudioTimelineRow,
-                ]}
-              >
-                <Text
-                  maxFontSizeMultiplier={HEADER_MAX_FONT_SCALE}
-                  style={[
-                    ReaderStyles.audioTimeText,
-                    ReaderStyles.audioElapsedTimeText,
-                    { color: theme.colors.onSurfaceVariant },
-                  ]}
-                >
-                  {formatAudioTime(scrubPositionMillis ?? audioPositionMillis)}
-                </Text>
-                <View
-                  pointerEvents="box-only"
-                  accessible
-                  accessibilityRole="adjustable"
-                  accessibilityLabel={labels.audioPlayer}
-                  accessibilityValue={{
-                    min: 0,
-                    max: Math.round(audioDurationMillis / 1000),
-                    now: Math.round((scrubPositionMillis ?? audioPositionMillis) / 1000),
-                    text: `${formatAudioTime(
-                      scrubPositionMillis ?? audioPositionMillis,
-                    )} / ${formatAudioTime(audioDurationMillis)}`,
-                  }}
-                  accessibilityActions={[
-                    { name: 'decrement', label: labels.back10 },
-                    { name: 'increment', label: labels.forward30 },
-                  ]}
-                  onAccessibilityAction={(event) => {
-                    skipAudio(
-                      event.nativeEvent.actionName === 'increment' ? 30000 : -10000,
-                    );
-                  }}
-                  style={[
-                    ReaderStyles.audioScrubberTouchTarget,
-                  ]}
-                  onLayout={(event) => {
-                    audioScrubberWidth.current = event.nativeEvent.layout.width || 1;
-                  }}
-                  onStartShouldSetResponder={() =>
-                    audioDurationMillis > 0 && !isAudioLoading
-                  }
-                  onMoveShouldSetResponder={() =>
-                    audioDurationMillis > 0 && !isAudioLoading
-                  }
-                  onResponderTerminationRequest={() => false}
-                  onResponderGrant={beginScrubbing}
-                  onResponderMove={updateScrubbing}
-                  onResponderRelease={finishScrubbing}
-                  onResponderTerminate={cancelScrubbing}
-                >
-                  <View pointerEvents="none" style={ReaderStyles.audioTrack}>
-                    <View
-                      style={[
-                        ReaderStyles.audioPlayedTrack,
-                        {
-                          backgroundColor: theme.colors.tertiary,
-                          width: `${
-                            audioDurationMillis
-                              ? Math.min(
-                                  100,
-                                  ((scrubPositionMillis ?? audioPositionMillis) /
-                                    audioDurationMillis) *
-                                    100,
-                                )
-                              : 0
-                          }%`,
-                        },
-                      ]}
-                    />
-                    <View
-                      style={[
-                        ReaderStyles.audioThumb,
-                        {
-                          backgroundColor: theme.colors.tertiary,
-                          left: `${
-                            audioDurationMillis
-                              ? Math.min(
-                                  100,
-                                  ((scrubPositionMillis ?? audioPositionMillis) /
-                                    audioDurationMillis) *
-                                    100,
-                                )
-                              : 0
-                          }%`,
-                        },
-                      ]}
-                    />
-                  </View>
-                </View>
-                {/* No spinner behind the line for no connection: a hidden
-                    one could still animate. */}
-                {isAudioLoading && !audioOfflineLine ? (
-                  <ActivityIndicator size={12} color={theme.colors.tertiary} />
-                ) : (
-                  <Text
-                    maxFontSizeMultiplier={HEADER_MAX_FONT_SCALE}
+              {/* Redraws by itself as the position moves (#906). */}
+              <AudioPositionView store={audioPosition}>
+                {(audioPositionMillis) => (
+                  <View
                     style={[
-                      ReaderStyles.audioTimeText,
-                      { color: theme.colors.onSurfaceVariant },
+                      ReaderStyles.audioTimelineRow,
+                      // The line for no connection shows instead (#801).
+                      !!audioOfflineLine && styles.hiddenAudioTimelineRow,
                     ]}
                   >
-                    {formatAudioTime(audioDurationMillis)}
-                  </Text>
+                    <Text
+                      maxFontSizeMultiplier={HEADER_MAX_FONT_SCALE}
+                      style={[
+                        ReaderStyles.audioTimeText,
+                        ReaderStyles.audioElapsedTimeText,
+                        { color: theme.colors.onSurfaceVariant },
+                      ]}
+                    >
+                      {formatAudioTime(scrubPositionMillis ?? audioPositionMillis)}
+                    </Text>
+                    <View
+                      pointerEvents="box-only"
+                      accessible
+                      accessibilityRole="adjustable"
+                      accessibilityLabel={labels.audioPlayer}
+                      accessibilityValue={{
+                        min: 0,
+                        max: Math.round(audioDurationMillis / 1000),
+                        now: Math.round((scrubPositionMillis ?? audioPositionMillis) / 1000),
+                        text: `${formatAudioTime(
+                          scrubPositionMillis ?? audioPositionMillis,
+                        )} / ${formatAudioTime(audioDurationMillis)}`,
+                      }}
+                      accessibilityActions={[
+                        { name: 'decrement', label: labels.back10 },
+                        { name: 'increment', label: labels.forward30 },
+                      ]}
+                      onAccessibilityAction={(event) => {
+                        skipAudio(
+                          event.nativeEvent.actionName === 'increment' ? 30000 : -10000,
+                        );
+                      }}
+                      style={[
+                        ReaderStyles.audioScrubberTouchTarget,
+                      ]}
+                      onLayout={(event) => {
+                        audioScrubberWidth.current = event.nativeEvent.layout.width || 1;
+                      }}
+                      onStartShouldSetResponder={() =>
+                        audioDurationMillis > 0 && !isAudioLoading
+                      }
+                      onMoveShouldSetResponder={() =>
+                        audioDurationMillis > 0 && !isAudioLoading
+                      }
+                      onResponderTerminationRequest={() => false}
+                      onResponderGrant={beginScrubbing}
+                      onResponderMove={updateScrubbing}
+                      onResponderRelease={finishScrubbing}
+                      onResponderTerminate={cancelScrubbing}
+                    >
+                      <View pointerEvents="none" style={ReaderStyles.audioTrack}>
+                        <View
+                          style={[
+                            ReaderStyles.audioPlayedTrack,
+                            {
+                              backgroundColor: theme.colors.tertiary,
+                              width: `${
+                                audioDurationMillis
+                                  ? Math.min(
+                                      100,
+                                      ((scrubPositionMillis ?? audioPositionMillis) /
+                                        audioDurationMillis) *
+                                        100,
+                                    )
+                                  : 0
+                              }%`,
+                            },
+                          ]}
+                        />
+                        <View
+                          style={[
+                            ReaderStyles.audioThumb,
+                            {
+                              backgroundColor: theme.colors.tertiary,
+                              left: `${
+                                audioDurationMillis
+                                  ? Math.min(
+                                      100,
+                                      ((scrubPositionMillis ?? audioPositionMillis) /
+                                        audioDurationMillis) *
+                                        100,
+                                    )
+                                  : 0
+                              }%`,
+                            },
+                          ]}
+                        />
+                      </View>
+                    </View>
+                    {/* No spinner behind the line for no connection: a hidden
+                        one could still animate. */}
+                    {isAudioLoading && !audioOfflineLine ? (
+                      <ActivityIndicator size={12} color={theme.colors.tertiary} />
+                    ) : (
+                      <Text
+                        maxFontSizeMultiplier={HEADER_MAX_FONT_SCALE}
+                        style={[
+                          ReaderStyles.audioTimeText,
+                          { color: theme.colors.onSurfaceVariant },
+                        ]}
+                      >
+                        {formatAudioTime(audioDurationMillis)}
+                      </Text>
+                    )}
+                  </View>
                 )}
-              </View>
+              </AudioPositionView>
             </View>
           )}
 
@@ -5080,7 +5135,7 @@ export default function BibleScreen() {
       </AppSheet>
 
       {/* The sheets for picking a translation, book, chapter or verse, and a
-          verse's details and its hymns, which take turns in one sheet. */}
+          verse's details, which take turns in one sheet. */}
       <AppSheet
         testID="bible-selection-sheet"
         visible={!!modalType && modalType !== 'saved'}
@@ -5090,70 +5145,26 @@ export default function BibleScreen() {
         // verse's details open at half, with the current one in view.
         height={sheetType === 'translation' ? 'large' : 'auto'}
         title={
-          sheetType === 'verse-hymns'
-            ? labels.verseHymnsTitle
-            : sheetType === 'verse-detail'
-              ? book
-                ? formatBookReference(book, supportedTranslation.lang, language, `${chapterNum}:${selectedVerseNum}`)
-                : `${chapterNum}:${selectedVerseNum}`
-              : sheetType === 'translation'
-                ? labels.translation
-                : sheetType === 'book'
-                  ? labels.book
-                  : sheetType === 'verse'
-                    ? labels.verse
-                    : labels.chapter
+          sheetType === 'verse-detail'
+            ? book
+              ? // A numbered book keeps its number: beside the title row's
+                // buttons, "1 Corinthians 15:5" left "1" alone on a line (#870).
+                keepLeadingNumber(
+                  formatBookReference(book, supportedTranslation.lang, language, `${chapterNum}:${selectedVerseNum}`),
+                )
+              : `${chapterNum}:${selectedVerseNum}`
+            : sheetType === 'translation'
+              ? labels.translation
+              : sheetType === 'book'
+                ? labels.book
+                : sheetType === 'verse'
+                  ? labels.verse
+                  : labels.chapter
         }
+        headerActions={sheetType === 'verse-detail' ? verseSheetActions : undefined}
         {...bibleSheetHeader}
       >
-        {sheetType === 'verse-hymns' ? (
-          <>
-            <Divider />
-            <PopupScrollView contentContainerStyle={{ paddingVertical: 4 }}>
-              {verseHymns.map((hymn) => (
-                <TouchableOpacity
-                  key={`${hymn.hymnalId}:${hymn.number}`}
-                  accessibilityHint={labels.verseHymnHint}
-                  accessibilityRole="button"
-                  onPress={() => openVerseHymn(hymn)}
-                  style={styles.savedVerseMainAction}
-                >
-                  <AppIcon
-                    pointerEvents="none"
-                    name="music-clef-treble"
-                    size={24}
-                    textScale={bibleUiTextScale}
-                    color={theme.colors.primary}
-                  />
-                  <View pointerEvents="none" style={styles.savedVerseText}>
-                    <Text
-                      style={[
-                        styles.pressRowText,
-                        { color: theme.colors.onSurface, fontWeight: '700' },
-                      ]}
-                    >
-                      {hymn.number}. {getHymnTitle(hymn.hymnalId, hymn.title, language)}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.savedVerseDescription,
-                        { color: theme.colors.onSurfaceVariant },
-                      ]}
-                    >
-                      {formatHymnScriptureReference(
-                        hymn.hymnalId,
-                        hymn.scriptureReference,
-                        language,
-                      )}
-                      {' · '}
-                      {getHymnalShortLabel(hymn.hymnalId, language)}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-              ))}
-            </PopupScrollView>
-          </>
-        ) : sheetType === 'verse-detail' ? (
+        {sheetType === 'verse-detail' ? (
           <>
             <Divider />
             <PopupScrollView style={ReaderStyles.modalScroll}>
@@ -5388,121 +5399,49 @@ export default function BibleScreen() {
                   </Text>
                 </View>
               ) : null}
-            </PopupScrollView>
-            <View
-              style={[
-                styles.detailActions,
-              ]}
-            >
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel={
-                  isVerseSaved(selectedVerseNum || 0)
-                    ? labels.removeAction
-                    : labels.saveAction
-                }
-                onPress={() => toggleSavedVerses([selectedVerseNum || 0])}
-                style={[
-                  styles.detailActionButton,
-                  styles.detailOutlinedAction,
-                  { borderColor: theme.colors.outline },
-                ]}
-              >
-                <AppIcon
-                  pointerEvents="none"
-                  name={
-                    isVerseSaved(selectedVerseNum || 0)
-                      ? 'bookmark-remove'
-                      : 'bookmark-plus'
-                  }
-                  size={22}
-                  textScale={bibleUiTextScale}
-                  color={theme.colors.primary}
-                />
-                <Text
-                  style={[styles.detailActionText, { color: theme.colors.primary }]}
-                >
-                  {isVerseSaved(selectedVerseNum || 0)
-                    ? labels.removeAction
-                    : labels.saveAction}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel={labels.share}
-                onPress={handleShare}
-                style={[
-                  styles.detailActionButton,
-                  theme.dark ? null : { backgroundColor: theme.colors.primary },
-                ]}
-              >
-                {theme.dark ? (
-                  <LinearGradient
-                    pointerEvents="none"
-                    colors={theme.gradients.metallicGold}
-                    locations={[0, 0.38, 0.62, 1]}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    style={StyleSheet.absoluteFill}
-                  />
-                ) : null}
-                <AppIcon
-                  pointerEvents="none"
-                  name="share-variant"
-                  size={22}
-                  textScale={bibleUiTextScale}
-                  color={theme.colors.onPrimary}
-                />
-                <Text
-                  style={[styles.detailActionText, { color: theme.colors.onPrimary }]}
-                >
-                  {labels.share}
-                </Text>
-              </TouchableOpacity>
-              {/* One hymn opens on the hymnal page; several open a list. */}
+              {/* The verse's hymns, at the foot, like its notes (#870). */}
               {verseHymns.length > 0 && (
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    verseHymns.length === 1
-                      ? `${labels.hymnsAction(1)}: ${verseHymns[0].number}. ${getHymnTitle(verseHymns[0].hymnalId, verseHymns[0].title, language)}`
-                      : labels.verseHymnsTitle
-                  }
-                  accessibilityHint={verseHymns.length === 1 ? labels.verseHymnHint : undefined}
-                  onPress={() =>
-                    verseHymns.length === 1
-                      ? openVerseHymn(verseHymns[0])
-                      : setModalType('verse-hymns')
-                  }
-                  style={[
-                    styles.detailActionButton,
-                    styles.detailOutlinedAction,
-                    { borderColor: theme.colors.outline },
-                  ]}
-                >
-                  <AppIcon
-                    pointerEvents="none"
-                    name="music-clef-treble"
-                    size={22}
-                    textScale={bibleUiTextScale}
-                    color={theme.colors.primary}
+                <>
+                  <Divider style={{ marginBottom: 16 }} />
+                  <VerseHymnsSection
+                    key={`${book?.id}:${chapterNum}:${selectedVerseNum}`}
+                    hymns={verseHymns}
+                    labels={{
+                      title: labels.verseHymnsTitle,
+                      hymn: labels.hymnsAction(1),
+                      hint: labels.verseHymnHint,
+                      showAll: labels.showAllHymns,
+                    }}
+                    language={language}
+                    onOpenHymn={openVerseHymn}
                   />
-                  <Text style={[styles.detailActionText, { color: theme.colors.primary }]}>
-                    {labels.hymnsAction(verseHymns.length)}
-                  </Text>
-                </TouchableOpacity>
+                </>
               )}
-            </View>
+            </PopupScrollView>
+          </>
+        ) : sheetType === 'book' ? (
+          <>
+            <Divider />
+            <BibleBookList
+              books={books}
+              language={language}
+              onSelect={(nextBook) => {
+                // Audio keeps playing, in the new chapter.
+                if (isPlaying) setShouldAutoPlay(true);
+                forgetPendingScrolls();
+                setBook(nextBook);
+                setChapterNum(1);
+                closeModal();
+              }}
+              selectedId={book?.id}
+              textScale={bibleUiTextScale}
+              translationLanguage={supportedTranslation.lang}
+            />
           </>
         ) : sheetType ? (
           <>
             <Divider />
-            <PopupFlatList<
-              | (typeof BibleService.SUPPORTED_TRANSLATIONS)[number]
-              | BibleService.TranslationBook
-              | BookListHeading
-              | number
-            >
+            <PopupFlatList<(typeof BibleService.SUPPORTED_TRANSLATIONS)[number] | number>
               data={selectionRows}
               selectedIndex={selectionRows.findIndex(isCurrentSelection)}
               keyExtractor={(item) =>
@@ -5628,34 +5567,11 @@ export default function BibleScreen() {
                 ) : undefined
               }
               renderItem={({ item }) => {
-                // The book list's headings (#807): small, and no tap
-                // target, so the list stays quick to scroll. A
-                // Testament's is a little stronger than its sections'.
-                if (typeof item === 'object' && isBookListHeading(item)) {
-                  const isTestament = item.heading === 'testament';
-                  return (
-                    <Text
-                      accessibilityRole="header"
-                      style={[
-                        isTestament ? styles.bookListTestament : styles.bookListSection,
-                        {
-                          color: isTestament
-                            ? theme.colors.onSurface
-                            : theme.colors.onSurfaceVariant,
-                        },
-                      ]}
-                    >
-                      {item.name}
-                    </Text>
-                  );
-                }
-                // A book, chapter, or verse in the translation's language,
-                // then the app's, when they differ (#723).
+                // A chapter or verse in the translation's language, then the
+                // app's, when they differ (#723).
                 const itemName: TwoLanguageName =
                   typeof item === 'object'
-                    ? 'lang' in item
-                      ? { name: getTranslationLabel(item) }
-                      : getBookListName(item, supportedTranslation.lang, language)
+                    ? { name: getTranslationLabel(item) }
                     : getPickerItemName(
                         sheetType === 'verse' ? 'verse' : 'chapter',
                         item,
@@ -5672,7 +5588,6 @@ export default function BibleScreen() {
                     accessibilityState={{ selected: isSelectedItem }}
                     onPress={() => {
                       const changesChapter =
-                        sheetType === 'book' ||
                         sheetType === 'chapter' ||
                         (sheetType === 'translation' &&
                           translationSelectionRole === 'primary');
@@ -5714,10 +5629,6 @@ export default function BibleScreen() {
                         } else {
                           setSelectedSupportingTranslation(translation);
                         }
-                      } else if (sheetType === 'book') {
-                        forgetPendingScrolls();
-                        setBook(item as any);
-                        setChapterNum(1);
                       } else if (sheetType === 'chapter') {
                         forgetPendingScrolls();
                         setChapterNum(item as any);
@@ -6040,46 +5951,6 @@ const createStyles = (textScale: TextScale, uiTextScale: TextScale) =>
       alignItems: 'center',
       justifyContent: 'space-between',
     },
-    detailActions: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: 8,
-      padding: 16,
-    },
-    stackedDetailActions: {
-      flexDirection: 'column',
-      alignItems: 'stretch',
-    },
-    detailActionButton: {
-      flexGrow: 1,
-      flexBasis: 140,
-      minWidth: 0,
-      minHeight: 44,
-      borderRadius: 24,
-      paddingHorizontal: 16,
-      paddingVertical: 10,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: 8,
-      overflow: 'hidden',
-    },
-    detailOutlinedAction: {
-      borderWidth: 1,
-    },
-    stackedDetailActionButton: {
-      width: '100%',
-      flexBasis: 'auto',
-      flexGrow: 0,
-    },
-    detailActionText: {
-      flexShrink: 1,
-      minWidth: 0,
-      fontSize: scaleTypographyMetric(14, uiTextScale),
-      lineHeight: scaleTypographyMetric(20, uiTextScale),
-      fontWeight: '700',
-      textAlign: 'center',
-    },
     pressRow: {
       width: '100%',
       minHeight: 44,
@@ -6116,24 +5987,6 @@ const createStyles = (textScale: TextScale, uiTextScale: TextScale) =>
       maxWidth: '100%',
       fontSize: scaleTypographyMetric(16, uiTextScale),
       lineHeight: scaleTypographyMetric(22, uiTextScale),
-    },
-    // The book list's headings (#807), smaller than its 16-point names and
-    // with little space around them. A section's sits close above its first
-    // book; a Testament's, a point larger and bold, has a little more above.
-    bookListTestament: {
-      paddingHorizontal: 16,
-      paddingTop: 12,
-      paddingBottom: 2,
-      fontSize: scaleTypographyMetric(14, uiTextScale),
-      lineHeight: scaleTypographyMetric(19, uiTextScale),
-      fontWeight: '700',
-    },
-    bookListSection: {
-      paddingHorizontal: 16,
-      paddingTop: 6,
-      fontSize: scaleTypographyMetric(13, uiTextScale),
-      lineHeight: scaleTypographyMetric(18, uiTextScale),
-      fontWeight: '600',
     },
     pressRowTitle: {
       fontSize: scaleTypographyMetric(16, uiTextScale),

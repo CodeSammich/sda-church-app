@@ -16,6 +16,7 @@ import {
   fitHeaderTitleScale,
   getGlobalHeaderHeightForScale,
   getHeaderTitleFontSize,
+  getHeaderTitleMinWidth,
   getHeaderFontScale,
   HEADER_MAX_FONT_SCALE,
   getBibleControlsLayout,
@@ -265,10 +266,8 @@ export const GlobalHeader = (props: any) => {
   const titleChipPadding = effectiveTextScale >= 1.75 ? 8 : 16;
   const titleChipMaxWidth =
     windowWidth - 86 - (headerSearchButton ? compactControlHeight + 12 : 0);
-  const titleScale = fitHeaderTitleScale(
-    titleWidth,
-    Math.min(titleAreaWidth - TITLE_CHIP_MARGIN_RIGHT, titleChipMaxWidth) - 2 * titleChipPadding,
-  );
+  const titleRoom = Math.min(titleAreaWidth - TITLE_CHIP_MARGIN_RIGHT, titleChipMaxWidth) - 2 * titleChipPadding;
+  const titleScale = fitHeaderTitleScale(titleWidth, titleRoom);
   // Pixels a point of the title's text takes: the screen's, times the
   // phone's text size up to the header's cap.
   const titlePixelsPerPoint = PixelRatio.get() * getHeaderFontScale(fontScale);
@@ -768,7 +767,10 @@ export const GlobalHeader = (props: any) => {
                   maxFontSizeMultiplier={HEADER_MAX_FONT_SCALE}
                   accessibilityLabel={title}
                   variant="titleMedium"
-                  style={titleTextStyle(titleScale)}
+                  style={[
+                    titleTextStyle(titleScale),
+                    { minWidth: getHeaderTitleMinWidth(titleWidth, titleScale, titleRoom) },
+                  ]}
                   testID="header-title"
                 >
                   {shownTitle}

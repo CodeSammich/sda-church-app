@@ -127,7 +127,7 @@ stays language-neutral, so it doesn't close the door on the next language:
 
 ### The app shows it after the program
 
-An **Announcements** section in each location's card, between the worship program
+An **Announcements** section in each location's card, between **Worship Service**
 and the roster, as the printout has it beside the schedule. Members open the
 bulletin during the service for the program, so the program stays first. A location
 with no announcement has no section.

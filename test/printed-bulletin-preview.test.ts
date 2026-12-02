@@ -54,15 +54,48 @@ describe('the made-up layouts', () => {
   const source = readAppsScript(join(__dirname, '..', 'google-apps-script'));
   const built = Object.fromEntries(VARIANTS.map((variant: { name: string }) => [variant.name, buildVariant(source, variant)]));
 
-  it('covers Queens Regular, Queens Communion and Brooklyn, each in a long week too', () => {
+  it('covers Queens Regular, Queens Communion and Brooklyn, each in a long week too, and a long passage in each place', () => {
     expect(Object.keys(built).sort()).toEqual([
       'brooklyn-regular',
+      'brooklyn-regular-long-verse',
       'brooklyn-regular-long-week',
+      'brooklyn-regular-very-long-verse',
       'queens-communion',
       'queens-communion-long-week',
+      'queens-communion-very-long-verse',
       'queens-regular',
+      'queens-regular-chinese-smaller',
+      'queens-regular-english-smaller',
       'queens-regular-long-week',
+      'queens-regular-very-long-verse',
     ]);
+  });
+
+  // Each language's own size, and 10 points for the headings and references.
+  type Run = { text: string; chars: Array<{ size: number }> };
+  const paragraphsOf = (container: { children: Array<Run & { kind: string; rows?: Array<{ cells: never[] }> }> }): Run[] =>
+    container.children.flatMap((child) => (child.kind === 'P' ? [child] : child.rows!.flatMap((row) => row.cells.flatMap(paragraphsOf))));
+  it.each([
+    ['queens-regular-english-smaller', 10, 9],
+    ['queens-regular-chinese-smaller', 9.5, 10],
+    ['queens-regular-very-long-verse', 7, 6],
+    ['queens-communion-very-long-verse', 7, 6],
+    ['brooklyn-regular-long-verse', 10, 9],
+    ['brooklyn-regular-very-long-verse', 10, 6.5],
+  ])('prints %s with Chinese at %s points and English at %s, and nothing else under 10', (name, chinese, english) => {
+    const { body, bibleText } = built[name];
+    const paragraphs = paragraphsOf(body);
+    const sizesOf = (text: string) => {
+      const found = paragraphs.filter((paragraph) => paragraph.text === text);
+      expect(found).toHaveLength(1);
+      return [...new Set(found[0].chars.map(({ size }) => size))];
+    };
+    expect(bibleText.smallest).toBe(1);
+    expect(bibleText.texts.map(sizesOf)).toEqual([[chinese], [english]]);
+    const others = paragraphs.filter(({ text }) => /\S/.test(text) && !bibleText.texts.includes(text));
+    expect(Math.min(...others.flatMap(({ chars }) => chars.map(({ size }) => size)))).toBe(10);
+    expect(checkStructure(body, bibleText).smallText).toEqual([]);
+    expect(VARIANTS.find((variant: { name: string }) => variant.name === name).mustFit).toBe(true);
   });
 
   const names: string[] = VARIANTS.map((variant: { name: string }) => variant.name);
@@ -73,7 +106,8 @@ describe('the made-up layouts', () => {
     expect(result.unknownImages).toEqual([]);
     expect(splitPages(result.body).length).toBeGreaterThan(1);
     // Today's layouts keep every run at 10 pt or more and within its width.
-    expect(checkStructure(result.body)).toEqual({ smallText: [], tooWide: [], unknownFonts: [] });
+    // A long Bible passage may be smaller (#889).
+    expect(checkStructure(result.body, result.bibleText)).toEqual({ smallText: [], tooWide: [], unknownFonts: [] });
   });
 
   it('prints the made-up announcements, Bible text and names', () => {
@@ -151,6 +185,46 @@ describe('the checks on the Doc’s structure', () => {
     expect(findings.unknownFonts).toEqual(['Comic Sans MS']);
   });
 
+  it('allows type under 10 pt only for the week’s exact passage, down to its smallest size (#889)', () => {
+    const { body } = letterBody();
+    const bibleText = { smallest: 9, texts: ['耶穌哭了。', 'Jesus wept.'] };
+    const sized = (text: string, size: number) => body.appendParagraph(text).editAsText().setFontSize(size);
+    sized('耶穌哭了。', 9);
+    sized('Jesus wept.', 9.5);
+    sized('Jesus wept.', 8.5);
+    sized('Jesus wept. Pray.', 9);
+    sized('Announcements', 9.5);
+
+    expect(checkStructure(body, bibleText).smallText.map((run: { size: number; text: string }) => [run.text, run.size])).toEqual([
+      ['Jesus wept.', 8.5],
+      ['Jesus wept. Pray.', 9],
+      ['Announcements', 9.5],
+    ]);
+    // Without a passage, such as for an older Apps Script, nothing may be smaller.
+    expect(checkStructure(body).smallText).toHaveLength(5);
+  });
+
+  it('lets only the box set the line height of visible type under 10 pt', () => {
+    const { body } = letterBody();
+    body.appendParagraph('eight and a half 約翰').editAsText().setFontSize(8.5);
+    body.appendParagraph('ten').editAsText().setFontSize(10);
+    // Spacers and rules, which are smaller but show no text, and text partly
+    // at 10 points keep the browser's way.
+    body.appendParagraph('').setAttributes({ FONT_SIZE: 1 });
+    body.appendParagraph(' ').editAsText().setFontSize(3);
+    body.appendParagraph('part ten').editAsText().setFontSize(10).setFontSize(0, 3, 8);
+    const boxes = [...documentHtml(body, 'test').matchAll(/<div class="p" style="([^"]*)">(.*?)<\/div>/g)];
+    expect(boxes.map(([, style, inner]) => [/^font-size:/.test(style), inner.includes('line-height:0')])).toEqual([
+      [false, false], // the body's first, empty paragraph
+      [true, true],
+      [false, false],
+      [false, false],
+      [false, false],
+      [false, false],
+    ]);
+    expect(boxes[1][1]).toMatch(/^font-size:8.5pt;/);
+  });
+
   it('draws one sheet per page, with the text escaped', () => {
     const { body } = letterBody();
     body.appendParagraph('<b>one</b>').appendPageBreak();
@@ -209,6 +283,14 @@ describe('the pass/fail rules', () => {
     ]);
     // Over by the same as on the base: the model's heights run long there.
     expect(outcome.notes).toEqual(['q, page 1, right half: overflows by 20 pt, as on the base (20 pt), so not because of this change; a real Doc shows whether it fits']);
+  });
+
+  it('fails a layout that must fit, even when it’s over on the base too (#889)', () => {
+    const head = { long: result([[-3, 5]]), other: result([[-3, 5]]) };
+    const base = { long: result([[-90, 5]]), other: result([[-90, 5]]) };
+    const outcome = evaluate(head, base, { mustFit: ['long'] });
+    expect(outcome.failures).toEqual(['long, page 1, left half: overflows by 3 pt; this layout must fit']);
+    expect(outcome.notes).toEqual([expect.stringContaining('other, page 1, left half: overflows by 3 pt, as on the base')]);
   });
 
   it('fails an overflowing page the base doesn’t have, and notes a new page count', () => {

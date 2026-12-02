@@ -1,6 +1,7 @@
 import { useRevealWhenSelected } from '@/components/PopupScrollView';
 import { AppIcon, type MaterialCommunityIconName } from '@/components/AppIcon';
 import { getFloatingSurfaceStyle } from '@/components/CapsuleTabBar';
+import { SheetContext } from '@/components/SheetContext';
 import { scaleTypographyMetric, TEXT_SCALE_MIN } from '@/constants/AppPreferences';
 import type { SupportedLanguage } from '@/constants/LanguageContext';
 import {
@@ -10,11 +11,12 @@ import {
   THEME_SUNSET,
   THEME_SYSTEM,
   useAppTheme,
+  type AppTheme,
   type ContrastMode,
   type ThemeKind,
   type ThemeMode,
 } from '@/constants/Themes';
-import type { ReactNode } from 'react';
+import { type ReactNode, useContext } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { RadioButton, Text } from 'react-native-paper';
 
@@ -51,6 +53,26 @@ export const THEME_ICONS: Record<ThemeMode, MaterialCommunityIconName> = {
 };
 
 /**
+ * A choice card's colours (#867), on a sheet (`onSheet`) or the setup page.
+ * Only the chosen card is filled with blue, or its standard contrast shade.
+ * The others are plain, as in Reader languages' Bible and Dual Bible: when
+ * every card was blue, the chosen one was hard to pick out. Every card has a
+ * border of at least 3:1, so the plain ones still read as choices where their
+ * fill is the sheet's own. Older members need the chosen card to read without
+ * colour alone, so its border, the accent, is also thicker, and its radio
+ * button is filled.
+ */
+export const getChoiceCardColors = (theme: AppTheme, selected: boolean, onSheet = false) => {
+  const chosenFill = onSheet ? theme.colors.sheetControl : theme.colors.floatingSelected;
+  return {
+    fill: selected ? chosenFill : theme.colors.surface,
+    border: selected ? theme.colors.primary : theme.colors.onSurfaceVariant,
+    borderWidth: selected ? 3 : 1,
+    radio: selected ? theme.colors.primary : theme.colors.onSurfaceVariant,
+  };
+};
+
+/**
  * A choice drawn as a card: a picture of what it does, then its label, with
  * an icon and a description if it has them, and its radio button. Pressing it
  * chooses it.
@@ -84,6 +106,7 @@ export function ChoiceCard({
   const theme = useAppTheme();
   // The current choice shows when a sheet of them opens (#867).
   const reveal = useRevealWhenSelected(selected);
+  const colors = getChoiceCardColors(theme, selected, useContext(SheetContext).surfaceColor !== undefined);
   return (
     <Pressable
       ref={reveal.ref}
@@ -98,8 +121,11 @@ export function ChoiceCard({
       style={({ pressed }) => [
         styles.card,
         {
-          backgroundColor: selected ? theme.colors.primaryContainer : theme.colors.surfaceVariant,
-          borderColor: selected ? theme.colors.primary : theme.colors.outlineVariant,
+          backgroundColor: colors.fill,
+          borderColor: colors.border,
+          borderWidth: colors.borderWidth,
+          // The thicker border of the chosen card grows inward, so no card moves.
+          padding: 12 - colors.borderWidth,
           opacity: disabled ? 0.5 : pressed ? 0.78 : 1,
         },
         style,
@@ -123,8 +149,8 @@ export function ChoiceCard({
           <RadioButton.Android
             value={label}
             status={selected ? 'checked' : 'unchecked'}
-            color={theme.colors.primary}
-            uncheckedColor={theme.colors.onSurfaceVariant}
+            color={colors.radio}
+            uncheckedColor={colors.radio}
           />
         </View>
       </View>
@@ -208,7 +234,6 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     gap: 6,
-    padding: 10,
   },
   cardRow: {
     alignItems: 'center',

@@ -128,7 +128,8 @@ const { ensureExpoAudioPatched } = require('./patch-expo-audio.cjs');
 ensureExpoAudioPatched();
 
 // react-native-screens' Android sheet stayed below the screen with animations
-// off, leaving only its dim (#867). Gradle builds it from node_modules too.
+// off, leaving only its dim (#867), and could freeze the app (#888). Gradle
+// builds it from node_modules too.
 const { ensureReactNativeScreensPatched } = require('./patch-react-native-screens.cjs');
 ensureReactNativeScreensPatched();
 
@@ -163,7 +164,7 @@ if (!existsSync(androidRoot) || forcePrebuild || packageChanged) {
     'expo',
     'prebuild',
     '--template',
-    'expo-template-bare-minimum@58.0.35',
+    'expo-template-bare-minimum@58.0.36',
     '--platform',
     'android',
     '--clean',

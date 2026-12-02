@@ -144,7 +144,7 @@ export const CHURCH_LIFE_PILLARS: Record<
   en: {
     title: 'Four Pillars of Church Life',
     intro:
-      'According to biblical teaching, there are four pillars that constitute church life and Christian life: Truth, Fellowship, Sacraments, and Prayer (Acts 2:42) (NIV).',
+      'Church life and Christian life rest on four pillars (Acts 2:42).',
     items: [
       {
         title: '1. Truth (Apostles’ Teaching)',
@@ -167,7 +167,7 @@ export const CHURCH_LIFE_PILLARS: Record<
   zh: {
     title: '教會生活的四大支柱',
     intro:
-      '根據聖經的教導，構成教會的生活和基督徒的生活有四個支柱：真理，團契，聖禮，祈禱。（使徒行傳 2:42）(CUV)',
+      '教會生活和基督徒的生活有四個支柱（使徒行傳 2:42）。',
     items: [
       {
         title: '1. 真理（使徒的教導）',
@@ -190,7 +190,7 @@ export const CHURCH_LIFE_PILLARS: Record<
   'zh-cn': {
     title: '教会生活的四大支柱',
     intro:
-      '根据圣经的教导，构成教会的生活和基督徒的生活有四个支柱：真理，团契，圣礼，祈祷。（使徒行传 2:42）(CUVS)',
+      '教会生活和基督徒的生活有四个支柱（使徒行传 2:42）。',
     items: [
       {
         title: '1. 真理（使徒的教导）',

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { labelsFitSideBySide, labelWordsFit } from '@/components/WrappingActionButton';
-import { getContentWidth, getCountdownFontSize } from '@/constants/Layout';
+import { COUNTDOWN_DAY_SCALE, getContentWidth, getCountdownFontSize } from '@/constants/Layout';
 
 // Home's verse card: 24 points each side, the buttons' row 16 more, and 12
 // between the two buttons.
@@ -71,6 +71,7 @@ describe("the Sabbath countdown's card (#593)", () => {
   it('shows three lines, what it counts to, the timer, and the place, with no date', () => {
     const card = home.slice(home.indexOf('{/* Sabbath Countdown Widget */}'), home.indexOf('<View style={styles.grid}>'));
     expect(card.indexOf('labels.isSabbath : labels.sabbathStarts')).toBeLessThan(card.indexOf("countdown || '--:--:--'"));
+    expect(card.indexOf("countdown.includes(days)")).toBeLessThan(card.indexOf('labels.locationDefault'));
     expect(card.indexOf("countdown || '--:--:--'")).toBeLessThan(card.indexOf('labels.locationDefault'));
     // The timer always has its own line, so nothing measures whether it fits
     // beside the words, and the date is gone: the timer already says when.
@@ -83,7 +84,7 @@ describe("the Sabbath countdown's card (#593)", () => {
     expect(home).toMatch(/timerValueSubtle: \{[^}]*textAlign: 'center',/);
     expect(card).toContain('fontSize: countdownFontSize,');
     // The phone's text size applies on top, so it's divided out first.
-    expect(home).toMatch(/getCountdownFontSize\(getContentWidth\(windowWidth, effectiveTextScale\), effectiveTextScale\) \/ fontScale;/);
+    expect(home).toMatch(/getCountdownFontSize\(getContentWidth\(windowWidth, effectiveTextScale\), effectiveTextScale, days\) \/ fontScale;/);
   });
 
   it.each([
@@ -101,6 +102,33 @@ describe("the Sabbath countdown's card (#593)", () => {
   ])('keeps the widest timer, "6d 23:59:59", on one line at %s', (_case, width, scale) => {
     const contentWidth = getContentWidth(width, scale);
     expect(11 * 0.6 * getCountdownFontSize(contentWidth, scale)).toBeLessThanOrEqual(contentWidth - 2 * 20 - 2 * 16);
+  });
+
+  it.each([
+    ['200% on a 375-point iPhone', 375, 2],
+    ["the iPhone's largest text, 3.2×, on a 375-point iPhone", 375, 3.2],
+    ['150% in a 320-point iPad window', 320, 1.5],
+  ])('keeps the widest Chinese timer, "6天 23:59:59", on one line at %s (#799)', (_case, width, scale) => {
+    const contentWidth = getContentWidth(width, scale);
+    // 天 is a full em at COUNTDOWN_DAY_SCALE of the size, and the other ten
+    // characters are 0.6 em each.
+    const drawn = (10 * 0.6 + COUNTDOWN_DAY_SCALE) * getCountdownFontSize(contentWidth, scale, '天');
+    expect(drawn).toBeLessThanOrEqual(contentWidth - 2 * 20 - 2 * 16 + 1e-9);
+    // No smaller than the English one where both have room.
+    expect(getCountdownFontSize(1032, 1, '天')).toBe(getCountdownFontSize(1032, 1));
+  });
+
+  it("draws 天 smaller than the digits, so it isn't taller than them", () => {
+    const card = home.slice(home.indexOf('{/* Sabbath Countdown Widget */}'), home.indexOf('<View style={styles.grid}>'));
+    expect(COUNTDOWN_DAY_SCALE).toBeLessThanOrEqual(0.7);
+    expect(card).toContain("{days === '天' && countdown.includes(days) ? (");
+    expect(card).toContain('<NativeText style={{ fontSize: countdownFontSize * COUNTDOWN_DAY_SCALE }}>{days}</NativeText>');
+  });
+
+  it('counts days with 天 in Chinese, and starts again when the language changes (#799)', () => {
+    expect(home).toContain("const days = language === 'zh' || language === 'zh-cn' ? '天' : 'd';");
+    expect(home).toContain("const dStr = d > 0 ? `${d}${days} ` : '';");
+    expect(home).toContain('}, [days, useGps, sunsets]);');
   });
 
   it('greets the Sabbath during the Sabbath, in every language, as it did before #593', () => {

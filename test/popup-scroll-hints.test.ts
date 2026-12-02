@@ -5,10 +5,10 @@ import {
   PopupScrollView,
 } from '@/components/PopupScrollView';
 import { MIN_TAP_TARGET } from '@/styles/ReaderStyles';
-import { fireEvent } from '@testing-library/react-native';
+import { act, fireEvent } from '@testing-library/react-native';
 import { readFileSync } from 'node:fs';
 import { createElement, createRef, type ComponentRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { renderWithPreferences } from './helpers/render-preferences';
 
 // Popups show when there's more to scroll (#521): a fade and ⌄ at the bottom
@@ -130,6 +130,57 @@ describe('popup scroll hints', () => {
       expect(ref.current?.scrollTo).toHaveBeenCalledWith({ y: 236, animated: true });
     });
 
+    // A sheet changes height as it opens, and when a member expands it.
+    describe('and the current choice (#876)', () => {
+      beforeEach(() => jest.useFakeTimers());
+      afterEach(() => jest.useRealTimers());
+
+      const setHeight = async (list: Parameters<typeof fireEvent>[0], height: number) => {
+        await fireEvent(list, 'layout', { nativeEvent: { layout: { height, width: 300 } } });
+        await act(() => {
+          jest.advanceTimersByTime(200);
+        });
+      };
+      const renderChapters = () =>
+        renderWithPreferences(
+          createElement(PopupFlatList<number>, {
+            testID: 'chapters',
+            data: Array.from({ length: 30 }, (_, index) => index + 1),
+            keyExtractor: String,
+            renderItem: ({ item }) => createElement(Text, null, item),
+            selectedIndex: 22,
+          }),
+        );
+
+      it('shows it again at each new height, as the first may be the whole list’s', async () => {
+        const scrollToIndex = jest.spyOn(FlatList.prototype, 'scrollToIndex').mockImplementation(() => undefined);
+        const screen = await renderChapters();
+        const list = screen.getByTestId('chapters');
+        await fireEvent(list, 'contentSizeChange', 300, 1696);
+        await setHeight(list, 1696);
+        expect(scrollToIndex).toHaveBeenCalledTimes(1);
+
+        await setHeight(list, 343);
+
+        expect(scrollToIndex).toHaveBeenCalledTimes(2);
+        expect(scrollToIndex).toHaveBeenLastCalledWith({ animated: false, index: 22, viewPosition: 0.5 });
+      });
+
+      it('doesn’t go back to it once the ⌄ has scrolled the list', async () => {
+        const scrollToIndex = jest.spyOn(FlatList.prototype, 'scrollToIndex').mockImplementation(() => undefined);
+        const screen = await renderChapters();
+        const list = screen.getByTestId('chapters');
+        await fireEvent(list, 'contentSizeChange', 300, 1696);
+        await setHeight(list, 343);
+        expect(scrollToIndex).toHaveBeenCalledTimes(1);
+
+        await fireEvent.press(screen.getByTestId('popup-scroll-more', hidden));
+        await setHeight(list, 790);
+
+        expect(scrollToIndex).toHaveBeenCalledTimes(1);
+      });
+    });
+
     it('is a tap target at least 44 points square, inside what holds it', async () => {
       const screen = await renderBookList(jest.fn());
       await showMoreBelow(screen.getByTestId('book-list'));
@@ -162,9 +213,9 @@ describe('popup scroll hints', () => {
     // Only the reader itself and the chapter controls aren't popups.
     expect(bible.match(/<ScrollView\b/g)).toHaveLength(2);
     expect(bible.match(/<FlatList\b/g)).toBeNull();
-    // Audio settings, the background-audio note, the sleep timer, a verse's
-    // hymns, and the verse popup; saved verses and the pickers.
-    expect(bible.match(/<PopupScrollView\b/g)).toHaveLength(5);
+    // Audio settings, the background-audio note, the sleep timer, and the
+    // verse popup, with its hymns (#870); saved verses and the pickers.
+    expect(bible.match(/<PopupScrollView\b/g)).toHaveLength(4);
     expect(bible.match(/<PopupFlatList\b/g)).toHaveLength(2);
   });
 });

@@ -155,6 +155,7 @@ describe('key screen list (test/screens/screens.json)', () => {
   it('asks a screen only for a state or section it knows, from its path (#456)', () => {
     const screenFiles: Record<string, string> = {
       'home/bulletin': 'app/(tabs)/home/bulletin.tsx',
+      'home/discover': 'app/(tabs)/home/discover.tsx',
       // The routes show the hymnal page, which reads the path.
       'home/hymnal-selection': 'features/hymnal/HymnalScreen.tsx',
       'home/english-hymnal': 'features/hymnal/HymnalScreen.tsx',
@@ -164,6 +165,7 @@ describe('key screen list (test/screens/screens.json)', () => {
       'bulletin-announcements',
       'bulletin-load-failed',
       'bulletin-program',
+      'discover-steps',
       'hymnal-hymns',
       'hymnal-scrolled',
     ]);
@@ -181,6 +183,7 @@ describe('key screen list (test/screens/screens.json)', () => {
   it('opens only popups the screen can open from its path (#372)', () => {
     const screenFiles: Record<string, string> = {
       bible: 'app/(tabs)/bible/index.tsx',
+      'home/bulletin': 'app/(tabs)/home/bulletin.tsx',
       'home/give': 'app/(tabs)/home/give.tsx',
       'sabbath-school': 'app/(tabs)/explore/sabbath-school.tsx',
       you: 'app/(tabs)/you/index.tsx',

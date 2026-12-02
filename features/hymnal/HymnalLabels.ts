@@ -65,7 +65,8 @@ export const getHymnalTitleParts = (hymnalId: HymnalBookId, language: string) =>
 
 /**
  * Each hymnal's shortest name, beside a hymn number: on cross-reference chips
- * ("English · 82") and in the Bible's list of a verse's hymns.
+ * ("English · 82"), and for screen readers on a verse's hymn rows in the
+ * Bible ("Hymn 122, English: …", #870).
  */
 const HYMNAL_SHORT_LABELS: Record<HymnalBookId, Record<SupportedLanguage, string>> = {
   'sdah-1985-en': { en: 'English', zh: '英文', 'zh-cn': '英文', es: 'Inglés' },
@@ -102,3 +103,56 @@ export const getHymnalShortLabel = (hymnalId: HymnalBookId, language: string) =>
  */
 export const getHymnTitle = (hymnalId: HymnalBookId, title: string, language: string) =>
   language === 'zh' && hymnalId !== 'sdah-1985-en' ? simplifiedToTraditional(title) : title;
+
+/**
+ * What a hymn's videos are called, and what its page says about its words:
+ * the same on the hymnal page and in the sheet a bulletin hymn opens (#757).
+ */
+const HYMN_LINK_LABELS: Record<
+  SupportedLanguage,
+  Readonly<{
+    /** The recording's label, which tells it apart from a piano accompaniment. */
+    withSinging: string;
+    pianoOnly: string;
+    englishWebPage: string;
+    chineseWebPage: string;
+  }>
+> = {
+  en: {
+    withSinging: 'With singing',
+    pianoOnly: 'Piano only',
+    englishWebPage: 'The sheet music opens on a web page.',
+    chineseWebPage: 'The words open on a web page, in Simplified Chinese.',
+  },
+  zh: {
+    withSinging: '演唱',
+    pianoOnly: '鋼琴伴奏',
+    englishWebPage: '樂譜在網頁上開啟。',
+    // Only a Simplified copy of the words is online.
+    chineseWebPage: '歌詞在網頁上開啟，只有簡體字版。',
+  },
+  'zh-cn': {
+    withSinging: '演唱',
+    pianoOnly: '钢琴伴奏',
+    englishWebPage: '乐谱在网页上打开。',
+    chineseWebPage: '歌词在网页上打开。',
+  },
+  es: {
+    withSinging: 'Cantado',
+    pianoOnly: 'Solo piano',
+    englishWebPage: 'La partitura se abre en una página web.',
+    chineseWebPage: 'La letra se abre en una página web, en chino simplificado.',
+  },
+};
+
+export const getHymnLinkLabels = (language: string) =>
+  HYMN_LINK_LABELS[language as SupportedLanguage] || HYMN_LINK_LABELS.en;
+
+/**
+ * Where a hymn's words or sheet music open: a web page, and for a Chinese
+ * hymnal that they're in Simplified, since no Traditional copy is online (#795).
+ */
+export const getHymnWebPageNote = (hymnalId: HymnalBookId, language: string) => {
+  const labels = getHymnLinkLabels(language);
+  return hymnalId === 'sdah-1985-en' ? labels.englishWebPage : labels.chineseWebPage;
+};

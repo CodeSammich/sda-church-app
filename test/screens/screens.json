@@ -53,9 +53,9 @@
     "landscape-xl": { "orientation": "landscape", "textScale": 2 }
   },
   "groups": {
-    "home": "The Home tab and the pages it opens: Discover, About, Give, Sabbath Worship, a bulletin that couldn't load and the bulletin's announcements (#562), and first-launch setup over it. Home's other pages are in other groups, for time: the hymnals and the bulletin in worship-and-you, and Team, Fellowships, Joining the Church and Give's Other Sponsors popup in bible-text (#456).",
+    "home": "The Home tab and the pages it opens: New Member & Visitor, About, Give, Sabbath Worship, a bulletin that couldn't load and the bulletin's announcements (#562), and first-launch setup over it. Home's other pages are in other groups, for time: the hymnals and the bulletin in worship-and-you, and Team, Fellowships, Joining the Church, New Member & Visitor's steps and the two pages its visitor path adds (#823), and Give's Other Sponsors popup in bible-text (#456).",
     "bible-reading": "The Bible reader's layout: one and two translations, the header and its back arrow, text scrolled under the status bar, the popup a tapped verse opens, with a hymn and with a footnote, the chapter list, the saved verses, and Offline Bible Audio, which its audio settings open, with its narrator popup.",
-    "bible-text": "What the Bible reader shows: Chinese, Cantonese, Simplified Chinese, pinyin, and Spanish text, long chapters, and Selah. Its runner compiles the app first, so it takes the group shotCost's estimate puts lightest, and with it some of Home's pages that fit nowhere else: Team, Fellowships, Joining the Church, and Give's Other Sponsors popup.",
+    "bible-text": "What the Bible reader shows: Chinese, Cantonese, Simplified Chinese, pinyin, and Spanish text, long chapters, and Selah. Its runner compiles the app first, so it takes the group shotCost's estimate puts lightest, and with it some of Home's pages that fit nowhere else: Team, Fellowships, Joining the Church, Give's Other Sponsors popup, a hymn with no Chinese version (#839), the sheet a bulletin hymn opens (#757), and New Member & Visitor's steps with progress, Your first visit, and The Sabbath and our name (#823), which home, at its 9 minutes, had no room for.",
     "library": "The Explore tab, Sabbath School, and the Library: featured books, shelves, and each collection. Also, on the iPhone only, a children's lesson open in Quick Look (#551). Sabbath School moved here from worship-and-you in 1.7.0, whose release run took 37 minutes on that group, with the iPad's shots, against 24 on this one.",
     "worship-and-you": "Worship: the hymnals and the Weekly Bulletin, with its program (#456). Then the You tab with its open-source licenses page and its Text size and Language dialogs. Also, on the iPhone only, Bible audio playing (#551). On 1.8.0's release run (https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/actions/runs/42843605635) its iPhone and iPad shots took 12.5 minutes against 18.4 to 20.5 on the other groups, so it took the bulletin's shots. On the first run with them (https://github.com/CodeSammich/sda-church-app/actions/runs/42935088042) it was the slowest, with the most shots and its tab presses, so Sabbath Worship and the bulletin that couldn't load moved to home, whose shots were the fastest there."
   },
@@ -79,7 +79,7 @@
     {
       "name": "home",
       "group": "home",
-      "$comment": "xl-ios-large-text and es-xl-ios-large-text: the app at 200% with the iPhone's accessibility-large text (2×), held to 3.2× by the combined cap, as with Android's largest font at 200%, where the tab labels used to wrap (#380); xl-android-font-max and es-xl-android-font-max are that case itself, with the same rules, except that the Android phone's narrower screen may wrap the heading between its words; and android-display-large is Android's largest display size. Their verse-card buttons and heading must show whole words, not “Shar” or “Versícul / o” (#385). The verse changes daily, and a long one, such as John 1:1 or Genesis 1:27 in English or most verses in Spanish, pushes one button or both below the shot, so no rule requires a button. English instead requires its heading whole on one line and fails on a line ending in a cut-off button word, such as “Shar” or “Rea”; Spanish requires its heading, with or without the accent, which OCR can miss when the photo's cross runs behind it. The tab-label check fails on a wrapped label, or one pushed up out of the tab bar's area by an overgrown bar. Not the iPhone's very largest size: at about 6× in all, page titles break mid-word, which isn't a useful baseline. es-large is Spanish at 150% on the phones: on the Android phone's 384 points, \"Compartir\" didn't fit beside Leer Versículo and broke mid-word, so the buttons stack wherever a word wouldn't fit (#324). zh-large is Traditional Chinese at 150%, in place of English there, which es-large and the 200% shots cover: on the Android phone, and on a 411-point Pixel, 分享經文 and 查閱經文 broke as 分享經 / 文 beside each other, since Chinese can break between any two characters and the icons grow with the text, so the buttons stack there too, and each label must show whole, with no line ending in 分享經 or 查閱經 and no 文 alone (#797). On the Android phone it also shows the first two cards below the countdown, two a row, whose titles grow with the text, as their icons do, up to the largest size at which the widest word fits a card: 每週週報 must start past the middle, beside 觀看直播, and 觀看直播 must be at least 20% of the screen's width, where it's 25%; until 1.9.2 it was 16%, held to 1.25× (#387) and shrunk from there to fit 本週安息日學課程, one word to the card, beside another card. The Sabbath countdown is three lines, with no date (#593): \"Sabbath starts in\" (or \"Happy Sabbath!\" during the Sabbath), the timer on a line of its own, and the place. default, es-large, zh and zh-cn require the label whole and the timer, and fail on a date line. zh, zh-cn and es require the place in their own language, 紐約, 纽约 or Nueva York, NY (#729). The timer's rule allows up to three characters before it, for the days: Vision can read the iPhone's Courier \"1d\" as \"ld\" or \"la\", and RapidOCR can drop the space after it, as it dropped the one before \"in\" on the Android tablet (#695). The check of Chinese dates written out by hand moved to sabbath-school's zh shot.",
+      "$comment": "xl-ios-large-text and es-xl-ios-large-text: the app at 200% with the iPhone's accessibility-large text (2×), held to 3.2× by the combined cap, as with Android's largest font at 200%, where the tab labels used to wrap (#380); xl-android-font-max and es-xl-android-font-max are that case itself, with the same rules, except that the Android phone's narrower screen may wrap the heading between its words; and android-display-large is Android's largest display size. Their verse-card buttons and heading must show whole words, not “Shar” or “Versícul / o” (#385). The verse changes daily, and a long one, such as John 1:1 in English, a passage of two or three verses, such as Hebrews 12:1-2 (#858), or most verses in Spanish, pushes one button or both below the shot, so no rule requires a button, and none checks the verse. English instead requires its heading whole on one line and fails on a line ending in a cut-off button word, such as “Shar” or “Rea”; Spanish requires its heading, with or without the accent, which OCR can miss when the photo's cross runs behind it. The tab-label check fails on a wrapped label, or one pushed up out of the tab bar's area by an overgrown bar. Not the iPhone's very largest size: at about 6× in all, page titles break mid-word, which isn't a useful baseline. es-large is Spanish at 150% on the phones: on the Android phone's 384 points, \"Compartir\" didn't fit beside Leer Versículo and broke mid-word, so the buttons stack wherever a word wouldn't fit (#324). zh-large is Traditional Chinese at 150%, in place of English there, which es-large and the 200% shots cover: on the Android phone, and on a 411-point Pixel, 分享經文 and 查閱經文 broke as 分享經 / 文 beside each other, since Chinese can break between any two characters and the icons grow with the text, so the buttons stack there too, and each label must show whole, with no line ending in 分享經 or 查閱經 and no 文 alone (#797). On the Android phone it also shows the first two cards below the countdown, two a row, whose titles grow with the text, as their icons do, up to the largest size at which the widest word fits a card: 每週週報 must start past the middle, beside 觀看直播, and 觀看直播 must be at least 20% of the screen's width, where it's 25%; until 1.9.2 it was 16%, held to 1.25× (#387) and shrunk from there to fit 本週安息日學課程, one word to the card, beside another card. The Sabbath countdown is three lines, with no date (#593): \"Sabbath starts in\" (or \"Happy Sabbath!\" during the Sabbath), the timer on a line of its own, and the place. default, es-large, zh and zh-cn require the label whole and the timer, and fail on a date line. zh, zh-cn and es require the place in their own language, 紐約, 纽约 or Nueva York, NY (#729). The timer's rule allows up to three characters before it, for the days: Vision can read the iPhone's Courier \"1d\" as \"ld\" or \"la\", and RapidOCR can drop the space after it, as it dropped the one before \"in\" on the Android tablet (#695). The check of Chinese dates written out by hand moved to sabbath-school's zh shot.",
       "path": "",
       "checks": ["themeStatusBarIcons"],
       "variants": ["default", "dark", "zh-large", "ios-large-text", "zh", "zh-cn", "es", "es-large", "xl-ios-large-text", "es-xl-ios-large-text", "xl-android-font-max", "es-xl-android-font-max", "android-display-large", "standard-contrast", "standard-contrast-dark"],
@@ -172,13 +172,28 @@
     {
       "name": "bible-cuv-after-spanish",
       "group": "bible-text",
-      "$comment": "The Spanish Bible was open with the CUV underneath, then a link opens the CUV. Its book names must replace the Spanish ones, which once stayed until a restart (#373). The interface is English, as when the bug showed. The book pill names the book in the app's language since #723, Psalms whichever translation's names are loaded, so the shot opens the book list instead, by popup=book in the preview build, where the CUV's names show with the app's in parentheses: 創世記 (Genesis). A stale list would read Génesis (Genesis), Éxodo (Exodus). Vision reads an English shot in English first and may miss the Chinese, so the rules need only the English after its parenthesis, which the list showed none of before #723; the text readers may drop an accent. The books sit under Testament and section headings (#807), in the app's language, so Law must show above Genesis. On the iPad, Vision may read the dimmed page beside the popup into a line, so the headings aren't anchored, and it missed the short, grey Law there, though it shows (run 46025141242), so there History must show above Joshua instead. Since #867 the book list is a sheet that opens at half height with the current book, Psalms, in the middle, so the rules check the books around it, with Poetry and Wisdom above Job, and that no Spanish name shows there (Proverbios, Eclesiastés, Ester). On the iPhone and iPad the sheet still opens at the top of the list (#876), as the popup did before #867, so there the rules check the top as they did: Law above Genesis on the iPhone, and History above Joshua on the iPad, where Vision misses the short, grey Law. When #876 is fixed, give them Android's rules.",
+      "$comment": "The Spanish Bible was open with the CUV underneath, then a link opens the CUV. Its book names must replace the Spanish ones, which once stayed until a restart (#373). The interface is English, as when the bug showed. The book pill names the book in the app's language since #723, Psalms whichever translation's names are loaded, so the shot opens the book list instead, by popup=book in the preview build, where the CUV's names show with the app's in parentheses: 創世記 (Genesis). A stale list would read Génesis (Genesis), Éxodo (Exodus). Vision reads an English shot in English first and may miss the Chinese, so the rules need only the English after its parenthesis, which the list showed none of before #723; the text readers may drop an accent. Each group's title is in a panel at the end of its books, in the app's language (#866), so it must start in the right half of the screen, which a title above its books doesn't. On the iPad, Vision may read the dimmed page beside the popup into a line, so the titles aren't anchored. Since #867 the book list is a sheet that opens at half height with the current book, Psalms, in the middle, so the rules check the books around it, that the Poetry and Wisdom title is beside them, in the middle of its group and so below Psalms (and Job on Android, since Vision read 約伯記 (Job) as \"#962j0k)\" on the iPhone, run 46754774867), that History, 12 books long, has its title beside Esther, its last, so it has moved down to stay in view, and that no Spanish name shows there (Proverbios, Eclesiastés, Ester). Until #876 the iPhone's and iPad's lists opened at or near their top, so where Wisdom and History fall there is untested: look at them in the first iOS run. The title must read Book on a line of its own (#888): while Android's sheet waited for its size, it was laid out at under half its width, and its title wrapped as Bo, then ok, while every other rule here passed.",
       "path": "bible?bookId=PSA&chapter=23&translationId=cmn_cuv&popup=book",
       "settings": { "translation": "spa_r09", "dualLanguage": true, "supportingTranslation": "cmn_cuv", "pinyin": false },
       "variants": ["default"],
       "ipadVariants": ["landscape"],
-      "mustShowLines": [{ "line": "\\bWisdom\\b", "above": "[(（]Job\\b", "platforms": ["android"] }, { "line": "[(（]Job\\b", "platforms": ["android"] }, { "line": "[(（]Psalms\\b", "platforms": ["android"] }, { "line": "[(（]Proverbs\\b", "platforms": ["android"] }, { "line": "\\bLaw\\b", "above": "[(（]Genesis\\b", "platforms": ["ios"] }, { "line": "\\bHistory\\b", "above": "[(（]Joshua\\b", "platforms": ["ipad"] }, { "line": "[(（]Genesis\\b", "platforms": ["ios", "ipad"] }, { "line": "[(（]Exodus\\b", "platforms": ["ios", "ipad"] }, { "line": "[(（]Leviticus\\b", "platforms": ["ios", "ipad"] }],
+      "mustShowLines": [{ "line": "\\bWisdom\\b", "minLeft": 0.5 }, { "line": "[(（]Job\\b", "above": "\\bWisdom\\b", "platforms": ["android"] }, { "line": "[(（]Psalms\\b", "above": "\\bWisdom\\b" }, "[(（]Proverbs\\b", { "line": "\\bHistory\\b", "minLeft": 0.5 }, "^Book$"],
       "mustNotShowLines": ["Salmos", "^[EÉ]xodo\\b", "^Lev[ií]tico\\b", "^N[uú]meros\\b", "^Proverbios\\b", "^Eclesiast[eé]s\\b", "^Ester\\b"]
+    },
+    {
+      "name": "bible-book-list",
+      "group": "bible-text",
+      "$comment": "The book list (#866), from its top. In Chinese its group titles are written vertically, as nothing else in the app is. The text readers can't be trusted with vertical text, so look at the titles: each in a panel as tall as its group, its characters upright and whole, one to a line. At the largest text the Spanish titles don't fit beside their books, so they must be across the top of their boxes: Pentateuco whole, above Génesis. The app works that out from text it measures on the phone, in a box that can't be seen. If a phone measured nothing there, as one did for #901 though no browser did, the titles would stay beside their books, where Pentateuco is too wide for its panel and breaks. With no translation in the path, each language opens its own Bible.",
+      "path": "bible?bookId=GEN&chapter=1&popup=book",
+      "settings": { "dualLanguage": false, "pinyin": false },
+      "variants": ["zh", "es-xl-ios-large-text", "es-xl-android-font-max"],
+      "ipadVariants": ["landscape-zh"],
+      "variantRules": {
+        "zh": { "mustShowLines": [{ "line": "^舊約$", "above": "^創世記" }, "^出埃及記$"] },
+        "landscape-zh": { "mustShowLines": [{ "line": "^舊約$", "above": "^創世記" }, "^出埃及記$"] },
+        "es-xl-ios-large-text": { "mustShowLines": [{ "line": "^Pentateuco$", "above": "^G[ée]nesis\\b" }] },
+        "es-xl-android-font-max": { "mustShowLines": [{ "line": "^Pentateuco$", "above": "^G[ée]nesis\\b" }] }
+      }
     },
     {
       "name": "bible-cuvs",
@@ -223,42 +238,52 @@
     {
       "name": "bible-verse-popup",
       "group": "bible-reading",
-      "$comment": "The popup a tapped verse opens, opened by popup=verse in the preview build (#372): the reference as its title beside an X, with no Close button (#464). A popup covers or dims the tab bar and chapter controls, so those aren't checked. The original-language Greek ships with the app, so its credit must show, with the license CC BY 4.0 requires (it may wrap onto its own line). Luke 2:14, not John 3:16, which no hymn names: eight hymns are on this verse, so the popup's Hymns button must show beside Share Verse (#456). With Save, the three buttons share the iPad's 560-point popup at 150%, so Share Verse wraps inside its button there, onto two lines. Vision reads the share icon before Share Verse as <. standard-contrast-dark shows a sheet in the dark theme at standard contrast, the near-black of the floating bars (#867). Since #867 it's a sheet that opens at half height on a phone, where the Greek's source and license are below the fold, a scroll away; the phones check its Koine Greek label, and the iPad's form sheet, which shows it all, the credit. The iPad's form sheet (#867) is wider than the 560-point popup was, so Share Verse stays on one line there too. On the iPhone the half-height sheet's buttons sit at its fold, and whether Hymns shows varies between runs (release PR #861's runs 46129151454 and 46153776971), so the iPhone checks only what's at the sheet's top, the reference and the verse. Android and the iPad's form sheet still check Share Verse and Hymns.",
+      "$comment": "The popup a tapped verse opens, opened by popup=verse in the preview build (#372): the reference as its title, with Save and Share as round icon buttons beside it and the X apart (#870), and no Close button (#464). A popup covers or dims the tab bar and chapter controls, so those aren't checked. The original-language Greek ships with the app, so its credit must show, with the license CC BY 4.0 requires (it may wrap onto its own line). Luke 2:14, not John 3:16, which no hymn names: eight hymns are on this verse, so the popup's Hymns on this verse section shows at its foot, below the credit (#870). The buttons have no words, so a shot can't show them by their text: it shows that the title, whole beside them, and the content under it still do. Neither the old Share Verse, Save and Hymns buttons' words, which Vision read after an icon it took for *, $ or § (§Hymns, with no space), nor Close may show, in English or Spanish; Vision may read the share icon beside the title as <, so the title's rule isn't anchored at its end. Since #867 it's a sheet that opens at half height on a phone. On the iPhone the verse and the Greek, down to the first line of its credit, show there (release PR #861's run 46204108412); its license wraps between BY and 4.0. On the Android phone the credit, and on both phones the hymns, may be a scroll away, so the Android phone checks the Greek's label. The iPad's form sheet, which shows more, checks the credit, its license and the hymns' heading, found anywhere in its line: Vision may read the clef before it, or the dimmed page beside the sheet, into it. standard-contrast-dark shows a sheet in the dark theme at standard contrast, the near-black of the floating bars (#867). es-default-text is the Spanish app reading the BSB, whose title, Luke 2:14 (Lucas), wraps beside the buttons on the Android phone (#870): the whole of it must show, the X still in its row.",
       "path": "bible?bookId=LUK&chapter=2&translationId=BSB&verseStart=14&verseEnd=14&popup=verse",
       "settings": { "dualLanguage": false, "pinyin": false },
-      "variants": ["default", "standard-contrast-dark"],
+      "variants": ["default", "standard-contrast-dark", "es-default-text"],
       "ipadVariants": ["landscape"],
-      "mustShowLines": ["^Luke 2:14$", { "line": "Glory to God in the highest", "platforms": ["ios"] }, { "line": "\\bShare Verse$", "platforms": ["android", "ipad"] }, { "line": "\\bHymns$", "platforms": ["android", "ipad"] }, { "line": "^Koine Greek\\b", "platforms": ["ios", "android"] }, { "line": "^Source: Statistical Restoration Greek\\b", "platforms": ["ipad"] }, { "line": "\\bCC BY 4\\.0\\b", "platforms": ["ipad"] }],
-      "mustNotShowLines": ["^Close$"]
+      "mustShowLines": ["^(?:[×xX✕] ?)?Luke 2:14\\b", { "line": "Glory to God in the highest", "platforms": ["ios"] }],
+      "mustNotShowLines": ["^(Close|Cerrar)$", "\\b(Share Verse|Compartir Vers[ií]culo)$", "^(\\S ?)?(Hymns?|Himnos?)$", "^(\\S ?)?(Save|Guardar)$"],
+      "variantRules": {
+        "default": { "mustShowLines": [{ "line": "^Koine Greek\\b", "platforms": ["ios", "android"] }, { "line": "^Source: Statistical Restoration\\b", "platforms": ["ios"] }] },
+        "standard-contrast-dark": { "mustShowLines": [{ "line": "^Koine Greek\\b", "platforms": ["ios", "android"] }, { "line": "^Source: Statistical Restoration\\b", "platforms": ["ios"] }] },
+        "es-default-text": { "mustShowLines": ["\\(Lucas\\)", "^Griego koin[ée]"] },
+        "landscape": {
+          "mustShowLines": ["^Source: Statistical Restoration Greek\\b", "\\bCC BY 4\\.0\\b", "Hymns on this verse"]
+        }
+      }
     },
     {
       "name": "bible-verse-footnote",
       "group": "bible-reading",
-      "$comment": "A verse with a footnote in the popup a tapped verse opens, opened by popup=verse (#745): the footnote comes before the Greek. 1 Corinthians 15:5 is short, with a short footnote (\"That is, Peter\"), and no hymn names it, so with no Hymns button the Greek's credit still shows below the footnote on the iPhone, the iPad and the Android phone. bible-verse-popup checks the Hymns button on Luke 2:14, which has no footnote: one verse with both, John 20:16, filled the popup to its height limit on every device, with the credit below the fold (fork runs 45110485284 and 45110488597). The original-language Greek ships with the app, so its credit must show, with the license CC BY 4.0 requires (it may wrap onto its own line). Vision once read Greek in the credit as Graok, so the rule stops before it. Android's OCR drops spaces, reading 1Corinthians and Footnote1 (fork run 44996503813), and on the iPad, over the reader's text, Vision joins the Greek's label to the verse behind it (\"10 But by 1 Koine Greek (Original)\"), so that rule isn't anchored (fork run 44996349297). Vision reads the share icon before Share Verse as <. Since #867, on a phone the half-height sheet keeps the Greek's credit a scroll away, so only the iPad checks it. On the iPhone, with the footnote, the Greek and its credit, Save and Share Verse sit just below the fold of the half-height sheet, a scroll away, so only the footnote and the Greek are checked there (#861's run 46129151454). #870's option B, moving Save and Share into the sheet's title row so they always show, is the real fix, in 1.10.0. On the iPad, over the dimmed page, Vision joins the reader's text to the footnote's line (\"9 For I... That is, Peter\", run 46153776971), so there the footnote is found anywhere in a line, as the iPad's Koine Greek label is.",
+      "$comment": "A verse with a footnote in the popup a tapped verse opens, opened by popup=verse (#745): the footnote comes before the Greek. 1 Corinthians 15:5 is short, with a short footnote (\"That is, Peter\"), and no hymn names it, so it has no Hymns on this verse section. bible-verse-popup checks the hymns on Luke 2:14, which has no footnote: one verse with both, John 20:16, filled the popup to its height limit on every device, with the credit below the fold (fork runs 45110485284 and 45110488597). The original-language Greek ships with the app, so its credit must show, with the license CC BY 4.0 requires (it may wrap onto its own line). Vision once read Greek in the credit as Graok, so the rule stops before it. Android's OCR drops spaces, reading 1Corinthians and Footnote1 (fork run 44996503813), and on the iPad, over the reader's text, Vision joins the Greek's label to the verse behind it (\"10 But by 1 Koine Greek (Original)\"), so that rule isn't anchored (fork run 44996349297). With Save and Share as icons in the title row (#870), nothing's left below the credit to fall under the iPhone's fold, where the Share Verse button was (#861's run 46129151454): the iPhone checks the whole title, which fits on one line beside them, the footnote, the Greek, and the first line of its credit, which showed at half height already (run 46204108412). Its license wraps between BY and 4.0 there, so only the iPad checks that. Until #876 the iPhone's content was taller than the half-height sheet, so what was last in it sat at the sheet's very foot or just below it: the credit, last since #870, must be at most 94% of the way down there, above the home indicator's room. On the narrower Android phone the title may wrap after 1 Corinthians, never after the 1, so there its two parts are checked on their own, the first at its line's start; the Greek's credit may be a scroll away. On the iPad the pill behind the sheet reads 1 Corinthians too, so the title's rule needs its 15:5, and over the dimmed page Vision joins the reader's text to the footnote's line (\"9 For I... That is, Peter\", run 46153776971), so there the footnote and the title are found anywhere in a line, as the Koine Greek label is.",
       "path": "bible?bookId=1CO&chapter=15&translationId=BSB&verseStart=5&verseEnd=5&popup=verse",
       "settings": { "dualLanguage": false, "pinyin": false },
       "variants": ["default"],
       "ipadVariants": ["landscape"],
       "mustShowLines": [
-        "^1 ?Corinthians 15:5$",
+        { "line": "\\b1 ?Corinthians 15:5\\b", "platforms": ["ios", "ipad"] },
+        { "line": "^1 ?Corinthians", "platforms": ["android"] },
+        { "line": "15:5\\b", "platforms": ["android"] },
         { "line": "^Footnote", "above": "\\bKoine Greek \\(Original\\)" },
         { "line": "^That is, Peter\\b", "platforms": ["ios", "android"] },
         { "line": "\\bThat is, Peter\\b", "platforms": ["ipad"] },
-        { "line": "\\bShare Verse$", "platforms": ["android", "ipad"] },
+        { "line": "^Source: Statistical Restoration\\b", "maxTop": 0.94, "platforms": ["ios"] },
         { "line": "^Source: Statistical Restoration\\b", "platforms": ["ipad"] },
         { "line": "\\bCC BY 4\\.0\\b", "platforms": ["ipad"] }
       ],
-      "mustNotShowLines": ["^Close$"]
+      "mustNotShowLines": ["^Close$", "\\bShare Verse$", "Hymns on this verse"]
     },
     {
       "name": "bible-chapter-picker",
       "group": "bible-reading",
-      "$comment": "The chapter list, opened by popup=chapter, as the chapter pill would (#456): its title beside an X, then a row for each chapter. It's a bottom sheet (#867) that opens at half the screen, so on the iPhone and the Android phone its title must be at least 40% of the way down; the iPad shows a centred form sheet. An English app reading the CUV names each chapter in both, 第 1 章 (Chapter 1) (#723). Vision reads an English shot in English first and may miss the Chinese, so the rules need only the English after its parenthesis. It opens with the current chapter, Psalm 23, in the middle (#867), so chapters 22 and 23 must show. On the iPhone and iPad the sheet still opens at the top of the list (#876), so there chapters 1 and 2 must show, as before #867; Android checks 22 and 23. When #876 is fixed, give them Android's rules.",
+      "$comment": "The chapter list, opened by popup=chapter, as the chapter pill would (#456): its title beside an X, then a row for each chapter. It's a bottom sheet (#867) that opens at half the screen, so on the iPhone and the Android phone its title must be at least 40% of the way down; the iPad shows a centred form sheet. An English app reading the CUV names each chapter in both, 第 1 章 (Chapter 1) (#723). Vision reads an English shot in English first and may miss the Chinese, so the rules need only the English after its parenthesis. It opens with the current chapter, Psalm 23, in the middle (#867), so chapters 22 and 23 must show. Until #876 the iPhone's and iPad's lists opened at or near their top.",
       "path": "bible?bookId=PSA&chapter=23&translationId=cmn_cuv&popup=chapter",
       "settings": { "dualLanguage": false, "pinyin": false },
       "variants": ["default"],
       "ipadVariants": ["landscape"],
-      "mustShowLines": [{ "line": "^Chapter$", "minTop": 0.4, "platforms": ["ios", "android"] }, { "line": "^Chapter$", "platforms": ["ipad"] }, { "line": "[(（]Chapter 22[)）]$", "platforms": ["android"] }, { "line": "[(（]Chapter 23[)）]$", "platforms": ["android"] }, { "line": "[(（]Chapter 1[)）]$", "platforms": ["ios", "ipad"] }, { "line": "[(（]Chapter 2[)）]$", "platforms": ["ios", "ipad"] }],
+      "mustShowLines": [{ "line": "^Chapter$", "minTop": 0.4, "platforms": ["ios", "android"] }, { "line": "^Chapter$", "platforms": ["ipad"] }, "[(（]Chapter 22[)）]$", "[(（]Chapter 23[)）]$"],
       "mustNotShowLines": ["^Close$"]
     },
     {
@@ -632,6 +657,16 @@
       "mustNotShowLines": ["\\b1\\. Praise to the Lord", "\\b13\\. New Songs"]
     },
     {
+      "name": "hymnal-no-chinese",
+      "group": "bible-text",
+      "$comment": "A link to an English hymn with no Chinese version, as from the Chinese bulletin's Brooklyn hymn (#839): 100, Great Is Thy Faithfulness, which the church's 1985 ↔ 505 sheet marks with an asterisk, says 無中文版 where a Chinese hymn's chip would be, in words with no border, since there's nothing to open. Vision may read the icon before it as a character. In Chinese only, the reader it's for. It's in bible-text, the lightest group, not with the hymnals in worship-and-you, whose iPad shots would pass 8 minutes, or home, whose iPhone and Android shots would pass 9.",
+      "path": "home/english-hymnal?hymnNum=100",
+      "variants": ["zh"],
+      "ipadVariants": ["landscape-zh"],
+      "mustShowLines": ["^100\\. ?Great Is Thy\\b", "無中文版$"],
+      "mustNotShowLines": ["505 ?· ?\\d"]
+    },
+    {
       "name": "hymnal-chinese",
       "group": "worship-and-you",
       "$comment": "An older hymnal route with an old search, highlight=平安夜, opens the hymnal page with that hymnal picked: the 506, not the 505 a Chinese interface would show first, its cover photo cropped to the carousel's 2:3 frame. Its one match, 82, comes first, with its recording labeled 演唱 (With singing) although the 506 has no piano videos yet, then the heading over the matches in the other hymnals, each under its hymnal's name, the 505's 66 first (on the phones: in the iPad's landscape shot, at 150%, it's below the fold), and no longer the hymnal's short name on each result's own line (\"505\", \"1985\", \"707 新編簡譜\"). Vision may read \"82. 平安夜\" without the space, may read the dash in a hymnal's name as 一, and reads the YouTube logo before 演唱 as a character.",
@@ -644,23 +679,20 @@
     {
       "name": "bulletin",
       "group": "worship-and-you",
-      "$comment": "The Weekly Bulletin (#456), its top: this week's date, the Special Remark banner, and the start of the Queens Sabbath School. A key-screens build shows a made-up bulletin of the Bulletin API's shape, through the same checks as a real one (services/KeyScreensFixtures.ts), so no member's name reaches the shots, and the rules can name exact lines. Its names are as the public API shortens them, with the worst cases on purpose: the Sabbath School chair has the longest first name, Anna-Katharina R., and the opening prayer three people, Grace L. / Peter W. / Mary C., each of which must stay whole on one line. At 150% on the iPhone only the chair's name is above the fold, and on the Android phone neither, while the iPad's landscape shot, at its 150%, has both. The iPad's shot is in Chinese: in English, with the second hymn's row behind the tab bar, Vision misses its You label every time, on the first run with these shots (https://github.com/CodeSammich/sda-church-app/actions/runs/42935088042), though it shows; the Chinese interface's one-character 您 isn't required. RapidOCR may drop the spaces around a slash. The date changes every week.",
+      "$comment": "The Weekly Bulletin (#456), its top: this week's date, the Special Remark banner, and the start of the Queens Sabbath School. A key-screens build shows a made-up bulletin of the Bulletin API's shape, through the same checks as a real one (services/KeyScreensFixtures.ts), so no member's name reaches the shots, and the rules can name exact lines. Its names are as the public API shortens them, with the worst cases on purpose: the Sabbath School chair has the longest first name, Anna-Katharina R., and the opening prayer three people, Grace L. / Peter W. / Mary C., each of which must stay whole on one line. Under the date, when the copy came, such as Updated 3:16 PM, or 最後更新：下午3:16 in Chinese (#836), a time that changes every run. The iPad's landscape shot, at its 150%, has both too. An iPhone and Android shot at 150% gave way to the program's at Android's largest font (#757): only the chair's name was above its fold on the iPhone, and neither on the Android phone. The iPad's shot is in Chinese: in English, with the second hymn's row behind the tab bar, Vision misses its You label every time, on the first run with these shots (https://github.com/CodeSammich/sda-church-app/actions/runs/42935088042), though it shows; the Chinese interface's one-character 您 isn't required. RapidOCR may drop the spaces around a slash. The date changes every week.",
       "path": "home/bulletin",
-      "variants": ["default", "zh", "large"],
+      "variants": ["default", "zh"],
       "ipadVariants": ["landscape-zh"],
-      "mustNotShowLines": ["^R\\.$", "^Mary C\\.$", "^Grace L\\.$"],
+      "mustNotShowLines": ["^R\\.$", "^Mary C\\.$", "^Grace L\\.$", "^TBD$"],
       "variantRules": {
         "default": {
-          "mustShowLines": ["^Weekly Bulletin$", "^This Week$", "^Next Week$", "^Thanksgiving Sabbath\\b", "^Sabbath School$", "^Anna-Katharina R\\.$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
-        },
-        "large": {
-          "mustShowLines": [{ "line": "^Anna-Katharina R\\.$", "platforms": ["ios"] }]
+          "mustShowLines": ["^Weekly Bulletin$", "^This Week$", "^Next Week$", "^Updated \\d{1,2}:\\d{2} ?[AP]M$", "^Thanksgiving Sabbath\\b", "^Sabbath School$", "^Anna-Katharina R\\.$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
         },
         "landscape-zh": {
           "mustShowLines": ["^每週週報$", "^感恩安息日", "^Anna-Katharina R\\.$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
         },
         "zh": {
-          "mustShowLines": ["^每週週報$", "^本週$", "^下週$", "^感恩安息日", "^Anna-Katharina R\\.$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
+          "mustShowLines": ["^每週週報$", "^本週$", "^下週$", "^最後更新[:：] ?[上下]午 ?\\d{1,2}:\\d{2}$", "^感恩安息日", "^Anna-Katharina R\\.$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
         }
       },
       "changesDaily": true
@@ -668,19 +700,31 @@
     {
       "name": "bulletin-program",
       "group": "worship-and-you",
-      "$comment": "The made-up bulletin's worship program, scrolled into view by section=program, in a key-screens build only (#456): its heading near the top, then the rows with a person and a hymn or prayer under them, and the hymns' and the Bible verses' buttons. The program's first hymn has a Chinese title, so the Chinese shot shows it, in Traditional although the hymnal keeps it in Simplified (#795), and the offering prayer's name is withheld, which shows in the reader's language. Vision reads each button's icon before its label, as • or a character.",
+      "$comment": "The made-up bulletin's worship program, scrolled into view by section=program, in a key-screens build only (#456): its heading near the top, under the floating title, which names the church and the Sabbath once the page has scrolled, such as Queens · Nov 28 or 皇后區 · 11月28日, not Weekly Bulletin (#837), then the rows with a person and a hymn or prayer under them. The hymns and the Bible verses are rows to tap, each with an icon before it and a › after it, with no big buttons (#757); OCR may read the icon or the › as part of the row's line, so the rows' rules allow either side, and a long title may wrap. An empty slot says Not assigned yet, never TBD (#838). The program's first hymn has a Chinese title, so the Chinese shot shows it, in Traditional although the hymnal keeps it in Simplified (#795), and the offering prayer's name is withheld, which shows in the reader's language. Its Doxology row is 頌讚, the Queens printed bulletin's word, not 讚美 right above 讚美詩 (#843). The section is Worship Service, or 崇拜聚會 as on the Queens printed bulletin (#757), not Worship Program or 崇拜程序. Its Android shot at 200% with the phone's largest font is the new rows' hardest case, and no word may break there. There OCR may read the bar beside the heading as |, and the heading may wrap, so only its first word is required. The first hymn must start beside its icon, at least 0.15 of the way across, and Blessings must stay whole. On the first run with it (https://github.com/CodeSammich/sda-church-app/actions/runs/46659945368) the icons were 1.6 times too big, which put that hymn's words under them, starting at 0.075. Beside its icon, on the next run (https://github.com/CodeSammich/sda-church-app/actions/runs/46673503962), OCR put that line at 0.217 and the next hymn's, drawn at the same place, at 0.182. The Doxology, 頌讚, also passes as 頌讃: OCR can read 讚 as its look-alike.",
       "path": "home/bulletin?section=program",
-      "variants": ["default", "zh"],
+      "variants": ["default", "zh", "xl-android-font-max"],
       "ipadVariants": ["landscape"],
+      "mustNotShowLines": ["^TBD$", "^Weekly Bulletin$", "^每週週報$", "\\bOpen hymn$", "\\bRead now$", "^Worship Program$"],
       "variantRules": {
         "default": {
-          "mustShowLines": [{ "line": "^Worship Program$", "maxTop": 0.35 }, "^Doxology$", "^Jonathan P\\.$", "^12\\. Joyful, Joyful, We Adore Thee$", "^Psalms 46:1-3$", "\\bRead now$", "^Michael H\\.$"]
+          "mustShowLines": [{ "line": "^Worship Service$", "maxTop": 0.35 }, "^Queens\\W+[A-Z][a-z]{2} \\d{1,2}$", "^Doxology$", "^Jonathan P\\.$", "\\b12\\. Joyful, Joyful, We\\b", "\\bPsalms 46:1-3\\b", "^Michael H\\.$"]
         },
         "zh": {
-          "mustShowLines": [{ "line": "^崇拜程序$", "maxTop": 0.35 }, "^16\\. ?快樂頌$", "^詩篇 ?46:1-3$", "立即閱讀$"],
-          "mustNotShowLines": ["Name withheld", "快乐颂"]
-        }
+          "mustShowLines": [{ "line": "^崇拜聚會$", "maxTop": 0.35 }, "^皇后區\\W*\\d{1,2}月\\d{1,2}日$", "^頌[讚讃]$", "\\b16\\. ?快樂頌", "詩篇 ?46:1-3\\b"],
+          "mustNotShowLines": ["Name withheld", "快乐颂", "^讚美$", "^崇拜程序$", "開啟詩歌$", "立即閱讀$"]
+        },
+        "xl-android-font-max": { "mustShowLines": ["\\bWorship\\b", { "line": "\\b694\\. Praise\\b", "minLeft": 0.15 }, "\\bBlessings$"] }
       },
+      "changesDaily": true
+    },
+    {
+      "name": "bulletin-hymn",
+      "group": "bible-text",
+      "$comment": "The sheet a hymn in the bulletin opens (#757), over the dimmed page, opened by popup=hymn in a key-screens build only: the made-up Hymn of Praise, which has all three choices, its hymnal page, Piano only and With singing. Its title and its notes may wrap. The notes aren't required: a runner whose emulator has no validated connection would show Needs the internet in place of the videos' notes (#805). Vision can read Piano as Plano, so either passes. No other shot can show the sheet, so it's the one shot #757 adds, in bible-text, the lightest group, not with the bulletin's others in worship-and-you.",
+      "path": "home/bulletin?popup=hymn",
+      "variants": ["default"],
+      "ipadVariants": ["landscape"],
+      "mustShowLines": ["^12\\. Joyful, Joyful\\b", "\\bHymnal\\b", "\\bP[il]ano only\\b", "\\bWith singing\\b"],
       "changesDaily": true
     },
     {
@@ -701,6 +745,7 @@
       "path": "home/bulletin?section=announcements",
       "variants": ["default", "zh"],
       "ipadVariants": ["landscape"],
+      "mustNotShowLines": ["^TBD$"],
       "variantRules": {
         "default": {
           "mustShowLines": ["^Announcements$", "^Fellowship lunch after the service\\.$"]
@@ -731,14 +776,48 @@
     {
       "name": "discover",
       "group": "home",
-      "$comment": "xl-ios-large-text: the app at 200% with the iPhone's accessibility-large text, held to 3.2× by the combined cap. The cards stay two a row at every size (#387), so their titles, icons and heights grow with the text up to the largest size at which the grid's widest word fits a card, and stop there: \"About Denomination\" must keep \"Denomination\" whole instead of breaking it as \"Den / omination\", and \"Locations\" must start past the middle, beside it. On the Android phone \"Denomination\" must also be at least 34% of the screen's width: until 1.9.2 the titles stopped at the default 1.25× while the icons grew on, and it was 32%, small under a large icon; at its cap it's 36%. xl-android-font-max is the same case on Android, at its largest font. es-default-text is Spanish at the app's default 125%: on the Android phone's 384 points, \"Compañerismo\" was wider than its card's title, and the text shrank to fit (#324); the title now has its card's whole width, and it must still show whole. Its ñ may read as another letter.",
+      "$comment": "New Member & Visitor (#823) before any step is opened: the page's title in its picture, the two paths, I'm visiting chosen to begin with, and its steps on a line. Untouched, it counts its steps (\"4 steps\"), never \"0 of 4\", and no church name, welcome line, Start here or Next shows. es-default-text is Spanish at the app's default 125%: on the Android phone's 384 points the two choices sit side by side and wrap only between words, so visita ends a line whole. OCR may read an apostrophe or an accented letter as another mark. discover-steps checks the steps with progress, in the dark theme, and at the largest text. The cards' grid it had until 1.10.0 is gone, and with it the checks on its titles; Home's grid keeps them.",
       "path": "home/discover",
-      "variants": ["default", "zh", "es-default-text", "xl-ios-large-text", "xl-android-font-max"],
+      "variants": ["default", "zh", "es-default-text"],
       "ipadVariants": ["default", "landscape"],
       "variantRules": {
-        "es-default-text": { "mustShowLines": ["^Compa.erismo$"] },
-        "xl-ios-large-text": { "mustShowLines": ["\\bDenomination$", { "line": "^Locations\\b", "minLeft": 0.5 }] },
-        "xl-android-font-max": { "mustShowLines": [{ "line": "\\bDenomination$", "minWidth": 0.34 }, { "line": "^Locations\\b", "minLeft": 0.5 }] }
+        "default": {
+          "mustShowLines": ["^New Member\\b", "^I.m visiting$", "^I.m new here$", "^Plan your visit$", "^4 steps$", "^Your first visit$"],
+          "mustNotShowLines": ["^0 of\\b", "^New York Chinese\\b", "^Welcome!", "^Start here$"]
+        },
+        "zh": { "mustShowLines": ["^我是訪客$", "^我是新會友$", "^共 ?4 ?步$", "^首次到訪$"], "mustNotShowLines": ["紐約華人", "^歡迎", "^從這裡開始$"] },
+        "es-default-text": { "mustShowLines": ["\\bvisita$", "^Planea tu visita$"], "mustNotShowLines": ["^¡?Bienvenido", "^Empieza aqu.$"] }
+      }
+    },
+    {
+      "name": "discover-steps",
+      "group": "bible-text",
+      "$comment": "New Member & Visitor's steps with progress (#828): state=visited shows the new member's path with its first two steps opened, in a key-screens build only, and section=steps scrolls to the path's title, as the bulletin's section=program does. The count is in words, \"2 of 5 visited\", and the third step, About Denomination, shows Next. The check marks and the filled line are pictures OCR can't read, so test/newcomer-path.test.ts checks them. dark is the night blue cards in the dark theme, at the default size. At 3.2× (xl-ios-large-text, and xl-android-font-max, Android's largest font) the step titles keep their size until the path's widest word, Denomination, would break inside, then shrink together, just enough to keep it whole, so no line may end in, or be, a piece of it; the count wraps, so only its start is checked. On the Android phone its third step's title is above the tab bar, so Denomination must show whole too. Until #897's fix it broke there as \"About Deno / mination\", with the rest behind the tab bar: the rules looked for three other pieces, and none asked for the word.",
+      "path": "home/discover?state=visited&section=steps",
+      "variants": ["dark", "xl-ios-large-text", "xl-android-font-max"],
+      "ipadVariants": ["landscape"],
+      "variantRules": {
+        "dark": { "mustShowLines": ["^Get to know us$", "^2 of 5 visited$", "^About Denomination$"], "mustNotShowLines": ["^Next$"] },
+        "xl-ios-large-text": { "mustShowLines": ["^2 of 5\\b", "^Fellowship$"], "mustNotShowLines": ["\\bDen(?!omination)\\w*$", "^e?n?o?m?i?n?a?t?ion$"] },
+        "xl-android-font-max": { "mustShowLines": ["^2 of 5\\b", "^Fellowship$", "\\bDenomination$"], "mustNotShowLines": ["\\bDen(?!omination)\\w*$", "^e?n?o?m?i?n?a?t?ion$"] }
+      }
+    },
+    {
+      "name": "first-visit",
+      "group": "bible-text",
+      "$comment": "Your first visit (#815, #823), the visitor path's first step: where and when each place meets, from the schedule Sabbath Worship reads (SABBATH_SCHEDULES), the address #808 put at the top of New Member & Visitor, and Get Directions. The checks match any time, so a changed schedule changes no rule here. The header's title must show whole in each shot: on the Android phone it read \"Your first\" until #897's fix, its last word wrapped out of sight, and no rule looked at the title. zh-large is Traditional Chinese at 150%, its times written out by hand (上午, never AM): the worship line wraps on the Android phone, so only its start is checked. Vision read each line's icon as one or two characters before its words on the iPhone, such as \"[o Saturdays\" (run 46754774867), so up to three may come first.",
+      "path": "home/first-visit",
+      "variants": ["default", "zh-large"],
+      "ipadVariants": ["landscape"],
+      "variantRules": {
+        "default": {
+          "mustShowLines": ["^Your first visit$", "^Where and when$", "^Elmhurst Church$", "^(?:\\S{1,3} )?Saturdays from \\d{1,2}:\\d\\d ?AM$", "^(?:\\S{1,3} )?Worship and sermon at \\d{1,2}:\\d\\d ?AM$", "^(?:\\S{1,3} )?Get Directions$"]
+        },
+        "zh-large": {
+          "mustShowLines": ["^首次到訪$", "^地點與時間$", "^艾姆赫斯特教會$", "^(?:\\S{1,3} )?每週六 ?上午 ?\\d{1,2}[:：]\\d\\d ?開始$", "^(?:\\S{1,3} )?崇拜聚會與證道"],
+          "mustNotShowLines": ["\\bAM\\b"]
+        },
+        "landscape": { "mustShowLines": ["^Your first visit$"] }
       }
     },
     {
@@ -805,6 +884,15 @@
       }
     },
     {
+      "name": "sabbath-and-name",
+      "group": "bible-text",
+      "$comment": "The Sabbath and our name (#816, #823), the visitor path's second step: the two words someone from outside asks about first, a sentence each. In bible-text, the lightest group, as Fellowships is, with the rest of #823's new shots.",
+      "path": "home/sabbath-and-name",
+      "variants": ["default"],
+      "ipadVariants": ["landscape"],
+      "mustShowLines": ["^The Sabbath and our name$", "^The Sabbath$", "^The Sabbath is Saturday\\b", "^Our name$"]
+    },
+    {
       "name": "fellowship",
       "group": "bible-text",
       "$comment": "In the bible-text group, the lightest, as give-daf-sponsors is. The Fellowships page (#456), written into the app, with no one's name in it.",
@@ -857,6 +945,7 @@
         "default": {
           "mustShowLines": [
             "^Current selection",
+            "^Text size for the whole app\\b",
             { "line": "^Reset to 125%", "platforms": ["ios", "android"] },
             { "line": "^Reset to 150%", "platforms": ["ipad"] },
             { "line": "^Current selection: 150%", "platforms": ["ipad"] }
@@ -998,17 +1087,21 @@
     {
       "name": "language",
       "group": "worship-and-you",
-      "$comment": "The Language sheet, opened by popup=language (#372): an X beside its title and no Close button (#464), and each language a card with a picture of the tab bar in it (#681), named only in its own language (#867), so no English name such as Traditional Chinese under it. It opens at its whole height, so all four show at once. Its title is also on the You screen behind it, and English is the language the You screen names, so the rules require Español, which only the sheet shows. dark shows a sheet in the dark theme's high contrast, the night blue of the floating bars (#867).",
+      "$comment": "The Language sheet, opened by popup=language (#372): an X beside its title and no Close button (#464), and each language a card with a picture of the tab bar in it (#681), named only in its own language (#867), so no English name such as Traditional Chinese under it. It opens at its whole height, so all four show at once. Its title is also on the You screen behind it, and English is the language the You screen names, so the rules require Español, which only the sheet shows. On the iPad in landscape, the sheet is too short for all four: since #904 its list scrolls, and its bottom fade and ⌄ button cover Español (in 1.9.2 the list couldn't scroll, and the last card was cut off at its foot), so there it requires a word of the Spanish card's tab bar, Inicio or Explorar, above the fade. Only the sheet shows them too. dark shows a sheet in the dark theme's high contrast, the night blue of the floating bars (#867).",
       "path": "you?popup=language",
       "variants": ["default", "dark"],
       "ipadVariants": ["landscape"],
-      "mustShowLines": ["^Español$"],
-      "mustNotShowLines": ["^Close$", "^Traditional Chinese", "^Simplified Chinese", "^Spanish$"]
+      "mustNotShowLines": ["^Close$", "^Traditional Chinese", "^Simplified Chinese", "^Spanish$"],
+      "variantRules": {
+        "default": { "mustShowLines": ["^Español$"] },
+        "dark": { "mustShowLines": ["^Español$"] },
+        "landscape": { "mustShowLines": ["^(Inicio|Explorar)$"] }
+      }
     },
     {
       "name": "theme",
       "group": "worship-and-you",
-      "$comment": "The Theme dialog, opened by popup=theme: each theme a card with a picture of a page and its tab bar in it, light and dark side by side for System and Sunrise/Sunset (#681), with an X beside its title. Its title is also on the You screen behind it, so the rules require System's description, which only the dialog shows. xl-dark is the dark theme at 200% text: the sheet opens with Dark, the last option and the current one, scrolled into view with its description, which shows that a full-height sheet scrolls (#867). Before that fix it didn't, and Dark was cut off. On the iPhone the sheet doesn't scroll to its current choice yet (#876), as with the Bible's lists, so there xl-dark checks the options that show at its top, down to Light. At 200% the description can wrap after \"Always use the\", which the text readers read as a line of its own, so its rule matches either the start or the end (\"dark theme\"; \"light theme\" on iOS).",
+      "$comment": "The Theme dialog, opened by popup=theme: each theme a card with a picture of a page and its tab bar in it, light and dark side by side for System and Sunrise/Sunset (#681), with an X beside its title. Its title is also on the You screen behind it, so the rules require System's description, which only the dialog shows. On the iPad in landscape, the sheet is too short for all four, and it opens at the current choice, Light, with System scrolled above it (#876, #904), so there it requires Light's description instead. xl-dark is the dark theme at 200% text: the sheet opens with Dark, the last option and the current one, scrolled into view with its description, which shows that a full-height sheet scrolls (#867). Before that fix on Android, and #876 on the iPhone, it didn't, and Dark was cut off. At 200% the description can wrap after \"Always use the\", which the text readers read as a line of its own, so its rule matches either the start or the end (\"dark theme\").",
       "path": "you?popup=theme",
       "variants": [
         "default",
@@ -1028,15 +1121,13 @@
         },
         "landscape": {
           "mustShowLines": [
-            "^Follow your device"
+            "^Always use the light theme"
           ]
         },
         "xl-dark": {
           "mustShowLines": [
-            { "line": "^Dark$", "platforms": ["android"] },
-            { "line": "(^Always use the dark|\\bdark theme)\\b", "platforms": ["android"] },
-            { "line": "^Light$", "platforms": ["ios"] },
-            { "line": "(^Always use the light|\\blight theme)\\b", "platforms": ["ios"] }
+            "^Dark$",
+            "(^Always use the dark|\\bdark theme)\\b"
           ]
         }
       }

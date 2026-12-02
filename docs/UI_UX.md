@@ -37,9 +37,9 @@ without reproducing Coca-Cola trademarks or product graphics.
 
 Dark mode uses a tonal range sampled from Coca-Cola's official product render instead of
 pretending metallic ink can be represented by one flat digital color. Opaque icons use the
-main or muted tone; prominent affordances may use the full gradient. Home and New Member /
-Visitor category cards remain an intentional exception: their established chromatic
-backgrounds and icons provide destination wayfinding and must not be flattened into gold.
+main or muted tone; prominent affordances may use the full gradient. Home's category
+cards remain an intentional exception: their established chromatic backgrounds and icons
+provide destination wayfinding and must not be flattened into gold.
 
 | Metallic role | Hex |
 | :--- | :--- |
@@ -75,6 +75,7 @@ interface consistent and spiritually focused while minimizing retinal distractio
 | **Background**    | #F2E6DF  | #080808 | **The Canvas.** A warm low-glare light canvas and render-matched near-black evening canvas. |
 | **Surface (Cards/Containers)**  | #FAF4EF  | #14130F | **The Object.** Warm cards lift clearly from their respective canvases. |
 | **Floating Surface**  | #FFFFFF  | #00405C | **What floats over a page.** The tab bar, the Bible's card and the header's buttons stand clearly apart from the canvas, so older eyes with presbyopia can tell they're on top and pressable (#589). |
+| **Sheet Surface**     | #FFFFFF  | #080808 | **Bottom sheets, at any height.** The floating surface's colour, except in the dark theme's high contrast. A whole sheet of night blue was too much blue, with nothing darker behind its cards, so it's the page's near-black. The chosen card is night blue (#00405C, `sheetControl`), and the others are plain. |
 | **Surface Variant**    | #F1F3F4  | #211F18 | **Secondary UI.** Search bars, unselected controls, and subtle grouped UI. |
 | **On Surface**   | #1A1A1A  | #F3EDE1 | **The Ink.** Warm-white dark-mode text mitigates **Irradiation Illusion** ([NIH/PMC3939872](https://pmc.ncbi.nlm.nih.gov/articles/PMC3939872/)) and stays visually dominant over gold annotations. |
 | **On Surface Variant**   | #606060  | #BDB5A2 | **Muted Intent.** Warm neutral content recedes without becoming illegible. |
@@ -101,15 +102,19 @@ the component.
 
 ### Grid Menu Card Text Size
 
-**Rule:** grid cards (Home, New Member & Visitor) stay two a row at every text size. The
+**Rule:** grid cards (Home) stay two a row at every text size. The
 title, the icon and the card grow with the text size until the longest word of the
 grid's titles no longer fits a half-width card, then stop there, together. Never stack
 the cards one per row, never break a word, and never let the icon outgrow the title.
 
 - `components/GridMenuCard.tsx` enforces it (`fitGridMenuCardTextScale`). It measures
   the grid's words on the device, at the app's text size times the phone's.
-  `test/grid-menu-card-text-scale.test.ts` and the Discover and Home key screens check
-  it.
+  `test/grid-menu-card-text-scale.test.ts` and the Home key screens check it.
+  New Member & Visitor had such a grid until 1.10.0. Its steps are full-width rows now,
+  and its two path choices, I'm visiting and I'm new here, keep the rule: two a row at
+  every size, label and icon capped together (`useWordFit`, in
+  `components/NewcomerPathPicker.tsx`; see
+  [New Member & Visitor](#new-member--visitor-two-short-paths)).
 - Long Chinese titles mark their words with a zero-width space, as 本週 / 安息日學 /
   課程, so they break only between words and grow further before they stop (#797).
 - Why: two cards a row is the church's choice for these pages (#387). Until 1.9.2 the
@@ -139,6 +144,20 @@ YouTube, Spotify, Zoom, Google Maps, and the App Store and Google Play. A phone 
 that app opens them in its own browser. Every link goes through `openURL` (websites) or
 `openInItsApp` (other apps) in `constants/ExternalLinks.ts`; `test/link-opening.test.ts`
 checks where each one opens, and that no screen opens a link itself.
+
+**Offline, a button that opens a video says so first (#805).** YouTube would only show its
+own error after taking the member out of the app. So Home's **Watch Livestream** and the
+hymnal pages' **With singing** and **Piano only** ask the phone at each tap
+(`openVideoIfOnline` in `services/OfflineVideoNotice.ts`, which uses `isPhoneOffline` from
+`hooks/usePhoneOffline.ts`). If it's offline, they show a centred notice with an X, titled
+"No connection": "Videos need the internet. Connect, then tap again." Nothing opens, nothing
+is remembered, and nothing checks in the background, so the next tap online opens the video.
+If the phone can't say within a second, the video opens as it always has (a double tap
+while waiting opens it once; on the web, where a new tab must open during the tap, the
+answer is `navigator.onLine`, read at once, and only an explicit `false` counts): a wrong "offline" would block a
+working button. The buttons look the same either way; the bulletin's hymn sheet, which has
+room for it, also dims its choices. Other YouTube links (Sermon Archive, the Sabbath School
+mission video) are not covered yet. `test/offline-video-buttons.test.ts` checks it.
 
 Large files, such as lesson PDFs of more than a few megabytes, don't open straight in
 the in-app browser. There, a phone can show a blank page until the whole file has arrived,
@@ -345,6 +364,57 @@ simple, blended colors.
       one name, as before, and Traditional and Simplified Chinese count as one language.
       In two-translation reading, the main translation's language comes first
       (`services/BibleNames.ts`).
+    - **The Bible's book list (#807, #866):** each group of books, such as Law or
+      Gospels, is a lightly shaded, rounded box. A darker panel as tall as the group
+      holds its title, so the title clearly belongs to all its books. A title on its own
+      beside the list looked as if it belonged to one book (`components/BibleBookList.tsx`).
+      - **Title direction, set for each app language** (`getBookGroupTitleDirection` in
+        `constants/BibleSections.ts`): vertical, with upright characters, in Chinese, and
+        normal text in English, Spanish and any other language that isn't naturally
+        written vertically. Latin letters are never sideways or stacked. A reader of each
+        new language should approve its titles. The styles use start and end, not left
+        and right, so the list can flip for a right-to-left language.
+      - **Colors:** titles and panels are neutral. Of the books and titles, only the
+        selected book uses the primary color. Its check mark is just after its name, and
+        may use the empty space at the row's end, so fewer names leave it on a line of its
+        own. Testament headings use the color too, on their own lines above the boxes:
+        centered, 18 points at 100%, and smaller only where one of their words wouldn't fit
+        whole. They divide the list, so they line up with neither the books nor the
+        titles. The chapter and verse lists' rows stay at the start, as Material asks
+        ([Lists](https://m3.material.io/components/lists/guidelines)): the main text in
+        the same place in every row. On the light theme's white sheet, the box is `surface` and the panel is `background`.
+        Elsewhere, either one may be too close to the sheet's own color, or near black or
+        brown on the dark theme's blue. There, `onSurface` is mixed into the sheet's
+        color: 5% for the box and 13% for the panel. The light web popup keeps the
+        `surface` box and uses the 13% panel. Text is at least 4.5:1 on all of them. The
+        shades are only decoration, so the gaps, rounded corners and full-height panels
+        also have to show the groups (`getBookListColors`).
+      - **Groups of one book:** Acts and Revelation have a box but no title, which
+        would repeat the book's name.
+      - **Long groups:** the title moves with the scroll to stay in the middle of the
+        part of its panel that shows, and never leaves the panel. Only a transform moves
+        it, so no row does.
+      - **Large text or long names:** if a title's word doesn't fit on one line, a
+        vertical title is taller than its group (with each book on one line), or a word
+        in a book's name doesn't fit beside the panel, every title goes across the top of
+        its box, in a band of the panel's color. A Chinese name counts as one word. The
+        text is measured as drawn, and nothing measured depends on where the titles are,
+        so they can't move back and forth. A phone measures it before it draws the list,
+        and again if the size changes; a browser, just after.
+        - **Where a word still doesn't fit** with the titles across the top, as at an
+          iPhone's largest text, the padding narrows first, from 16 points to no less
+          than 6. With the box's 10-point margin, that leaves a book's name as much room
+          as it would have with no box.
+        - **Then all the titles shrink together**, just enough to keep every title word
+          on one line, but never below 13 points at 100%: the size the headings were
+          before the boxes. Each half-point size from 17 to 13 is measured, since a phone
+          needn't enlarge them all alike. They grow back when there's room. Only titles
+          across the top shrink: titles beside the books go across the top instead, and
+          a book's name never shrinks, so a name too wide for the whole row still breaks,
+          as it did before the boxes (`getRowPadding`, `getAcrossTitleSize`).
+      - **Screen readers** read each title once, whole, as a heading before its books.
+        Beside its books, a thin, unseen heading above the first one says it, and the
+        title itself is hidden from them.
   - **The header's buttons match the bars:** the back button, the page title, the search
     bar, and the Bible's translation, saved-verse, help and search buttons float on the
     same surface, with the same hairline and shadow (`getFloatingSurfaceStyle`), so a
@@ -429,9 +499,10 @@ simple, blended colors.
   iOS's sheet and Android's Material bottom sheet, which VoiceOver and TalkBack know.
   - **Which popups are sheets:** every popup that shows settings, a list to pick from or
     details: the Bible's Reader languages, book, chapter and verse lists, a verse's
-    details and its hymns, Audio settings and the sleep timer; You's Text size,
+    details, with its hymns, Audio settings and the sleep timer; You's Text size,
     Language, Theme, Contrast and Share the App; Offline Bible Audio's narrators; Give's
-    Other Sponsors; and a children's lesson's download, which shows a task's progress,
+    Other Sponsors; what a hymn in the bulletin opens (#757); and a children's lesson's
+    download, which shows a task's progress,
     and Android's guidance is not to block the app with a progress dialog
     ([Android: Dialogs](https://developer.android.com/develop/ui/views/components/dialogs)).
   - **Centred dialogs stay** for questions and alerts: `showAppAlert`'s (Use mobile
@@ -476,12 +547,14 @@ simple, blended colors.
         phone.
       - Give's Other Sponsors: its whole height, so the church's EIN at its foot, which
         a grant needs, shows.
+      - A bulletin hymn's choices: their whole height, since it's a choice between them.
+        At half height, 200% text would hide the piano. Where they're taller than the screen,
+        they scroll.
       - The Bible's book, chapter and verse lists: half height, the current one in the
-        middle; the rest is more of the same. On the iPhone and iPad the book list still
-        opens at its top
-        ([#876](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/876)).
-      - A verse's details and its hymns: fit, or half height when long; the verse and
-        its buttons first, its original language and notes below.
+        middle; the rest is more of the same.
+      - A verse's details: fit, or half height when long; the verse first, with Save
+        and Share in its title row, its notes and original language below, and its
+        hymns at the foot (#870).
       - Audio settings: fit, or half height when long; the narrators first, Listen
         offline and the source below.
       - Sleep timer, a children's lesson's download: fit; they're short.
@@ -501,10 +574,38 @@ simple, blended colors.
     opposite an optional back button
     ([Side sheet](https://github.com/material-components/material-components-android/blob/master/docs/components/SideSheet.md)).
     The web's popups keep theirs at the end too (`PopupHeader`).
-  - **Look:** the platform's own corners, and the colour of the floating bars
-    (`floatingSurface`): white, or the warm off-white in standard contrast, in the
-    light theme; the brand's night blue, or near-black in standard contrast, in the
-    dark. So a sheet stands out from the dimmed page as the tab bar does from the page,
+  - **Buttons in the title row** ([#870](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/870)):
+    a sheet whose content is what the member came for may put its actions beside its
+    title as round icon buttons, so they take no row of their own: the verse sheet's
+    Save and Share (`headerActions` on `AppSheet`, `SheetTitleButton`).
+    - **At most two.** A long title, such as the Spanish "Luke 2:14 (Lucas)", already
+      wraps beside them, so a third action gets a section of its own in the sheet.
+    - **The X apart:** on Android and the web the title starts at the leading edge, as
+      in a Material sheet's header, and the X sits 16 dp beyond the last action's
+      48-dp target, twice the 8 dp Google's guidance asks between targets
+      ([Android Accessibility Help: Touch target size](https://support.google.com/accessibility/android/answer/7101858)),
+      so a slip off Share doesn't close the sheet. On iOS the X is at the other end.
+    - **Each at least 48 points across,** the X's size, and no larger past it, so the
+      row never wraps. The main action is filled, blue or gold, and the other the Bible
+      card's pills' light blue or deeper night blue with a blue or gold icon.
+    - **No visible label, so** every one has a screen-reader label, and on Android a
+      long press shows it as a tooltip below the button until 1.5 seconds after the
+      finger lifts, as Android's own tooltips do
+      ([`ViewConfiguration`](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/core/java/android/view/ViewConfiguration.java),
+      `LONG_PRESS_TOOLTIP_HIDE_TIMEOUT`); on iOS VoiceOver reads it, as for
+      Apple's bar buttons. The web shows the tooltip too. It's drawn in the sheet, not
+      in a Portal, which would be under Android's native sheet.
+    - **A toggle shows its state** in its icon, filled or outline, as each platform's
+      bookmark does, and screen readers hear it as selected.
+    - **The title stays readable beside them:** on one line, drawn smaller down to
+      80%, as a page's title is (#797); past that it wraps between its words, smaller
+      only where a word wouldn't fit whole (`fitPopupTitleScale`).
+  - **Look:** the platform's own corners, and `sheetSurface`: white, or the warm
+    off-white in standard contrast, in the light theme; the page's
+    near-black (#080808), or warm near-black (#211F18) in standard contrast, in the dark. It's the floating
+    bars' colour everywhere but the dark theme's high contrast, where a whole sheet
+    of their night blue was too much blue. There, night blue is for the chosen card
+    (`sheetControl`). In every theme, the other cards are plain (`surface`). So a sheet stands out from the dimmed page as the tab bar does from the page,
     with no outline of its own. The grabber and the dim follow the app's theme, not
     only the phone's, as the keyboard and the system's pickers do: the app tells the
     system its light or dark (`Appearance.setColorScheme`), or leaves it to the phone
@@ -520,6 +621,23 @@ simple, blended colors.
     appears in place at once. react-native-screens' Android sheet stayed below the
     screen then, with only its dim showing, so the app patches it before each Android
     build (`scripts/patch-react-native-screens.cjs`).
+  - **Sheets never make Android's main thread wait for JavaScript.** When JavaScript
+    was waiting for the main thread too, as it does each time it reads the Bible audio
+    player, the app froze (#888). The same script patches the one event in
+    react-native-screens' sheet that did.
+  - **A sheet's content has its width from the start.** Android's sheet tells React
+    Native its size only once it's on screen, and JavaScript takes that in when it's
+    free, so `AppSheet` lays its content out at the width it should have: its window's,
+    less what's down its sides, up to Material's 640 dp. The sheet's real size replaces
+    it when it comes.
+  - **A sheet's content has the height its sheet is at.** Its size goes in the update
+    that opens it, since the phone sets where it rests only then, and it stays at the
+    height the member chose when its window changes size, as the phone's sheet does.
+  - **A sheet opens again at least a second after it closed** (`SHEET_REOPEN_GAP_MS`),
+    once its last native sheet has gone, on Android and iOS alike (#905). The Bible's
+    menus take turns in one sheet, and Chapter opened within about a second of another
+    menu could stay where that menu rested, with the page's bars below it. A tap in
+    that second isn't lost: the sheet opens when it ends.
   - **One component:** `AppSheet` (`components/AppSheet.tsx`) draws every sheet, with
     react-native-screens' `FormSheet`. It's from that package's experimental API
     (`react-native-screens/experimental`), its only native sheet that isn't a route:
@@ -542,6 +660,54 @@ simple, blended colors.
   large text fits, the main one first and Cancel last, and no X; a tap outside it answers
   Cancel. Code shows a notice or question with `showAppAlert`
   (`components/AppAlert.tsx`), and `test/app-alert.test.ts` fails on a system alert.
+- **Tappable rows** ([#757](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/757)):
+  A line of a page that opens something is a row to tap, not a line with a big button
+  under it. The bulletin's hymns, Bible verses and lesson came first; other pages can use
+  it later. Code draws it with `TappableRow` (`components/TappableRow.tsx`).
+  - **Look:** an icon in a circle (`primaryContainer`) that says what kind of thing it
+    opens, such as a note for a hymn, then the words, then a ›. The icon and the › are
+    blue, or gold in the dark theme (`primary`). The words are the page's own colour, no
+    heavier than normal: blue or gold words would look like section headings, which are
+    that colour. All its colours are in one place, `getTappableRowColors`.
+  - **Only a row that opens something gets them.** A person, an empty slot or a withheld
+    name is plain text, with no icon and no ›. The icon and the › show that a row can be
+    tapped by their shapes, not by colour alone, and each is at least 3:1 in both themes
+    and both contrasts (`test/tappable-row.test.ts`).
+  - **The whole row is the tap target,** at least 48 points tall. While it's pressed, it
+    fades on the circle's colour.
+  - **Size:** the icon, its circle and the › grow with the words and line up with the
+    middle of their first line. They follow the words as drawn, measured out of sight,
+    since Android 14 and later don't enlarge all text alike. Words wrap between them and
+    never break: where the icons would leave them less than 60% of the row, as at 200% on
+    a 320-point phone, or a word too little room, as with "1 Tesalonicenses" at 200%, the
+    words go under the icons and take the whole width. The hidden box they're measured
+    in has no height of its own: on a phone, though not in a browser, that would make
+    them measure 0 tall. Rows in one list can share that layout (`IconTextRow`'s
+    `alongside`), as the hymn sheet's choices do.
+  - **Screen readers** hear one button, or a link where it opens outside the app or on a
+    web page, with a label that says what it is, such as "Hymn 12, Joyful, Joyful, We
+    Adore Thee", and any note under the words, such as "No Chinese version".
+  - **One destination in the app opens at once; several open a sheet.** A Bible reference
+    opens the reader, and a number its hymnal has no hymn for opens the hymnal. Any other
+    hymn opens a sheet (`components/BulletinHymnSheet.tsx`) titled with its number and
+    name, with only the choices it has: **Hymnal**, **Piano only** and **With singing**.
+    Each choice says where it goes, and Hymnal that the words or sheet music are on a web
+    page, in Simplified for a Chinese hymn (#795). A song no hymnal has opens the sheet
+    too, with only **Search YouTube**, so nothing opens YouTube without saying so first.
+    The lesson opens its web page in the in-app browser at once.
+  - **Offline (#805):** the sheet's YouTube choices are dimmed, say "Needs the internet",
+    show a no-Wi-Fi icon in place of the ›, and open nothing. A line above them says
+    there's no connection, and screen readers hear it when it appears. Only the icon and
+    the name are dimmed: the reason, which has to be read, keeps its full colour. The
+    sheet follows the connection while it's open (`hooks/usePhoneOffline.ts`) and asks
+    the phone again at the tap. If the phone says it's online, the link opens as usual,
+    and one that can't open shows the app's usual message. Hymnal always works.
+  - **A saved copy, offline (#805):** when the page shows a copy it read from the phone's
+    storage and the phone is known to be offline, one line under "Updated" says "Offline:
+    showing the saved copy." It repeats no time, and never appears beside the "Couldn't
+    update" notice, which says it already. It follows the connection
+    (`hooks/usePhoneOffline.ts`) without downloading anything, and shows nothing while the
+    phone can't say.
 - **Switches:** A setting that's on or off, such as the Bible's Dual-language reading and
   pinyin, is one row: its name, a line about it, and a switch. A tap anywhere on the row
   turns it on or off, since older members tap the words, not the small switch (#798). A
@@ -689,6 +855,22 @@ of cards for **Watch Livestream**, **Weekly Bulletin**, **Tithe & Offering**, **
 & Visitor**. Giving, the hymnals, and the staff list (**Meet Our Team**, under New Member &
 Visitor) live here.
 
+**Today's Verse (#858):** the same verse for every reader on a day, new at 6 AM. Most
+days it's the one HelloAO's [Verse of the Day Convention](https://bible.helloao.org/docs/reference/datasets/verse-of-the-day-convention.html)
+picks from AO Lab's curated list, so it matches other apps that follow the Convention;
+on Christian holidays such as Christmas, that's one of the holiday's verses. The church
+doesn't keep three of HelloAO's 14 holidays, All Hallows' Eve, All Saints' Day and Ash
+Wednesday (`HOLIDAYS_NOT_KEPT`), so those days get an ordinary day's verse instead. On
+the Sabbath it's one of the church's own picks (`SABBATH_VERSES`), since HelloAO's list
+has none on the Sabbath, unless that Saturday is Christmas or another holiday the church
+keeps. Each pick was checked against Bible Hub's texts of all four Bibles and reads well
+on its own. Some are passages of two or three
+verses, run together on Home and numbered in the widget. The list ships with the app,
+and the text comes from the app's own Bibles, so it needs no network; a Bible that lacks
+the day's verse shows the app's older list's verse for the day.
+`npm run update:verse-of-the-day` refreshes the list when the daily dependency monitor
+reports a change.
+
 **Cards at large text sizes:** the cards stay two a row at every text size. Their
 title, icon and card grow with the text size and stop together where the longest word
 of their titles fills a half-width card. They never stack one per row, and no word
@@ -750,6 +932,124 @@ have no such link, with the church's legal name and EIN (#646). The card and the
 name DAFgiving360 with its old name, Schwab Charitable. The sponsors are one list,
 `DAF_SPONSORS` in `constants/ExternalLinks.ts`.
 
+#### New Member & Visitor: two short paths
+
+**New Member & Visitor** (`app/(tabs)/home/discover.tsx`, #823) walks a newcomer through
+the church one step at a time. Before 1.10.0 it was a grid of six cards in no order a
+reader could follow, and a guest's first questions (what to expect, why Saturday, whom to
+ask) had no answer anywhere (#815, #816, #817).
+
+- **The page:** the church's photo with the page's title; a choice of two paths, **I'm visiting**, chosen to begin with so the page is
+  never blank, and **I'm new here**; that path's steps; then **Contact the church**.
+  - **I'm visiting:** Your first visit, The Sabbath and our name, Meet Our Team,
+    Fellowship.
+  - **I'm new here:** Fellowship, Holy Bible, About Denomination, Joining the Church,
+    Locations & History.
+  - The paths are `NEWCOMER_PATHS` in `services/NewcomerPath.ts`.
+- **Steps on a line:** each step is a full-width card with its title, a line saying
+  what's inside, and an arrow. Beside it, a numbered circle is joined to the next by a
+  line. An opened step's circle fills with a check mark, and the line fills down to the
+  next step. Under the path's title, a count in words: "2 of 4 visited", or "4 steps" while
+  none is, so an untouched page looks calm, not empty.
+- **Your first visit** (`app/(tabs)/home/first-visit.tsx`, #815) is the visitor's first
+  step:
+  - each place, when it meets and when the worship service starts, its language, its
+    address in English, as maps and drivers need it, and **Get Directions**, which opens
+    Google Maps. These were a separate section stacked on the old cards in #808, which
+    the church found crowded;
+  - the nearest subway, bus and train, from the MTA's schedules, and parking
+    (`CHURCH_TRANSIT` in `constants/ChurchData.ts`);
+  - **What to expect:** dress, arriving, language, Sabbath School, children, lunch and
+    the offering. Lunch, where newcomers go to the front of the line, stands out in a
+    panel of its own, since the church most wants guests to know it;
+  - then Contact the church.
+
+  The times come from `SABBATH_SCHEDULES` in `constants/ChurchData.ts`, which Sabbath
+  Worship reads too, so a changed time changes in both. The page shows the start of the
+  morning and the service, and links to the full schedule rather than listing every
+  event.
+- **The Sabbath and our name** (`app/(tabs)/home/sabbath-and-name.tsx`, #816) is the
+  visitor's second step: a sentence each on the Sabbath, Friday sunset to Saturday
+  sunset, and on what Seventh-day Adventist means, then About Denomination for more.
+- **Contact the church** (`components/ContactChurchCard.tsx`) has **Call** and **Email**,
+  the church's phone and email that Fellowships' buttons use. It follows every path and
+  is never a numbered step, so no one feels they must phone to finish. Once all of a
+  path's steps are opened, it opens with "You've seen it all. We'd be glad to meet you
+  this Sabbath."
+- **Progress stays on the phone:** one saved item, `newcomer-path`: the path last chosen
+  and the steps opened, with no dates, counts or account, and nothing sent anywhere.
+  Fellowship, on both paths, is one page, opened once for both. **Start again**, under
+  Contact the church once a step is opened, forgets the steps.
+- **Kind, not pushy:**
+  - Nothing is locked: every step opens at any time, in any order, and none is ever
+    disabled.
+  - Nothing marks a reader as behind: no red, no percentage, no reminder, no streak, and
+    no badge on Home's card.
+  - The page isn't shown on its own, at first launch or after it. People often get the
+    app at church, where they need none of it, and a tutorial forced on them would
+    follow people who never meant to start.
+- **Motion:** coming back to the page after opening a step, its check mark pops in, the
+  line fills down, and the next circle gives one soft ring: about 0.9 seconds in all,
+  once. A touch or a scroll ends it, and with Reduce Motion (iOS) or Remove animations
+  (Android) on, the finished state shows at once. Motion never carries meaning on its
+  own: the check mark and the count say the same.
+- **Large text:** the steps are a vertical list, which wraps at any size, where steps
+  side by side would run out of room at 200%.
+  - A step's title keeps its size until the widest word of the path's titles, such as
+    "Denomination", would break inside. Then all the path's titles shrink together, just
+    enough to keep it whole, and their cards' other words with them. Your first visit's
+    lines do the same for a word such as Spanish's "Estacionamiento:".
+  - The size comes from `useWordFit` in `components/WidestWord.tsx`, which tries the
+    word at smaller and smaller sizes, out of sight, and takes the largest that fits.
+    It never works one size out from another. Android 14 and later
+    [don't scale all text alike](https://developer.android.com/about/versions/14/features#non-linear-font-scaling):
+    at their largest font they enlarge small text more than large. Until #897's fix,
+    titles given 85% of their size were drawn at 96% of it, and "Denomination" broke.
+  - A Chinese path or step name of over four characters marks its words with a
+    zero-width space, as Home's long titles do. Otherwise the whole name counts as one
+    word, and 安息日與我們的名字 kept its path's titles at 64% of their size at 200%.
+  - The circle grows with the text, up to a sixth of the screen's width.
+  - The two path choices stay two a row at every size, as the church wants for this
+    page's cards. Their labels and icons grow with the text until the widest word of
+    the two labels no longer fits a half-width choice, then stop there, together
+    (`useWordFit`, in `components/NewcomerPathPicker.tsx`), as Home's cards do.
+    Words wrap between them and never break, and the choices never stack.
+- **Colours and screen readers:** the cards and choices are white in the light theme and
+  night blue in the dark, as the floating bars are, with the check marks, line and chip
+  in the theme's blue or gold. Each step is one button, read as "Step 3 of 4, Meet Our
+  Team, not yet visited", with its line as the hint. The circles and the line are
+  pictures, hidden from screen readers. The two paths are a radio group.
+- **Platform guidance it follows:**
+  - Apple's [Onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding)
+    asks for a flow that's "fast, fun, and optional", and to "Teach through
+    interactivity". So the page teaches as it's used and is never shown on its own.
+  - Apple's [Motion](https://developer.apple.com/design/human-interface-guidelines/motion)
+    asks to "Make motion optional", for "brevity and precision in feedback animations",
+    and to "Let people cancel motion".
+  - Apple's [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)
+    asks apps to respond to Reduce Motion "by reducing automatic and repetitive
+    animations".
+  - Material 3's [Lists](https://m3.material.io/components/lists/guidelines) are
+    "vertical groups of text, icons, images, and other elements" whose text "can wrap",
+    and in which "the entire list item performs one action, such as navigating to a new
+    page", as each step does.
+  - What the platforms don't give:
+    - Material 3 has no stepper component; steppers were Material Design 1's
+      ([Steppers](https://m1.material.io/components/steppers.html)), so the line of
+      steps is the app's own design, not a platform control.
+    - Apple's and Material's progress indicators show a system's work, such as loading
+      ([Apple](https://developer.apple.com/design/human-interface-guidelines/progress-indicators),
+      [Material 3](https://m3.material.io/components/progress-indicators/guidelines)),
+      so the page has no progress bar.
+    - Material 3's [segmented buttons](https://m3.material.io/components/segmented-buttons/guidelines)
+      say "Don't allow segments to wrap onto a new line", which 200% text needs. So the
+      two paths are a radio group of two large choices, as first-launch setup's are,
+      not segmented buttons.
+- **Checked by** `test/newcomer-path.test.ts`, and the `discover`, `discover-steps`,
+  `first-visit` and `sabbath-and-name` key screens.
+- **The wording** is new in 1.10.0, and the pastor reviews all of it before release
+  (#825).
+
 **Tenet Alignment:**
 
 - **Tenet 5 (Simplicity):** A widget-based dashboard provides a "glanceable" interface
@@ -782,11 +1082,21 @@ keeps that verse in the middle of the screen, scrolling as the narrator reaches 
 verse. That scrolling leaves the tab bar and audio controls where they are, so they don't
 move under a finger reaching for them. Scrolling by hand pauses following; five seconds after the last touch while the audio
 plays, or when play is pressed, it scrolls back. Saved and selected verses keep their colors.
-Tapping a verse opens its details, with **Save**, **Share**, and, when a hymn's verse
-includes it, **Hymn** (or **Hymns**, which lists each with its verse and hymnal, such as
-"Psalm 23 · English"): the English hymns and the same hymns in the 505, with the 505 first
-for CUV and CUVS and the English hymnal first otherwise. It opens the hymn on
-the hymnal page, whose way back returns to the verse (`features/hymnal/HymnScripture.ts`).
+Tapping a verse opens its details (#870). **Save** and **Share** are round icon buttons
+in its title row, a bookmark, filled once the verse is saved, and the share icon, so the
+verse and its original language get the room three wide buttons took. When a hymn's verse
+includes it, **Hymns on this verse** is a section at the foot, like its notes: each hymn's
+number, title and an arrow on one row, the English hymns and the same hymns in the 505 a
+row each, with the 505 first for CUV and CUVS and the English hymnal first otherwise
+(`features/hymnal/HymnScripture.ts`, `components/VerseHymnsSection.tsx`). A verse shows
+all its hymns up to 4; one with 5 or more, such as Luke 2:14 and Psalm 23's verses,
+shows the first 3 and **Show all N hymns**, which opens the rest in place. Below the
+fold, the sheet's ⌄ hint says there's more. The rows grow with the text size only as far
+as every one stays on one line, measured on the device, as Home's cards do, and down to
+80% of their 100% size where that's too big; a title too long even then is cut short in
+its middle, so "When I Survey the Wondrous Cross (Rockingham Old)" keeps the tune that
+tells it from "(Hamburg)". A tap opens the hymn on the hymnal page, whose way back
+returns to the verse.
 
 **Tenet Alignment:**
 

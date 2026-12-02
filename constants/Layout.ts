@@ -73,14 +73,25 @@ export const getContentWidth = (windowWidth: number, textScale: number = DEFAULT
   Math.min(windowWidth, getContentMaxWidth(textScale));
 
 /**
+ * The size of the countdown's 天 against its digits. At their size it stood
+ * taller and heavier than them; at this, it's about as wide as a d.
+ */
+export const COUNTDOWN_DAY_SCALE = 0.6;
+
+/**
  * The size of Home's Sabbath countdown (#593): 22 points at 100% text, growing
  * with the app's and the phone's text size together (`textScale`), but never
  * wider than its card, so its widest form, "6d 23:59:59", stays on one line.
- * Its monospaced font is 0.6 em a character, and the card sits in Home's
- * 20-point margins with 16 points of padding a side.
+ * Its monospaced font is 0.6 em a character. Chinese's 天, in place of the
+ * d, is a full em of its own size, drawn at COUNTDOWN_DAY_SCALE of the
+ * timer's (`days`). The card sits in Home's 20-point margins with 16 points of
+ * padding a side.
  */
-export const getCountdownFontSize = (contentWidth: number, textScale: number) =>
-  Math.min(22 * Math.max(1, textScale), (contentWidth - 2 * 20 - 2 * 16) / (11 * 0.6));
+export const getCountdownFontSize = (contentWidth: number, textScale: number, days: 'd' | '天' = 'd') =>
+  Math.min(
+    22 * Math.max(1, textScale),
+    (contentWidth - 2 * 20 - 2 * 16) / (10 * 0.6 + (days === '天' ? COUNTDOWN_DAY_SCALE : 0.6)),
+  );
 
 /**
  * The side padding that keeps a full-width row's contents, such as the tab

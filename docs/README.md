@@ -82,7 +82,7 @@ run instead of building it. Both are in
 | Command | What it checks | Where CI runs it |
 | --- | --- | --- |
 | `npm test` | The Jest unit tests, `test/**/*.test.ts` | **PR Unit Tests**, on every pull request |
-| `npm run typecheck` | TypeScript types (`tsc --noEmit`) | Not in CI; run it yourself |
+| `npm run typecheck` | TypeScript types (`tsc --noEmit`) | **PR Unit Tests**, after the text size check |
 | `npm run check:text-scale` | That no text style bypasses the app's text-size setting (`scripts/check-text-scale-coverage.mjs`) | **PR Unit Tests**, after Jest |
 | `npm run build:web` | That the web build exports, into `build/web` | Not on pull requests; the website deploy builds it again after a merge |
 | `npm run check` | All four of the above: typecheck, then tests, text size, and web build | Not in CI; run it before opening a pull request |

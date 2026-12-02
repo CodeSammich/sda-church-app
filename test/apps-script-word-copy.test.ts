@@ -69,6 +69,38 @@ describe('the Word copy for printing on a Mac (#627)', () => {
     expect(title).toContain('<w:spacing w:val="10"/>');
   });
 
+  describe('a paragraph whose end is still Docs’ 11 points (#889)', () => {
+    const lineOf = (...runs: Array<[text: string, halfPoints?: number]>) => {
+      const xml =
+        '<w:p><w:pPr><w:spacing w:line="240" w:lineRule="auto"/><w:rPr><w:sz w:val="22"/></w:rPr></w:pPr>' +
+        runs
+          .map(([text, size]) => `<w:r w:rsidR="00A1"><w:rPr>${size ? `<w:sz w:val="${size}"/>` : ''}</w:rPr><w:t xml:space="preserve">${text}</w:t></w:r>`)
+          .join('') +
+        '</w:p>';
+      const context = loadAppsScript({ testXml: xml });
+      const converted = runInContext(
+        `convertPrintedDocxDocumentXml_(testXml, { chineseFonts: [], lineHeight: 1.15, defaultSize: 11, defaultMultiple: 1 })`,
+        context,
+      ) as string;
+      return Number(converted.match(/w:line="(\d+)" w:lineRule="exact"/)![1]) / 20;
+    };
+
+    it('takes small text’s line height from the text alone', () => {
+      expect(lineOf(['Jesus wept.', 13])).toBe(7.5); // 6.5 × 1.15 = 7.475
+      expect(lineOf(['耶穌', 18], ['哭了。', 17])).toBe(10.35); // the larger, 9
+      // Spaces on their own don't count.
+      expect(lineOf(['Jesus wept.', 13], [' ', 22])).toBe(7.5);
+    });
+
+    it('leaves usual and mixed text, and blank spacers, as they were', () => {
+      expect(lineOf(['Chairman', 20])).toBe(12.65);
+      expect(lineOf(['Jesus', 13], ['wept.', 20])).toBe(12.65);
+      // Text without its own size is the default 11 points.
+      expect(lineOf(['Jesus', 13], ['wept.'])).toBe(12.65);
+      expect(lineOf([' ', 10])).toBe(12.65);
+    });
+  });
+
   it('leaves paragraphs with pictures, and empty ones, as they were, and drops the document grid', () => {
     const converted = convert();
     const picture = '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline>cover</wp:inline></w:drawing></w:r></w:p>';
@@ -107,7 +139,12 @@ describe('the Word copy for printing on a Mac (#627)', () => {
 
   // The Apps Script services, faked: the Doc in its folder, the Drive export,
   // and Utilities' zip.
-  const setup = (overrides: { properties?: Record<string, string>; exportCode?: number; trashed?: boolean } = {}) => {
+  const setup = (overrides: {
+    properties?: Record<string, string>;
+    exportCode?: number;
+    trashed?: boolean;
+    documentXml?: string;
+  } = {}) => {
     const properties: Record<string, string> = {
       'PHYSICAL_BULLETIN_DOC_ID_QUEENS_2026-11-07': 'doc-1',
       ...overrides.properties,
@@ -167,7 +204,7 @@ describe('the Word copy for printing on a Mac (#627)', () => {
           }
           return [
             part('[Content_Types].xml', '<Types/>'),
-            part('word/document.xml', DOCUMENT_XML),
+            part('word/document.xml', overrides.documentXml ?? DOCUMENT_XML),
             part('word/styles.xml', STYLES_XML),
             part('word/media/image1.png', 'png'),
           ];
@@ -326,18 +363,31 @@ describe('the Word copy for printing on a Mac (#627)', () => {
     expect(html).not.toMatch(/Cancel|取消|Close \/ 关闭|google\.script\.host\.close/);
   });
 
-  it('says in Fonts… that Songti TC is in the .docx, on a Mac', () => {
-    const context = loadAppsScript({
-      PropertiesService: { getScriptProperties: () => ({ getProperty: () => null }) },
+  it('always prints Chinese in Songti TC, whatever the Doc font Script Properties say, and keeps English in its font', () => {
+    // The Doc as exported after IT set other Chinese and fallback fonts.
+    const documentXml = DOCUMENT_XML.replaceAll('UoqMunThenKhung', 'Iansui').replaceAll(
+      'Noto Sans SC',
+      'Chocolate Classical Sans',
+    );
+    const { context, created } = setup({
+      documentXml,
+      properties: {
+        PRINTED_BULLETIN_CJK_FONT: 'Iansui',
+        PRINTED_BULLETIN_CJK_FALLBACK_FONT: 'Chocolate Classical Sans',
+        PRINTED_BULLETIN_LATIN_FONT: 'Georgia',
+      },
     });
-    const html = runInContext(
-      'buildPrintedBulletinFontsHtml_(getPrintedBulletinFontSettings_())',
-      context,
-    ) as string;
 
-    expect(html).toContain("Songti TC (宋體-繁) isn't here: Google Docs can't print it.");
-    expect(html).toContain('The .docx from step 3 of Create Word Doc… has it, on a Mac.');
-    expect(html).toContain('这里没有宋体-繁（Songti TC）');
-    expect(html).not.toContain('<option value="Songti TC"');
+    runInContext(`createPrintedBulletinWordCopy({ date: '2026-11-07', location: 'queens' })`, context);
+
+    const xml = created[0].parts['word/document.xml'];
+    const songti = '<w:rFonts w:ascii="Songti TC" w:hAnsi="Songti TC" w:cs="Songti TC" w:eastAsia="Songti TC"/>';
+    const [title, english] = paragraphs(xml);
+    expect(title).toContain(songti);
+    expect(english).toContain(`${songti}<w:sz w:val="20"/></w:rPr><w:t>张`);
+    expect(english).toContain('<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Songti TC"/>');
+    // No run keeps the Doc's Chinese or fallback font, and every East Asian font is Songti TC.
+    expect(xml).not.toMatch(/Iansui|Chocolate Classical Sans|UoqMunThenKhung|Noto Sans SC/);
+    expect(xml.match(/<w:rFonts\b[^>]*>/g)?.every((tag) => tag.includes('w:eastAsia="Songti TC"'))).toBe(true);
   });
 });

@@ -188,4 +188,37 @@ describe('children’s Sabbath School quarters', () => {
     // 2026-01 starts on 27 December; clocks go forward on 8 March.
     expect(getChildrenQuarter(day('2026-03-21'), 'saturday')).toEqual({ id: '2026-01', week: 13 });
   });
+
+  describe('the days a lesson is for', () => {
+    const lessonAt = (start_date?: string, end_date?: string) => {
+      const base = `${V2}/en/quarterlies/2026-04-pp`;
+      return fakeFetch({
+        [`${V2}/en/quarterlies/index.json`]: [{ id: '2026-04-pp' }],
+        [`${base}/index.json`]: { lessons: [{ id: '01', start_date, end_date }] },
+        [`${base}/lessons/01/index.json`]: { pdfs: [{ src: `${PDF}/en/2026-04-pp/01-student.pdf` }] },
+      });
+    };
+    const url = `${PDF}/en/2026-04-pp/01-student.pdf`;
+
+    it('includes the first and last day, and nothing outside them', async () => {
+      const fetch = lessonAt('30/09/2026', '04/10/2026');
+      const days = { url, startsOn: day('2026-09-30'), endsOn: day('2026-10-04') };
+      await expect(findChildrenLesson('junior', 'en', day('2026-09-30'), fetch)).resolves.toEqual(days);
+      await expect(findChildrenLesson('junior', 'en', day('2026-10-04'), fetch)).resolves.toEqual(days);
+      await expect(findChildrenLesson('junior', 'en', day('2026-09-29'), fetch)).resolves.toEqual({ url });
+      await expect(findChildrenLesson('junior', 'en', day('2026-10-05'), fetch)).resolves.toEqual({ url });
+    });
+
+    it.each([
+      ['a lesson that has ended', '10/09/2026', '16/09/2026'],
+      ['a lesson that has not started', '10/10/2026', '16/10/2026'],
+      ['no start date', undefined, '10/10/2026'],
+      ['no end date', '20/09/2026', undefined],
+      ['text before the start date', 'x20/09/2026', '10/10/2026'],
+      ['text after the start date', '20/09/2026x', '10/10/2026'],
+      ['text after the end date', '20/09/2026', '10/10/2026x'],
+    ])('gives no days for %s', async (_name, start, end) => {
+      await expect(findChildrenLesson('junior', 'en', wednesday, lessonAt(start, end))).resolves.toEqual({ url });
+    });
+  });
 });

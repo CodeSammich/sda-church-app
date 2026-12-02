@@ -157,8 +157,9 @@ hymnal page and its search across every hymnal. Search supports hymn numbers, ti
 scripture references. A hymn's scripture reference is a chip on its row that opens the
 passage in the Bible reader. A 505 hymn shows the reference of its 1985 equivalent, in
 the app's language, and opens it in the Chinese Bible. The other way, a verse's details in
-the Bible show a **Hymn** button when a hymn's reference includes that verse, listing the
-English hymns and their 505 equivalents, the 505 first for a Chinese translation
+the Bible list the hymns whose reference includes that verse, in a section at their foot
+(#870): the English hymns and their 505 equivalents, a row each, the 505 first for a
+Chinese translation
 (`features/hymnal/HymnScripture.ts`; a whole-chapter reference, such as "Psalm 23",
 includes every verse). A hymn's videos open on YouTube (see
 [5.5](#55-videos-with-singing-and-piano-only)); the app stores no third-party media.
@@ -192,8 +193,8 @@ asset.
 
 The hymnal page (`features/hymnal/HymnalScreen.tsx`), which lists the English hymnal
 alongside the Chinese ones, retains each hymnal's search while the user visits the external
-page and returns. The one hymn a link opens, such as the bulletin's **Open hymn**, says
-under its title that it opens on a web page, and for a Chinese hymnal that the words there
+page and returns. The one hymn a link opens, such as **Hymnal** for a hymn in the
+bulletin (#757), says under its title that it opens on a web page, and for a Chinese hymnal that the words there
 are in Simplified, since no Traditional copy is online (#795). Every hymn's title says the
 same to a screen reader. The Bible link's way back reopens the page with the same hymn or search.
 This preserves the user's place without importing the external content into the app.
@@ -212,7 +213,11 @@ To add a mapping, add an entry to `mappings` in the JSON: `sourceHymnalId` and
 `targetHymnalId` (IDs from `features/hymnal/HymnalLabels.ts`, such as `chinese-hymnal-506`),
 its `source` and `transcriptionReview`, and a `numberMap` from each source number to a list of
 target numbers: several when a hymn has more than one equivalent, `null` for an asterisk in
-the source, and no entry for a number the source doesn't list. Add the other direction as a
+the source, and no entry for a number the source doesn't list. An English hymn with an
+asterisk to a Chinese hymnal, and no Chinese equivalent, says **No Chinese version**
+(無中文版) where the chip would be, in words with no border (`hasNoChineseVersion` in
+`features/hymnal/Hymnals.ts`, #839); one the source doesn't list says nothing, since it may
+have one. Add the other direction as a
 second entry when the source gives it; otherwise the app inverts the first. Declare a new
 hymnal under `hymnals`, too.
 

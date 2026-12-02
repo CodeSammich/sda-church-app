@@ -470,8 +470,8 @@ checks the audio hosts, HelloAO's Bible text and the bulletin API a few times a 
 **HelloAO is a top-level dependency.** Most of the Bible comes from it: the English
 text and every book list the app ships with, the English narrators (their only
 source), the Mandarin, Cantonese and Spanish recordings, played from HelloAO first
-([#749](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/749), [#770](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/770)), and the verses the printed bulletins fetch, Sabbath Encouragement's
-included. Each new language starts from what HelloAO has ([#241](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/241)). The church's
+([#749](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/749), [#770](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/770)), the verses the printed bulletins fetch, Sabbath Encouragement's
+included, and the list Today's Verse is chosen from, which ships with the app ([#858](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/858)). Each new language starts from what HelloAO has ([#241](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/241)). The church's
 copies on Adventist Connect are the Mandarin, Cantonese and Spanish recordings'
 fallback. Hosting a new
 recording there instead is only a short-term step, if a launch is an emergency; see
@@ -479,7 +479,7 @@ recording there instead is only a short-term step, if a launch is an emergency; 
 
 | Area | Provider | Host | Used for | How |
 | --- | --- | --- | --- | --- |
-| Bible | HelloAO | `bible.helloao.org`, `audio.bible.helloao.org` | English BSB audio, the Mandarin and Cantonese CUV audio and the Spanish RV1909 audio (each tried first), and Bible verses on the printed bulletin; the source of the English text (the BSB) and book lists the app ships with | In app and Apps Script |
+| Bible | HelloAO | `bible.helloao.org`, `audio.bible.helloao.org` | English BSB audio, the Mandarin and Cantonese CUV audio and the Spanish RV1909 audio (each tried first), and Bible verses on the printed bulletin; the source of the English text (the BSB), the book lists and the verse of the day list the app ships with | In app and Apps Script |
 | Bible | fetch(bible) | `v1.fetch.bible` | The source of the Reina-Valera 1909 and original-language texts the app ships with | Build script only |
 | Bible audio | Adventist Connect | `assets.adventistconnect.org` | The church's copies of the Bible audio: Mandarin and Cantonese CUV and Spanish RV1909, each tried after HelloAO's | In app |
 | Bible audio | Internet Archive | `archive.org` | Mandarin CUV audio, third source | In app |

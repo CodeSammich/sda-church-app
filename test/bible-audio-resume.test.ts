@@ -125,7 +125,9 @@ describe('on the Bible screen', () => {
   });
 
   it('saves while playing, on a pause, the sleep timer, leaving the app, and a translation switch', () => {
-    expect(bible).toMatch(/audioResume\.note\(\{ \.\.\.audioResumePlace, positionMillis: audioPositionMillis \}\);\s*\}, \[audioPositionMillis\]\);/);
+    // Each time the position moves, without redrawing the page (#906).
+    expect(bible).toContain('audioResume.note({ ...audioResumePlace, positionMillis: audioPosition.get() });');
+    expect(bible).toContain('useEffect(() => audioPosition.subscribe(() => noteAudioResume.current()), [audioPosition]);');
     expect(bible).toContain('audioResume.save({ ...audioResumePlace, positionMillis: getCurrentAudioPositionMillis() });');
     expect(bible).toMatch(/else audioResume\.save\(\);/);
     expect(bible).toMatch(/const unloadAudio = \(\) => \{[^}]*audioResume\.save\(\);/);
@@ -133,7 +135,7 @@ describe('on the Bible screen', () => {
   });
 
   it('forgets it when a chapter finishes or the reader moves on', () => {
-    expect(bible).toMatch(/if \(audioStatus\.didJustFinish\) \{[^}]*audioResume\.finish\(\);/);
+    expect(bible).toMatch(/if \(status\.didJustFinish\) \{[^}]*audioResume\.finish\(\);/);
     expect(bible).toContain('if (book) audioResume.follow({ bookId: book.id, chapter: chapterNum });');
   });
 });

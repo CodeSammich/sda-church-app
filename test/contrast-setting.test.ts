@@ -47,11 +47,8 @@ describe('the contrast setting (#669)', () => {
     expect([light.floatingSurface, light.floatingSelected]).toEqual(['#FAF4EF', '#E3F2FD']);
     expect([dark.floatingSurface, dark.floatingSelected]).toEqual(['#211F18', '#3B3423']);
     // Only the floating surfaces change.
-    expect({ ...light, floatingSurface: '', floatingSelected: '' }).toEqual({
-      ...customLightTheme.colors,
-      floatingSurface: '',
-      floatingSelected: '',
-    });
+    const blank = { floatingSurface: '', floatingSelected: '', sheetSurface: '', sheetControl: '' };
+    expect({ ...light, ...blank }).toEqual({ ...customLightTheme.colors, ...blank });
   });
 
   it.each([false, true])('keeps text and icons readable on standard (dark: %p)', (dark) => {

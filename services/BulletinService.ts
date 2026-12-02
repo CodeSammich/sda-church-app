@@ -181,6 +181,14 @@ export const hasBulletinValue = (value: string | undefined) => {
   return Boolean(normalized && normalized.toUpperCase() !== 'TBD');
 };
 
+/** The quarter's chip: Q4, or 第4季 in Chinese, where a Q isn't a word (#799). */
+export const getCompactQuarterLabel = (quarter: string | undefined, language: string) => {
+  if (!hasBulletinValue(quarter)) return '';
+  const quarterNumber = quarter?.match(/[1-4]/)?.[0];
+  if (!quarterNumber) return quarter!.trim();
+  return language === 'zh' || language === 'zh-cn' ? `第${quarterNumber}季` : `Q${quarterNumber}`;
+};
+
 const announcementText = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 
 /**
@@ -264,14 +272,15 @@ export const isBulletinCacheFresh = (
 };
 
 /**
- * The stored copy of a date's bulletin, if there is one, and whether it's
- * still current. The bulletin screen shows it either way, at once, and asks
- * for a newer one when it isn't.
+ * The stored copy of a date's bulletin, if there is one, when it was
+ * downloaded, and whether it's still current. The bulletin screen shows it
+ * either way, at once, with its download time (#836), and asks for a newer
+ * one when it isn't current.
  */
 export const readCachedBulletin = async (
   date: string,
   now = Date.now(),
-): Promise<{ bulletin: Bulletin; fresh: boolean } | undefined> => {
+): Promise<{ bulletin: Bulletin; fetchedAt: number; fresh: boolean } | undefined> => {
   // A key-screens build keeps no copies, so each shot asks for the made-up
   // bulletin, whichever shot came before it.
   if (keyScreensFixtures) return undefined;
@@ -283,7 +292,11 @@ export const readCachedBulletin = async (
     if (!cached?.bulletin || cached.bulletin.date !== date || !Number.isFinite(cached.fetchedAt)) {
       return undefined;
     }
-    return { bulletin: cached.bulletin, fresh: isBulletinCacheFresh(cached, now) };
+    return {
+      bulletin: cached.bulletin,
+      fetchedAt: cached.fetchedAt,
+      fresh: isBulletinCacheFresh(cached, now),
+    };
   } catch {
     return undefined;
   }

@@ -3,6 +3,7 @@ import { SheetContext, type SheetContextValue } from '@/components/SheetContext'
 import {
   DEFAULT_SHEET_DETENTS,
   getAndroidSheetFrame,
+  getAndroidSheetWidth,
   getIosSheetFrame,
   getSheetDetents,
   getVisibleSheetHeight,
@@ -55,10 +56,10 @@ import { FormSheet } from 'react-native-screens/experimental';
  *   tap, so dragging is never needed; on Android a double tap on it closes it.
  *   `onClosed` says when a sheet has finished closing, for whatever opens
  *   next and is native, such as Quick Look (hooks/useAfterSheetCloses.ts).
- * - **Look:** the platform's own corners, and the colour of the app's floating
- *   bars (`floatingSurface`: white or the warm off-white in the light theme,
- *   night blue or near-black in the dark, by Contrast), so a sheet stands out
- *   from the dimmed page as the tab bar does (#593, #669).
+ * - **Look:** the platform's own corners, and `sheetSurface`: the floating
+ *   bars' colour (#593, #669), except in the dark theme's high contrast. There
+ *   it's the page's own near-black at any height, so the cards and buttons on
+ *   it stand out, since a whole sheet of the bars' night blue was too much.
  * - **iPad:** Apple's centred form sheet, which the system sizes. **The web:**
  *   no native sheets, so it keeps the centred popup.
  *
@@ -84,6 +85,13 @@ type AppSheetProps = Readonly<{
   children: ReactNode;
   /** Kept below the scrolling content, such as Text size's Reset. */
   footer?: ReactNode;
+  /**
+   * Round icon buttons in the title row (SheetTitleButton), such as a verse's
+   * Save and Share (#870). At most two: a long title, such as Spanish's, wraps
+   * onto a second line beside them already, so a third action needs a section
+   * of its own in the sheet.
+   */
+  headerActions?: ReactNode;
   /** Names the sheet, for tests and to open next time at the height it had. */
   testID?: string;
   /** How tall it opens (see above). */
@@ -108,6 +116,7 @@ export function AppSheet(props: AppSheetProps) {
 function SheetHeader({
   centeredTitle,
   closeLabel,
+  headerActions,
   headerStyle,
   headerTextScale,
   headerVariant = 'headlineSmall',
@@ -116,6 +125,7 @@ function SheetHeader({
 }: AppSheetProps) {
   return (
     <PopupHeader
+      actions={headerActions}
       centered={centeredTitle}
       closeLabel={closeLabel}
       onClose={onDismiss}
@@ -136,6 +146,12 @@ const lastIosLargeHeights = new Map<string, number>();
 const UNMOUNT_FALLBACK_MS = 1000;
 // How long a sheet's layout must stay still before it's measured.
 const SETTLE_MS = 80;
+// The least time from a sheet closing to its opening again (#905). The
+// Bible's menus take turns in one sheet. Opened within about a second of
+// closing, while the last menu's native sheet hadn't gone, Android's sheet
+// could slide to where that menu rested and stay there, with the page's bars
+// showing below it. Both phones wait, so they behave alike.
+export const SHEET_REOPEN_GAP_MS = 1000;
 // Until iOS reports it, its large detent is taken to start this far below the
 // status bar; a sheet's content past it scrolls.
 const IOS_LARGE_DETENT_TOP_GAP = 16;
@@ -143,7 +159,15 @@ const NOTHING_MEASURED = { root: 0, body: 0, inner: 0, viewport: 0, content: 0 }
 const LARGE_ONLY: readonly number[] = [1];
 
 function NativeSheet(props: AppSheetProps) {
-  const { children, footer, height = 'auto', holdHeight, onClosed, onDismiss, testID, visible } = props;
+  const { children, footer, height = 'auto', holdHeight, onClosed, onDismiss, testID } = props;
+  // Asked to open again soon after closing, a sheet waits until its last
+  // native sheet has gone and SHEET_REOPEN_GAP_MS has passed (#905), so each
+  // opening has a native sheet of its own, and never two at once. A tap in
+  // that time isn't lost: the sheet opens when it ends.
+  const lastClosed = useRef(Number.NEGATIVE_INFINITY);
+  const [asked, setAsked] = useState(props.visible);
+  const [waiting, setWaiting] = useState(false);
+  const visible = props.visible && !waiting;
   const theme = useAppTheme();
   const onClosedRef = useRef(onClosed);
   onClosedRef.current = onClosed;
@@ -171,6 +195,10 @@ function NativeSheet(props: AppSheetProps) {
     formSheet || height === 'large' ? LARGE_ONLY : (lastDetents.get(detentKey) ?? DEFAULT_SHEET_DETENTS);
 
   const [mounted, setMounted] = useState(visible);
+  if (props.visible !== asked) {
+    setAsked(props.visible);
+    setWaiting(props.visible && (mounted || Date.now() - lastClosed.current < SHEET_REOPEN_GAP_MS));
+  }
   const [detents, setDetents] = useState<SheetDetents>(initialDetents);
   const [detentIndex, setDetentIndex] = useState(0);
   const held = useRef(false);
@@ -179,17 +207,47 @@ function NativeSheet(props: AppSheetProps) {
   const measured = useRef({ ...NOTHING_MEASURED });
   const [measureTick, setMeasureTick] = useState(0);
 
-  // Opening: the content mounts, at the height it had last time.
+  // The phone closes a sheet itself for Back, a swipe down or a tap on the
+  // dim, and shows it again only once isOpen has gone from false to true.
+  // When JavaScript is busy, as while the reader follows Bible audio, the
+  // next tap can open it again before React has drawn it closed. isOpen then
+  // stayed true, so the sheet, and every menu that shares it, never opened
+  // again (#888). One still open after the phone closed it is shown in a new
+  // native sheet, by its key.
+  const [nativeDismissals, setNativeDismissals] = useState(0);
+  const [nativeSheet, setNativeSheet] = useState(0);
+  useEffect(() => {
+    if (visible) setNativeSheet(nativeDismissals);
+    // Only as the phone closes it: one opened later goes from false to true.
+  }, [nativeDismissals]);
+
+  // What it opens at goes in the update that opens it. Android sets where a
+  // sheet rests only then, and the native sheet may be one that just showed
+  // another at another height: after Reader languages, the book list's opened
+  // at full height, with its content laid out for half. Only then does it go
+  // back to its first height: the phone keeps the height a sheet is at when
+  // its window changes size, so its content must too.
+  const opening = visible ? nativeSheet : null;
+  const [opened, setOpened] = useState(opening);
+  if (opening !== opened) {
+    setOpened(opening);
+    if (opening !== null) {
+      setDetentIndex(0);
+      setDetents(initialDetents());
+    }
+  }
+
+  // Opening, also in a new native sheet: the content mounts, at the height it
+  // had last time.
   useEffect(() => {
     if (!visible) return;
     setMounted(true);
     presented.current = true;
-    setDetentIndex(0);
     held.current = false;
     measured.current = { ...NOTHING_MEASURED };
     setDetents(initialDetents());
     // Only on opening, or at a new size: initialDetents reads these.
-  }, [detentKey, formSheet, height, visible]);
+  }, [detentKey, formSheet, height, nativeSheet, visible]);
 
   // Closing: the content stays until the sheet has gone, and onClosed then
   // comes once, when the sheet says so or, if it never does, the fallback.
@@ -201,9 +259,17 @@ function NativeSheet(props: AppSheetProps) {
   }, []);
   useEffect(() => {
     if (visible || !mounted) return;
+    lastClosed.current = Date.now();
     const timer = setTimeout(closed, UNMOUNT_FALLBACK_MS);
     return () => clearTimeout(timer);
   }, [closed, mounted, visible]);
+  // Waiting: opens once the last native sheet has gone and the gap has passed.
+  useEffect(() => {
+    if (!waiting || mounted) return;
+    const left = lastClosed.current + SHEET_REOPEN_GAP_MS - Date.now();
+    const timer = setTimeout(() => setWaiting(false), Math.max(0, left));
+    return () => clearTimeout(timer);
+  }, [mounted, waiting]);
 
   const fractions = detents;
 
@@ -264,9 +330,9 @@ function NativeSheet(props: AppSheetProps) {
     () => ({
       nestedScrollEnabled: android,
       reportScroll,
-      surfaceColor: theme.colors.floatingSurface,
+      surfaceColor: theme.colors.sheetSurface,
     }),
-    [android, reportScroll, theme.colors.floatingSurface],
+    [android, reportScroll, theme.colors.sheetSurface],
   );
 
   if (!mounted) return null;
@@ -276,7 +342,7 @@ function NativeSheet(props: AppSheetProps) {
   // taller than what shows: at its large height while it rests lower, and
   // even at full height it ran under the navigation bar, where Theme's Dark
   // and Contrast's dark Standard were cut off and couldn't be scrolled to.
-  // iOS sizes the content to the detent itself.
+  // iOS sizes the content to the detent itself; `fill` and `body` shrink to it.
   const restingHeight = android
     ? getVisibleSheetHeight(frame, fractions[Math.min(detentIndex, fractions.length - 1)])
     : undefined;
@@ -303,14 +369,32 @@ function NativeSheet(props: AppSheetProps) {
     </View>
   );
 
+  // Android's sheet tells React Native its size only once it's on screen, and
+  // JavaScript takes it in when it's free (#888). Until then its content was
+  // as wide as its widest row: while Bible audio played, a sheet showed
+  // squeezed to under half its width, and the book list scrolled past the
+  // current book, its wrapped rows taller than they ended up. So it starts at
+  // the width it should have; its real size replaces this one when it comes.
+  // FormSheet passes a style on to its native sheet in place of its own,
+  // which is the rest of this one.
+  const startingSize = android
+    ? { style: [styles.host, { width: getAndroidSheetWidth(windowWidth, insets) }] }
+    : undefined;
+
   return (
     <FormSheet
+      key={nativeSheet}
+      {...startingSize}
       isOpen={visible}
       detents={[...fractions]}
       prefersGrabberVisible
       preferredCornerRadius="systemDefault"
-      nativeContainerStyle={{ backgroundColor: theme.colors.floatingSurface }}
-      onNativeDismiss={onDismiss}
+      nativeContainerStyle={{ backgroundColor: theme.colors.sheetSurface }}
+      onNativeDismiss={() => {
+        // In the same update as the owner closing it.
+        setNativeDismissals((count) => count + 1);
+        onDismiss();
+      }}
       onDetentChanged={(event) => setDetentIndex(Math.max(0, event.nativeEvent.index))}
       onDidDisappear={() => {
         if (!visible) closed();
@@ -359,9 +443,15 @@ function CentredPopup(props: AppSheetProps) {
 }
 
 const styles = StyleSheet.create({
-  body: { flex: 1, minHeight: 0 },
+  body: { flex: 1, flexShrink: 1, minHeight: 0 },
   bodyFitted: { flexShrink: 1, minHeight: 0 },
-  fill: { flex: 1 },
+  // flexShrink, which `flex: 1` leaves at 0, in `fill` and `body` (#876). On
+  // iOS a sheet's first layout, before UIKit gives its size, has no height, so
+  // each takes its content's. Yoga keeps that as its flex basis once the sheet
+  // has its size, so without flexShrink tall content stayed taller than the
+  // sheet: its end couldn't be scrolled to, its buttons sat below the fold,
+  // and its current choice was centred in a view as tall as the whole list.
+  fill: { flex: 1, flexShrink: 1 },
   // The title row: iOS's grabber sits over the sheet's top edge, so the row
   // starts below it; Android's drag handle has a row of its own above.
   header: {
@@ -370,6 +460,7 @@ const styles = StyleSheet.create({
     paddingLeft: Platform.OS === 'ios' ? 12 : 24,
     paddingRight: 12,
   },
+  host: { left: 0, position: 'absolute', top: 0 },
   root: { flexDirection: 'column' },
   webRoot: { flexShrink: 1, minHeight: 0, paddingTop: 16 },
 });

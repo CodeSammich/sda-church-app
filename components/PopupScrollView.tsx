@@ -282,14 +282,17 @@ export const PopupScrollView = forwardRef<ScrollViewRef, ScrollViewProps & { fra
     { onLayout, onContentSizeChange, onScroll, scrollEventThrottle },
     flash,
   );
-  const scrollDown = () => scrollRef.current?.scrollTo({ y: getScrollDownOffset(metrics), animated: true });
   const { nestedScrollEnabled } = useContext(SheetContext);
 
   // The current choice, once the layout has settled, scrolled into view.
   // Again each time the view settles at a new height, as a sheet does while
-  // it opens, until the member scrolls it.
+  // it opens, until the member scrolls it, by hand or with the ⌄.
   const selected = useRef<HostView | null>(null);
   const memberScrolled = useRef(false);
+  const scrollDown = () => {
+    memberScrolled.current = true;
+    scrollRef.current?.scrollTo({ y: getScrollDownOffset(metrics), animated: true });
+  };
   const revealedFor = useRef('');
   const [selectedTick, setSelectedTick] = useState(0);
   const reveal = useCallback((view: HostView | null) => {
@@ -360,24 +363,38 @@ export function PopupFlatList<ItemT>({
 }: FlatListProps<ItemT> & { selectedIndex?: number }) {
   const listRef = useRef<FlatList<ItemT>>(null);
   const flash = useCallback(() => listRef.current?.flashScrollIndicators(), []);
+  const [width, setWidth] = useState(0);
+  const onListLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      setWidth(event.nativeEvent.layout.width);
+      onLayout?.(event);
+    },
+    [onLayout],
+  );
   const { hints, metrics, scrollProps } = usePopupScrollHints(
-    { onLayout, onContentSizeChange, onScroll, scrollEventThrottle },
+    { onLayout: onListLayout, onContentSizeChange, onScroll, scrollEventThrottle },
     flash,
   );
-  const scrollDown = () =>
-    listRef.current?.scrollToOffset({ offset: getScrollDownOffset(metrics), animated: true });
   const { nestedScrollEnabled } = useContext(SheetContext);
 
   // The current choice, once the layout has settled, in the middle of the
   // list: again each time the list settles at a new height, as a sheet does
   // while it opens (iOS stopped short at chapter 9 of 23 when it scrolled
-  // once, before the sheet had its height), until the member scrolls it.
+  // once, before the sheet had its height), until the member scrolls it, by
+  // hand or with the ⌄.
   const memberScrolled = useRef(false);
+  const scrollDown = () => {
+    memberScrolled.current = true;
+    listRef.current?.scrollToOffset({ offset: getScrollDownOffset(metrics), animated: true });
+  };
   const revealedFor = useRef('');
   useEffect(() => {
     if (memberScrolled.current || selectedIndex === undefined || selectedIndex < 1) return;
     if (!(metrics.viewport > 0) || !(metrics.content > 0)) return;
-    const key = `${metrics.viewport}:${selectedIndex}`;
+    // And at a new width, where names wrap differently and the rows above
+    // move. Its height can miss that: a scroll event sent before the list's
+    // new size can come after it, with the height it had (#888).
+    const key = `${width}x${metrics.viewport}:${selectedIndex}`;
     if (revealedFor.current === key) return;
     const timer = setTimeout(() => {
       if (memberScrolled.current) return;
@@ -385,7 +402,7 @@ export function PopupFlatList<ItemT>({
       listRef.current?.scrollToIndex({ animated: false, index: selectedIndex, viewPosition: 0.5 });
     }, REVEAL_SETTLE_MS);
     return () => clearTimeout(timer);
-  }, [metrics.content, metrics.viewport, selectedIndex]);
+  }, [metrics.content, metrics.viewport, selectedIndex, width]);
   const { onScrollBeginDrag } = props;
   const onMemberScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -398,10 +415,10 @@ export function PopupFlatList<ItemT>({
   const onScrollToIndexFailed = useCallback(
     ({ averageItemLength, index }: { averageItemLength: number; index: number }) => {
       listRef.current?.scrollToOffset({ animated: false, offset: averageItemLength * index });
-      setTimeout(
-        () => listRef.current?.scrollToIndex({ animated: false, index, viewPosition: 0.5 }),
-        REVEAL_SETTLE_MS,
-      );
+      setTimeout(() => {
+        if (memberScrolled.current) return;
+        listRef.current?.scrollToIndex({ animated: false, index, viewPosition: 0.5 });
+      }, REVEAL_SETTLE_MS);
     },
     [],
   );

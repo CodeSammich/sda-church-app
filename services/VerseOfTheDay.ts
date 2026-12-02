@@ -1,21 +1,42 @@
+import HELLOAO_VERSE_LIST from '@/assets/verse-of-the-day/verses.json';
+
 /**
- * The verse of the day: one verse from a curated list, the same for every
+ * The verse of the day (#858): one verse or short passage, the same for every
  * language and every reader on a given day. A new verse starts at 6 AM local
  * time, so someone reading before dawn still sees the previous day's verse.
+ *
+ * - **Most days:** the verse HelloAO's Verse of the Day Convention picks from
+ *   its curated list (assets/verse-of-the-day, MIT License), so the app shows
+ *   the same verse as every other app that follows it. On 11 of its 14
+ *   Christian holidays, such as Christmas and Resurrection Sunday, that's one
+ *   of the holiday's verses; the other three (HOLIDAYS_NOT_KEPT) get an
+ *   ordinary day's verse.
+ * - **The Sabbath:** one of the church's own picks (SABBATH_VERSES), since
+ *   HelloAO's list has no verse on the Sabbath and few on the Second Coming.
+ *   A holiday the church keeps that falls on a Saturday keeps its holiday verse.
+ * - **Fallback:** the app's own list (VERSES_OF_THE_DAY), as before #858, on
+ *   a day whose verse a Bible lacks.
+ *
+ * Everything ships with the app, so the verse needs no network.
+ * test/verse-of-the-day.test.ts checks the lists and the Convention.
+ */
+export interface VerseReference {
+  bookId: string;
+  chapter: number;
+  verse: number;
+  /** The passage's last verse, for a passage of two or three verses. */
+  endVerse?: number;
+}
+
+/**
+ * The app's own list, the verse of the day before #858 and now its fallback.
  *
  * A verse drawn at random from the whole Bible often makes little sense on
  * its own, such as a genealogy or half a sentence, so the list holds verses
  * that read well alone in every translation the home page uses. Keep it in
  * Bible order; the day steps through it with a stride, so consecutive days
  * come from different books, and every verse appears once before any repeats.
- * test/verse-of-the-day.test.ts checks the list.
  */
-export interface VerseReference {
-  bookId: string;
-  chapter: number;
-  verse: number;
-}
-
 export const VERSES_OF_THE_DAY: readonly string[] = [
   // Law and history
   'GEN 1:1', 'GEN 1:27', 'GEN 2:3', 'GEN 28:15', 'GEN 50:20', 'EXO 14:14', 'EXO 15:2',
@@ -78,7 +99,233 @@ export const VERSES_OF_THE_DAY: readonly string[] = [
   'REV 21:5', 'REV 22:12', 'REV 22:20',
 ];
 
-const REFERENCE = /^([1-3]?[A-Z]{2,3}) (\d+):(\d+)$/;
+/**
+ * The church's picks for the Sabbath, in Bible order: the app's own verses
+ * that HelloAO's list lacks, among them the Sabbath, the Second Coming,
+ * creation, the three angels' messages and health, and more on the Sabbath
+ * and the Second Coming. None is in HelloAO's list, so no verse shows twice
+ * in a year, and there are at least 53, one for every Saturday of a year.
+ * Each reads well alone in the BSB, CUV, CUVS and RVR 1909, checked against
+ * Bible Hub's texts of all four.
+ *
+ * Left out on purpose: DEU 33:27, which ends "Destroy him!"; 2CH 16:9, which
+ * ends with a prophet's rebuke of King Asa; 1CO 13:8, whose "prophecies will
+ * cease" is answered only in verse 10; and 1TH 4:17 alone, whose "After that
+ * … with them" needs verse 16, so the two are one passage.
+ */
+export const SABBATH_VERSES: readonly string[] = [
+  'GEN 1:27', 'GEN 2:2', 'GEN 2:3', 'EXO 20:8', 'EXO 20:11', 'LEV 23:3', 'DEU 5:12',
+  'PSA 18:1', 'PSA 18:30', 'PSA 33:4', 'PSA 33:6', 'PSA 57:10', 'PSA 86:15', 'PSA 91:11',
+  'PSA 92:4', 'PSA 111:10', 'PSA 119:18', 'PSA 124:8', 'PSA 138:8', 'PSA 145:3',
+  'PSA 145:8', 'PRO 3:7-8', 'PRO 3:9', 'PRO 14:26', 'ISA 25:9', 'ISA 53:6', 'ISA 66:13',
+  'ISA 66:23', 'JER 32:27', 'EZK 20:12', 'MAL 3:6', 'MAT 5:3', 'MAT 5:5', 'MAT 7:12',
+  'MAT 16:26', 'MAT 24:44', 'MRK 2:27', 'MRK 2:28', 'MRK 10:27', 'MRK 12:30', 'LUK 11:9',
+  'LUK 12:32', 'JHN 17:17', '1CO 15:51-52', '1TH 4:16-17', '2TI 4:8', 'HEB 4:9', 'JAS 5:8',
+  '2PE 3:13', '1JN 3:2', '1JN 4:8', '3JN 1:2', 'REV 1:7', 'REV 3:11', 'REV 14:6-7',
+  'REV 14:12', 'REV 22:12',
+];
+
+/**
+ * HelloAO's holidays the church doesn't keep: All Hallows' Eve, All Saints'
+ * Day and Ash Wednesday. On these days the app shows the day's ordinary
+ * verse, or a Sabbath pick on a Saturday. Their verses still stay out of the
+ * ordinary days, as the Convention has it, so every other day keeps the same
+ * verse as other apps.
+ */
+export const HOLIDAYS_NOT_KEPT: readonly string[] = ['all-hallows-eve', 'all-saints-day', 'ash-wednesday'];
+
+/**
+ * HelloAO's holidays as the app keeps them: one it doesn't keep stays in the
+ * list, so its verses stay out of the ordinary days, but with no date, so no
+ * day is that holiday.
+ */
+export function getKeptHolidays(holidays: readonly ConventionHoliday[]): ConventionHoliday[] {
+  return holidays.map((holiday) =>
+    HOLIDAYS_NOT_KEPT.includes(holiday.id) ? { id: holiday.id, name: holiday.name } : holiday,
+  );
+}
+
+/** A verse in HelloAO's list (DatasetCategorizedVerse in its docs). */
+export interface ConventionVerse {
+  /** The USFM book ID, such as `JHN`. */
+  book: string;
+  chapter: number;
+  verse: number;
+  endVerse?: number;
+  categories: readonly string[];
+  /** The first year the verse is in use. */
+  addedIn?: number | null;
+  /** The first year the verse is no longer in use. */
+  removedIn?: number | null;
+}
+
+/** A holiday in HelloAO's list: a fixed date, or its dates year by year. */
+export interface ConventionHoliday {
+  id: string;
+  name?: string;
+  month?: number;
+  day?: number;
+  /** `YYYY-MM-DD`, in order, precomputed by HelloAO. */
+  dates?: readonly string[];
+}
+
+export interface ConventionVerseList {
+  dataset: { id: string; sha256?: string; licenseUrl?: string; licenseNotes?: string };
+  verses: readonly ConventionVerse[];
+  holidays: readonly ConventionHoliday[];
+}
+
+/** HelloAO's list as it ships with the app; scripts/update-verse-of-the-day.mjs refreshes it. */
+export const HELLOAO_VERSES_OF_THE_DAY = HELLOAO_VERSE_LIST as ConventionVerseList;
+
+/** A calendar date; month 1 is January. */
+export interface CalendarDate {
+  year: number;
+  month: number;
+  day: number;
+}
+
+const REFERENCE = /^([1-3]?[A-Z]{2,3}) (\d+):(\d+)(?:-(\d+))?$/;
+
+/** `JHN 3:16`, or `PRO 3:5-6` for a passage. */
+export function formatVerseReference({ bookId, chapter, verse, endVerse }: VerseReference): string {
+  return `${bookId} ${chapter}:${verse}${endVerse ? `-${endVerse}` : ''}`;
+}
+
+const isLeapYear = (year: number) => (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+const DAYS_BEFORE_MONTH = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+
+/** The Convention's day of the year: 0 for January 1st, in the proleptic Gregorian calendar. */
+export function getDayOfYear({ year, month, day }: CalendarDate): number {
+  return DAYS_BEFORE_MONTH[month - 1] + (month > 2 && isLeapYear(year) ? 1 : 0) + day - 1;
+}
+
+const utf8Bytes = (text: string): number[] => {
+  const bytes: number[] = [];
+  for (const character of text) {
+    const code = character.codePointAt(0) as number;
+    if (code < 0x80) bytes.push(code);
+    else if (code < 0x800) bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+    else if (code < 0x10000) {
+      bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+    } else {
+      bytes.push(
+        0xf0 | (code >> 18),
+        0x80 | ((code >> 12) & 0x3f),
+        0x80 | ((code >> 6) & 0x3f),
+        0x80 | (code & 0x3f),
+      );
+    }
+  }
+  return bytes;
+};
+
+/** The Convention's sort key: 32-bit FNV-1a over the key's UTF-8 bytes, mixed with MurmurHash3's fmix32. */
+export function hashConventionKey(key: string): number {
+  let hash = 0x811c9dc5;
+  for (const byte of utf8Bytes(key)) {
+    hash ^= byte;
+    hash = Math.imul(hash, 0x01000193);
+  }
+  hash ^= hash >>> 16;
+  hash = Math.imul(hash, 0x85ebca6b);
+  hash ^= hash >>> 13;
+  hash = Math.imul(hash, 0xc2b2ae35);
+  hash ^= hash >>> 16;
+  return hash >>> 0;
+}
+
+/** The Convention's pick: the candidates sorted by the hash of `{prefix}|{book} {chapter}:{verse}`, at the position. */
+function pickByKey<T extends { book: string; chapter: number; verse: number }>(
+  candidates: readonly T[],
+  prefix: string,
+  position: number,
+): T | null {
+  if (candidates.length === 0) return null;
+  const keyed = candidates
+    .map((verse) => {
+      const key = `${prefix}|${verse.book} ${verse.chapter}:${verse.verse}`;
+      return { hash: hashConventionKey(key), key, verse };
+    })
+    .sort((a, b) => a.hash - b.hash || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  const n = keyed.length;
+  return keyed[((position % n) + n) % n].verse;
+}
+
+const isInUse = (verse: ConventionVerse, year: number) =>
+  (verse.addedIn == null || verse.addedIn <= year) && (verse.removedIn == null || year < verse.removedIn);
+
+const formatCalendarDate = ({ year, month, day }: CalendarDate) =>
+  `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+/** The Convention's pick, and the holiday it was for, if any. */
+function chooseByConvention(
+  verses: readonly ConventionVerse[],
+  holidays: readonly ConventionHoliday[],
+  date: CalendarDate,
+  seed: string,
+  category: string | null,
+): { verse: ConventionVerse | null; holiday: string | null } {
+  const { year } = date;
+  const day = getDayOfYear(date);
+  const inUse = verses.filter((verse) => isInUse(verse, year));
+
+  if (category !== null) {
+    return {
+      verse: pickByKey(inUse.filter((v) => v.categories.includes(category)), `${seed}|${year}`, day),
+      holiday: null,
+    };
+  }
+
+  const dateText = formatCalendarDate(date);
+  const holiday = holidays.find(
+    (h) => (h.month === date.month && h.day === date.day) || h.dates?.includes(dateText),
+  );
+  if (holiday) {
+    const holidayVerses = inUse.filter((v) => v.categories.includes(holiday.id));
+    if (holidayVerses.length > 0) {
+      let position = year;
+      if (holiday.dates) {
+        const datesInYear = holiday.dates.filter((d) => d.startsWith(`${dateText.slice(0, 4)}-`));
+        position = year * datesInYear.length + datesInYear.filter((d) => d < dateText).length;
+      }
+      return { verse: pickByKey(holidayVerses, `${seed}|${holiday.id}`, position), holiday: holiday.id };
+    }
+  }
+
+  const holidayIds = new Set(holidays.map((h) => h.id));
+  return {
+    verse: pickByKey(
+      inUse.filter((v) => !v.categories.some((c) => holidayIds.has(c))),
+      `${seed}|${year}`,
+      day,
+    ),
+    holiday: null,
+  };
+}
+
+/**
+ * HelloAO's Verse of the Day Convention
+ * (https://bible.helloao.org/docs/reference/datasets/verse-of-the-day-convention.html):
+ * the same date (and seed) gives the same verse in every app that follows it,
+ * with no repeats within a year, and a holiday's verse on its holiday.
+ */
+export function pickConventionVerse(
+  verses: readonly ConventionVerse[],
+  holidays: readonly ConventionHoliday[],
+  date: CalendarDate,
+  { seed = '', category = null }: { seed?: string; category?: string | null } = {},
+): ConventionVerse | null {
+  return chooseByConvention(verses, holidays, date, seed, category).verse;
+}
+
+const toVerseReference = ({ book, chapter, verse, endVerse }: ConventionVerse): VerseReference =>
+  endVerse ? { bookId: book, chapter, verse, endVerse } : { bookId: book, chapter, verse };
+
+const SABBATH_CANDIDATES = SABBATH_VERSES.map((reference) => {
+  const { bookId, chapter, verse, endVerse } = parseVerseReference(reference);
+  return { book: bookId, chapter, verse, endVerse, categories: ['sabbath'] } as ConventionVerse;
+});
 
 // Double quotation marks only: a single closing mark is also an apostrophe.
 const QUOTE_PAIRS: ReadonlyArray<readonly [string, string]> = [
@@ -109,10 +356,13 @@ export function balanceQuotationMarks(text: string): string {
   return result;
 }
 
+/** Reads `JHN 3:16`, or `PRO 3:5-6` for a passage. */
 export function parseVerseReference(reference: string): VerseReference {
   const match = REFERENCE.exec(reference);
   if (!match) throw new Error(`Not a verse reference: ${reference}`);
-  return { bookId: match[1], chapter: Number(match[2]), verse: Number(match[3]) };
+  const parsed: VerseReference = { bookId: match[1], chapter: Number(match[2]), verse: Number(match[3]) };
+  if (match[4]) parsed.endVerse = Number(match[4]);
+  return parsed;
 }
 
 /** The local day a verse belongs to: before 6 AM, it's still the previous day. */
@@ -141,7 +391,8 @@ export function getVerseOfTheDayStride(length: number): number {
   return stride;
 }
 
-export function getVerseOfTheDay(
+/** The app's own list's verse for the day, as before #858: its fallback. */
+export function getCuratedVerseOfTheDay(
   now: Date = new Date(),
   references: readonly string[] = VERSES_OF_THE_DAY,
 ): VerseReference {
@@ -154,3 +405,56 @@ export function getVerseOfTheDay(
   const index = (dayNumber * getVerseOfTheDayStride(references.length)) % references.length;
   return parseVerseReference(references[index]);
 }
+
+/**
+ * The verse of the day: on the Sabbath, one of the church's picks; on other
+ * days, and on a holiday the church keeps that falls on the Sabbath, HelloAO's
+ * Convention's. On a holiday it doesn't keep, it's the Convention's verse for
+ * an ordinary day, which no other day of the year shows.
+ *
+ * The Sabbath's pick follows the Convention's method with its own seed,
+ * `sabbath`: each year shuffles SABBATH_VERSES, and the year's Saturdays walk
+ * through them in order, so none repeats within a year.
+ */
+export function getVerseOfTheDay(
+  now: Date = new Date(),
+  list: ConventionVerseList = HELLOAO_VERSES_OF_THE_DAY,
+): VerseReference {
+  const day = getVerseOfTheDayDate(now);
+  const date = { year: day.getFullYear(), month: day.getMonth() + 1, day: day.getDate() };
+  const choice = chooseByConvention(list.verses, getKeptHolidays(list.holidays), date, '', null);
+  if (day.getDay() === 6 && !choice.holiday) {
+    const sabbath = pickByKey(
+      SABBATH_CANDIDATES,
+      `sabbath|${date.year}`,
+      Math.floor(getDayOfYear(date) / 7),
+    );
+    if (sabbath) return toVerseReference(sabbath);
+  }
+  return choice.verse ? toVerseReference(choice.verse) : getCuratedVerseOfTheDay(now);
+}
+
+/**
+ * The day's verse, then the app's own list's for the same day, for a Bible
+ * that lacks the first. HelloAO numbers verses as the BSB does, and every
+ * verse in its list was in all four of the app's Bibles when it shipped.
+ */
+export function getVerseOfTheDayChoices(now: Date = new Date()): VerseReference[] {
+  const choices = [getVerseOfTheDay(now), getCuratedVerseOfTheDay(now)];
+  const [first, second] = choices.map(formatVerseReference);
+  return first === second ? choices.slice(0, 1) : choices;
+}
+
+/**
+ * Identifies the lists the verses come from, so a copy of a day's verse saved
+ * by an earlier version of the app, or before a refresh of HelloAO's list,
+ * isn't shown for the same day.
+ */
+export const VERSE_OF_THE_DAY_EDITION = hashConventionKey(
+  [
+    HELLOAO_VERSES_OF_THE_DAY.dataset.sha256 ?? JSON.stringify(HELLOAO_VERSES_OF_THE_DAY.verses),
+    SABBATH_VERSES.join(','),
+    HOLIDAYS_NOT_KEPT.join(','),
+    VERSES_OF_THE_DAY.join(','),
+  ].join('\n'),
+).toString(16);

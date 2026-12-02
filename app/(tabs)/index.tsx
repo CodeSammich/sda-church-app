@@ -15,6 +15,7 @@ import { LanguageContext, SupportedLanguage } from '@/constants/LanguageContext'
 import {
   contentColumnStyle,
   contentColumnWithin,
+  COUNTDOWN_DAY_SCALE,
   DESIGN_TOKENS,
   getContentWidth,
   getCountdownFontSize,
@@ -22,13 +23,14 @@ import {
 import { useTextSize } from '@/constants/TextSizeContext';
 import { useAppTheme } from '@/constants/Themes';
 import * as BibleService from '@/services/BibleService';
-import { getVerseOfTheDay, getVerseOfTheDayDateKey } from '@/services/VerseOfTheDay';
+import { getVerseOfTheDayDateKey, VERSE_OF_THE_DAY_EDITION } from '@/services/VerseOfTheDay';
 import {
   formatVerseOfTheDayShare,
   getTranslationName,
-  loadVerseOfTheDayText,
+  loadTodaysVerse,
 } from '@/services/VerseOfTheDayText';
 import { updateVerseOfTheDayWidget } from '@/services/VerseOfTheDayWidget';
+import { openVideoIfOnline } from '@/services/OfflineVideoNotice';
 import { getSunTimes } from '@/services/SunTimesService';
 import { readCachedText, writeCachedText } from '@/services/CacheStore';
 import { createNavigationStyles } from '@/styles/NavigationStyles';
@@ -42,6 +44,7 @@ import {
   ScrollView,
   Share,
   StyleSheet,
+  Text as NativeText,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -149,8 +152,10 @@ export default function HomeScreen() {
   const labels = allLabels[language as keyof typeof allLabels] || allLabels.en;
   // The timer's size on screen, with both text sizes counted in, less the
   // phone's, which the text applies again itself.
+  // Days in the countdown: 天 in Chinese, where a d isn't a word (#799).
+  const days = language === 'zh' || language === 'zh-cn' ? '天' : 'd';
   const countdownFontSize =
-    getCountdownFontSize(getContentWidth(windowWidth, effectiveTextScale), effectiveTextScale) / fontScale;
+    getCountdownFontSize(getContentWidth(windowWidth, effectiveTextScale), effectiveTextScale, days) / fontScale;
   // One size for every card's text: the largest, up to the reader's, at which
   // the widest word of these titles fits a card, so no word breaks.
   const gridTitles = useMemo(
@@ -181,7 +186,9 @@ export default function HomeScreen() {
     bookId: string;
     chapter: number;
     verse: number;
+    endVerse?: number;
     dateKey: string;
+    edition?: string;
   } | null>(null);
 
   const [isSabbath, setIsSabbath] = useState(false);
@@ -284,7 +291,7 @@ export default function HomeScreen() {
       const m = Math.floor((diff / (1000 * 60)) % 60);
       const s = Math.floor((diff / 1000) % 60);
 
-      const dStr = d > 0 ? `${d}d ` : '';
+      const dStr = d > 0 ? `${d}${days} ` : '';
       setCountdown(
         `${dStr}${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`,
       );
@@ -293,38 +300,37 @@ export default function HomeScreen() {
     updateTimer();
     const interval = setInterval(updateTimer, 1000);
     return () => clearInterval(interval);
-  }, [useGps, sunsets]); // Re-run timer logic if GPS permission or sunset data changes
+  }, [days, useGps, sunsets]); // Re-run timer logic if the language, GPS permission or sunset data changes
 
   const loadVerseOfTheDay = async (isCurrent: () => boolean) => {
     try {
-      // Every language shows the same curated verse, which changes at 6 AM.
+      // Every language shows the same verse, which changes at 6 AM (#858).
       const now = new Date();
       const dateKey = getVerseOfTheDayDateKey(now);
-      const selection = getVerseOfTheDay(now);
       const transId =
         BibleService.DEFAULT_TRANSLATION_MAP[language as SupportedLanguage] || 'BSB';
 
       // Show today's verse from the cache straight away, even offline, then
-      // refresh its text from the chapter.
+      // refresh its text from the chapter. A copy an earlier version of the
+      // app saved, from other lists of verses, waits for the chapter.
       const cached = await readCachedText(VOTD_CACHE);
       if (cached) {
         const parsed = JSON.parse(cached);
         if (
           isCurrent() &&
           parsed.dateKey === dateKey &&
-          parsed.bookId === selection.bookId &&
-          parsed.chapter === selection.chapter &&
-          parsed.verse === selection.verse &&
+          parsed.edition === VERSE_OF_THE_DAY_EDITION &&
           typeof parsed.text === 'string'
         ) {
           setVerseOfTheDay(parsed);
         }
       }
 
-      const loaded = await loadVerseOfTheDayText(transId, selection);
+      const loaded = await loadTodaysVerse(transId, now);
       if (!loaded || !isCurrent()) return;
 
-      const verse = { ...loaded, dateKey };
+      const { numberedText: _numbered, ...shown } = loaded;
+      const verse = { ...shown, dateKey, edition: VERSE_OF_THE_DAY_EDITION };
       setVerseOfTheDay(verse);
       await writeCachedText(VOTD_CACHE, JSON.stringify(verse));
       // The Android home screen widget gets this week's verses too (#235).
@@ -382,7 +388,7 @@ export default function HomeScreen() {
             bookId: verseOfTheDay.bookId,
             chapter: verseOfTheDay.chapter,
             verseStart: verseOfTheDay.verse,
-            verseEnd: verseOfTheDay.verse,
+            verseEnd: verseOfTheDay.endVerse ?? verseOfTheDay.verse,
           },
           language as SupportedLanguage,
         ),
@@ -496,7 +502,18 @@ export default function HomeScreen() {
                   },
                 ]}
               >
-                {countdown || '--:--:--'}
+                {/* 天 is a full-width character, so at the timer's size it
+                    stood taller and heavier than the digits beside it. It's
+                    drawn smaller, about as wide as the d it replaces. */}
+                {days === '天' && countdown.includes(days) ? (
+                  <>
+                    {countdown.slice(0, countdown.indexOf(days))}
+                    <NativeText style={{ fontSize: countdownFontSize * COUNTDOWN_DAY_SCALE }}>{days}</NativeText>
+                    {countdown.slice(countdown.indexOf(days) + days.length)}
+                  </>
+                ) : (
+                  countdown || '--:--:--'
+                )}
               </Text>
               <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant, textAlign: 'center' }}>
                 {labels.locationDefault}
@@ -514,7 +531,7 @@ export default function HomeScreen() {
               darkImageSource={EXTERNAL_BRAND_ASSETS.youtubeIcon.dark}
               imageContentScale={EXTERNAL_BRAND_ICON_CONTENT_SCALE.youtube}
               color={theme.colors.cardBgColors.livestream}
-              onPress={openSabbathStream}
+              onPress={() => void openVideoIfOnline(openSabbathStream)}
               style={styles.gridCell}
               showArrow={false}
             />
