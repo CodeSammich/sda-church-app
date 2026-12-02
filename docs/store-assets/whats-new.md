@@ -8,17 +8,18 @@ Each store and language has its own block of plain text, with no Markdown inside
 GitHub's **Copy** button on a block copies exactly what goes into the store. The notes
 stay outside the blocks.
 
-## 1.10.0 store submission: everything since 1.9.0
+## 2.0.0 store submission: everything since 1.9.0
 
-Not submitted to the stores yet: 1.9.1 and 1.9.2 went to testers only, so the blocks
-below cover everything from 1.9.0 to 1.10.0. Before pasting, check that each store's
+1.9.1, 1.9.2 and 1.10.0 never reached the stores (1.9.1 and 1.9.2 went to testers only),
+so the blocks below cover everything from 1.9.0 to 2.0.0. 2.0.0's own change is
+Announcement notifications (#709), first in each block. Before pasting, check that each store's
 public version is 1.9.0; if one is older, its text needs that version's changes too.
 
 **Fixes for problems only testers had aren't listed,** because members on 1.9.0 never
 saw them. One is the Android freeze when opening the new sheets (#888). Letting a paused
 audio notice be swiped away (#804) isn't listed either: on Android 16 it made no
 difference we could see, and no older version has been tested. The printed bulletin's
-changes are for staff. Greek and Hebrew are planned for 1.11.0.
+changes are for staff. Greek and Hebrew (#859) wait for the Berean Interlinear Bible.
 
 **Before pasting, check on an iPhone or iPad that a long list opens at the current
 choice** (#876), such as Psalm 23 in the Bible's chapter list. The iOS key screens on the
@@ -37,8 +38,8 @@ Hymns for Worship (诗歌本目录, 詩歌本目錄, el índice del himnario).
 
 The two stores' texts differ:
 - **The App Store** gets the full list.
-- **Google Play's** is shorter, to stay under 500 characters: en-US 467, zh-TW 277,
-  zh-CN 277, es-US 492 (zh-HK as zh-TW, es-419 as es-US). Its last line covers the
+- **Google Play's** is shorter, to stay under 500 characters: en-US 479, zh-TW 307,
+  zh-CN 307, es-US 498 (zh-HK as zh-TW, es-419 as es-US). Its last line covers the
   smaller items, and also two Android-only fixes the App Store leaves out: the Bible
   stays on its chapter while audio retries offline, where it jumped to another book for
   a few seconds (#811), and 1.9.2's audio notification fix. The iPhone plays without a
@@ -55,6 +56,7 @@ language.
 #### App Store · English (U.S.)
 
 ```text
+• New: turn on Announcement notifications to get the church's announcements on Friday morning.
 • Menus now open as sheets, and long lists open at your current choice, such as the chapter you're reading.
 • New Member & Visitor is now a step-by-step guide, with what to expect on your first visit.
 • Weekly Bulletin: tap a hymn to open its hymnal page or find its videos on YouTube.
@@ -83,6 +85,7 @@ language.
 #### App Store · Chinese (Simplified)
 
 ```text
+• 新功能：开启“报告事项通知”，周五早上就能收到教会的报告事项。
 • 菜单现在以面板方式打开，长列表会直接显示您当前的选择，例如正在读的章节。
 • “新会友／访客”现在是逐步指南，并介绍首次到访的情况。
 • 周报：点一下诗歌，即可打开诗歌本中的页面，或在 YouTube 上查找视频。
@@ -112,6 +115,7 @@ language.
 #### App Store · Chinese (Traditional)
 
 ```text
+• 新功能：開啟「報告事項通知」，週五早上就能收到教會的報告事項。
 • 選單現在以面板方式開啟，長清單會直接顯示您目前的選擇，例如正在讀的章節。
 • 「新會友／訪客」現在是逐步指南，並介紹首次到訪的情況。
 • 週報：點一下詩歌，即可開啟詩歌本中的頁面，或在 YouTube 上尋找影片。
@@ -141,6 +145,7 @@ language.
 #### App Store · Spanish (Mexico), and the same text for Spanish (Spain)
 
 ```text
+• Nuevo: activa Notificaciones de anuncios para recibir los anuncios de la iglesia el viernes por la mañana.
 • Los menús ahora se abren como paneles, y las listas largas se abren en tu opción actual, como el capítulo que estás leyendo.
 • Nuevo miembro & Visitante ahora es una guía paso a paso, con qué esperar en tu primera visita.
 • Boletín Semanal: toca un himno para abrir su página del himnario o buscar sus videos en YouTube.
@@ -179,18 +184,19 @@ Paste it into the Play Console's release notes as it is, tags included.
 
 ```text
 <en-US>
+• New: Announcement notifications on Friday mornings.
 • Menus open as sheets, at your current choice.
 • New Member & Visitor: a step-by-step guide.
 • Bulletin: tap a hymn for its choices, and see when it was updated.
 • Bible: books in named boxes; Save and Share at the top of a verse.
 • Today's Verse: a new list, with church picks on most Sabbaths.
 • Bible audio resumes after a restart and says when it can't play offline.
-• Videos say when they need the internet.
 • Clearer large text.
 • Other fixes and improvements.
 </en-US>
 
 <zh-TW>
+• 新功能：「報告事項通知」，週五早上收到教會的報告事項。
 • 選單以面板方式開啟，並直接顯示您目前的選擇。
 • 「新會友／訪客」現在是逐步指南。
 • 週報：點一下詩歌可選擇詩歌本或影片，並顯示最後更新時間。
@@ -206,6 +212,7 @@ Paste it into the Play Console's release notes as it is, tags included.
 </zh-TW>
 
 <zh-HK>
+• 新功能：「報告事項通知」，週五早上收到教會的報告事項。
 • 選單以面板方式開啟，並直接顯示您目前的選擇。
 • 「新會友／訪客」現在是逐步指南。
 • 週報：點一下詩歌可選擇詩歌本或影片，並顯示最後更新時間。
@@ -221,6 +228,7 @@ Paste it into the Play Console's release notes as it is, tags included.
 </zh-HK>
 
 <zh-CN>
+• 新功能：“报告事项通知”，周五早上收到教会的报告事项。
 • 菜单以面板方式打开，并直接显示您当前的选择。
 • “新会友／访客”现在是逐步指南。
 • 周报：点一下诗歌可选择诗歌本或视频，并显示最后更新时间。
@@ -236,25 +244,25 @@ Paste it into the Play Console's release notes as it is, tags included.
 </zh-CN>
 
 <es-US>
+• Nuevo: Notificaciones de anuncios, los anuncios de la iglesia el viernes.
 • Los menús se abren como paneles, en tu opción actual.
 • Nuevo miembro & Visitante: una guía paso a paso.
-• Boletín: toca un himno para ver sus opciones y mira cuándo se actualizó.
+• Boletín: toca un himno para ver sus opciones.
 • Biblia: libros en recuadros con nombre; Guardar y Compartir, arriba del versículo.
 • Versículo de hoy: nueva lista, con los de la iglesia casi todos los sábados.
 • El audio sigue donde lo dejaste y avisa si falta conexión.
-• Los videos avisan si necesitan internet.
 • Texto grande más claro.
 • Otras mejoras.
 </es-US>
 
 <es-419>
+• Nuevo: Notificaciones de anuncios, los anuncios de la iglesia el viernes.
 • Los menús se abren como paneles, en tu opción actual.
 • Nuevo miembro & Visitante: una guía paso a paso.
-• Boletín: toca un himno para ver sus opciones y mira cuándo se actualizó.
+• Boletín: toca un himno para ver sus opciones.
 • Biblia: libros en recuadros con nombre; Guardar y Compartir, arriba del versículo.
 • Versículo de hoy: nueva lista, con los de la iglesia casi todos los sábados.
 • El audio sigue donde lo dejaste y avisa si falta conexión.
-• Los videos avisan si necesitan internet.
 • Texto grande más claro.
 • Otras mejoras.
 </es-419>

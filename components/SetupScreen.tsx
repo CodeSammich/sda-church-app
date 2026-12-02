@@ -62,8 +62,8 @@ export const SetupRoomContext = createContext<number | null>(null);
 
 /**
  * The whole screen (#681), in the page's colour, one step at a time, with the
- * step dots and the buttons at the bottom, where a thumb finds them. First-
- * launch setup's steps and the contrast question after an update (#708) use
+ * step dots, if there's more than one step, and the buttons at the bottom, where a thumb finds them. First-
+ * launch setup's steps and "What's new" after an update (#708) use
  * it, so both look and go on alike. The buttons go on; a tap on a choice only
  * chooses it. It can't be dismissed: Back on Android does nothing.
  */
@@ -137,7 +137,7 @@ export function SetupScreen({
 
         {/* Outside the scrolling part, so the way on is always in view. */}
         <View style={[styles.footer, column]}>
-          <View accessible accessibilityLabel={words.step(step + 1, steps)} style={styles.dots}>
+          {steps > 1 && <View accessible accessibilityLabel={words.step(step + 1, steps)} style={styles.dots}>
             {Array.from({ length: steps }, (_, index) => (
               // Each step's dot is outlined in the accent, so the ones ahead
               // show plainly; the current one is filled and wider (#681).
@@ -153,7 +153,7 @@ export function SetupScreen({
                 ]}
               />
             ))}
-          </View>
+          </View>}
           <View style={styles.actions}>{actions}</View>
         </View>
       </View>
