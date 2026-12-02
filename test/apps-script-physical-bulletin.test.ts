@@ -315,8 +315,13 @@ describe('printed bulletin Apps Script helpers', () => {
         insertRowsAfter: (_after: number, count: number) => {
           maxRows += count;
         },
-        insertColumnsAfter: (_after: number, count: number) => {
+        insertColumnsAfter: (after: number, count: number) => {
+          values.forEach((line) => { if (line.length > after) line.splice(after, 0, ...Array(count).fill('')); });
           maxColumns += count;
+        },
+        deleteColumn: (column: number) => {
+          values.forEach((line) => line.splice(column - 1, 1));
+          maxColumns -= 1;
         },
         setFrozenRows: (count: number) => calls.push(`frozen:${count}`),
         getRange: (row: number, column: number, numRows = 1, numColumns = 1) => {
@@ -579,16 +584,39 @@ describe('printed bulletin Apps Script helpers', () => {
       ]);
     });
 
-    it('adds only Announcement 2 to a tab from 1.9.0 to 2.0.0, and still reads Announcements wherever it is (#862)', () => {
+    it('adds Announcement 2 beside the first column without changing existing data', () => {
+      for (const first of ['Announcement 1', 'Announcements']) {
+        const before = HEADERS.filter((header) => header !== 'Announcement 2')
+          .map((header) => header === 'Announcement 1' ? first : header);
+        const sheet = weeklySheet([['2026-11-07', 'Queens', 'Fellowship lunch.', 'John 3:16']], 40, before);
+        const spreadsheet = book(sheet);
+        run(spreadsheet, '2026-11-04');
+        expect(sheet.values[0]).toEqual([...before.slice(0, 3), 'Announcement 2', ...before.slice(3)]);
+        expect(sheet.values[1].slice(0, 5)).toEqual(['2026-11-07', 'Queens', 'Fellowship lunch.', '', 'John 3:16']);
+        expect(spreadsheet.toasts).toEqual([
+          'Weekly Data: added Announcement 2 next to the first announcement. / ' +
+            'Weekly Data：已在第一则通知旁添加 Announcement 2。',
+        ]);
+        run(spreadsheet, '2026-11-04');
+        expect(spreadsheet.toasts).toHaveLength(1);
+      }
+    });
+
+    it('removes the inserted blank column if the protected header rejects the write', () => {
       const before = HEADERS.filter((header) => header !== 'Announcement 2');
-      const sheet = weeklySheet([['2026-11-07', 'Queens', 'Fellowship lunch.']], 40, before);
+      const sheet = weeklySheet([['2026-11-07', 'Queens', 'Lunch', 'John 3:16']], 40, before);
+      const getRange = sheet.getRange;
+      sheet.getRange = (row, column, numRows, numColumns) => {
+        const range = getRange(row, column, numRows, numColumns);
+        return row === 1 && column === 4
+          ? { ...range, setValues: () => { throw new Error('Protected header'); } }
+          : range;
+      };
       const spreadsheet = book(sheet);
       run(spreadsheet, '2026-11-04');
-      expect(sheet.values[0]).toEqual([...before, 'Announcement 2']);
-      expect(spreadsheet.toasts).toEqual([
-        'Weekly Data: added these missing columns at the far right: Announcement 2. / ' +
-          'Weekly Data：已在最右侧补上缺少的列：Announcement 2。',
-      ]);
+      expect(sheet.values[0]).toEqual(before);
+      expect(sheet.values[1].slice(0, 4)).toEqual(['2026-11-07', 'Queens', 'Lunch', 'John 3:16']);
+      expect(spreadsheet.toasts).toEqual([]);
     });
 
     it('keeps both legacy headers and applies their help without adding columns', () => {

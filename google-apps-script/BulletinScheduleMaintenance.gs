@@ -708,7 +708,8 @@ function setWeeklyDataHeaderNotes_(sheet, firstColumn, headers) {
 // Keeps Weekly Data in shape however it's edited (#558), so nobody has to
 // guard its headers. A deleted or emptied tab comes back with its headers and
 // the example rows, and an expected column that's gone comes back, empty, at
-// the far right. Nothing is renamed, moved or removed: a column someone
+// the far right, except Announcement 2, which goes beside Announcement 1.
+// Nothing is renamed or removed: a column someone
 // renamed keeps its data under the new name, and the notice says which
 // columns were added. Runs on open; the API itself never writes.
 function ensureWeeklyDataTab_(spreadsheet) {
@@ -747,6 +748,42 @@ function ensureWeeklyDataTab_(spreadsheet) {
       ) === -1
     );
   });
+  // Put a missing second announcement next to the first, wherever the first
+  // is, including when it is still named Announcements or found by its tag.
+  var firstAnnouncement = findBulletinColumn_(name, headers, {
+    header: 'Announcement 1',
+  });
+  if (firstAnnouncement !== -1 && missing.indexOf('Announcement 2') !== -1) {
+    var secondColumn = firstAnnouncement + 2;
+    var inserted = false;
+    try {
+      sheet.insertColumnsAfter(firstAnnouncement + 1, 1);
+      inserted = true;
+      sheet.getRange(1, secondColumn).setValues([['Announcement 2']]);
+      inserted = false; // Once named, keep the column even if formatting fails.
+      sheet.getRange(1, secondColumn).setFontWeight('bold');
+      setWeeklyDataHeaderNotes_(sheet, secondColumn, ['Announcement 2']);
+      missing = missing.filter(function (header) { return header !== 'Announcement 2'; });
+      lastColumn += 1;
+      showWeeklyDataNotice_(
+        spreadsheet,
+        'Weekly Data: added Announcement 2 next to the first announcement. / ' +
+          'Weekly Data：已在第一则通知旁添加 Announcement 2。',
+      );
+    } catch (error) {
+      // A protected header can reject the write after insertion. Remove only
+      // the still-blank column we just inserted, so a later open can retry.
+      if (inserted) {
+        try {
+          sheet.deleteColumn(secondColumn);
+        } catch (rollbackError) {
+          if (typeof Logger !== 'undefined') Logger.log('Could not remove the empty column: ' + rollbackError);
+        }
+      }
+      if (typeof Logger !== 'undefined') Logger.log('Could not add Announcement 2: ' + error);
+      return sheet;
+    }
+  }
   if (missing.length) {
     // Row 1 is protected for the technology group, so an ordinary editor's
     // open can't add a header. Then the columns wait for the next technology

@@ -235,8 +235,10 @@ The script keeps this tab in shape, so nobody has to guard it. Each time the
 spreadsheet opens, a deleted or emptied `Weekly Data` is set up again with
 these headers and the two example rows (`WEEKLY_DATA_EXAMPLE_ROWS`), and an
 expected column that's gone is added back, empty, at the far right, with a
-notice naming it (`ensureWeeklyDataTab_`). Nothing is renamed, moved, or
-removed. A renamed tab or column isn't gone: it's still read by its tag, so
+notice naming it. A missing `Announcement 2` is inserted immediately after the
+first announcement column when that column exists (`ensureWeeklyDataTab_`).
+Existing columns are not renamed or removed. A renamed tab or column isn't
+gone: it's still read by its tag, so
 nothing is added back for it. Only one renamed before its first tag, or
 deleted, comes back empty: move any data across and delete the renamed column.
 Row 1 is protected for the technology group, so only an open by one of its

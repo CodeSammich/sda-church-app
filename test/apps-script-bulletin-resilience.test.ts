@@ -131,7 +131,11 @@ const createWorkbook = (tabs: Record<string, string[][]>): FakeWorkbook => {
       getLastColumn: () => Math.max(0, ...sheet.grid.map((row) => row.length)),
       getMaxColumns: () => sheet.getLastColumn(),
       // The grid grows as values are written past its edge.
-      insertColumnsAfter: () => undefined,
+      insertColumnsAfter: (after, count) => {
+        if (after < sheet.getLastColumn()) {
+          for (let i = 0; i < count; i += 1) sheet.insertColumn(after, '');
+        }
+      },
       getDataRange: () => ({
         getValues: () => sheet.grid.map((row) => [...row]),
         getDisplayValues: () => sheet.grid.map((row) => [...row]),
@@ -352,6 +356,21 @@ describe('bulletin tab and column tags', () => {
     runInContext('ensureWeeklyDataTab_(workbook); tagBulletinTabsAndColumns_(workbook)', context);
     expect(weekly.grid[0]).not.toContain('Announcement 1');
     expect(workbook.tags(weekly)['announcement 1']).toBe(tag!.column);
+  });
+
+  it('inserts the second announcement beside a first column found by its legacy tag', () => {
+    const { workbook, context } = tagged();
+    const weekly = workbook.sheet('Weekly Data');
+    const first = workbook.entries.find((entry) => entry.sheet === weekly && entry.value === 'announcement 1')!;
+    first.value = 'announcements';
+    weekly.setHeader(first.column! - 1, 'Custom announcement');
+    weekly.deleteColumn(WEEKLY_HEADERS.indexOf('Announcement 2'));
+    const original = weekly.grid.map((row) => [...row]);
+    runInContext('ensureWeeklyDataTab_(workbook); tagBulletinTabsAndColumns_(workbook)', context);
+    expect(weekly.grid[0][first.column!]).toBe('Announcement 2');
+    expect(weekly.grid.map((row) => row.filter((_value, index) => index !== first.column))).toEqual(original);
+    expect(workbook.tags(weekly)['announcement 2']).toBe(first.column! + 1);
+    expect(run(context, 'getMissingBulletinColumns_(workbook)')).toEqual([]);
   });
 
   it('adds nothing when everything is already tagged', () => {

@@ -37,7 +37,7 @@ first English line, not the one it translated.
 same way. A second one used to mean a new line inside the cell (Ctrl+Enter), which
 was easy to forget, while the sheet uses separate columns for other multi-part items.
 Two is the most, for brevity; a third would need a new decision. The upkeep adds the
-column like `Announcement 1`, at the far right, to drag next to it. Header matching
+column immediately after `Announcement 1`, wherever that column is. Header matching
 reads a name with a number after it as a column of its own, so `Announcement 1` is
 never read from `Announcement 2`.
 
