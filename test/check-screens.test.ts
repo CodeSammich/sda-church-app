@@ -912,8 +912,13 @@ describe("the Sabbath countdown, with the colon Vision may read as full-width (#
     expect(checkShot(ipad, withCountdown('5d 12：13：02'))).toEqual([]);
   });
 
+  it('passes 天 whether its thin space is read as a space or not', () => {
+    expect(checkShot(ipad, withCountdown('5天 12:13:02'))).toEqual([]);
+    expect(checkShot(ipad, withCountdown('5 天 12:13:02'))).toEqual([]);
+  });
+
   it('still fails a countdown that is cut off or has another mark', () => {
-    const rule = 'no line matches /^(\\S{1,3} ?)?\\d{1,2}[:：]\\d\\d[:：]\\d\\d$/';
+    const rule = 'no line matches /^((\\d{1,2} ?)?\\S{1,3} ?)?\\d{1,2}[:：]\\d\\d[:：]\\d\\d$/';
     expect(checkShot(ipad, withCountdown('5d 12:13'))).toEqual([rule]);
     expect(checkShot(ipad, withCountdown('5d 12;13:02'))).toEqual([rule]);
   });
