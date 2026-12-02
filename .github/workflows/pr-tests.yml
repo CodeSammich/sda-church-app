@@ -37,6 +37,12 @@ jobs:
       - name: Check that text follows the app's text size
         run: npm run check:text-scale
 
+      # Jest doesn't check types (#915). Runs even when a step above fails, so
+      # one run shows every problem.
+      - name: Check TypeScript types
+        if: ${{ !cancelled() }}
+        run: npm run typecheck
+
   # Not a required check: a failure shows on the pull request but doesn't block
   # merging. The dependency version check is off here, since each new Expo
   # patch release would otherwise fail it on unrelated pull requests; the

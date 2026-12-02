@@ -177,8 +177,8 @@ GitHub's code scanning default setup and have no workflow file.
 ### `PR Unit Tests` (`.github/workflows/pr-tests.yml`)
 
 - Check: `Jest unit tests`. Runs on every pull request.
-- Runs `npm test -- --ci`, then `npm run check:text-scale`. It doesn't typecheck or build
-  the web app; run `npm run check` for those.
+- Runs `npm test -- --ci`, `npm run check:text-scale`, then `npm run typecheck` (#915),
+  even when the tests fail. It doesn't build the web app; run `npm run check` for that.
 - Check: `Expo Doctor (config)`, a separate job that isn't required, so a failure shows on
   the pull request without blocking the merge. It runs `npm run doctor` (`expo-doctor`)
   without its dependency version check, which the weekly **Expo Doctor Monitor** runs
