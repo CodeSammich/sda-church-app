@@ -15,6 +15,7 @@ import { LanguageContext, SupportedLanguage } from '@/constants/LanguageContext'
 import {
   contentColumnStyle,
   contentColumnWithin,
+  COUNTDOWN_DAY_SCALE,
   DESIGN_TOKENS,
   getContentWidth,
   getCountdownFontSize,
@@ -43,6 +44,7 @@ import {
   ScrollView,
   Share,
   StyleSheet,
+  Text as NativeText,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -500,7 +502,18 @@ export default function HomeScreen() {
                   },
                 ]}
               >
-                {countdown || '--:--:--'}
+                {/* 天 is a full-width character, so at the timer's size it
+                    stood taller and heavier than the digits beside it. It's
+                    drawn smaller, about as wide as the d it replaces. */}
+                {days === '天' && countdown.includes(days) ? (
+                  <>
+                    {countdown.slice(0, countdown.indexOf(days))}
+                    <NativeText style={{ fontSize: countdownFontSize * COUNTDOWN_DAY_SCALE }}>{days}</NativeText>
+                    {countdown.slice(countdown.indexOf(days) + days.length)}
+                  </>
+                ) : (
+                  countdown || '--:--:--'
+                )}
               </Text>
               <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant, textAlign: 'center' }}>
                 {labels.locationDefault}

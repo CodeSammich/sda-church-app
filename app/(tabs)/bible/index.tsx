@@ -71,11 +71,13 @@ import {
 } from '@/services/AndroidBackgroundAudioGuidance';
 import { logForAudioE2e } from '@/services/AudioE2eLog';
 import { BibleAudioResumeTracker } from '@/services/BibleAudioResume';
+import { useBibleAudioPlayer, useBibleAudioSourceErrors } from '@/services/BibleAudioPlayer';
 import {
-  useBibleAudioPlayer,
-  useBibleAudioPlayerStatus,
-  useBibleAudioSourceErrors,
-} from '@/services/BibleAudioPlayer';
+  AudioPositionView,
+  createAudioPositionStore,
+  useBibleAudioShownStatus,
+  useFromAudioPosition,
+} from '@/services/BibleAudioStatusUpdates';
 import {
   buildBibleAudioQueue,
   shouldStopBibleAudioAtChapterEnd,
@@ -1163,7 +1165,11 @@ export default function BibleScreen() {
   // Audio playback state
   const [isPlaying, setIsPlaying] = useState(false);
   const [isAudioLoading, setIsAudioLoading] = useState(false);
-  const [audioPositionMillis, setAudioPositionMillis] = useState(0);
+  // Where the audio is, kept out of React state: the player reports it about
+  // once a second, and only the time, the progress bar and the verse being
+  // read need it, so the whole page needn't redraw (#906).
+  const [audioPosition] = useState(createAudioPositionStore);
+  const setAudioPositionMillis = audioPosition.set;
   const [audioDurationMillis, setAudioDurationMillis] = useState(0);
   const [sleepTimerSetting, setSleepTimerSetting] = useState<SleepTimerSetting>(null);
   const [sleepTimerVisible, setSleepTimerVisible] = useState(false);
@@ -1182,7 +1188,12 @@ export default function BibleScreen() {
     keepAudioSessionActive: true,
     preferredForwardBufferDuration: NATIVE_AUDIO_FORWARD_BUFFER_SECONDS,
   });
-  const audioStatus = useBibleAudioPlayerStatus(audioPlayer);
+  // The page redraws only when more than the time changes. Every status, the
+  // time included, goes to handleAudioStatus without a redraw (#906).
+  const handleAudioStatusRef = useRef<(status: BibleAudioStatus) => void>(() => {});
+  const [audioStatus, latestAudioStatus] = useBibleAudioShownStatus(audioPlayer, (status) =>
+    handleAudioStatusRef.current(status),
+  );
   const loadedAudioUrlRef = useRef<string | null>(null);
   // `isLoaded` briefly becomes false while ExoPlayer seeks into an unbuffered
   // range. Track whether this source has loaded at least once so a seek
@@ -1483,17 +1494,21 @@ export default function BibleScreen() {
     isThisChapterAudioLoaded && book && audioRecording
       ? { recording: audioRecording, bookId: book.id, chapter: chapterNum }
       : null;
-  useEffect(() => {
-    // A chapter that just finished is forgotten (below), not saved at its end.
+  // Saved each time the position moves, without a redraw (#906). A chapter
+  // that just finished is forgotten (below), not saved at its end.
+  const noteAudioResume = useRef(() => {});
+  noteAudioResume.current = () => {
     if (!audioResumePlace || !audioStatus.playing || audioStatus.didJustFinish) return;
-    audioResume.note({ ...audioResumePlace, positionMillis: audioPositionMillis });
-  }, [audioPositionMillis]);
+    audioResume.note({ ...audioResumePlace, positionMillis: audioPosition.get() });
+  };
+  useEffect(() => audioPosition.subscribe(() => noteAudioResume.current()), [audioPosition]);
   // Another chapter chosen, or the next one the audio moved on to, forgets the
   // place in the last.
   useEffect(() => {
     if (book) audioResume.follow({ bookId: book.id, chapter: chapterNum });
   }, [book?.id, chapterNum]);
-  const readingVerse =
+  // The page redraws when this verse changes, not each time the position does.
+  const readingVerse = useFromAudioPosition(audioPosition, (audioPositionMillis) =>
     isThisChapterAudioLoaded &&
     audioVerseTimes?.key === audioVerseTimesKey &&
     audioVerseTimes.times &&
@@ -1502,7 +1517,8 @@ export default function BibleScreen() {
           audioVerseTimes.times,
           (scrubPositionMillis ?? audioPositionMillis) / 1000,
         )
-      : null;
+      : null,
+  );
   // The reader keeps the verse being read aloud in the middle of the text
   // showing, scrolling as the narrator reaches each verse and when the text
   // around it changes size. Verse 1 shows the chapter's start, with its
@@ -1530,7 +1546,7 @@ export default function BibleScreen() {
   useEffect(() => {
     if (readingVerse !== null) {
       logForAudioE2e(
-        `${book?.id} ${chapterNum}:${readingVerse} is being read at ${Math.round(scrubPositionMillis ?? audioPositionMillis)} ms`,
+        `${book?.id} ${chapterNum}:${readingVerse} is being read at ${Math.round(scrubPositionMillis ?? audioPosition.get())} ms`,
       );
     }
     if (followsReadingVerse.current) followReadingVerse(readingVerse);
@@ -1630,7 +1646,9 @@ export default function BibleScreen() {
     }
   };
 
-  useEffect(() => {
+  // Every status the player reports, the time included, without a redraw
+  // (#906).
+  handleAudioStatusRef.current = (status) => {
     // React may consume a queued pre-seek event after seekTo has completed.
     // Use one fresh snapshot for readiness, position, and playback. A queued
     // playing event from the previous chapter must not cancel this source's
@@ -1690,7 +1708,7 @@ export default function BibleScreen() {
       scheduleNativeAutoplayRetry();
     }
 
-    if (audioStatus.didJustFinish) {
+    if (status.didJustFinish) {
       // The next Play of a chapter played to its end starts at its beginning.
       audioResume.finish();
       // Android's AudioPlaylist advances ExoPlayer to the next media item
@@ -1732,7 +1750,7 @@ export default function BibleScreen() {
         releaseNativeAudioFocus();
       }
     }
-  }, [audioStatus, isLastChapter]);
+  };
 
   // A queued audio transition can happen while React is suspended in the
   // background. Catch the reader up to the chapter
@@ -1836,7 +1854,7 @@ export default function BibleScreen() {
     loadedUrl: loadedAudioUrlRef,
     sourceReady: audioSourceReadyRef,
     getReaderTarget: getReaderAudioTarget,
-    getPositionMillis: () => Math.max(getCurrentAudioPositionMillis(), audioPositionMillis),
+    getPositionMillis: () => Math.max(getCurrentAudioPositionMillis(), audioPosition.get()),
     getSavedPositionMillis: (target) => {
       const millis =
         target.chapter && audioRecording
@@ -2122,7 +2140,7 @@ export default function BibleScreen() {
     if (seekController.pendingPositionMillis !== null) return seekController.pendingPositionMillis;
     const nativePositionMillis = audioPlayer.currentStatus.currentTime * 1000;
     if (Number.isFinite(nativePositionMillis)) return nativePositionMillis;
-    return audioStatus.currentTime * 1000;
+    return latestAudioStatus.current.currentTime * 1000;
   };
 
   const skipAudio = (offsetMillis: number) => {
@@ -3318,16 +3336,18 @@ export default function BibleScreen() {
   // would try go with it, so the capture can tell a network failure from the
   // app's.
   const screenshotPlayStarted = useRef(false);
-  const recordScreenshotAudio = () =>
+  const recordScreenshotAudio = () => {
+    const status = latestAudioStatus.current;
     recordForScreenshot('audio', {
-      playing: audioStatus.playing,
-      currentTime: audioStatus.currentTime,
-      duration: audioStatus.duration,
-      isBuffering: audioStatus.isBuffering,
-      error: audioStatus.error ?? null,
-      source: audioStatus.activeSourceUrl ?? null,
+      playing: status.playing,
+      currentTime: status.currentTime,
+      duration: status.duration,
+      isBuffering: status.isBuffering,
+      error: status.error ?? null,
+      source: status.activeSourceUrl ?? null,
       sources: selectedAudioUrlsRef.current,
     });
+  };
   useEffect(() => {
     if (screenshotPlayStarted.current || !chapterData || !isScreenshotPlay(paramPlay)) return;
     if (book?.id !== paramBookId || chapterNum !== Number(paramChapter)) return;
@@ -3336,7 +3356,6 @@ export default function BibleScreen() {
     recordScreenshotAudio();
     void toggleAudio();
   }, [audioReaderEntries.length, book?.id, chapterData, chapterNum, paramBookId, paramChapter, paramPlay]);
-  const screenshotAudioSecond = Math.floor(audioStatus.currentTime || 0);
   useEffect(() => {
     if (screenshotPlayStarted.current) recordScreenshotAudio();
   }, [
@@ -3344,8 +3363,19 @@ export default function BibleScreen() {
     audioStatus.error,
     audioStatus.isBuffering,
     audioStatus.playing,
-    screenshotAudioSecond,
   ]);
+  // And each new second of play, without redrawing the page (#906).
+  const recordScreenshotAudioRef = useRef(recordScreenshotAudio);
+  recordScreenshotAudioRef.current = recordScreenshotAudio;
+  useEffect(() => {
+    let second = -1;
+    return audioPosition.subscribe(() => {
+      const now = Math.floor(latestAudioStatus.current.currentTime || 0);
+      if (!screenshotPlayStarted.current || now === second) return;
+      second = now;
+      recordScreenshotAudioRef.current();
+    });
+  }, [audioPosition]);
 
   const supportingVerses = useMemo(
     () => indexChapterVerses(supportingChapterData),
@@ -4617,118 +4647,123 @@ export default function BibleScreen() {
                   )}
                 </View>
               )}
-              <View
-                style={[
-                  ReaderStyles.audioTimelineRow,
-                  // The line for no connection shows instead (#801).
-                  !!audioOfflineLine && styles.hiddenAudioTimelineRow,
-                ]}
-              >
-                <Text
-                  maxFontSizeMultiplier={HEADER_MAX_FONT_SCALE}
-                  style={[
-                    ReaderStyles.audioTimeText,
-                    ReaderStyles.audioElapsedTimeText,
-                    { color: theme.colors.onSurfaceVariant },
-                  ]}
-                >
-                  {formatAudioTime(scrubPositionMillis ?? audioPositionMillis)}
-                </Text>
-                <View
-                  pointerEvents="box-only"
-                  accessible
-                  accessibilityRole="adjustable"
-                  accessibilityLabel={labels.audioPlayer}
-                  accessibilityValue={{
-                    min: 0,
-                    max: Math.round(audioDurationMillis / 1000),
-                    now: Math.round((scrubPositionMillis ?? audioPositionMillis) / 1000),
-                    text: `${formatAudioTime(
-                      scrubPositionMillis ?? audioPositionMillis,
-                    )} / ${formatAudioTime(audioDurationMillis)}`,
-                  }}
-                  accessibilityActions={[
-                    { name: 'decrement', label: labels.back10 },
-                    { name: 'increment', label: labels.forward30 },
-                  ]}
-                  onAccessibilityAction={(event) => {
-                    skipAudio(
-                      event.nativeEvent.actionName === 'increment' ? 30000 : -10000,
-                    );
-                  }}
-                  style={[
-                    ReaderStyles.audioScrubberTouchTarget,
-                  ]}
-                  onLayout={(event) => {
-                    audioScrubberWidth.current = event.nativeEvent.layout.width || 1;
-                  }}
-                  onStartShouldSetResponder={() =>
-                    audioDurationMillis > 0 && !isAudioLoading
-                  }
-                  onMoveShouldSetResponder={() =>
-                    audioDurationMillis > 0 && !isAudioLoading
-                  }
-                  onResponderTerminationRequest={() => false}
-                  onResponderGrant={beginScrubbing}
-                  onResponderMove={updateScrubbing}
-                  onResponderRelease={finishScrubbing}
-                  onResponderTerminate={cancelScrubbing}
-                >
-                  <View pointerEvents="none" style={ReaderStyles.audioTrack}>
-                    <View
-                      style={[
-                        ReaderStyles.audioPlayedTrack,
-                        {
-                          backgroundColor: theme.colors.tertiary,
-                          width: `${
-                            audioDurationMillis
-                              ? Math.min(
-                                  100,
-                                  ((scrubPositionMillis ?? audioPositionMillis) /
-                                    audioDurationMillis) *
-                                    100,
-                                )
-                              : 0
-                          }%`,
-                        },
-                      ]}
-                    />
-                    <View
-                      style={[
-                        ReaderStyles.audioThumb,
-                        {
-                          backgroundColor: theme.colors.tertiary,
-                          left: `${
-                            audioDurationMillis
-                              ? Math.min(
-                                  100,
-                                  ((scrubPositionMillis ?? audioPositionMillis) /
-                                    audioDurationMillis) *
-                                    100,
-                                )
-                              : 0
-                          }%`,
-                        },
-                      ]}
-                    />
-                  </View>
-                </View>
-                {/* No spinner behind the line for no connection: a hidden
-                    one could still animate. */}
-                {isAudioLoading && !audioOfflineLine ? (
-                  <ActivityIndicator size={12} color={theme.colors.tertiary} />
-                ) : (
-                  <Text
-                    maxFontSizeMultiplier={HEADER_MAX_FONT_SCALE}
+              {/* Redraws by itself as the position moves (#906). */}
+              <AudioPositionView store={audioPosition}>
+                {(audioPositionMillis) => (
+                  <View
                     style={[
-                      ReaderStyles.audioTimeText,
-                      { color: theme.colors.onSurfaceVariant },
+                      ReaderStyles.audioTimelineRow,
+                      // The line for no connection shows instead (#801).
+                      !!audioOfflineLine && styles.hiddenAudioTimelineRow,
                     ]}
                   >
-                    {formatAudioTime(audioDurationMillis)}
-                  </Text>
+                    <Text
+                      maxFontSizeMultiplier={HEADER_MAX_FONT_SCALE}
+                      style={[
+                        ReaderStyles.audioTimeText,
+                        ReaderStyles.audioElapsedTimeText,
+                        { color: theme.colors.onSurfaceVariant },
+                      ]}
+                    >
+                      {formatAudioTime(scrubPositionMillis ?? audioPositionMillis)}
+                    </Text>
+                    <View
+                      pointerEvents="box-only"
+                      accessible
+                      accessibilityRole="adjustable"
+                      accessibilityLabel={labels.audioPlayer}
+                      accessibilityValue={{
+                        min: 0,
+                        max: Math.round(audioDurationMillis / 1000),
+                        now: Math.round((scrubPositionMillis ?? audioPositionMillis) / 1000),
+                        text: `${formatAudioTime(
+                          scrubPositionMillis ?? audioPositionMillis,
+                        )} / ${formatAudioTime(audioDurationMillis)}`,
+                      }}
+                      accessibilityActions={[
+                        { name: 'decrement', label: labels.back10 },
+                        { name: 'increment', label: labels.forward30 },
+                      ]}
+                      onAccessibilityAction={(event) => {
+                        skipAudio(
+                          event.nativeEvent.actionName === 'increment' ? 30000 : -10000,
+                        );
+                      }}
+                      style={[
+                        ReaderStyles.audioScrubberTouchTarget,
+                      ]}
+                      onLayout={(event) => {
+                        audioScrubberWidth.current = event.nativeEvent.layout.width || 1;
+                      }}
+                      onStartShouldSetResponder={() =>
+                        audioDurationMillis > 0 && !isAudioLoading
+                      }
+                      onMoveShouldSetResponder={() =>
+                        audioDurationMillis > 0 && !isAudioLoading
+                      }
+                      onResponderTerminationRequest={() => false}
+                      onResponderGrant={beginScrubbing}
+                      onResponderMove={updateScrubbing}
+                      onResponderRelease={finishScrubbing}
+                      onResponderTerminate={cancelScrubbing}
+                    >
+                      <View pointerEvents="none" style={ReaderStyles.audioTrack}>
+                        <View
+                          style={[
+                            ReaderStyles.audioPlayedTrack,
+                            {
+                              backgroundColor: theme.colors.tertiary,
+                              width: `${
+                                audioDurationMillis
+                                  ? Math.min(
+                                      100,
+                                      ((scrubPositionMillis ?? audioPositionMillis) /
+                                        audioDurationMillis) *
+                                        100,
+                                    )
+                                  : 0
+                              }%`,
+                            },
+                          ]}
+                        />
+                        <View
+                          style={[
+                            ReaderStyles.audioThumb,
+                            {
+                              backgroundColor: theme.colors.tertiary,
+                              left: `${
+                                audioDurationMillis
+                                  ? Math.min(
+                                      100,
+                                      ((scrubPositionMillis ?? audioPositionMillis) /
+                                        audioDurationMillis) *
+                                        100,
+                                    )
+                                  : 0
+                              }%`,
+                            },
+                          ]}
+                        />
+                      </View>
+                    </View>
+                    {/* No spinner behind the line for no connection: a hidden
+                        one could still animate. */}
+                    {isAudioLoading && !audioOfflineLine ? (
+                      <ActivityIndicator size={12} color={theme.colors.tertiary} />
+                    ) : (
+                      <Text
+                        maxFontSizeMultiplier={HEADER_MAX_FONT_SCALE}
+                        style={[
+                          ReaderStyles.audioTimeText,
+                          { color: theme.colors.onSurfaceVariant },
+                        ]}
+                      >
+                        {formatAudioTime(audioDurationMillis)}
+                      </Text>
+                    )}
+                  </View>
                 )}
-              </View>
+              </AudioPositionView>
             </View>
           )}
 
