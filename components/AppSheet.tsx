@@ -146,6 +146,12 @@ const lastIosLargeHeights = new Map<string, number>();
 const UNMOUNT_FALLBACK_MS = 1000;
 // How long a sheet's layout must stay still before it's measured.
 const SETTLE_MS = 80;
+// The least time from a sheet closing to its opening again (#905). The
+// Bible's menus take turns in one sheet. Opened within about a second of
+// closing, while the last menu's native sheet hadn't gone, Android's sheet
+// could slide to where that menu rested and stay there, with the page's bars
+// showing below it. Both phones wait, so they behave alike.
+export const SHEET_REOPEN_GAP_MS = 1000;
 // Until iOS reports it, its large detent is taken to start this far below the
 // status bar; a sheet's content past it scrolls.
 const IOS_LARGE_DETENT_TOP_GAP = 16;
@@ -153,7 +159,15 @@ const NOTHING_MEASURED = { root: 0, body: 0, inner: 0, viewport: 0, content: 0 }
 const LARGE_ONLY: readonly number[] = [1];
 
 function NativeSheet(props: AppSheetProps) {
-  const { children, footer, height = 'auto', holdHeight, onClosed, onDismiss, testID, visible } = props;
+  const { children, footer, height = 'auto', holdHeight, onClosed, onDismiss, testID } = props;
+  // Asked to open again soon after closing, a sheet waits until its last
+  // native sheet has gone and SHEET_REOPEN_GAP_MS has passed (#905), so each
+  // opening has a native sheet of its own, and never two at once. A tap in
+  // that time isn't lost: the sheet opens when it ends.
+  const lastClosed = useRef(Number.NEGATIVE_INFINITY);
+  const [asked, setAsked] = useState(props.visible);
+  const [waiting, setWaiting] = useState(false);
+  const visible = props.visible && !waiting;
   const theme = useAppTheme();
   const onClosedRef = useRef(onClosed);
   onClosedRef.current = onClosed;
@@ -181,6 +195,10 @@ function NativeSheet(props: AppSheetProps) {
     formSheet || height === 'large' ? LARGE_ONLY : (lastDetents.get(detentKey) ?? DEFAULT_SHEET_DETENTS);
 
   const [mounted, setMounted] = useState(visible);
+  if (props.visible !== asked) {
+    setAsked(props.visible);
+    setWaiting(props.visible && (mounted || Date.now() - lastClosed.current < SHEET_REOPEN_GAP_MS));
+  }
   const [detents, setDetents] = useState<SheetDetents>(initialDetents);
   const [detentIndex, setDetentIndex] = useState(0);
   const held = useRef(false);
@@ -241,9 +259,17 @@ function NativeSheet(props: AppSheetProps) {
   }, []);
   useEffect(() => {
     if (visible || !mounted) return;
+    lastClosed.current = Date.now();
     const timer = setTimeout(closed, UNMOUNT_FALLBACK_MS);
     return () => clearTimeout(timer);
   }, [closed, mounted, visible]);
+  // Waiting: opens once the last native sheet has gone and the gap has passed.
+  useEffect(() => {
+    if (!waiting || mounted) return;
+    const left = lastClosed.current + SHEET_REOPEN_GAP_MS - Date.now();
+    const timer = setTimeout(() => setWaiting(false), Math.max(0, left));
+    return () => clearTimeout(timer);
+  }, [mounted, waiting]);
 
   const fractions = detents;
 

@@ -1,4 +1,4 @@
-import { AppSheet, type AppSheetHeight } from '@/components/AppSheet';
+import { AppSheet, type AppSheetHeight, SHEET_REOPEN_GAP_MS } from '@/components/AppSheet';
 import { act } from '@testing-library/react-native';
 import { createElement, useState } from 'react';
 import { Dimensions, Platform, StyleSheet, Text } from 'react-native';
@@ -82,35 +82,43 @@ describe('a sheet that follows another opens at its own size', () => {
         back();
         open(second);
       });
-      return mockSent.filter(({ sheet, isOpen }) => isOpen && sheet === mockNative.sheets);
+      const sent = mockSent.filter(({ sheet, isOpen }) => isOpen && sheet === mockNative.sheets);
+      // Never waits: React drew no close, so it opens at the tap.
+      return Object.assign(sent, { atTap: sent });
     }
     await act(async () => back());
     if (timersRun) await act(() => jest.advanceTimersByTimeAsync(gap));
     else jest.setSystemTime(Date.now() + gap);
     mockSent.length = 0;
     await act(async () => open(second));
-    return mockSent.filter(({ isOpen }) => isOpen);
+    const atTap = mockSent.filter(({ isOpen }) => isOpen);
+    // Whatever it waits for (#905), and the update that ends the wait.
+    await act(() => jest.advanceTimersByTimeAsync(SHEET_REOPEN_GAP_MS));
+    await act(() => jest.advanceTimersByTimeAsync(1));
+    return Object.assign(mockSent.filter(({ isOpen }) => isOpen), { atTap });
   };
 
   it.each([
     ['the book list after Reader languages', 'languages', 'book', [0.5, 1]],
     ['Reader languages after the book list', 'book', 'languages', [1]],
-  ])('%s, in the same native sheet', async (_name, first, second, detents) => {
+  ])('%s soon after, once the first has gone, in a new native sheet (#905)', async (_name, first, second, detents) => {
     const opening = await openAfter(first, second, 400);
-    // The first one's native sheet, so its size could carry over.
-    expect(mockNative.sheets).toBe(1);
+    // Not in the first one's native sheet, whose size and place could carry over.
+    expect(opening.atTap).toEqual([]);
+    expect(mockNative.sheets).toBe(2);
     expect(opening.length).toBeGreaterThan(0);
-    opening.forEach((sent) => expect(sent).toEqual({ sheet: 1, isOpen: true, detents }));
+    opening.forEach((sent) => expect(sent).toEqual({ sheet: 2, isOpen: true, detents }));
   });
 
   it.each([
     ['the book list after Reader languages', 'languages', 'book', [0.5, 1]],
     ['Reader languages after the book list', 'book', 'languages', [1]],
-  ])('%s, however long the first stays mounted while timers run late', async (_name, first, second, detents) => {
+  ])('%s, only once the first has gone, however late timers run', async (_name, first, second, detents) => {
     const opening = await openAfter(first, second, 10_000, { timersRun: false });
-    expect(mockNative.sheets).toBe(1);
+    expect(opening.atTap).toEqual([]);
+    expect(mockNative.sheets).toBe(2);
     expect(opening.length).toBeGreaterThan(0);
-    opening.forEach((sent) => expect(sent).toEqual({ sheet: 1, isOpen: true, detents }));
+    opening.forEach((sent) => expect(sent).toEqual({ sheet: 2, isOpen: true, detents }));
   });
 
   it.each([

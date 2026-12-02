@@ -626,6 +626,11 @@ simple, blended colors.
   - **A sheet's content has the height its sheet is at.** Its size goes in the update
     that opens it, since the phone sets where it rests only then, and it stays at the
     height the member chose when its window changes size, as the phone's sheet does.
+  - **A sheet opens again at least a second after it closed** (`SHEET_REOPEN_GAP_MS`),
+    once its last native sheet has gone, on Android and iOS alike (#905). The Bible's
+    menus take turns in one sheet, and Chapter opened within about a second of another
+    menu could stay where that menu rested, with the page's bars below it. A tap in
+    that second isn't lost: the sheet opens when it ends.
   - **One component:** `AppSheet` (`components/AppSheet.tsx`) draws every sheet, with
     react-native-screens' `FormSheet`. It's from that package's experimental API
     (`react-native-screens/experimental`), its only native sheet that isn't a route:
