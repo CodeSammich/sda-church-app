@@ -1,4 +1,4 @@
-import { AppSheet } from '@/components/AppSheet';
+import { AppSheet, SHEET_REOPEN_GAP_MS } from '@/components/AppSheet';
 import { getRevealOffset } from '@/components/PopupScrollView';
 import {
   ANDROID_DRAG_HANDLE_HEIGHT,
@@ -326,13 +326,89 @@ describe('a sheet the phone closes opens again (#888)', () => {
     expect(mounted).toHaveBeenCalledTimes(3);
   });
 
-  it('in the same native sheet otherwise, as isOpen goes from false to true', async () => {
+  it('otherwise once the last one has gone, as isOpen goes from false to true (#905)', async () => {
+    jest.useFakeTimers();
     const { closeByPhone, mounted, openBooks, screen } = await renderLists();
     await act(async () => closeByPhone());
     expect(getSheetHosts(screen)[0].props.isOpen).toBe(false);
     await act(async () => openBooks());
+    expect(getSheetHosts(screen)[0].props.isOpen).toBe(false);
+    // The phone never said it had gone, so just after the fallback, in a new one.
+    await act(() => jest.advanceTimersByTimeAsync(SHEET_REOPEN_GAP_MS));
+    await act(() => jest.advanceTimersByTimeAsync(1));
     expect(getSheetHosts(screen)[0].props.isOpen).toBe(true);
-    expect(mounted).toHaveBeenCalledTimes(1);
+    expect(mounted).toHaveBeenCalledTimes(2);
+    jest.useRealTimers();
+  });
+});
+
+describe('a sheet opens again only a second after it closed (#905)', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  // As on the Bible page: Reader languages closes, and Chapter opens soon after.
+  const renderMenus = async () => {
+    let show = (_menu: 'languages' | 'chapter' | null) => {};
+    function Menus() {
+      const [menu, setMenu] = useState<'languages' | 'chapter' | null>('languages');
+      show = setMenu;
+      return createElement(AppSheet, {
+        children: createElement(Text, null, menu),
+        closeLabel: 'Close',
+        onDismiss: () => setMenu(null),
+        testID: 'test-sheet',
+        title: menu === 'chapter' ? 'Chapter' : 'Reader languages',
+        visible: menu !== null,
+      });
+    }
+    const screen = await renderWithPreferences(createElement(Menus));
+    const isOpen = () => getSheetHosts(screen)[0]?.props.isOpen === true;
+    const closeByPhone = async () => {
+      await act(async () => (getSheetHosts(screen)[0].props.onNativeDismiss as () => void)());
+      await act(async () => (getSheetHosts(screen)[0].props.onDidDisappear as () => void)());
+    };
+    const open = (menu: 'chapter' | null) => act(async () => show(menu));
+    const wait = (ms: number) => act(() => jest.advanceTimersByTimeAsync(ms));
+    return { closeByPhone, isOpen, open, screen, wait };
+  };
+
+  it.each(['android', 'ios'] as const)('waits out the rest of that second, then opens, on %s', async (os) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    const { closeByPhone, isOpen, open, screen, wait } = await renderMenus();
+    expect(isOpen()).toBe(true);
+    await closeByPhone();
+    await wait(300);
+    await open('chapter');
+    expect(isOpen()).toBe(false);
+    await wait(699);
+    expect(isOpen()).toBe(false);
+    await wait(1);
+    expect(isOpen()).toBe(true);
+    expect(screen.getByText('chapter')).toBeTruthy();
+  });
+
+  it('opens at once a second or more after it closed', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const { closeByPhone, isOpen, open, wait } = await renderMenus();
+    await closeByPhone();
+    await wait(SHEET_REOPEN_GAP_MS);
+    await open('chapter');
+    expect(isOpen()).toBe(true);
+  });
+
+  it('stays closed if it is closed again while it waits', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const { closeByPhone, isOpen, open, wait } = await renderMenus();
+    await closeByPhone();
+    await open('chapter');
+    await open(null);
+    await wait(2000);
+    expect(isOpen()).toBe(false);
+  });
+
+  it('opens at once the first time', async () => {
+    const { isOpen } = await renderMenus();
+    expect(isOpen()).toBe(true);
   });
 });
 
