@@ -273,6 +273,14 @@ Rules:
   before printing, since "Wong" can come out as 黃 or 王; the app keeps the
   machine's version. Anyone can read it in the app, so leave out private
   details, such as health news, addresses or phone numbers, as the help says.
+- Typing it is also all it takes for phones (#709). Members who turned on
+  **Announcement notifications** get the coming Sabbath's announcement for
+  their location on **Friday at 9 am**, as the cell read when their phone last
+  checked. Phones check every few hours, so type it, or change it, by Thursday
+  evening. An empty cell sends nothing. An edit after Friday morning shows in
+  the app's bulletin, but sends no second notice. Nothing comes after sunset
+  on Friday. See
+  [Notifications](../feature_designs/announcements.md#notifications-709).
 - Chinese in the title, hymn, and announcement columns here prints exactly as
   typed. A character the bulletin's Chinese
   font lacks, such as most Simplified-only characters, prints in the fallback
@@ -931,6 +939,7 @@ preview, not a release channel.
   missing (#562). A location with none has no section. Announcements don't
   count as a location's content, so alone they don't hide Brooklyn's
   joint-service note.
+  Below them, once, the bulletin offers the Friday-morning notice (#709).
 - The bulletin doesn't link to the master spreadsheet, which only church
   accounts can open (#553).
 - Every blank field displays "Not set yet", or "Not assigned yet" for a
