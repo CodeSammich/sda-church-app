@@ -129,8 +129,8 @@ var BULLETIN_INTAKE_SCHEMA = Object.freeze([
   // (#562): one a cell, kept short, in any language, and a second in its own
   // column (#862). buildBulletin_ machine-translates them into every language
   // of BULLETIN_ANNOUNCEMENT_LANGUAGES. Two at most, for brevity.
-  { headers: ['Announcements'], path: ['announcementText'] },
-  { headers: ['Announcements 2'], path: ['announcementText2'] },
+  { headers: ['Announcement 1', 'Announcements'], path: ['announcementText'], canonicalFirst: true },
+  { headers: ['Announcement 2', 'Announcements 2'], path: ['announcementText2'], canonicalFirst: true },
   { headers: ['Bible Verses'], path: ['bibleVerses'] },
   { headers: ['English Sermon Title'], path: ['sermonTitle', 'english'] },
   { headers: ['Chinese Sermon Title'], path: ['sermonTitle', 'chinese'] },
@@ -195,8 +195,8 @@ var BULLETIN_SHEET_COLUMNS = Object.freeze({
   'Weekly Data': Object.freeze([
     'Date',
     'Location',
-    'Announcements',
-    'Announcements 2',
+    'Announcement 1',
+    'Announcement 2',
     'Bible Verses',
     'English Sermon Title',
     'Chinese Sermon Title',
@@ -211,6 +211,8 @@ var BULLETIN_SHEET_COLUMNS = Object.freeze({
 
 // Older names that still count as an expected column.
 var BULLETIN_COLUMN_ALTERNATIVES = Object.freeze({
+  'Announcement 1': Object.freeze(['Announcements']),
+  'Announcement 2': Object.freeze(['Announcements 2']),
   'Hymn of Praise': Object.freeze(['English Hymn of Praise', 'Chinese Hymn of Praise']),
   'Hymn of Response': Object.freeze(['English Hymn of Response', 'Chinese Hymn of Response']),
 });
@@ -349,8 +351,20 @@ function getBulletinExpectedColumns_(sheetName) {
   });
 }
 
+// Existing column tags survive the announcement header migration.
+function bulletinColumnTagMatches_(tag, sheetName, column) {
+  return tag === column.tag || (sheetName === CONFIG.intakeSheetName &&
+    /^Announcement [12]$/.test(column.header) &&
+    (BULLETIN_COLUMN_ALTERNATIVES[column.header] || []).some(function (alias) {
+      return normalizeHeader_(alias) === tag;
+    }));
+}
+
 // Where an expected column is among these headers, by name, or -1.
 function findBulletinColumn_(sheetName, headers, column) {
+  if (sheetName === CONFIG.intakeSheetName && /^Announcement [12]$/.test(column.header)) {
+    return findPreferredHeaderIndex_(headers, [column.header].concat(BULLETIN_COLUMN_ALTERNATIVES[column.header]));
+  }
   return sheetName === CONFIG.scheduleSheetName
     ? findScheduleColumn_(headers, column.header, column.location, column.occurrence)
     : findFirstHeaderIndex_(
@@ -430,7 +444,7 @@ function resolveBulletinHeaders_(sheet, sheetName, headers) {
     var choices = filled.length ? filled : named;
     var read = choices[0];
     readTags().forEach(function (entry) {
-      if (entry.tag === column.tag && choices.indexOf(entry.index) !== -1) {
+      if (bulletinColumnTagMatches_(entry.tag, sheetName, column) && choices.indexOf(entry.index) !== -1) {
         read = entry.index;
       }
     });
@@ -454,7 +468,7 @@ function resolveBulletinHeaders_(sheet, sheetName, headers) {
     readTags().forEach(function (entry) {
       var current = normalizeHeader_(effective[entry.index]);
       if (
-        entry.tag !== column.tag ||
+        !bulletinColumnTagMatches_(entry.tag, sheetName, column) ||
         entry.index >= effective.length ||
         expectedTags[current] ||
         expectedHeaders[current]
@@ -1277,7 +1291,9 @@ function populateBulletinIntake_(location, intakeRows) {
   // nonblank owner entry precedence if a duplicate is ever created.
   intakeRows.rows.forEach(function (row) {
     BULLETIN_INTAKE_SCHEMA.forEach(function (field) {
-      var value = valueForAliases_(intakeRows.headers, row, field.headers);
+      var value = field.canonicalFirst
+        ? valueForPreferredAliases_(intakeRows.headers, row, field.headers)
+        : valueForAliases_(intakeRows.headers, row, field.headers);
       if (isBlank_(value)) {
         return;
       }
@@ -1578,6 +1594,20 @@ function splitBilingualHymnTitle_(text) {
 function valueForAliases_(headers, row, aliases) {
   var index = findFirstHeaderIndex_(headers, aliases);
   return index === -1 ? '' : row[index];
+}
+
+// Prefer the canonical column when both it and a legacy column exist.
+function valueForPreferredAliases_(headers, row, aliases) {
+  var index = findPreferredHeaderIndex_(headers, aliases);
+  return index === -1 ? '' : row[index];
+}
+
+function findPreferredHeaderIndex_(headers, aliases) {
+  for (var i = 0; i < aliases.length; i += 1) {
+    var index = findFirstHeaderIndex_(headers, [aliases[i]]);
+    if (index !== -1) return index;
+  }
+  return -1;
 }
 
 function findFirstHeaderIndex_(headers, candidates) {

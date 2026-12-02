@@ -624,22 +624,22 @@ var WEEKLY_DATA_EXAMPLE_ROWS = Object.freeze([
 // cells (ensureWeeklyDataAnnouncementsHelp_).
 var WEEKLY_DATA_ANNOUNCEMENTS_HELP_TEXT =
   "Type the announcement in any language; it's translated automatically for the app and the printed " +
-  'bulletin. Keep it short. A second announcement goes in Announcements 2. For a new line in the cell, ' +
+  'bulletin. Keep it short. Put a second announcement in the other announcement column. For a new line in the cell, ' +
   'press Ctrl+Enter (⌘+Enter on a Mac). Anyone can ' +
   'read it in the app, so leave out private details, such as health news, addresses and phone numbers. ' +
   'Translation can get names wrong: check them in the Google Doc before printing.\n' +
-  '通知可以用任何语言填写，会自动翻译，显示在应用中并印在周刊上。请尽量简短。第二则通知请填在 Announcements 2。' +
+  '通知可以用任何语言填写，会自动翻译，显示在应用中并印在周刊上。请尽量简短。第二则通知请填在另一个通知列。' +
   '单元格内换行请按 Ctrl+Enter' +
   '（Mac 按 ⌘+Enter）。任何人都能在应用中看到，请勿填写个人隐私，例如健康状况、地址和电话。' +
   '机器翻译可能译错人名，打印前请在 Google 文档中核对。';
 
 var WEEKLY_DATA_HEADER_NOTES = Object.freeze({
-  Announcements: WEEKLY_DATA_ANNOUNCEMENTS_HELP_TEXT,
-  'Announcements 2': WEEKLY_DATA_ANNOUNCEMENTS_HELP_TEXT,
+  'Announcement 1': WEEKLY_DATA_ANNOUNCEMENTS_HELP_TEXT,
+  'Announcement 2': WEEKLY_DATA_ANNOUNCEMENTS_HELP_TEXT,
 });
 
 // The Weekly Data columns that hold announcements (#562, #862).
-var WEEKLY_DATA_ANNOUNCEMENT_COLUMNS = Object.freeze(['Announcements', 'Announcements 2']);
+var WEEKLY_DATA_ANNOUNCEMENT_COLUMNS = Object.freeze(['Announcement 1', 'Announcement 2']);
 
 // Puts the help on Weekly Data's Announcements columns, wherever they are
 // (#562, #862): help text on their cells below the header, which shows when
@@ -661,6 +661,9 @@ function ensureWeeklyDataAnnouncementsHelp_(spreadsheet) {
   var found = false;
   WEEKLY_DATA_ANNOUNCEMENT_COLUMNS.forEach(function (headerName, index) {
     var column = findFirstHeaderIndex_(headers, [headerName]) + 1;
+    if (!column) {
+      column = findFirstHeaderIndex_(headers, BULLETIN_COLUMN_ALTERNATIVES[headerName] || []) + 1;
+    }
     if (!column) {
       return;
     }

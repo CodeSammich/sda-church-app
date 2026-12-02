@@ -258,8 +258,8 @@ describe('printed bulletin Apps Script helpers', () => {
     expect(alerts[0]).toContain('A column can be in any position.');
     expect(alerts[0].split('\n\n')[1].split('\n')).toEqual([
       'Sabbath Calendar (tab)',
-      'Weekly Data: Announcements',
-      'Weekly Data: Announcements 2',
+      'Weekly Data: Announcement 1',
+      'Weekly Data: Announcement 2',
       'Weekly Data: Bible Verses',
       'Weekly Data: English Sermon Title',
       'Weekly Data: Chinese Sermon Title',
@@ -274,7 +274,7 @@ describe('printed bulletin Apps Script helpers', () => {
   describe('Weekly Data rows for the next Sabbaths (#558)', () => {
     // In the order a new tab gets them, with the announcements by the location (#562).
     const HEADERS = [
-      'Date', 'Location', 'Announcements', 'Announcements 2',
+      'Date', 'Location', 'Announcement 1', 'Announcement 2',
       'Bible Verses', 'English Sermon Title', 'Chinese Sermon Title',
       'Sabbath School Hymn 1', 'Sabbath School Hymn 2', 'Sabbath School Hymn 3',
       'Hymn of Praise', 'Special Music Title', 'Hymn of Response',
@@ -566,35 +566,47 @@ describe('printed bulletin Apps Script helpers', () => {
     });
 
     it('adds the Announcements columns, with their notes, to a tab from before #562', () => {
-      const before = HEADERS.filter((header) => !header.startsWith('Announcements'));
+      const before = HEADERS.filter((header) => !header.startsWith('Announcement '));
       const sheet = weeklySheet([['2026-11-07', 'Queens', 'John 3:16']], 40, before);
       const spreadsheet = book(sheet);
       run(spreadsheet, '2026-11-04');
-      expect(sheet.values[0]).toEqual([...before, 'Announcements', 'Announcements 2']);
+      expect(sheet.values[0]).toEqual([...before, 'Announcement 1', 'Announcement 2']);
       const note = "Type the announcement in any language; it's translated automatically for the app and the printed bulletin";
       expect(sheet.calls).toEqual(['bold:1:12:2', `note:1:12:${note}`, `note:1:13:${note}`]);
       expect(spreadsheet.toasts).toEqual([
-        'Weekly Data: added these missing columns at the far right: Announcements, Announcements 2. / ' +
-          'Weekly Data：已在最右侧补上缺少的列：Announcements、Announcements 2。',
+        'Weekly Data: added these missing columns at the far right: Announcement 1, Announcement 2. / ' +
+          'Weekly Data：已在最右侧补上缺少的列：Announcement 1、Announcement 2。',
       ]);
     });
 
-    it('adds only Announcements 2 to a tab from 1.9.0 to 2.0.0, and still reads Announcements wherever it is (#862)', () => {
-      const before = HEADERS.filter((header) => header !== 'Announcements 2');
+    it('adds only Announcement 2 to a tab from 1.9.0 to 2.0.0, and still reads Announcements wherever it is (#862)', () => {
+      const before = HEADERS.filter((header) => header !== 'Announcement 2');
       const sheet = weeklySheet([['2026-11-07', 'Queens', 'Fellowship lunch.']], 40, before);
       const spreadsheet = book(sheet);
       run(spreadsheet, '2026-11-04');
-      expect(sheet.values[0]).toEqual([...before, 'Announcements 2']);
+      expect(sheet.values[0]).toEqual([...before, 'Announcement 2']);
       expect(spreadsheet.toasts).toEqual([
-        'Weekly Data: added these missing columns at the far right: Announcements 2. / ' +
-          'Weekly Data：已在最右侧补上缺少的列：Announcements 2。',
+        'Weekly Data: added these missing columns at the far right: Announcement 2. / ' +
+          'Weekly Data：已在最右侧补上缺少的列：Announcement 2。',
       ]);
+    });
+
+    it('keeps both legacy headers and applies their help without adding columns', () => {
+      const headers = HEADERS.map((header) => header === 'Announcement 1' ? 'Announcements' : header === 'Announcement 2' ? 'Announcements 2' : header);
+      const sheet = weeklySheet([], 40, headers);
+      const spreadsheet = book(sheet);
+      run(spreadsheet, '2026-11-04');
+      expect(sheet.values[0]).toEqual(headers);
+      const context = loadAppsScript({ SpreadsheetApp: { newDataValidation: ruleBuilder } });
+      (context as { testSpreadsheet: unknown }).testSpreadsheet = spreadsheet;
+      expect(runInContext('ensureWeeklyDataAnnouncementsHelp_(testSpreadsheet)', context)).toBe(true);
+      expect(sheet.rules.filter((rule: string) => rule.includes('requireFormulaSatisfied(=TRUE)'))).toHaveLength(2);
     });
 
     it('adds no second Announcements column when one was added by hand, wherever it is', () => {
       // Added by hand before #562 was deployed, as column C, or spelled in
       // other capitals with stray spaces.
-      for (const typed of ['Announcements', '  announcements ']) {
+      for (const typed of ['Announcement 1', '  announcements ']) {
         const headers = [...HEADERS.slice(0, 2), typed, ...HEADERS.slice(3)];
         const sheet = weeklySheet([['2026-11-07', 'Queens', 'Fellowship lunch.']], 40, headers);
         const spreadsheet = book(sheet);
@@ -606,7 +618,7 @@ describe('printed bulletin Apps Script helpers', () => {
     });
 
     it("still adds the next Sabbaths' rows when an editor outside the technology group can't add the columns", () => {
-      const before = HEADERS.filter((header) => header !== 'Announcements');
+      const before = HEADERS.filter((header) => header !== 'Announcement 1');
       const sheet = weeklySheet([['2026-10-31', 'Queens']], 40, before);
       // Row 1 is protected for the technology group.
       const getRange = sheet.getRange;
@@ -640,7 +652,7 @@ describe('printed bulletin Apps Script helpers', () => {
         const { context, found } = help(sheet);
         expect(found).toBe(true);
         // Any text is allowed, from under the header to the bottom of the grid.
-        // On Announcements and Announcements 2 (#862).
+        // On Announcements and Announcement 2 (#862).
         expect(sheet.rules).toEqual([
           `2:3:39:requireFormulaSatisfied(=TRUE) | setAllowInvalid(true) | setHelpText(${HELP(context)})`,
           `2:4:39:requireFormulaSatisfied(=TRUE) | setAllowInvalid(true) | setHelpText(${HELP(context)})`,
@@ -656,7 +668,7 @@ describe('printed bulletin Apps Script helpers', () => {
       it("keeps a header's own note, and still sets the help when the header is protected", () => {
         const noted = weeklySheet([], 40);
         noted.notes['1:3'] = 'Our own note.';
-        // The help from before #862, which didn't name Announcements 2, is
+        // The help from before #862, which didn't name Announcement 2, is
         // brought up to date.
         noted.notes['1:4'] = "Type the announcement in any language; it's translated automatically.";
         const { context } = help(noted);
@@ -675,7 +687,7 @@ describe('printed bulletin Apps Script helpers', () => {
       });
 
       it('does nothing without the column or the tab', () => {
-        const sheet = weeklySheet([], 40, HEADERS.filter((header) => !header.startsWith('Announcements')));
+        const sheet = weeklySheet([], 40, HEADERS.filter((header) => !header.startsWith('Announcement ')));
         expect(help(sheet).found).toBe(false);
         expect(sheet.rules).toEqual([]);
         expect(help(null).found).toBe(false);
@@ -694,7 +706,7 @@ describe('printed bulletin Apps Script helpers', () => {
       const notes = JSON.parse(
         runInContext('JSON.stringify(WEEKLY_DATA_HEADER_NOTES)', loadAppsScript({})) as string,
       ) as Record<string, string>;
-      expect(Object.keys(notes)).toEqual(['Announcements', 'Announcements 2']);
+      expect(Object.keys(notes)).toEqual(['Announcement 1', 'Announcement 2']);
       for (const note of Object.values(notes)) {
         expect(note).toContain('Anyone can read it in the app');
         expect(note).toContain('Keep it short');
@@ -895,8 +907,8 @@ describe('printed bulletin Apps Script helpers', () => {
       'Sabbath School Hymn 1', 'Sabbath School Hymn 2', 'Sabbath School Hymn 3',
       'Hymn of Praise', 'Special Music Title', 'Hymn of Response',
       // Since #562 and #862, read by name like the rest, so last here.
-      'Announcements',
-      'Announcements 2',
+      'Announcement 1',
+      'Announcement 2',
     ], [
       '2026-09-05', 'brooklyn', verse, '', '', '', '', '', '', '', '',
     ]]);
@@ -3985,8 +3997,8 @@ describe('Sabbath Calendar year-ahead rows', () => {
       'Sabbath School Hymn 1', 'Sabbath School Hymn 2', 'Sabbath School Hymn 3',
       'Hymn of Praise', 'Special Music Title', 'Hymn of Response',
       // Since #562 and #862, read by name like the rest, so last here.
-      'Announcements',
-      'Announcements 2',
+      'Announcement 1',
+      'Announcement 2',
     ];
     const sermonCalls: string[] = [];
     const sermonSheet = {

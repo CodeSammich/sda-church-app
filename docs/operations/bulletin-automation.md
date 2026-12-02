@@ -185,7 +185,7 @@ Important structural columns:
 - `Announcements` and `Sunset Time` remain recognized legacy/API response aliases
   in the source, but they aren't expected columns, so nothing reports them
   missing. Neither the app nor the printed bulletin uses them: announcements
-  come from `Weekly Data`'s own `Announcements` column (#562), and the printed
+  come from `Weekly Data`'s own `Announcement 1` column (#562), and the printed
   sunset time is calculated,
   not read from the sheet.
 - The roster conflict highlights, the unknown-name checks, and the
@@ -206,7 +206,7 @@ This is the reviewed, final-owner intake sheet, filled in week by week. Keep
 one row per Sabbath and location. Its columns:
 
 ```text
-Date | Location | Announcements | Announcements 2 | Bible Verses |
+Date | Location | Announcement 1 | Announcement 2 | Bible Verses |
 English Sermon Title | Chinese Sermon Title |
 Sabbath School Hymn 1 | Sabbath School Hymn 2 | Sabbath School Hymn 3 |
 Hymn of Praise | Special Music Title | Hymn of Response
@@ -241,9 +241,14 @@ nothing is added back for it. Only one renamed before its first tag, or
 deleted, comes back empty: move any data across and delete the renamed column.
 Row 1 is protected for the technology group, so only an open by one of its
 accounts can add a column; anyone else's open carries on without it. That's how
-a tab from before #562 gets `Announcements`; drag it next to `Location`. One added
+a tab from before #562 gets `Announcement 1`; drag it next to `Location`. One added
 by hand is found by its name wherever it is, so it isn't doubled
 ([details](../feature_designs/announcements.md#deploying)).
+
+The previous headers `Announcements` and `Announcements 2` remain supported.
+Deploy the compatible script before renaming the headers. If both old and new
+names exist for a slot, the new name takes precedence even when its cell is blank;
+move any needed data before removing the old column.
 
 Rules:
 
@@ -258,7 +263,7 @@ Rules:
   the dropdown again.
 - `English Sermon Title` and `Chinese Sermon Title` are separate on purpose:
   people write both, and neither is machine-translated from the other.
-- `Announcements` holds the location's announcement for that Sabbath (#562):
+- `Announcement 1` holds the location's announcement for that Sabbath (#562):
   one, kept short, in any language, as written, except that blank lines are
   dropped. For a new line in the cell,
   press Ctrl+Enter, or ⌘+Enter on a Mac
@@ -267,7 +272,7 @@ Rules:
   the bulletin prints it Chinese beside English, unnumbered. A selected cell
   shows this as help text, which **Create Word Doc…** puts on the column
   (`WEEKLY_DATA_ANNOUNCEMENTS_HELP_TEXT`).
-- `Announcements 2` holds a second announcement, read the same way (#862). Two
+- `Announcement 2` holds a second announcement, read the same way (#862). Two
   is the most, for brevity. Either can be empty; a sheet without the column
   has one. The app lists them in order, and the print numbers them. The same help
   text is on its cells.

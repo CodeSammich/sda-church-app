@@ -22,8 +22,8 @@ const WEEKLY_HEADERS = [
   'Sabbath School Hymn 1', 'Sabbath School Hymn 2', 'Sabbath School Hymn 3',
   'Hymn of Praise', 'Special Music Title', 'Hymn of Response',
   // Since #562 and #862, read by name like the rest, so last here.
-  'Announcements',
-  'Announcements 2',
+  'Announcement 1',
+  'Announcement 2',
 ];
 
 const SABBATH = '2026-11-07';
@@ -337,6 +337,21 @@ describe('bulletin tab and column tags', () => {
       WEEKLY_HEADERS.length,
     );
     expect(workbook.entries.every((entry) => entry.key.startsWith('bulletin.'))).toBe(true);
+  });
+
+  it('preserves a renamed announcement column identified by its legacy tag', () => {
+    const { workbook, context } = tagged();
+    const weekly = workbook.sheet('Weekly Data');
+    const tag = workbook.entries.find((entry) => entry.sheet === weekly && entry.value === 'announcement 1');
+    expect(tag).toBeDefined();
+    tag!.value = 'announcements';
+    weekly.setHeader(tag!.column! - 1, 'Custom announcement');
+    expect(run(context, 'getRenamedBulletinTabsAndColumns_(workbook)')).toContain(
+      'Weekly Data: "Custom announcement" is read as Announcement 1',
+    );
+    runInContext('ensureWeeklyDataTab_(workbook); tagBulletinTabsAndColumns_(workbook)', context);
+    expect(weekly.grid[0]).not.toContain('Announcement 1');
+    expect(workbook.tags(weekly)['announcement 1']).toBe(tag!.column);
   });
 
   it('adds nothing when everything is already tagged', () => {
@@ -997,7 +1012,7 @@ describe('the public API', () => {
 describe('announcements (#562)', () => {
   // Announcements in column C, where it's added by hand, before the tab's
   // other columns: it's read by name wherever it is.
-  const headers = ['Date', 'Location', 'Announcements', 'Announcements 2', ...WEEKLY_HEADERS.slice(2, -2)];
+  const headers = ['Date', 'Location', 'Announcement 1', 'Announcement 2', ...WEEKLY_HEADERS.slice(2, -2)];
   const weeklyRow = (location: string, announcements: string, second = '') =>
     [SABBATH, location, announcements, second, 'John 10:11-16', 'The Good Shepherd', '好牧人', '', '', '', '', '', ''];
   const announcementsWorkbook = () =>
@@ -1017,7 +1032,7 @@ describe('announcements (#562)', () => {
     });
 
   it('reads the column by name, in column C as in the sheet', () => {
-    expect(headers.slice(0, 5)).toEqual(['Date', 'Location', 'Announcements', 'Announcements 2', 'Bible Verses']);
+    expect(headers.slice(0, 5)).toEqual(['Date', 'Location', 'Announcement 1', 'Announcement 2', 'Bible Verses']);
     expect(weeklyRow('Queens', 'x')).toHaveLength(headers.length);
   });
 
@@ -1042,7 +1057,7 @@ describe('announcements (#562)', () => {
     expect(JSON.stringify(response)).not.toContain('announcementText');
   });
 
-  it('sends Announcements 2 as a second one, and the second alone when the first is empty (#862)', () => {
+  it('sends Announcement 2 as a second one, and the second alone when the first is empty (#862)', () => {
     const workbook = (queens: [string, string]) =>
       createWorkbook({
         'Sabbath Calendar': [SCHEDULE_HEADERS, scheduleRow()],
