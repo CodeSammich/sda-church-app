@@ -150,8 +150,10 @@ export default function HomeScreen() {
   const labels = allLabels[language as keyof typeof allLabels] || allLabels.en;
   // The timer's size on screen, with both text sizes counted in, less the
   // phone's, which the text applies again itself.
+  // Days in the countdown: 天 in Chinese, where a d isn't a word (#799).
+  const days = language === 'zh' || language === 'zh-cn' ? '天' : 'd';
   const countdownFontSize =
-    getCountdownFontSize(getContentWidth(windowWidth, effectiveTextScale), effectiveTextScale) / fontScale;
+    getCountdownFontSize(getContentWidth(windowWidth, effectiveTextScale), effectiveTextScale, days) / fontScale;
   // One size for every card's text: the largest, up to the reader's, at which
   // the widest word of these titles fits a card, so no word breaks.
   const gridTitles = useMemo(
@@ -287,7 +289,7 @@ export default function HomeScreen() {
       const m = Math.floor((diff / (1000 * 60)) % 60);
       const s = Math.floor((diff / 1000) % 60);
 
-      const dStr = d > 0 ? `${d}d ` : '';
+      const dStr = d > 0 ? `${d}${days} ` : '';
       setCountdown(
         `${dStr}${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`,
       );
@@ -296,7 +298,7 @@ export default function HomeScreen() {
     updateTimer();
     const interval = setInterval(updateTimer, 1000);
     return () => clearInterval(interval);
-  }, [useGps, sunsets]); // Re-run timer logic if GPS permission or sunset data changes
+  }, [days, useGps, sunsets]); // Re-run timer logic if the language, GPS permission or sunset data changes
 
   const loadVerseOfTheDay = async (isCurrent: () => boolean) => {
     try {
