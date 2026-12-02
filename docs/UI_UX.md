@@ -437,11 +437,12 @@ simple, blended colors.
     `STANDARD_FLOATING_COLORS`). Every text and icon on them still reads at least 4.5:1.
     - Asked at first-launch setup's last two steps ("Which is easier to read in light
       mode?", then dark mode), and once after the update that brought it, with only
-      those two questions (`constants/WhatsNew.ts`, keyed by version). From 1.10.0, a
+      those two questions (`constants/WhatsNew.ts`, keyed by version). From 2.0.0, a
       page of what members can do (`components/WhatsNewFeatures.tsx`) follows, and those
       already asked the questions see only that page. A later release can change the
       page, or leave the version alone so nobody sees it again. The church's own
-      announcements (#562) are separate: they're in the bulletin. Changed any time under You → Contrast.
+      announcements (#562) are separate: they're in the bulletin, with an optional
+      Friday notice from 2.0.0 (#709). Changed any time under You → Contrast.
     - The question after an update is setup's own full screen and contrast steps
       (`components/SetupScreen.tsx`, `ContrastStep`), not a popup, so the popups' 65%
       height limit doesn't apply (#708). In a popup, the buttons' row pushed Standard

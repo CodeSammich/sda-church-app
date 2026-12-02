@@ -1079,7 +1079,7 @@
       "ipadVariants": ["landscape"],
       "mustNotShowLines": ["^Close$", "easier to read", "看得比較清楚", "^Back$", "^上一步$"],
       "variantRules": {
-        "default": { "mustShowLines": ["^Weekly Bulletin$", "^Announcements$", "^New Member", "^Bible audio$", "^Done$"] },
+        "default": { "mustShowLines": ["^Announcements$", "\\bFriday morning\\b", "^Weekly Bulletin$", "^New Member", "^Bible audio$", "^Done$"] },
         "zh": { "mustShowLines": ["^新功能$", "^報告事項$", "^聖經有聲書$"] },
         "es-xl-ios-large-text": { "mustShowLines": ["^Novedades$", "^Bolet[ií]n\\b"] },
         "es-xl-android-font-max": { "mustShowLines": ["^Novedades$", "^Bolet[ií]n\\b"] }

@@ -10,7 +10,7 @@
  * nobody sees it again.
  */
 export const WHATS_NEW_SEEN_KEY = 'whats-new-seen';
-export const WHATS_NEW_VERSION = '1.10.0';
+export const WHATS_NEW_VERSION = '2.0.0';
 
 /** The version whose "What's new" asked the two contrast questions (#669). */
 const CONTRAST_QUESTIONS_VERSION = '1.7.0';

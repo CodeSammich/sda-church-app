@@ -44,19 +44,22 @@ describe("What's new (#669)", () => {
     expect(compareVersions('1.6.5', '1.7.0')).toBe(-1);
     expect(compareVersions('1.7.0', '1.7.0')).toBe(0);
     expect(compareVersions('1.10.0', '1.9.9')).toBe(1);
+    expect(compareVersions('2.0.0', '1.10.0')).toBe(1);
     expect(compareVersions('1.7', '1.7.0')).toBe(0);
   });
 
   it('shows once to members who set up an earlier version, and never during setup', () => {
-    expect(WHATS_NEW_VERSION).toBe('1.10.0');
+    expect(WHATS_NEW_VERSION).toBe('2.0.0');
     // Updated from 1.6 or earlier: set up, nothing seen.
     expect(shouldShowWhatsNew(true, null)).toBe(true);
     expect(shouldShowWhatsNew(true, '1.6.5')).toBe(true);
     // 1.7.0's contrast questions seen, but not this version's features.
     expect(shouldShowWhatsNew(true, '1.7.0')).toBe(true);
+    // Updated from 1.10.0, which had no "What's new" of its own.
+    expect(shouldShowWhatsNew(true, '1.10.0')).toBe(true);
     // Seen, or a later version with nothing new to tell.
-    expect(shouldShowWhatsNew(true, '1.10.0')).toBe(false);
-    expect(shouldShowWhatsNew(true, '1.11.0')).toBe(false);
+    expect(shouldShowWhatsNew(true, '2.0.0')).toBe(false);
+    expect(shouldShowWhatsNew(true, '2.1.0')).toBe(false);
     // A new install sets up instead.
     expect(shouldShowWhatsNew(false, null)).toBe(false);
   });
@@ -224,6 +227,6 @@ describe("What's new (#669)", () => {
     // Every key screen has seen it, except its own.
     const { BASE_SETTINGS, SETTING_KEYS } = require('../scripts/capture-ios-screens.cjs');
     expect(SETTING_KEYS.whatsNewSeen).toBe('whats-new-seen');
-    expect(BASE_SETTINGS.ios.whatsNewSeen).toBe(require('../package.json').version);
+    expect(BASE_SETTINGS.ios.whatsNewSeen).toBe(WHATS_NEW_VERSION);
   });
 });
