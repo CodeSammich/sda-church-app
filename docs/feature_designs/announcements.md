@@ -12,8 +12,9 @@ It's written for whoever builds or changes either part. What the people running
 the spreadsheet need to know, such as how to fill in the columns, is in
 [Bulletin automation](../operations/bulletin-automation.md#3-weekly-data).
 
-**Status:** part 1, announcements in the app and the printed bulletin, is built and
-tested against fake spreadsheets. Part 2, the notifications, isn't built yet.
+**Status:** part 1, announcements in the app and the printed bulletin, shipped in 1.9.0
+(#743). Part 2, the notifications (#709), is built for 2.0.0 and tested on the Android
+emulator; the iPhone side isn't tested on a device yet.
 
 ## Decisions
 
@@ -133,12 +134,16 @@ stays language-neutral, so it doesn't close the door on the next language:
 - **Counts** stay open too: the API sends a list, two at most since #862, and older
   app versions show every item in it.
 
-### The app shows it after the program
+### The app shows it at the top
 
-An **Announcements** section in each location's card, between **Worship Service**
-and the roster, as the printout has it beside the schedule. Members open the
-bulletin during the service for the program, so the program stays first. A location
-with no announcement has no section.
+An **Announcements** banner at the top of each location's card, where the
+**Special Remark** banner was (#709). It shows the Sabbath Calendar's Special Remark
+first, if there is one, then the location's announcements. A location with neither
+has no banner. The offer of the Friday notice comes below them, and the notice
+carries the announcements only. The section used to come after **Worship Service**,
+as the printout has it beside the schedule, so that the program came first. The
+maintainer moved it to the top on 2026-12-02, in place of the Special Remark,
+where members see it first.
 
 ### They're public
 
@@ -228,40 +233,84 @@ that the upkeep already comes close to (#639). It's the existing column check wi
 one more name, read from the header row it already has. It writes only when it
 adds the column, and the tagging step then tags it, once.
 
-## Notifications (#709, not built yet)
+## Notifications (#709)
 
-Members choose to be notified of a week's announcements. Decided so far:
+Members can choose to get a notification of the week's announcements: one, on **Friday
+morning**, from what the sheet's `Announcements` cell says for the coming Sabbath.
 
-- **Made on each phone.** The app already downloads this Sabbath's bulletin and the
-  next. When one has announcements for the member's location, the phone sets one
-  notification for it, in the member's language. Nothing about the member leaves
-  the phone: no push token, no server, no new account, and the store listings keep
-  saying "Data Not Collected"
-  ([App Store](../operations/app-store-connect-answers.md#app-privacy)) and "No data
-  collected" ([Google Play](../operations/play-console-answers.md#data-safety)).
-  Push from the sheet was weighed and turned down: it needs every phone's token
-  stored somewhere, a Firebase or Expo push account with Apple and Google keys, and
-  store and privacy-policy changes, against [tenets](../project-tenets.md) 1 to 3.
-- **Off until the member turns it on,** asked when they first see announcements,
-  never at launch, as the download notifications are (#610).
-- **At most one per Sabbath,** and none for a week without announcements.
-- **The policy changes first.** The notification policy in
-  [UI/UX](../UI_UX.md#key-principles--exceptions) allows only download
-  notifications, made on the phone, and `test/notification-guard.test.ts` holds the
-  app to it. Both change with part 2.
+### Friday morning, from the cell, with nothing to press
 
-**The limit:** a phone learns of announcements when the app opens, or when the phone
-lets it check in the background. Android runs that check sometime after the
-interval the app asks for, 15 minutes at the shortest. iOS decides when, from
-battery, network and how the member uses the app, often ignores short intervals,
-and runs nothing for an app swiped away until it's opened again
-([Expo BackgroundTask](https://docs.expo.dev/versions/latest/sdk/background-task/)).
-Most members open the app on the Sabbath, when it also downloads the next Sabbath's
-bulletin. So announcements typed by the previous Sabbath reach every phone; ones
-typed midweek reach Android phones and some iPhones.
+Staff type the announcement in `Weekly Data`, and that's all. Weekly Data has a row per
+Sabbath, so the cell is already that week's. An empty cell sends nothing, and an edit
+during the week only changes what goes out on Friday. Church members asked for an opt-in
+Friday-morning notice, and the maintainer chose it over a **Publish** step in the sheet
+(the [#709 discussion](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/709)).
+A Publish menu was built first and dropped: one more thing for staff to remember each
+week, and a list of who may press it to keep.
 
-Part 2 needs that background check, likely a new Expo package. It's added after
-#733's Expo update, so the two don't conflict.
+There's no "send now" for urgent news. Announcements have always been weekly, like the
+printed bulletin. Urgent news already travels faster through group chats than the app
+could carry it: with no push server, a phone hears of anything only when it next checks,
+every few hours. Nothing here rules out adding one later if a real need appears.
+
+The API needs nothing new: it has sent each location's `announcements` since #562, and the
+phone works out the rest. So this needs no Apps Script deploy, and no change to the sheet.
+
+### Made on each phone
+
+The app checks the coming Sabbath's bulletin when it opens, each time it comes back, and
+every few hours in the background, and hands the notice to the phone, which posts it at
+its time even with the app closed. Nothing about the member leaves the phone: no push
+token, no server, no new account, and the store listings keep saying "Data Not
+Collected" ([App Store](../operations/app-store-connect-answers.md#app-privacy)) and "No
+data collected" ([Google Play](../operations/play-console-answers.md#data-safety)). Push
+from the sheet was weighed and turned down: it needs every phone's token stored
+somewhere, a Firebase or Expo push account with Apple and Google keys, and store and
+privacy-policy changes, against [tenets](../project-tenets.md) 1 to 3.
+
+- **Off until the member turns it on.** Below the bulletin's announcements, the app offers
+  it, with **Not now** and **Turn on**, until the member answers, and You →
+  **Announcement notifications** turns it on or off. It's never asked at launch.
+- **The week's announcements,** for the member's location, the bulletin tab they last
+  chose, in the app's language, as "Announcements · Queens" with each announcement on its
+  own line (#862 may make it two). A tap
+  opens the bulletin through the app's own link, `sdachurchapp://home/bulletin`, which
+  `app/+native-intent.tsx` hands to the router on Android.
+- **At most one a Sabbath.** The phone keeps the ids it posted, so a cell changed after
+  Friday morning sends no second notice. Before then, each check sets the notice again with
+  the cell's text, and clearing the cell takes the waiting notice away.
+- **Friday at 9 am, and not during the Sabbath.** Each check during the week hands the
+  phone the notice for 9 am on the Friday before the Sabbath. A phone that only hears of it
+  later that Friday posts it at once, until sunset at the church's location or 8 pm,
+  whichever is first (`getAnnouncementNoticeWindow`). After that it isn't sent. The phone's
+  own clock decides 9 am.
+- **Quiet:** no sound or vibration. On Android it's its own channel, **Announcements**,
+  which the member can turn off or change in Android's settings
+  ([channels](https://developer.android.com/develop/ui/views/notifications/channels)).
+  iOS's Settings give this app one set of notification switches
+  ([Apple](https://support.apple.com/guide/iphone/change-notification-settings-iph7c3d96bab/ios)),
+  with none for each kind as Android's channels are, so the app's switch is that.
+
+The phone posts it through the app's own module, `modules/announcement-notifications`,
+as the downloads' notifications are: no notification library. On Android, an inexact
+alarm, which needs no leave for exact alarms, posts it near its time: Android 12 and
+later normally deliver one within an hour, and later under battery saver or Doze
+([alarms](https://developer.android.com/develop/background-work/services/alarms/schedule)), so a notice set for just before 8 pm can come after it. A restart clears the alarm
+([AlarmManager](https://developer.android.com/reference/android/app/AlarmManager)), and
+the next check sets it again. On the iPhone, iOS posts the notice it was handed. The
+module also opens the bulletin on a tap, through the iPhone's notification delegate. The
+iPhone side isn't tested on a device yet.
+
+**The background check** is `expo-background-task`, Expo's own, with `expo-task-manager`,
+every three hours (`services/AnnouncementNotificationTask.ts`). Android runs it some time
+after that, through WorkManager, with no screens, so the task is defined in the app's
+entry, `index.ts`, before Expo Router starts. iOS decides when, from battery, network and
+how the member uses the app, and runs nothing for an app swiped away until it's opened
+again ([Expo BackgroundTask](https://docs.expo.dev/versions/latest/sdk/background-task/)).
+So a phone sees an edit within a few hours, and an edit made late on Thursday may miss a
+phone that doesn't check again before 9 am; some iPhones only check once the app is next
+opened. A check reads the stored bulletin while it's current, so it asks the
+API at most every half hour, and none at all once this Sabbath's notice is posted.
 
 ## Open questions for the pastor
 
@@ -274,6 +323,5 @@ Part 1 ships with the answer in brackets, each easy to change:
    most are shared, a way to type one for both.]
 3. Is a machine translation all right in the app and in print, with names checked
    in the printed Doc? [Yes, as for `Special Remark` in the app.]
-4. How early are announcements ready, and on which day should the notification
-   come? [For part 2. A fixed time each week, such as Wednesday morning, three days
-   ahead, gives staff a deadline.]
+4. ~~How early are announcements ready, and on which day should the notification
+   come?~~ Settled by the church's feedback: Friday morning (#709).

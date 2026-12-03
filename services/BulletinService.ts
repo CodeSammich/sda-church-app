@@ -119,6 +119,9 @@ export type CachedBulletin = {
   appVersion?: string;
 };
 
+/** The bulletin location the member last chose, which the announcements' notice is also for (#709). */
+export const BULLETIN_LOCATION_STORAGE_KEY = 'preferred-bulletin-location';
+
 /** How long a downloaded bulletin counts as current (#702). */
 export const BULLETIN_MAX_AGE_MS = 30 * 60 * 1000;
 
