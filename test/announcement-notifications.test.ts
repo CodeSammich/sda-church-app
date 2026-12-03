@@ -1,4 +1,3 @@
-import { CHURCH_LATITUDE, CHURCH_LONGITUDE } from '@/constants/ExternalLinks';
 import {
   ANNOUNCEMENT_NOTICE_URL,
   ANNOUNCEMENT_NOTIFICATIONS_STORAGE_KEY,
@@ -15,7 +14,6 @@ import {
   shouldOfferAnnouncementNotifications,
 } from '@/services/AnnouncementNotifications';
 import type { Bulletin, BulletinLocation } from '@/services/BulletinService';
-import { getSunTimes } from '@/services/SunTimesService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { readFileSync } from 'node:fs';
 
@@ -51,8 +49,21 @@ jest.mock('@/services/AnnouncementNotificationTask', () => ({
   stopAnnouncementCheck: () => mockCheck.stop(),
 }));
 
+// Sunset at the church, at a time of day each test picks on the phone's own
+// clock, as 9 am and 8 pm are: 4:29 pm, New York's in late November, unless a
+// test moves it. Then the tests pass in any time zone; CI runs in UTC, where
+// New York's sunset is after 8 pm.
+const mockSunset = { hour: 16, minute: 29 };
+jest.mock('@/services/SunTimesService', () => ({
+  ...jest.requireActual('@/services/SunTimesService'),
+  getSunTimes: (_lat: number, _lng: number, day: Date) => ({
+    sunrise: new Date(day.getFullYear(), day.getMonth(), day.getDate(), 7),
+    sunset: new Date(day.getFullYear(), day.getMonth(), day.getDate(), mockSunset.hour, mockSunset.minute),
+  }),
+}));
+
 const sunset = (year: number, month: number, day: number) =>
-  getSunTimes(CHURCH_LATITUDE, CHURCH_LONGITUDE, new Date(year, month - 1, day, 12))!.sunset.getTime();
+  new Date(year, month - 1, day, mockSunset.hour, mockSunset.minute).getTime();
 const at = (year: number, month: number, day: number, hour: number, minute = 0) =>
   new Date(year, month - 1, day, hour, minute).getTime();
 
@@ -91,6 +102,7 @@ const turnedOn = async () => {
 };
 
 beforeEach(async () => {
+  Object.assign(mockSunset, { hour: 16, minute: 29 });
   resetAnnouncementNotificationsForTests();
   await AsyncStorage.clear();
   jest.clearAllMocks();
@@ -110,6 +122,7 @@ describe('when the notice may come', () => {
   });
 
   it('closes at 8 pm where sunset is later', () => {
+    Object.assign(mockSunset, { hour: 20, minute: 31 });
     expect(sunset(2026, 6, 26)).toBeGreaterThan(at(2026, 6, 26, 20));
     expect(getAnnouncementNoticeWindow('2026-06-27')).toEqual({ opens: at(2026, 6, 26, 9), closes: at(2026, 6, 26, 20) });
   });
