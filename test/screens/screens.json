@@ -686,13 +686,13 @@
       "mustNotShowLines": ["^R\\.$", "^Mary C\\.$", "^Grace L\\.$", "^TBD$"],
       "variantRules": {
         "default": {
-          "mustShowLines": ["^Weekly Bulletin$", "^This Week$", "^Next Week$", "^Updated \\d{1,2}:\\d{2} ?[AP]M$", "^Thanksgiving Sabbath\\b", "^Sabbath School$", "^Anna-Katharina R\\.$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
+          "mustShowLines": ["^Weekly Bulletin$", "^This Week$", "^Next Week$", "^Updated \\d{1,2}:\\d{2} ?[AP]M$", "^Thanksgiving Sabbath\\b", { "line": "^Sabbath School$", "platforms": ["ios"] }, { "line": "^Anna-Katharina R\\.$", "platforms": ["ios"] }, { "line": "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$", "platforms": ["ios"] }]
         },
         "landscape-zh": {
           "mustShowLines": ["^每週週報$", "^感恩安息日", "^Anna-Katharina R\\.$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
         },
         "zh": {
-          "mustShowLines": ["^每週週報$", "^本週$", "^下週$", "^最後更新[:：] ?[上下]午 ?\\d{1,2}:\\d{2}$", "^感恩安息日", "^Anna-Katharina R\\.$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
+          "mustShowLines": ["^每週週報$", "^本週$", "^下週$", "^最後更新[:：] ?[上下]午 ?\\d{1,2}:\\d{2}$", "^感恩安息日", { "line": "^Anna-Katharina R\\.$", "platforms": ["ios"] }, { "line": "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$", "platforms": ["ios"] }]
         }
       },
       "changesDaily": true
@@ -741,17 +741,17 @@
     {
       "name": "bulletin-announcements",
       "group": "home",
-      "$comment": "The made-up bulletin's Announcements banner, scrolled into view by section=announcements in a key-screens build (#562, #709, #862): the Special Remark comes first, followed by both Weekly Data announcements and the Friday-morning notification offer. The English and Chinese shots check the translated announcements and offer. Vision reads the bell before Turn on, so that label is not anchored at the start. The date changes every week.",
+      "$comment": "The made-up bulletin's Announcements banner, scrolled into view by section=announcements in a key-screens build (#562, #709, #862): the Special Remark comes first, followed by both Weekly Data announcements and the Friday-morning notification offer. The English and Chinese shots check the translated announcements and offer. Vision reads the bell before Turn on, so that label is not anchored at the start. Android checks the roster here because the banner pushes it below the fold in the unscrolled shot. RapidOCR can read 會 as 会. The date changes every week.",
       "path": "home/bulletin?section=announcements",
       "variants": ["default", "zh"],
       "ipadVariants": ["landscape"],
-      "mustNotShowLines": ["^TBD$"],
+      "mustNotShowLines": ["^TBD$", { "line": "^R\\.$", "platforms": ["android"] }, { "line": "^Mary C\\.$", "platforms": ["android"] }, { "line": "^Grace L\\.$", "platforms": ["android"] }],
       "variantRules": {
         "default": {
-          "mustShowLines": ["^Announcements$", "^Thanksgiving Sabbath\\b", "^Fellowship lunch after the service\\.$", "^Prayer meeting on Wednesday", "^Get the announcements for", "Turn on$"]
+          "mustShowLines": ["^Announcements$", "^Thanksgiving Sabbath\\b", "^Fellowship lunch after the service\\.$", "^Prayer meeting on Wednesday", "^Get the announcements for", "Turn on$", { "line": "^Sabbath School$", "platforms": ["android"] }, { "line": "^Anna-Katharina R\\.$", "platforms": ["android"] }, { "line": "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$", "platforms": ["android"] }]
         },
         "zh": {
-          "mustShowLines": ["^報告事項$", "^感恩安息日", "^崇拜後有愛筵。?$", "禱告會", "^每週五早上", "開啟$"],
+          "mustShowLines": ["^報告事項$", "^感恩安息日", "^崇拜後有愛筵。?$", "禱告[會会]", "^每週五早上", "開啟$", { "line": "^Anna-Katharina R\\.$", "platforms": ["android"] }, { "line": "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$", "platforms": ["android"] }],
           "mustNotShowLines": ["^Fellowship lunch"]
         },
         "landscape": {
