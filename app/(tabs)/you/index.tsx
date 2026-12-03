@@ -33,12 +33,12 @@ import {
   setAnnouncementNotificationsEnabled,
   subscribeAnnouncementNotifications,
 } from '@/services/AnnouncementNotifications';
-import { getScreenshotPopup } from '@/services/ScreenshotRoute';
+import { getScreenshotPopup, getScreenshotState } from '@/services/ScreenshotRoute';
 import { useDocumentStyles } from '@/styles/DocumentStyles';
 import { useNavigationStyles } from '@/styles/NavigationStyles';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useContext, useEffect, useState, useSyncExternalStore } from 'react';
+import { type ComponentRef, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { ImageBackground } from '@/components/ImageBackground';
 import { List, Text, TouchableRipple } from 'react-native-paper';
@@ -177,7 +177,7 @@ export default function YouScreen() {
   const [showContrast, setShowContrast] = useState(false);
   const [showShareApp, setShowShareApp] = useState(false);
   const headerHeight = useGlobalHeaderHeight();
-  const { popup } = useLocalSearchParams<{ popup?: string }>();
+  const { popup, section: paramSection } = useLocalSearchParams<{ popup?: string; section?: string }>();
 
   // The key-screen capture can't tap, so its build opens a dialog from the
   // path, such as you?popup=text-size (#372).
@@ -190,6 +190,27 @@ export default function YouScreen() {
     if (screenshotPopup === 'share-app') setShowShareApp(true);
   }, [popup]);
   const scrollRef = useTopAfterOtherTabs('/you');
+  // Its build also scrolls the announcements' switch into view, by
+  // section=announcements (#709): on an Android phone the row is behind the
+  // tab bar. Android ignores a scroll while the page slides in, so it's tried
+  // again once the page has settled, as the bulletin does.
+  const screenshotSection = getScreenshotState(paramSection, ['announcements'] as const);
+  const announcementsRef = useRef<ComponentRef<typeof View>>(null);
+  const scrollToScreenshotSection = () => {
+    const content = scrollRef.current?.getInnerViewRef();
+    const row = announcementsRef.current;
+    if (!screenshotSection || !content || !row) return;
+    row.measureLayout(
+      content,
+      (_left, top) => {
+        const scroll = () =>
+          scrollRef.current?.scrollTo({ y: Math.max(0, top - headerHeight - 12), animated: false });
+        scroll();
+        setTimeout(scroll, 500);
+      },
+      () => undefined,
+    );
+  };
   const { heroUnderStatusBar, onHeroLayout, onScroll } = useHeroUnderStatusBar();
   const labels = allLabels[language as keyof typeof allLabels] || allLabels.en;
   // Phones only: the web streams Bible audio (#556).
@@ -300,23 +321,25 @@ export default function YouScreen() {
             {hasAnnouncementNotifications() && (
               // The announcements' notice (#709): on only if the member wants
               // it and the phone allows it, as after a change in Settings.
-              <MenuCard
-                title={labels.announcements}
-                description={labels.announcementsSub}
-                icon="bullhorn-outline"
-                iconColor={theme.colors.primary}
-                accessibilityRole="switch"
-                accessibilityState={{ checked: announcementsOn }}
-                onPress={() => void setAnnouncementNotificationsEnabled(!announcementsOn)}
-                rightElement={() => (
-                  <MenuCardSwitchVisual
-                    active={announcementsOn}
-                    activeColor={theme.colors.primary}
-                    inactiveColor={theme.colors.outline}
-                    thumbColor={theme.colors.onPrimary}
-                  />
-                )}
-              />
+              <View ref={announcementsRef} collapsable={false} onLayout={scrollToScreenshotSection}>
+                <MenuCard
+                  title={labels.announcements}
+                  description={labels.announcementsSub}
+                  icon="bullhorn-outline"
+                  iconColor={theme.colors.primary}
+                  accessibilityRole="switch"
+                  accessibilityState={{ checked: announcementsOn }}
+                  onPress={() => void setAnnouncementNotificationsEnabled(!announcementsOn)}
+                  rightElement={() => (
+                    <MenuCardSwitchVisual
+                      active={announcementsOn}
+                      activeColor={theme.colors.primary}
+                      inactiveColor={theme.colors.outline}
+                      thumbColor={theme.colors.onPrimary}
+                    />
+                  )}
+                />
+              </View>
             )}
           </List.Section>
 
