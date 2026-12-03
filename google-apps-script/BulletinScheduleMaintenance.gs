@@ -597,50 +597,59 @@ function populateUpcomingBulletinQuarters_(sheet, now) {
 // A new Weekly Data tab's rows after the headers: a worked example for each
 // location, between them showing each way to fill a hymn cell, and
 // an announcement typed in English and one in Chinese, each machine-translated
-// into the other languages, in the order of BULLETIN_SHEET_COLUMNS. Nothing reads a row whose Date isn't
+// into the other languages, and a second one in Announcements 2 (#862), in the
+// order of BULLETIN_SHEET_COLUMNS. Nothing reads a row whose Date isn't
 // a date, so they never reach a bulletin.
 var WEEKLY_DATA_EXAMPLE_ROWS = Object.freeze([
   Object.freeze([
     'Example', 'Queens',
     'Fellowship lunch after the service. Everyone is welcome.',
+    'Prayer meeting on Wednesday at 7:30 pm.',
     'John 10:11-16', 'The Good Shepherd', '好牧人',
     '第12首 讚美上帝大君王', 'AH 73 Holy, Holy, Holy', '還要等多久',
     'AH 1 Praise to the Lord', 'It Is Well with My Soul', '第452首 遵命有福',
   ]),
   Object.freeze([
-    'Example', 'Brooklyn', '崇拜後有愛筵，歡迎大家參加。',
+    'Example', 'Brooklyn', '崇拜後有愛筵，歡迎大家參加。', '',
     'Psalms 23:1-6', 'The Lord Is My Shepherd', '耶和華是我的牧者',
     '205', 'Amazing Grace', '',
     '第5首 讚美上主', '奇異恩典', 'AH 86 How Great Thou Art',
   ]),
 ]);
 
-// What to type in Announcements (#562), in English and Simplified Chinese like
-// the sheet's other staff instructions. It names no languages, so it stays
-// true as the app adds them. It's the header's note, set when the script
-// writes that header, and the help text on the column's cells
-// (ensureWeeklyDataAnnouncementsHelp_).
+// What to type in Announcements and Announcements 2 (#562, #862), in English
+// and Simplified Chinese like the sheet's other staff instructions. It names no
+// languages, so it stays true as the app adds them. It's each header's note,
+// set when the script writes that header, and the help text on the columns'
+// cells (ensureWeeklyDataAnnouncementsHelp_).
 var WEEKLY_DATA_ANNOUNCEMENTS_HELP_TEXT =
   "Type the announcement in any language; it's translated automatically for the app and the printed " +
-  'bulletin. Keep it short. For a new line in the cell, press Ctrl+Enter (⌘+Enter on a Mac). Anyone can ' +
+  'bulletin. Keep it short. Put a second announcement in the other announcement column. For a new line in the cell, ' +
+  'press Ctrl+Enter (⌘+Enter on a Mac). Anyone can ' +
   'read it in the app, so leave out private details, such as health news, addresses and phone numbers. ' +
   'Translation can get names wrong: check them in the Google Doc before printing.\n' +
-  '通知可以用任何语言填写，会自动翻译，显示在应用中并印在周刊上。请尽量简短。单元格内换行请按 Ctrl+Enter' +
+  '通知可以用任何语言填写，会自动翻译，显示在应用中并印在周刊上。请尽量简短。第二则通知请填在另一个通知列。' +
+  '单元格内换行请按 Ctrl+Enter' +
   '（Mac 按 ⌘+Enter）。任何人都能在应用中看到，请勿填写个人隐私，例如健康状况、地址和电话。' +
   '机器翻译可能译错人名，打印前请在 Google 文档中核对。';
 
 var WEEKLY_DATA_HEADER_NOTES = Object.freeze({
-  Announcements: WEEKLY_DATA_ANNOUNCEMENTS_HELP_TEXT,
+  'Announcement 1': WEEKLY_DATA_ANNOUNCEMENTS_HELP_TEXT,
+  'Announcement 2': WEEKLY_DATA_ANNOUNCEMENTS_HELP_TEXT,
 });
 
-// Puts the help on Weekly Data's Announcements column, wherever it is (#562):
-// help text on its cells below the header, which shows when one is selected,
-// as on Date, and the header's note if it has none, as on a column added by
-// hand. Setting the rule again replaces it, so nothing doubles, and a rule
-// that pasted cells replaced comes back. Run from Create Word Doc…, not onOpen,
-// which has no time to spare (#639). Row 1 is protected for the technology
-// group, so only one of its accounts writes the note. Returns whether it found
-// the column.
+// The Weekly Data columns that hold announcements (#562, #862).
+var WEEKLY_DATA_ANNOUNCEMENT_COLUMNS = Object.freeze(['Announcement 1', 'Announcement 2']);
+
+// Puts the help on Weekly Data's Announcements columns, wherever they are
+// (#562, #862): help text on their cells below the header, which shows when
+// one is selected, as on Date, and the header's note, as on a column added by
+// hand, where it has none or has an earlier version of this help. A note
+// someone wrote stays. Setting the rule again replaces it, so nothing doubles,
+// and a rule that pasted cells replaced comes back. Run from Create Word Doc…,
+// not onOpen, which has no time to spare (#639). Row 1 is protected for the
+// technology group, so only one of its accounts writes the note. Returns
+// whether it found the Announcements column.
 function ensureWeeklyDataAnnouncementsHelp_(spreadsheet) {
   var name = CONFIG.intakeSheetName;
   var sheet = getBulletinSheet_(spreadsheet, name);
@@ -649,29 +658,39 @@ function ensureWeeklyDataAnnouncementsHelp_(spreadsheet) {
     return false;
   }
   var headers = getBulletinHeaders_(sheet, name, sheet.getRange(1, 1, 1, lastColumn).getDisplayValues()[0]);
-  var column = findFirstHeaderIndex_(headers, ['Announcements']) + 1;
-  if (!column) {
-    return false;
-  }
-  // Any text is allowed: the rule is only there for its help text.
-  sheet.getRange(2, column, Math.max(1, sheet.getMaxRows() - 1), 1).setDataValidation(
-    SpreadsheetApp.newDataValidation()
-      .requireFormulaSatisfied('=TRUE')
-      .setAllowInvalid(true)
-      .setHelpText(WEEKLY_DATA_ANNOUNCEMENTS_HELP_TEXT)
-      .build(),
-  );
-  try {
-    var header = sheet.getRange(1, column);
-    if (!String(header.getNote() || '').trim()) {
-      header.setNote(WEEKLY_DATA_ANNOUNCEMENTS_HELP_TEXT);
+  var found = false;
+  WEEKLY_DATA_ANNOUNCEMENT_COLUMNS.forEach(function (headerName, index) {
+    var column = findFirstHeaderIndex_(headers, [headerName]) + 1;
+    if (!column) {
+      column = findFirstHeaderIndex_(headers, BULLETIN_COLUMN_ALTERNATIVES[headerName] || []) + 1;
     }
-  } catch (error) {
-    if (typeof Logger !== 'undefined') {
-      Logger.log('Could not note the Announcements header: ' + error);
+    if (!column) {
+      return;
     }
-  }
-  return true;
+    if (index === 0) {
+      found = true;
+    }
+    // Any text is allowed: the rule is only there for its help text.
+    sheet.getRange(2, column, Math.max(1, sheet.getMaxRows() - 1), 1).setDataValidation(
+      SpreadsheetApp.newDataValidation()
+        .requireFormulaSatisfied('=TRUE')
+        .setAllowInvalid(true)
+        .setHelpText(WEEKLY_DATA_ANNOUNCEMENTS_HELP_TEXT)
+        .build(),
+    );
+    try {
+      var header = sheet.getRange(1, column);
+      var note = String(header.getNote() || '').trim();
+      if (!note || (note !== WEEKLY_DATA_ANNOUNCEMENTS_HELP_TEXT && note.indexOf('Type the announcement in any language') === 0)) {
+        header.setNote(WEEKLY_DATA_ANNOUNCEMENTS_HELP_TEXT);
+      }
+    } catch (error) {
+      if (typeof Logger !== 'undefined') {
+        Logger.log('Could not note the ' + headerName + ' header: ' + error);
+      }
+    }
+  });
+  return found;
 }
 
 // Notes these headers, written from this column on, where WEEKLY_DATA_HEADER_NOTES
@@ -689,7 +708,8 @@ function setWeeklyDataHeaderNotes_(sheet, firstColumn, headers) {
 // Keeps Weekly Data in shape however it's edited (#558), so nobody has to
 // guard its headers. A deleted or emptied tab comes back with its headers and
 // the example rows, and an expected column that's gone comes back, empty, at
-// the far right. Nothing is renamed, moved or removed: a column someone
+// the far right, except Announcement 2, which goes beside Announcement 1.
+// Nothing is renamed or removed: a column someone
 // renamed keeps its data under the new name, and the notice says which
 // columns were added. Runs on open; the API itself never writes.
 function ensureWeeklyDataTab_(spreadsheet) {
@@ -728,6 +748,42 @@ function ensureWeeklyDataTab_(spreadsheet) {
       ) === -1
     );
   });
+  // Put a missing second announcement next to the first, wherever the first
+  // is, including when it is still named Announcements or found by its tag.
+  var firstAnnouncement = findBulletinColumn_(name, headers, {
+    header: 'Announcement 1',
+  });
+  if (firstAnnouncement !== -1 && missing.indexOf('Announcement 2') !== -1) {
+    var secondColumn = firstAnnouncement + 2;
+    var inserted = false;
+    try {
+      sheet.insertColumnsAfter(firstAnnouncement + 1, 1);
+      inserted = true;
+      sheet.getRange(1, secondColumn).setValues([['Announcement 2']]);
+      inserted = false; // Once named, keep the column even if formatting fails.
+      sheet.getRange(1, secondColumn).setFontWeight('bold');
+      setWeeklyDataHeaderNotes_(sheet, secondColumn, ['Announcement 2']);
+      missing = missing.filter(function (header) { return header !== 'Announcement 2'; });
+      lastColumn += 1;
+      showWeeklyDataNotice_(
+        spreadsheet,
+        'Weekly Data: added Announcement 2 next to the first announcement. / ' +
+          'Weekly Data：已在第一则通知旁添加 Announcement 2。',
+      );
+    } catch (error) {
+      // A protected header can reject the write after insertion. Remove only
+      // the still-blank column we just inserted, so a later open can retry.
+      if (inserted) {
+        try {
+          sheet.deleteColumn(secondColumn);
+        } catch (rollbackError) {
+          if (typeof Logger !== 'undefined') Logger.log('Could not remove the empty column: ' + rollbackError);
+        }
+      }
+      if (typeof Logger !== 'undefined') Logger.log('Could not add Announcement 2: ' + error);
+      return sheet;
+    }
+  }
   if (missing.length) {
     // Row 1 is protected for the technology group, so an ordinary editor's
     // open can't add a header. Then the columns wait for the next technology

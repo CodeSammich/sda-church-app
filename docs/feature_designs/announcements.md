@@ -19,7 +19,7 @@ tested against fake spreadsheets. Part 2, the notifications, isn't built yet.
 
 ### Staff type it in `Weekly Data`
 
-One column, `Announcements`: one announcement, kept short, in any language, on
+One column, `Announcement 1`: one announcement, kept short, in any language, on
 each Sabbath's `Queens` and `Brooklyn` rows. Brevity is expected, since nobody reads
 a long list, so the cell isn't split into numbered items: it's kept as written,
 except that blank lines are dropped, and a line break in it stays part of the same
@@ -32,6 +32,14 @@ column, one announcement per line, so staff could type their own Chinese. #743
 chose one column with one announcement instead: it's less to fill in, and two
 columns were paired line by line, so a Chinese line typed alone was matched to the
 first English line, not the one it translated.
+
+**A second column, `Announcement 2` (#862),** holds a second announcement, read the
+same way. A second one used to mean a new line inside the cell (Ctrl+Enter), which
+was easy to forget, while the sheet uses separate columns for other multi-part items.
+Two is the most, for brevity; a third would need a new decision. The upkeep adds the
+column immediately after `Announcement 1`, wherever that column is. Header matching
+reads a name with a number after it as a column of its own, so `Announcement 1` is
+never read from `Announcement 2`.
 
 Three other places were weighed:
 
@@ -114,7 +122,7 @@ Korean or Vietnamese, are added one at a time (#241). Some things are hardcoded 
 English and Chinese, such as Bible book names, and that's accepted. What's new
 stays language-neutral, so it doesn't close the door on the next language:
 
-- **Sheet columns** name no language: one `Announcements` column, not one per
+- **Sheet columns** name no language: one `Announcement 1` column, not one per
   language.
 - **Staff wording** names no language: "type in any language".
 - **Data shapes** take another language without breaking older app versions. An
@@ -122,8 +130,8 @@ stays language-neutral, so it doesn't close the door on the next language:
   more entry in `BULLETIN_ANNOUNCEMENT_LANGUAGES` and one more field, which older
   versions ignore, and the app reads it once it has that language. The printed
   bulletin prints only the Chinese and the English, side by side.
-- **Counts** stay open too: the API sends a list, with one announcement at most
-  today, so more could come back without breaking older app versions.
+- **Counts** stay open too: the API sends a list, two at most since #862, and older
+  app versions show every item in it.
 
 ### The app shows it after the program
 
@@ -136,7 +144,7 @@ with no announcement has no section.
 
 The bulletin API answers anyone on the internet, and it hides roster names (Chinese
 names become `Name withheld`, English ones are shortened). It can't do that inside
-free text. So the `Announcements` column holds nothing private, such as health
+free text. So the `Announcement 1` column holds nothing private, such as health
 news, addresses or phone numbers, and the cells' help says so, in English and
 Simplified Chinese, like the sheet's other notes. Until #562, announcements typed in
 the print dialog were printed only.
@@ -171,7 +179,8 @@ describes.
 ## The API's shape
 
 Each location's `announcements` is a list of `{ english, chinese, spanish }`, with
-the cell's one announcement or none, and a field for each language of
+one for each of `Announcement 1` and `Announcement 2` that has any text, and a field
+for each language of
 `BULLETIN_ANNOUNCEMENT_LANGUAGES` ([no one-way doors](#languages-no-one-way-doors)):
 
 ```json
@@ -200,7 +209,7 @@ columns it doesn't know, so the
 nothing more here. Deploy as usual
 ([Deploying the bulletin Apps Script](../operations/admin-runbook.md#deploying-the-bulletin-apps-script));
 the next open on a computer by a technology-group account then adds the
-`Announcements` column at the far right, as
+`Announcement 1` column at the far right, as
 [`Weekly Data`](../operations/bulletin-automation.md#3-weekly-data) says. Row 1 is
 protected for that group, so another editor's open doesn't add the column; it just
 does the rest of the upkeep, such as the next Sabbaths' rows. Google's docs don't

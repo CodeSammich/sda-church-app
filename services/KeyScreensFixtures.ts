@@ -71,13 +71,19 @@ const makeBulletin = (date: string): ApiBulletin => ({
     bibleVerses: 'Psalm 46:1-3',
     sabbathSchoolHymns: ['AH 1 Praise to the Lord', 'AH 530 It Is Well With My Soul'],
     specialMusicTitle: 'It Is Well With My Soul (violin and piano)',
-    // As the API sends Weekly Data's announcement (#562): one, typed in
-    // English, with its other languages machine-made.
+    // As the API sends Weekly Data's announcements (#562): typed in
+    // English, with their other languages machine-made, and a second from
+    // Announcements 2 (#862).
     announcements: [
       {
         english: 'Fellowship lunch after the service.',
         chinese: '崇拜後有愛筵。',
         spanish: 'Almuerzo de confraternidad después del culto.',
+      },
+      {
+        english: 'Prayer meeting on Wednesday at 7:30 pm.',
+        chinese: '週三晚上 7:30 有禱告會。',
+        spanish: 'Reunión de oración el miércoles a las 7:30 p. m.',
       },
     ],
     sermon: 'Jonathan P.',
