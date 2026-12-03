@@ -102,18 +102,37 @@ afterEach(() => {
 });
 
 describe('bulletin announcements (#562)', () => {
-  it('lists them after the program and before the roster', async () => {
+  it('lists them in a banner at the top of the card, where the Special Remark was, before the program', async () => {
     await openBulletin(bulletin(location(ANNOUNCEMENTS)));
 
     const text = pageText();
     const heading = text.indexOf('Announcements');
-    expect(text).toContain('Worship Service');
-    expect(heading).toBeGreaterThan(text.indexOf('Worship Service'));
     expect(text.slice(heading + 1, heading + 3)).toEqual([
       'Fellowship lunch after the service.',
       'Choir practice at 2 pm.',
     ]);
-    expect(text.indexOf('Service Roster')).toBeGreaterThan(heading);
+    expect(text.indexOf('Worship Service')).toBeGreaterThan(heading);
+    expect(text.indexOf('Announcements', heading + 1)).toBe(-1);
+  });
+
+  it('puts the Special Remark first in the banner (#709)', async () => {
+    await openBulletin({ ...bulletin(location(ANNOUNCEMENTS)), specialRemark: 'Thanksgiving Sabbath' });
+
+    const text = pageText();
+    const heading = text.indexOf('Announcements');
+    expect(text.slice(heading + 1, heading + 4)).toEqual([
+      'Thanksgiving Sabbath',
+      'Fellowship lunch after the service.',
+      'Choir practice at 2 pm.',
+    ]);
+    expect(text).not.toContain('Special Remark');
+  });
+
+  it('shows the Special Remark alone under Announcements in a week with none', async () => {
+    await openBulletin({ ...bulletin(location([])), specialRemark: 'Thanksgiving Sabbath' });
+
+    const text = pageText();
+    expect(text.slice(text.indexOf('Announcements') + 1, text.indexOf('Announcements') + 2)).toEqual(['Thanksgiving Sabbath']);
   });
 
   it("shows them in the reader's language, with the other where a translation is missing", async () => {

@@ -97,7 +97,11 @@ const APP_BASE_SETTINGS = {
   theme: 'light',
   textScale: 1,
   // This version's "What's new" already seen, so it shows only in its own shot.
-  whatsNewSeen: JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf8')).version,
+  // Read from constants/WhatsNew.ts rather than package.json, so a "What's new"
+  // set ahead of its version number doesn't open over every shot.
+  whatsNewSeen: readFileSync(join(__dirname, '..', 'constants', 'WhatsNew.ts'), 'utf8').match(
+    /WHATS_NEW_VERSION = '([^']+)'/,
+  )[1],
 };
 const BASE_SETTINGS = {
   ios: { ...APP_BASE_SETTINGS, iosTextSize: 'large' },

@@ -28,8 +28,8 @@ server, not on the phone. Bergamot was never added.
 - The Bulletin screen (`app/(tabs)/home/bulletin.tsx`, `getLocalizedMetadataValue`) shows
   the translation for the app language. For the tithe purpose (shown on the Queens
   program's **Tithe & Offering** row) and **Pastor Travel**, the English original follows
-  on the next line when it differs. The **Special Remark** banner
-  shows the translation only.
+  on the next line when it differs. The **Special Remark**, the first line of the
+  **Announcements** banner (#709), shows the translation only.
 - By design, these short schedule notes carry no machine-translation label. The only
   labeled machine translation is the printed Brooklyn bulletin's English Sabbath
   Encouragement, translated from the Chinese because there's no original English to print;
@@ -84,7 +84,7 @@ What shipped is simpler: `tithePurpose`, `specialRemark`, and `pastorTravel` are
 on the server, sermon titles are not, and these short translations carry no label by design.
 The English source stays
 visible for the tithe purpose (on **Tithe & Offering**) and **Pastor Travel** but not under
-the **Special Remark** banner. See [Current behavior](#current-behavior).
+the **Special Remark**, at the top of the **Announcements** banner. See [Current behavior](#current-behavior).
 
 The existing form already accepts separate English and Chinese sermon titles. Human entry
 remains the preferred solution. Tithe purposes are often recurring phrases, so the proposal

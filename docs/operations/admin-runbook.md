@@ -806,6 +806,15 @@ app's own code, while Android uses a native queue.
   lower still use it. iOS paces a
   background session's downloads as it sees fit, so a slow hour there is worth an
   issue, not a failed release.
+- [ ] **Announcement notifications (#709).** On a fresh install, open the Weekly
+  Bulletin in a week with an announcement: the offer shows below it, and the phone hasn't
+  asked about notifications. Tap **Turn on** and allow the phone's question: You →
+  **Announcement notifications** is on. With an announcement typed in `Weekly Data`
+  for the coming Sabbath by Thursday, a silent "Announcements · Queens" notice comes at
+  about 9 am on Friday. With the app swiped away, tap it: the Weekly Bulletin opens. Turn
+  the switch off: no notice comes the next week. The iPhone side had no device test when
+  it shipped, so note what it does: whether the notice comes with the app closed, and
+  after a restart.
 - [ ] **Download notifications (#610).** On a fresh install, open You → Offline Bible
   Audio: the app hasn't asked about notifications, and **Download notifications**, below the
   narrator, is off. Start a section of several books, such as the Gospels: the app's own

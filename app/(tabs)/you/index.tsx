@@ -1,5 +1,5 @@
 import { UpdateContext } from '@/app/_layout';
-import { MenuCard } from '@/components/MenuCard';
+import { MenuCard, MenuCardSwitchVisual } from '@/components/MenuCard';
 import { LanguageDialog } from '@/components/LanguageDialog';
 import { ShareAppDialog } from '@/components/ShareAppDialog';
 import { ThemeDialog } from '@/components/ThemeDialog';
@@ -27,12 +27,18 @@ import { useHeroUnderStatusBar } from '@/hooks/useHeroUnderStatusBar';
 import { useTopAfterOtherTabs } from '@/hooks/useTopAfterOtherTabs';
 import { useContentColumnScale } from '@/hooks/useContentColumnScale';
 import packageJson from '@/package.json';
-import { getScreenshotPopup } from '@/services/ScreenshotRoute';
+import {
+  getAnnouncementNotificationsOn,
+  hasAnnouncementNotifications,
+  setAnnouncementNotificationsEnabled,
+  subscribeAnnouncementNotifications,
+} from '@/services/AnnouncementNotifications';
+import { getScreenshotPopup, getScreenshotState } from '@/services/ScreenshotRoute';
 import { useDocumentStyles } from '@/styles/DocumentStyles';
 import { useNavigationStyles } from '@/styles/NavigationStyles';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useContext, useEffect, useState } from 'react';
+import { type ComponentRef, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { ImageBackground } from '@/components/ImageBackground';
 import { List, Text, TouchableRipple } from 'react-native-paper';
@@ -54,6 +60,8 @@ const allLabels = {
     offlineAudio: 'Offline Bible Audio',
     offlineAudioSub: 'Download Bible audio to listen with no connection',
     offlineAudioSize: (size: string) => `Downloaded: ${size}`,
+    announcements: 'Announcement notifications',
+    announcementsSub: 'On Friday mornings, when there are any',
     language: 'Language',
     languageSub: 'Change app language',
     contact: 'Connect',
@@ -80,6 +88,8 @@ const allLabels = {
     offlineAudio: '離線聖經音訊',
     offlineAudioSub: '下載聖經音訊，在沒有網路時收聽',
     offlineAudioSize: (size: string) => `已下載：${size}`,
+    announcements: '報告事項通知',
+    announcementsSub: '有報告事項時，每週五早上通知',
     language: '語言',
     languageSub: '更改應用程式語言',
     contact: '聯繫',
@@ -106,6 +116,8 @@ const allLabels = {
     offlineAudio: '离线圣经音频',
     offlineAudioSub: '下载圣经音频，在没有网络时收听',
     offlineAudioSize: (size: string) => `已下载：${size}`,
+    announcements: '报告事项通知',
+    announcementsSub: '有报告事项时，每周五早上通知',
     language: '语言',
     languageSub: '更改应用语言',
     contact: '联系',
@@ -132,6 +144,8 @@ const allLabels = {
     offlineAudio: 'Audio bíblico sin conexión',
     offlineAudioSub: 'Descarga audio bíblico para escuchar sin conexión',
     offlineAudioSize: (size: string) => `Descargado: ${size}`,
+    announcements: 'Notificaciones de anuncios',
+    announcementsSub: 'Los viernes por la mañana, si hay anuncios',
     language: 'Idioma',
     languageSub: 'Cambiar idioma de la aplicación',
     contact: 'Conectar',
@@ -163,7 +177,7 @@ export default function YouScreen() {
   const [showContrast, setShowContrast] = useState(false);
   const [showShareApp, setShowShareApp] = useState(false);
   const headerHeight = useGlobalHeaderHeight();
-  const { popup } = useLocalSearchParams<{ popup?: string }>();
+  const { popup, section: paramSection } = useLocalSearchParams<{ popup?: string; section?: string }>();
 
   // The key-screen capture can't tap, so its build opens a dialog from the
   // path, such as you?popup=text-size (#372).
@@ -176,10 +190,32 @@ export default function YouScreen() {
     if (screenshotPopup === 'share-app') setShowShareApp(true);
   }, [popup]);
   const scrollRef = useTopAfterOtherTabs('/you');
+  // Its build also scrolls the announcements' switch into view, by
+  // section=announcements (#709): on an Android phone the row is behind the
+  // tab bar. Android ignores a scroll while the page slides in, so it's tried
+  // again once the page has settled, as the bulletin does.
+  const screenshotSection = getScreenshotState(paramSection, ['announcements'] as const);
+  const announcementsRef = useRef<ComponentRef<typeof View>>(null);
+  const scrollToScreenshotSection = () => {
+    const content = scrollRef.current?.getInnerViewRef();
+    const row = announcementsRef.current;
+    if (!screenshotSection || !content || !row) return;
+    row.measureLayout(
+      content,
+      (_left, top) => {
+        const scroll = () =>
+          scrollRef.current?.scrollTo({ y: Math.max(0, top - headerHeight - 12), animated: false });
+        scroll();
+        setTimeout(scroll, 500);
+      },
+      () => undefined,
+    );
+  };
   const { heroUnderStatusBar, onHeroLayout, onScroll } = useHeroUnderStatusBar();
   const labels = allLabels[language as keyof typeof allLabels] || allLabels.en;
   // Phones only: the web streams Bible audio (#556).
   const offlineAudioBytes = useDownloadedBibleAudioBytes();
+  const announcementsOn = useSyncExternalStore(subscribeAnnouncementNotifications, getAnnouncementNotificationsOn);
   const textSizeCopy = getTextSizeMenuCopy(language, textScale);
 
   return (
@@ -281,6 +317,29 @@ export default function YouScreen() {
                   } as any)
                 }
               />
+            )}
+            {hasAnnouncementNotifications() && (
+              // The announcements' notice (#709): on only if the member wants
+              // it and the phone allows it, as after a change in Settings.
+              <View ref={announcementsRef} collapsable={false} onLayout={scrollToScreenshotSection}>
+                <MenuCard
+                  title={labels.announcements}
+                  description={labels.announcementsSub}
+                  icon="bullhorn-outline"
+                  iconColor={theme.colors.primary}
+                  accessibilityRole="switch"
+                  accessibilityState={{ checked: announcementsOn }}
+                  onPress={() => void setAnnouncementNotificationsEnabled(!announcementsOn)}
+                  rightElement={() => (
+                    <MenuCardSwitchVisual
+                      active={announcementsOn}
+                      activeColor={theme.colors.primary}
+                      inactiveColor={theme.colors.outline}
+                      thumbColor={theme.colors.onPrimary}
+                    />
+                  )}
+                />
+              </View>
             )}
           </List.Section>
 

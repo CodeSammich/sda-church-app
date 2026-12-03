@@ -185,7 +185,7 @@ Important structural columns:
 - `Announcements` and `Sunset Time` remain recognized legacy/API response aliases
   in the source, but they aren't expected columns, so nothing reports them
   missing. Neither the app nor the printed bulletin uses them: announcements
-  come from `Weekly Data`'s own `Announcements` column (#562), and the printed
+  come from `Weekly Data`'s own `Announcement 1` column (#562), and the printed
   sunset time is calculated,
   not read from the sheet.
 - The roster conflict highlights, the unknown-name checks, and the
@@ -206,7 +206,7 @@ This is the reviewed, final-owner intake sheet, filled in week by week. Keep
 one row per Sabbath and location. Its columns:
 
 ```text
-Date | Location | Announcements | Bible Verses |
+Date | Location | Announcement 1 | Announcement 2 | Bible Verses |
 English Sermon Title | Chinese Sermon Title |
 Sabbath School Hymn 1 | Sabbath School Hymn 2 | Sabbath School Hymn 3 |
 Hymn of Praise | Special Music Title | Hymn of Response
@@ -235,15 +235,22 @@ The script keeps this tab in shape, so nobody has to guard it. Each time the
 spreadsheet opens, a deleted or emptied `Weekly Data` is set up again with
 these headers and the two example rows (`WEEKLY_DATA_EXAMPLE_ROWS`), and an
 expected column that's gone is added back, empty, at the far right, with a
-notice naming it (`ensureWeeklyDataTab_`). Nothing is renamed, moved, or
-removed. A renamed tab or column isn't gone: it's still read by its tag, so
+notice naming it. A missing `Announcement 2` is inserted immediately after the
+first announcement column when that column exists (`ensureWeeklyDataTab_`).
+Existing columns are not renamed or removed. A renamed tab or column isn't
+gone: it's still read by its tag, so
 nothing is added back for it. Only one renamed before its first tag, or
 deleted, comes back empty: move any data across and delete the renamed column.
 Row 1 is protected for the technology group, so only an open by one of its
 accounts can add a column; anyone else's open carries on without it. That's how
-a tab from before #562 gets `Announcements`; drag it next to `Location`. One added
+a tab from before #562 gets `Announcement 1`; drag it next to `Location`. One added
 by hand is found by its name wherever it is, so it isn't doubled
 ([details](../feature_designs/announcements.md#deploying)).
+
+The previous headers `Announcements` and `Announcements 2` remain supported.
+Deploy the compatible script before renaming the headers. If both old and new
+names exist for a slot, the new name takes precedence even when its cell is blank;
+move any needed data before removing the old column.
 
 Rules:
 
@@ -258,21 +265,33 @@ Rules:
   the dropdown again.
 - `English Sermon Title` and `Chinese Sermon Title` are separate on purpose:
   people write both, and neither is machine-translated from the other.
-- `Announcements` holds the location's announcement for that Sabbath (#562):
+- `Announcement 1` holds the location's announcement for that Sabbath (#562):
   one, kept short, in any language, as written, except that blank lines are
   dropped. For a new line in the cell,
   press Ctrl+Enter, or ⌘+Enter on a Mac
   ([Edit & format a spreadsheet](https://support.google.com/docs/answer/46973?hl=en&co=GENIE.Platform%3DDesktop)).
-  One for both locations goes in both rows. The app shows it after the program;
+  One for both locations goes in both rows. The app shows it at the top of the location's card, after the Special Remark;
   the bulletin prints it Chinese beside English, unnumbered. A selected cell
   shows this as help text, which **Create Word Doc…** puts on the column
   (`WEEKLY_DATA_ANNOUNCEMENTS_HELP_TEXT`).
+- `Announcement 2` holds a second announcement, read the same way (#862). Two
+  is the most, for brevity. Either can be empty; a sheet without the column
+  has one. The app lists them in order, and the print numbers them. The same help
+  text is on its cells.
 - It's machine-translated into the app's languages
   ([how and why](../feature_designs/announcements.md#its-machine-translated-into-every-language)),
   and a line typed in Chinese prints as typed. Check names in the Google Doc
   before printing, since "Wong" can come out as 黃 or 王; the app keeps the
   machine's version. Anyone can read it in the app, so leave out private
   details, such as health news, addresses or phone numbers, as the help says.
+- Typing it is also all it takes for phones (#709). Members who turned on
+  **Announcement notifications** get the coming Sabbath's announcement for
+  their location on **Friday at 9 am**, as the cell read when their phone last
+  checked. Phones check every few hours, so type it, or change it, by Thursday
+  evening. An empty cell sends nothing. An edit after Friday morning shows in
+  the app's bulletin, but sends no second notice. Nothing comes after sunset
+  on Friday. See
+  [Notifications](../feature_designs/announcements.md#notifications-709).
 - Chinese in the title, hymn, and announcement columns here prints exactly as
   typed. A character the bulletin's Chinese
   font lacks, such as most Simplified-only characters, prints in the fallback
@@ -851,7 +870,7 @@ The API machine-translates three schedule metadata fields (`Special Remark`,
 `metadataTranslations` alongside the original English. These short notes are
 unlabeled by design. For Tithe Purpose and Pastor Travel, the app shows the
 original English on the next line when it differs from the translation; the
-Special Remark banner shows the translation only. This path must not be used
+Special Remark, the first line of the Announcements banner, shows the translation only. This path must not be used
 for Bible text, Bible references, names, hymns, or sermon titles. How it works
 in detail is in
 [Offline bulletin translation](../feature_designs/offline_bulletin_translation.md#current-behavior).
@@ -928,9 +947,10 @@ preview, not a release channel.
 - After **Worship Service**, an **Announcements** section shows the location's
   `Weekly Data` announcement in the reader's language
   (`getBulletinAnnouncements`), with another language where a translation is
-  missing (#562). A location with none has no section. Announcements don't
+  missing (#562). They're in a banner at the top of the location's card, after the Special Remark, in place of the Special Remark banner (#709); with neither, there's no banner. Announcements don't
   count as a location's content, so alone they don't hide Brooklyn's
   joint-service note.
+  Below them, once, the bulletin offers the Friday-morning notice (#709).
 - The bulletin doesn't link to the master spreadsheet, which only church
   accounts can open (#553).
 - Every blank field displays "Not set yet", or "Not assigned yet" for a

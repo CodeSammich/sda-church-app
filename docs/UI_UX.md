@@ -437,14 +437,18 @@ simple, blended colors.
     `STANDARD_FLOATING_COLORS`). Every text and icon on them still reads at least 4.5:1.
     - Asked at first-launch setup's last two steps ("Which is easier to read in light
       mode?", then dark mode), and once after the update that brought it, with only
-      those two questions (`constants/WhatsNew.ts`, keyed by version, so a later release
-      can add its own or none; the church's announcements, #562, are separate: they're
-      in the bulletin). Changed any time under You → Contrast.
+      those two questions (`constants/WhatsNew.ts`, keyed by version). From 2.0.0, a
+      page of what members can do (`components/WhatsNewFeatures.tsx`) follows, and those
+      already asked the questions see only that page. A later release can change the
+      page, or leave the version alone so nobody sees it again. The church's own
+      announcements (#562) are separate: they're in the bulletin, with an optional
+      Friday notice from 2.0.0 (#709). Changed any time under You → Contrast.
     - The question after an update is setup's own full screen and contrast steps
       (`components/SetupScreen.tsx`, `ContrastStep`), not a popup, so the popups' 65%
       height limit doesn't apply (#708). In a popup, the buttons' row pushed Standard
       below the fold on a phone. It goes on as setup does: a tap on a picture only
-      chooses it, Next goes to the dark mode question, and Done, beside Back, finishes.
+      chooses it, Next goes to the next page, and Done, on the last, finishes. Every page but
+      the first has Back, and a single page has no step dots.
       When a tap on a picture went on, a tap on high contrast, chosen already, seemed to
       do nothing. It asks questions, so it has no X and can't be dismissed.
     - Each shows a picture of the tab bar in each look, high contrast first, one above
@@ -716,9 +720,10 @@ simple, blended colors.
   Download notifications row, below, was already one control, with the same switch
   (`MenuCardSwitchVisual`). `test/switch-row.test.ts` fails on a switch drawn alone.
 - **Notifications:** The app's notifications are few, quiet, and only ones the member asked
-  for (Tenet 7). Today there's one kind: a Bible audio download the member started (#610).
-  - **What they say, by phone.** None is needed for a download to go on in the
-    background; they only show it.
+  for (Tenet 7). There are two kinds: a Bible audio download the member started (#610), and
+  the notice of a week's announcements on Friday morning (#709).
+  - **Bible audio downloads: what they say, by phone.** None is needed for a download to go
+    on in the background; they only show it.
     - **Android 14 and later:** while chapters download, the download's
       progress ("Mandarin (Chinese Union Version): 312 of 1,189 chapters"), with Stop; then
       "Downloaded", or that it waits for Wi-Fi or a connection. Android requires a
@@ -729,26 +734,54 @@ simple, blended colors.
       sight. iOS shows no progress for a background download.
     - **Android 13 and lower:** nothing of the app's. The system's own download notification
       shows the chapters, as Android requires for them to download while the phone is locked.
-  - **Asked at need, never at launch.** The first time a download of a section of several
-    books or more starts, the app's own popup asks first, since the phone's question can't
-    say why: what the notifications are for, that the download keeps going either way, and
-    that the page's switch turns them on or off. Only **Allow** brings the phone's question.
-    After **Not now**, the app asks once more at most, at the next Testament or whole Bible,
-    and then never. Turning the switch on asks the phone at once, or opens the app's settings
-    where the phone won't ask again.
-  - **One switch:** **Download notifications**, on Offline Bible Audio, below the narrator,
-    with the downloads it's about: a row with just its name and its switch. It shows on only when the member wants them and the phone
-    allows them.
+  - **Downloads: asked at need, never at launch.** The first time a download of a section of
+    several books or more starts, the app's own popup asks first, since the phone's question
+    can't say why: what the notifications are for, that the download keeps going either way,
+    and that the page's switch turns them on or off. Only **Allow** brings the phone's
+    question. After **Not now**, the app asks once more at most, at the next Testament or
+    whole Bible, and then never. Turning the switch on asks the phone at once, or opens the
+    app's settings where the phone won't ask again.
+  - **Downloads: one switch.** **Download notifications**, on Offline Bible Audio, below the
+    narrator, with the downloads it's about: a row with just its name and its switch. It
+    shows on only when the member wants them and the phone allows them.
+  - **Announcements: what it says, and when.** "Announcements · Queens", with the week's
+    announcements for the member's location (the bulletin tab they last chose), in the app's
+    language, each on its own line. A tap opens the bulletin. It comes on **Friday at 9 am**,
+    with what the sheet's Announcements cell said when the phone last checked: nobody presses
+    anything to send it, an empty cell sends nothing, and an edit before Friday morning
+    changes what goes out. A phone that only hears of it later on Friday posts it then, but
+    never after sunset or 8 pm, so none comes during the Sabbath, and nothing more comes if
+    the cell changes after. At most one a Sabbath. Android may deliver its alarm
+    [up to an hour late, or later under battery saver](https://developer.android.com/develop/background-work/services/alarms/schedule).
+    It makes no sound and doesn't vibrate. The phone checks the bulletin when the app opens
+    and every few hours in the background; some iPhones, which decide when an app may check,
+    only once the app is next opened. See
+    [Notifications](feature_designs/announcements.md#notifications-709).
+  - **Announcements: off until turned on, never asked at launch.** Below the bulletin's
+    announcements, the app offers it in a line of its own, with **Not now** and **Turn
+    on**, rather than a popup during the service, until the member answers. **Turn on**
+    brings the phone's question. After either, the offer is gone, and the switch stays.
+  - **Announcements: one switch.** **Announcement notifications**, in the You tab's
+    settings, with "On Friday mornings, when there are any". It shows on only
+    when the member wants them and the phone allows them. On Android it's also its own
+    channel, **Announcements**, which the member can turn off in Android's settings, and the
+    switch then shows off; turning the switch on there opens that channel's settings. iOS's
+    Settings give this app one set of notification switches
+    ([Apple](https://support.apple.com/guide/iphone/change-notification-settings-iph7c3d96bab/ios)),
+    with none for each kind, so the app's switch is that.
   - **Never:** badges, reminders to come back, sounds, marketing, or anything sent from a
     server. They're made on the phone, so nothing about them leaves it, and Data safety and
     App Privacy don't change.
-  - **Why the permission isn't dropped after each download:** iOS can't take back leave once
-    given, and on Android asking at every download would nag, and Android stops showing its
-    question after two refusals. So the app limits what it does instead:
+  - **Why the permission isn't dropped after each one:** iOS can't take back leave once
+    given, and on Android asking each time would nag, and Android stops showing its
+    question after two refusals
+    ([Android](https://developer.android.com/training/permissions/requesting#handle-denial)).
+    So the app limits what it does instead:
     `test/notification-guard.test.ts` fails if anything but `modules/bible-audio-downloads`
-    posts a notification.
-  - **Anything new,** such as announcements (#562) or event reminders (#49), needs its own
-    decision, and an update to this policy, first.
+    and `modules/announcement-notifications` posts a notification, or anything but those
+    modules and their services asks for the permission.
+  - **Anything new,** such as event reminders (#49), needs its own decision, and an update
+    to this policy, first.
   - **Not one of these: the media controls** the phone shows while Bible audio plays, on
     the lock screen and in the notification shade. They name the chapter as the recording
     reads it, as a shared verse does (#723), such as 約翰福音 第 3 章 for the Chinese Union

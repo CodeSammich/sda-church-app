@@ -159,6 +159,7 @@ describe('key screen list (test/screens/screens.json)', () => {
       // The routes show the hymnal page, which reads the path.
       'home/hymnal-selection': 'features/hymnal/HymnalScreen.tsx',
       'home/english-hymnal': 'features/hymnal/HymnalScreen.tsx',
+      you: 'app/(tabs)/you/index.tsx',
     };
     const asking = config.screens.filter((screen: { path: string }) => /[?&](state|section)=/.test(screen.path));
     expect(asking.map((screen: { name: string }) => screen.name).sort()).toEqual([
@@ -168,6 +169,7 @@ describe('key screen list (test/screens/screens.json)', () => {
       'discover-steps',
       'hymnal-hymns',
       'hymnal-scrolled',
+      'you-announcements',
     ]);
     for (const screen of asking) {
       const [route, query] = screen.path.split('?');
@@ -497,7 +499,7 @@ describe('saved settings', () => {
       'user-bible-supporting-translation': 'BSB',
       'user-bible-show-pinyin': 'true',
       // Every shot but its own has seen this version's "What's new" (#669).
-      'whats-new-seen': require('../package.json').version,
+      'whats-new-seen': require('../constants/WhatsNew').WHATS_NEW_VERSION,
     });
     const large = shots.find((candidate: { file: string }) => candidate.file === 'ios/bible-dual-large.png');
     expect(buildManifest(large.settings)['user-text-scale']).toBe('1.5');
@@ -1632,7 +1634,7 @@ describe('Android key screens (#372)', () => {
       'user-language': 'en',
       'user-theme': 'light',
       'user-text-scale': '2',
-      'whats-new-seen': require('../package.json').version,
+      'whats-new-seen': require('../constants/WhatsNew').WHATS_NEW_VERSION,
     });
   });
 

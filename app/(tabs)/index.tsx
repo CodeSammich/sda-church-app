@@ -502,14 +502,25 @@ export default function HomeScreen() {
                   },
                 ]}
               >
-                {/* 天 is a full-width character, so at the timer's size it
-                    stood taller and heavier than the digits beside it. It's
-                    drawn smaller, about as wide as the d it replaces. */}
+                {/* 天 is the days' unit, so it's drawn as a label beside the
+                    number: smaller than the digits (about as wide as the d it
+                    replaces), in the regular weight and the heading's grey. A
+                    thin space sets it off from the number, as Chinese type
+                    does between digits and characters, and the space after it
+                    is drawn at its size, so "2天" stays with the time. */}
                 {days === '天' && countdown.includes(days) ? (
                   <>
                     {countdown.slice(0, countdown.indexOf(days))}
-                    <NativeText style={{ fontSize: countdownFontSize * COUNTDOWN_DAY_SCALE }}>{days}</NativeText>
-                    {countdown.slice(countdown.indexOf(days) + days.length)}
+                    <NativeText
+                      style={{
+                        fontSize: countdownFontSize * COUNTDOWN_DAY_SCALE,
+                        fontWeight: 'normal',
+                        color: theme.colors.secondary,
+                      }}
+                    >
+                      {`\u2009${days} `}
+                    </NativeText>
+                    {countdown.slice(countdown.indexOf(days) + days.length).trimStart()}
                   </>
                 ) : (
                   countdown || '--:--:--'
