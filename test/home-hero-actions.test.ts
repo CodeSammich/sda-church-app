@@ -118,11 +118,17 @@ describe("the Sabbath countdown's card (#593)", () => {
     expect(getCountdownFontSize(1032, 1, '天')).toBe(getCountdownFontSize(1032, 1));
   });
 
-  it("draws 天 smaller than the digits, so it isn't taller than them", () => {
+  it("draws 天 as the days' unit: smaller, lighter and grey, set off from the number", () => {
     const card = home.slice(home.indexOf('{/* Sabbath Countdown Widget */}'), home.indexOf('<View style={styles.grid}>'));
     expect(COUNTDOWN_DAY_SCALE).toBeLessThanOrEqual(0.7);
     expect(card).toContain("{days === '天' && countdown.includes(days) ? (");
-    expect(card).toContain('<NativeText style={{ fontSize: countdownFontSize * COUNTDOWN_DAY_SCALE }}>{days}</NativeText>');
+    const unit = card.slice(card.indexOf('<NativeText'), card.indexOf('</NativeText>'));
+    expect(unit).toContain('fontSize: countdownFontSize * COUNTDOWN_DAY_SCALE');
+    expect(unit).toContain("fontWeight: 'normal'");
+    expect(unit).toContain('color: theme.colors.secondary');
+    // A thin space before 天, and the space after it at 天's size.
+    expect(unit).toContain('{`\\u2009${days} `}');
+    expect(card).toContain('countdown.slice(countdown.indexOf(days) + days.length).trimStart()');
   });
 
   it('counts days with 天 in Chinese, and starts again when the language changes (#799)', () => {

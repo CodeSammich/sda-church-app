@@ -99,8 +99,8 @@
           "mustNotShowLines": ["\\b(Sh|Sha|Shar|Re|Rea|Ve|Ver|Vers)$"]
         },
         "es-xl-android-font-max": { "mustShowLines": ["^Vers[ií]culo(\\b|de\\b)"] },
-        "zh": { "mustShowLines": ["^(距離安息日還有|安息日快樂！?)$", "^(\\S{1,3} ?)?\\d{1,2}[:：]\\d\\d[:：]\\d\\d$", "^紐約$"], "mustNotShowLines": ["星期[一二三四五六日]"] },
-        "zh-cn": { "mustShowLines": ["^(距离安息日还有|安息日快乐！?)$", "^(\\S{1,3} ?)?\\d{1,2}[:：]\\d\\d[:：]\\d\\d$", "^纽约$"], "mustNotShowLines": ["星期[一二三四五六日]"] },
+        "zh": { "mustShowLines": ["^(距離安息日還有|安息日快樂！?)$", "^((\\d{1,2} ?)?\\S{1,3} ?)?\\d{1,2}[:：]\\d\\d[:：]\\d\\d$", "^紐約$"], "mustNotShowLines": ["星期[一二三四五六日]"] },
+        "zh-cn": { "mustShowLines": ["^(距离安息日还有|安息日快乐！?)$", "^((\\d{1,2} ?)?\\S{1,3} ?)?\\d{1,2}[:：]\\d\\d[:：]\\d\\d$", "^纽约$"], "mustNotShowLines": ["星期[一二三四五六日]"] },
         "es": { "mustShowLines": ["^Nueva York,? NY$"] }
       },
       "changesDaily": true
@@ -741,21 +741,21 @@
     {
       "name": "bulletin-announcements",
       "group": "home",
-      "$comment": "The made-up bulletin's Announcements banner, scrolled into view by section=announcements, in a key-screens build only (#562, #709): at the top of the location's card, where the Special Remark was, with the Sabbath Calendar's Special Remark first, Thanksgiving Sabbath, then Weekly Data's announcement. It was typed in English and the API made its other languages, so the English shot shows it in English and the Chinese shot in Chinese. It's in home, not with the bulletin's other shots in worship-and-you, for time, as the bulletin that couldn't load is. Below it, once, the offer of a Friday-morning notice of the announcements (#709), with Not now and Turn on, as a phone that never answered it shows it. Vision reads the bell before Turn on, so that label isn't anchored at the start. The date changes every week.",
+      "$comment": "The made-up bulletin's Announcements banner, scrolled into view by section=announcements in a key-screens build (#562, #709, #862): the Special Remark comes first, followed by both Weekly Data announcements and the Friday-morning notification offer. The English and Chinese shots check the translated announcements and offer. Vision reads the bell before Turn on, so that label is not anchored at the start. The date changes every week.",
       "path": "home/bulletin?section=announcements",
       "variants": ["default", "zh"],
       "ipadVariants": ["landscape"],
       "mustNotShowLines": ["^TBD$"],
       "variantRules": {
         "default": {
-          "mustShowLines": ["^Announcements$", "^Thanksgiving Sabbath\\b", "^Fellowship lunch after the service\\.$", "^Get the announcements for", "Turn on$"]
+          "mustShowLines": ["^Announcements$", "^Thanksgiving Sabbath\\b", "^Fellowship lunch after the service\\.$", "^Prayer meeting on Wednesday", "^Get the announcements for", "Turn on$"]
         },
         "zh": {
-          "mustShowLines": ["^報告事項$", "^感恩安息日", "^崇拜後有愛筵。?$", "^每週五早上", "開啟$"],
+          "mustShowLines": ["^報告事項$", "^感恩安息日", "^崇拜後有愛筵。?$", "禱告會", "^每週五早上", "開啟$"],
           "mustNotShowLines": ["^Fellowship lunch"]
         },
         "landscape": {
-          "mustShowLines": ["^Announcements$", "^Thanksgiving Sabbath\\b", "^Fellowship lunch after the service\\.$", "^Get the announcements for", "Turn on$"]
+          "mustShowLines": ["^Announcements$", "^Thanksgiving Sabbath\\b", "^Fellowship lunch after the service\\.$", "^Prayer meeting on Wednesday", "^Get the announcements for", "Turn on$"]
         }
       },
       "changesDaily": true
@@ -1069,33 +1069,34 @@
       }
     },
     {
-      "$comment": "The contrast question after an update (#669): shown once, on the first launch after updating, to members who set up an earlier version, which a missing whatsNewSeen stands for. Light mode first, then dark mode (whatsNewStep dark), each with its two pictures, high contrast first, and no other text. From #708 it's setup's own full screen and contrast step, not a popup, so both pictures and the buttons show without a scroll: Standard is required again. A tap on a picture only chooses it, and setup's buttons go on: Next on the first page, Back and Done on the second. Both readers read the words on them, unlike setup's full-width Next on the Android phone, except that RapidOCR read the outlined 上一步 as 步 alone on the Android phone, so only the iPhone and iPad require it. It asks a question, so it has no X.",
+      "$comment": "The contrast question after an update (#669): shown once, on the first launch after updating, to members who set up an earlier version, which a missing whatsNewSeen stands for. Light mode first, then dark mode (whatsNewStep dark), each with its two pictures, high contrast first, and no other text. From #708 it's setup's own full screen and contrast step, not a popup, so both pictures and the buttons show without a scroll: Standard is required again. A tap on a picture only chooses it, and setup's buttons go on: Next on the first page, Back and Next on the second, since this version's features come after it (whats-new-features). Both readers read the words on them, unlike setup's full-width Next on the Android phone. Chinese and the dark question are left to setup's own contrast shots (setup-contrast-light and -dark), which show the same question and pictures; test/whats-new.test.ts checks the pages' order and buttons. It asks a question, so it has no X.",
       "name": "whats-new",
       "group": "worship-and-you",
       "tabs": false,
       "path": "",
       "settings": { "whatsNewSeen": null },
-      "variants": ["default", "zh"],
+      "variants": ["default"],
       "ipadVariants": ["landscape"],
       "mustNotShowLines": ["^Close$", "dark mode", "深色模式", "^Back$", "^Done$", "^上一步$", "^完成$"],
       "variantRules": {
-        "default": { "mustShowLines": ["^Which is easier", "^High contrast$", "^Standard$", "^Next$"] },
-        "zh": { "mustShowLines": ["^淺色模式下", "^高對比度$", "^標準$", "^下一步$"] }
+        "default": { "mustShowLines": ["^Which is easier", "^High contrast$", "^Standard$", "^Next$"] }
       }
     },
     {
-      "$comment": "The question's second page: dark mode.",
-      "name": "whats-new-dark",
+      "$comment": "This version's What's new after an update (#669), for a member who has already been asked the contrast: one page of what members can do, with no step dots, no contrast question and no Back. The Spanish shots at very large text check that its longest words stay whole: the list may scroll there, so only its top is required.",
+      "name": "whats-new-features",
       "group": "worship-and-you",
       "tabs": false,
       "path": "",
-      "settings": { "whatsNewSeen": null, "whatsNewStep": "dark" },
-      "variants": ["default", "zh"],
+      "settings": { "whatsNewSeen": "1.7.0" },
+      "variants": ["default", "zh", "es-xl-ios-large-text", "es-xl-android-font-max"],
       "ipadVariants": ["landscape"],
-      "mustNotShowLines": ["^Close$", "light mode", "淺色模式", "^Next$", "^下一步$"],
+      "mustNotShowLines": ["^Close$", "easier to read", "看得比較清楚", "^Back$", "^上一步$"],
       "variantRules": {
-        "default": { "mustShowLines": ["^Which is easier", "^High contrast$", "^Standard$", "^Back$", "^Done$"] },
-        "zh": { "mustShowLines": ["^深色模式下", "^高對比度$", "^標準$", { "line": "^上一步$", "platforms": ["ios", "ipad"] }, "^完成$"] }
+        "default": { "mustShowLines": ["^Announcements$", "\\bFriday morning\\b", "^Weekly Bulletin$", "^New Member", "^Bible audio$", "^Done$"] },
+        "zh": { "mustShowLines": ["^新功能$", "^報告事項$", "^聖經有聲書$"] },
+        "es-xl-ios-large-text": { "mustShowLines": ["^Novedades$", "^Bolet[ií]n\\b"] },
+        "es-xl-android-font-max": { "mustShowLines": ["^Novedades$", "^Bolet[ií]n\\b"] }
       }
     },
     {

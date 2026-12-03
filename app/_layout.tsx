@@ -297,6 +297,7 @@ export default function RootLayout() {
   const [showSetup, setShowSetup] = useState(false);
   // "What's new", once, for members who set up an earlier version (#669).
   const [showWhatsNew, setShowWhatsNew] = useState(false);
+  const [lastWhatsNewSeen, setLastWhatsNewSeen] = useState<string | null>(null);
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [waitingWorker, setWaitingWorker] = useState<any>(null);
   const [updateStatus, setUpdateStatus] = useState<UpdateStatus>('idle');
@@ -720,6 +721,7 @@ export default function RootLayout() {
         if (setupDone !== 'true') {
           setShowSetup(true);
         }
+        setLastWhatsNewSeen(whatsNewSeen);
         setShowWhatsNew(shouldShowWhatsNew(setupDone === 'true', whatsNewSeen));
       } catch (e) {
         console.warn('Failed to load settings', e);
@@ -945,6 +947,7 @@ export default function RootLayout() {
                   showSetup={showSetup}
                   onCompleteSetup={onCompleteSetup}
                   showWhatsNew={isReady && !showSetup && showWhatsNew}
+                  whatsNewSeen={lastWhatsNewSeen}
                   onWhatsNewDone={onWhatsNewDone}
                   installAvailable={
                     !installPromptDismissed &&
@@ -992,6 +995,7 @@ function RootLayoutNav({
   showSetup,
   onCompleteSetup,
   showWhatsNew,
+  whatsNewSeen,
   onWhatsNewDone,
   installAvailable,
   onInstall,
@@ -1006,6 +1010,7 @@ function RootLayoutNav({
   showSetup: boolean;
   onCompleteSetup: () => void;
   showWhatsNew: boolean;
+  whatsNewSeen: string | null;
   onWhatsNewDone: () => void;
   installAvailable: boolean;
   onInstall: () => Promise<void>;
@@ -1249,7 +1254,9 @@ function RootLayoutNav({
         {showSetup && !installAvailable && (
           <InitialSetup onComplete={onCompleteSetup} />
         )}
-        {showWhatsNew && !installAvailable && <WhatsNewDialog onDone={onWhatsNewDone} />}
+        {showWhatsNew && !installAvailable && (
+          <WhatsNewDialog onDone={onWhatsNewDone} seen={whatsNewSeen} />
+        )}
 
         <Snackbar
           visible={updateStatus !== 'idle' || updateAvailable}
