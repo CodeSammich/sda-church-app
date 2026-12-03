@@ -679,7 +679,7 @@
     {
       "name": "bulletin",
       "group": "worship-and-you",
-      "$comment": "The Weekly Bulletin (#456), its top: this week's date, the Special Remark banner, and the start of the Queens Sabbath School. A key-screens build shows a made-up bulletin of the Bulletin API's shape, through the same checks as a real one (services/KeyScreensFixtures.ts), so no member's name reaches the shots, and the rules can name exact lines. Its names are as the public API shortens them, with the worst cases on purpose: the Sabbath School chair has the longest first name, Anna-Katharina R., and the opening prayer three people, Grace L. / Peter W. / Mary C., each of which must stay whole on one line. Under the date, when the copy came, such as Updated 3:16 PM, or 最後更新：下午3:16 in Chinese (#836), a time that changes every run. The iPad's landscape shot, at its 150%, has both too. An iPhone and Android shot at 150% gave way to the program's at Android's largest font (#757): only the chair's name was above its fold on the iPhone, and neither on the Android phone. The iPad's shot is in Chinese: in English, with the second hymn's row behind the tab bar, Vision misses its You label every time, on the first run with these shots (https://github.com/CodeSammich/sda-church-app/actions/runs/42935088042), though it shows; the Chinese interface's one-character 您 isn't required. RapidOCR may drop the spaces around a slash. The date changes every week.",
+      "$comment": "The Weekly Bulletin (#456), its top: this week's date, the Announcements banner, with the Special Remark first (#709), and the start of the Queens Sabbath School. A key-screens build shows a made-up bulletin of the Bulletin API's shape, through the same checks as a real one (services/KeyScreensFixtures.ts), so no member's name reaches the shots, and the rules can name exact lines. Its names are as the public API shortens them, with the worst cases on purpose: the Sabbath School chair has the longest first name, Anna-Katharina R., and the opening prayer three people, Grace L. / Peter W. / Mary C., each of which must stay whole on one line. Under the date, when the copy came, such as Updated 3:16 PM, or 最後更新：下午3:16 in Chinese (#836), a time that changes every run. The iPad's landscape shot, at its 150%, has both too. An iPhone and Android shot at 150% gave way to the program's at Android's largest font (#757): only the chair's name was above its fold on the iPhone, and neither on the Android phone. The iPad's shot is in Chinese: in English, with the second hymn's row behind the tab bar, Vision misses its You label every time, on the first run with these shots (https://github.com/CodeSammich/sda-church-app/actions/runs/42935088042), though it shows; the Chinese interface's one-character 您 isn't required. RapidOCR may drop the spaces around a slash. The date changes every week.",
       "path": "home/bulletin",
       "variants": ["default", "zh"],
       "ipadVariants": ["landscape-zh"],
@@ -741,21 +741,21 @@
     {
       "name": "bulletin-announcements",
       "group": "home",
-      "$comment": "The made-up bulletin's announcement, scrolled into view by section=announcements, in a key-screens build only (#562): the section after the worship program, with Weekly Data's one announcement. It was typed in English and the API made its other languages, so the English shot shows it in English and the Chinese shot in Chinese. The page ends soon after it, so its heading can't scroll near the top: on the first Android run (https://github.com/CodeSammich/sda-church-app/actions/runs/45114202700) it was 45% of the way down. The section's text showing at all, below the program, shows the scroll worked, so the heading has no position rule. It's in home, not with the bulletin's other shots in worship-and-you, for time, as the bulletin that couldn't load is. Below it, once, the offer of a Friday-morning notice of the announcements (#709), with Not now and Turn on, as a phone that never answered it shows it. Vision reads the bell before Turn on, so that label isn't anchored at the start. The date changes every week.",
+      "$comment": "The made-up bulletin's Announcements banner, scrolled into view by section=announcements, in a key-screens build only (#562, #709): at the top of the location's card, where the Special Remark was, with the Sabbath Calendar's Special Remark first, Thanksgiving Sabbath, then Weekly Data's announcement. It was typed in English and the API made its other languages, so the English shot shows it in English and the Chinese shot in Chinese. It's in home, not with the bulletin's other shots in worship-and-you, for time, as the bulletin that couldn't load is. Below it, once, the offer of a Friday-morning notice of the announcements (#709), with Not now and Turn on, as a phone that never answered it shows it. Vision reads the bell before Turn on, so that label isn't anchored at the start. The date changes every week.",
       "path": "home/bulletin?section=announcements",
       "variants": ["default", "zh"],
       "ipadVariants": ["landscape"],
       "mustNotShowLines": ["^TBD$"],
       "variantRules": {
         "default": {
-          "mustShowLines": ["^Announcements$", "^Fellowship lunch after the service\\.$", "^Get the announcements for", "Turn on$"]
+          "mustShowLines": ["^Announcements$", "^Thanksgiving Sabbath\\b", "^Fellowship lunch after the service\\.$", "^Get the announcements for", "Turn on$"]
         },
         "zh": {
-          "mustShowLines": ["^報告事項$", "^崇拜後有愛筵。?$", "^每週五早上", "開啟$"],
+          "mustShowLines": ["^報告事項$", "^感恩安息日", "^崇拜後有愛筵。?$", "^每週五早上", "開啟$"],
           "mustNotShowLines": ["^Fellowship lunch"]
         },
         "landscape": {
-          "mustShowLines": ["^Announcements$", "^Fellowship lunch after the service\\.$", "^Get the announcements for", "Turn on$"]
+          "mustShowLines": ["^Announcements$", "^Thanksgiving Sabbath\\b", "^Fellowship lunch after the service\\.$", "^Get the announcements for", "Turn on$"]
         }
       },
       "changesDaily": true

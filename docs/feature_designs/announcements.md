@@ -126,12 +126,16 @@ stays language-neutral, so it doesn't close the door on the next language:
 - **Counts** stay open too: the API sends a list, with one announcement at most
   today, so more could come back without breaking older app versions.
 
-### The app shows it after the program
+### The app shows it at the top
 
-An **Announcements** section in each location's card, between **Worship Service**
-and the roster, as the printout has it beside the schedule. Members open the
-bulletin during the service for the program, so the program stays first. A location
-with no announcement has no section.
+An **Announcements** banner at the top of each location's card, where the
+**Special Remark** banner was (#709). It shows the Sabbath Calendar's Special Remark
+first, if there is one, then the location's announcements. A location with neither
+has no banner. The offer of the Friday notice comes below them, and the notice
+carries the announcements only. The section used to come after **Worship Service**,
+as the printout has it beside the schedule, so that the program came first. The
+maintainer moved it to the top on 2026-12-02, in place of the Special Remark,
+where members see it first.
 
 ### They're public
 

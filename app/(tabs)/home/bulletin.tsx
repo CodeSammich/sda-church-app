@@ -129,7 +129,6 @@ const LABELS = {
     readLessonOnline: 'Read {lesson} on the Sabbath School website',
     metadata: {
       quarter: 'Quarter',
-      specialRemark: 'Special Remark',
       tithePurpose: 'Tithe Purpose',
       pastorTravel: 'Pastor Travel',
     },
@@ -226,7 +225,6 @@ const LABELS = {
     readLessonOnline: '在安息日學網站閱讀{lesson}',
     metadata: {
       quarter: '季度',
-      specialRemark: '特別事項',
       tithePurpose: '什一用途',
       pastorTravel: '牧師行程',
     },
@@ -323,7 +321,6 @@ const LABELS = {
     readLessonOnline: '在安息日学网站阅读{lesson}',
     metadata: {
       quarter: '季度',
-      specialRemark: '特别事项',
       tithePurpose: '什一用途',
       pastorTravel: '牧师行程',
     },
@@ -417,7 +414,6 @@ const LABELS = {
     readLessonOnline: 'Leer {lesson} en el sitio de la Escuela Sabática',
     metadata: {
       quarter: 'Trimestre',
-      specialRemark: 'Observación Especial',
       tithePurpose: 'Propósito del Diezmo',
       pastorTravel: 'Viaje Pastoral',
     },
@@ -1351,40 +1347,36 @@ export default function WeeklyBulletinScreen() {
     );
   };
 
-  // The week's announcements from Weekly Data (#562), the same ones the
-  // printed bulletin has, after the program as in print. None, no section.
-  // Below them, once, the offer of a notice when the church publishes them
-  // (#709), until the member answers it; You → Announcement notifications
-  // turns it on or off after.
-  const renderAnnouncements = (location: BulletinLocation, isQueens: boolean) => {
+  // The week's announcements, in a banner at the top of each location's card,
+  // where the Special Remark was (#709): the Sabbath Calendar's Special Remark
+  // first, if there is one, then the location's announcements from Weekly
+  // Data (#562), the same ones the printed bulletin has. Neither, no banner.
+  // Below them, once, the offer of the Friday notice, which carries the
+  // announcements, until the member answers it; You → Announcement
+  // notifications turns it on or off after.
+  const renderAnnouncements = (location: BulletinLocation, isQueens: boolean, specialRemark: string) => {
     const announcements = getBulletinAnnouncements(location, language);
-    if (!announcements.length) return null;
-    const offer = offerAnnouncementNotices && !announcementNoticesOn;
+    const lines = hasBulletinValue(specialRemark) ? [specialRemark, ...announcements] : announcements;
+    if (!lines.length) return null;
+    const offer = announcements.length > 0 && offerAnnouncementNotices && !announcementNoticesOn;
+    const color = theme.colors.onBulletinRemarkSurface;
     return (
-      <View ref={announcementsRef} onLayout={scrollToScreenshotSection} style={styles.cardSection}>
-        <View style={[styles.sectionHeading, { borderLeftColor: theme.colors.primary }]}>
-          <Text
-            variant="titleMedium"
-            style={{ color: theme.colors.primary, fontWeight: '700' }}
-          >
-            {labels.announcements}
+      <View
+        ref={announcementsRef}
+        onLayout={scrollToScreenshotSection}
+        style={[styles.remarkBanner, { backgroundColor: theme.colors.bulletinRemarkSurface }]}
+      >
+        <Text variant="labelLarge" style={{ color }}>
+          {labels.announcements}
+        </Text>
+        {lines.map((line, index) => (
+          <Text key={`${index}:${line}`} variant="titleMedium" style={{ color }}>
+            {line}
           </Text>
-        </View>
-        <Divider style={styles.sectionHeadingDivider} />
-        {announcements.map((announcement, index) => (
-          <View
-            key={`${index}:${announcement}`}
-            style={[styles.dataRow, index < announcements.length - 1 && styles.dataRowBorder]}
-          >
-            <Text variant="bodyMedium">{announcement}</Text>
-          </View>
         ))}
         {offer && (
-          <View
-            testID="announcement-notice-offer"
-            style={[styles.locationNotice, styles.announcementOffer, { backgroundColor: theme.colors.surfaceVariant }]}
-          >
-            <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+          <View testID="announcement-notice-offer" style={styles.announcementOffer}>
+            <Text variant="bodyMedium" style={{ color }}>
               {labels.announcementOffer.replace('{location}', isQueens ? labels.queens : labels.brooklyn)}
             </Text>
             <View style={styles.announcementOfferActions}>
@@ -1452,27 +1444,7 @@ export default function WeeklyBulletinScreen() {
       style={[styles.card, { backgroundColor: theme.colors.bulletinSurface }]}
     >
       <Card.Content>
-        {hasBulletinValue(specialRemark) && (
-          <View
-            style={[
-              styles.remarkBanner,
-              { backgroundColor: theme.colors.bulletinRemarkSurface },
-            ]}
-          >
-            <Text
-              variant="labelLarge"
-              style={{ color: theme.colors.onBulletinRemarkSurface }}
-            >
-              {labels.metadata.specialRemark}
-            </Text>
-            <Text
-              variant="titleMedium"
-              style={{ color: theme.colors.onBulletinRemarkSurface }}
-            >
-              {specialRemark}
-            </Text>
-          </View>
-        )}
+        {renderAnnouncements(location, isQueens, specialRemark)}
 
         {scheduleNotSet && (
           <View
@@ -1527,7 +1499,6 @@ export default function WeeklyBulletinScreen() {
 
         {renderSabbathSchool(location, isQueens)}
         {renderProgram(location, isQueens, tithePurpose)}
-        {renderAnnouncements(location, isQueens)}
         {renderRoster(location, isQueens)}
       </Card.Content>
     </Card>
@@ -1975,8 +1946,8 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   announcementOffer: {
-    marginBottom: 0,
-    marginTop: 12,
+    gap: 10,
+    marginTop: 8,
   },
   announcementOfferActions: {
     flexDirection: 'row',
