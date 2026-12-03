@@ -679,20 +679,20 @@
     {
       "name": "bulletin",
       "group": "worship-and-you",
-      "$comment": "The Weekly Bulletin (#456), its top: this week's date, the Announcements banner, with the Special Remark first (#709), and the start of the Queens Sabbath School. A key-screens build shows a made-up bulletin of the Bulletin API's shape, through the same checks as a real one (services/KeyScreensFixtures.ts), so no member's name reaches the shots, and the rules can name exact lines. Its names are as the public API shortens them, with the worst cases on purpose: the Sabbath School chair has the longest first name, Anna-Katharina R., and the opening prayer three people, Grace L. / Peter W. / Mary C., each of which must stay whole on one line. Under the date, when the copy came, such as Updated 3:16 PM, or 最後更新：下午3:16 in Chinese (#836), a time that changes every run. The iPad's landscape shot, at its 150%, has both too. An iPhone and Android shot at 150% gave way to the program's at Android's largest font (#757): only the chair's name was above its fold on the iPhone, and neither on the Android phone. The iPad's shot is in Chinese: in English, with the second hymn's row behind the tab bar, Vision misses its You label every time, on the first run with these shots (https://github.com/CodeSammich/sda-church-app/actions/runs/42935088042), though it shows; the Chinese interface's one-character 您 isn't required. RapidOCR may drop the spaces around a slash. The date changes every week.",
+      "$comment": "The Weekly Bulletin (#456), its top: this week's date, the Announcements banner, with the Special Remark first (#709), and the start of the Queens Sabbath School. A key-screens build shows a made-up bulletin of the Bulletin API's shape, through the same checks as a real one (services/KeyScreensFixtures.ts), so no member's name reaches the shots, and the rules can name exact lines. Its names are as the public API shortens them, with the worst cases on purpose: the Sabbath School chair has the longest first name, Anna-Katharina R., and the opening prayer three people, Grace L. / Peter W. / Mary C., each of which must stay whole on one line. Under the date, when the copy came, such as Updated 3:16 PM, or 最後更新：下午3:16 in Chinese (#836), a time that changes every run. The opening prayer is checked in the scrolled announcements shot because the banner moves it below the fold. An iPhone and Android shot at 150% gave way to the program's at Android's largest font (#757): only the chair's name was above its fold on the iPhone, and neither on the Android phone. The iPad's shot is in Chinese: in English, with the second hymn's row behind the tab bar, Vision misses its You label every time, on the first run with these shots (https://github.com/CodeSammich/sda-church-app/actions/runs/42935088042), though it shows; the Chinese interface's one-character 您 isn't required. RapidOCR may drop the spaces around a slash. The date changes every week.",
       "path": "home/bulletin",
       "variants": ["default", "zh"],
       "ipadVariants": ["landscape-zh"],
       "mustNotShowLines": ["^R\\.$", "^Mary C\\.$", "^Grace L\\.$", "^TBD$"],
       "variantRules": {
         "default": {
-          "mustShowLines": ["^Weekly Bulletin$", "^This Week$", "^Next Week$", "^Updated \\d{1,2}:\\d{2} ?[AP]M$", "^Thanksgiving Sabbath\\b", { "line": "^Sabbath School$", "platforms": ["ios"] }, { "line": "^Anna-Katharina R\\.$", "platforms": ["ios"] }, { "line": "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$", "platforms": ["ios"] }]
+          "mustShowLines": ["^Weekly Bulletin$", "^This Week$", "^Next Week$", "^Updated \\d{1,2}:\\d{2} ?[AP]M$", "^Thanksgiving Sabbath\\b", { "line": "^Sabbath School$", "platforms": ["ios"] }, { "line": "^Anna-Katharina R\\.$", "platforms": ["ios"] }]
         },
         "landscape-zh": {
-          "mustShowLines": ["^每週週報$", "^感恩安息日", "^Anna-Katharina R\\.$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
+          "mustShowLines": ["^每週週報$", "^感恩安息日", "^Anna-Katharina R\\.$"]
         },
         "zh": {
-          "mustShowLines": ["^每週週報$", "^本週$", "^下週$", "^最後更新[:：] ?[上下]午 ?\\d{1,2}:\\d{2}$", "^感恩安息日", { "line": "^Anna-Katharina R\\.$", "platforms": ["ios"] }, { "line": "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$", "platforms": ["ios"] }]
+          "mustShowLines": ["^每週週報$", "^本週$", "^下週$", "^最後更新[:：] ?[上下]午 ?\\d{1,2}:\\d{2}$", "^感恩安息日", { "line": "^Anna-Katharina R\\.$", "platforms": ["ios"] }]
         }
       },
       "changesDaily": true
@@ -741,21 +741,21 @@
     {
       "name": "bulletin-announcements",
       "group": "home",
-      "$comment": "The made-up bulletin's Announcements banner, scrolled into view by section=announcements in a key-screens build (#562, #709, #862): the Special Remark comes first, followed by both Weekly Data announcements and the Friday-morning notification offer. The English and Chinese shots check the translated announcements and offer. Vision reads the bell before Turn on, so that label is not anchored at the start. Android checks the roster here because the banner pushes it below the fold in the unscrolled shot. RapidOCR can read 會 as 会. The date changes every week.",
+      "$comment": "The made-up bulletin's Announcements banner, scrolled into view by section=announcements in a key-screens build (#562, #709, #862): the Special Remark comes first, followed by both Weekly Data announcements and the Friday-morning notification offer. The English and Chinese shots check the translated announcements and offer. Vision reads the bell before Turn on, so that label is not anchored at the start. The opening prayer is checked here on all devices because the banner pushes it below the fold in the unscrolled shot; Android checks the chair here too. RapidOCR can read 會 as 会. The date changes every week.",
       "path": "home/bulletin?section=announcements",
       "variants": ["default", "zh"],
       "ipadVariants": ["landscape"],
       "mustNotShowLines": ["^TBD$", { "line": "^R\\.$", "platforms": ["android"] }, { "line": "^Mary C\\.$", "platforms": ["android"] }, { "line": "^Grace L\\.$", "platforms": ["android"] }],
       "variantRules": {
         "default": {
-          "mustShowLines": ["^Announcements$", "^Thanksgiving Sabbath\\b", "^Fellowship lunch after the service\\.$", "^Prayer meeting on Wednesday", "^Get the announcements for", "Turn on$", { "line": "^Sabbath School$", "platforms": ["android"] }, { "line": "^Anna-Katharina R\\.$", "platforms": ["android"] }, { "line": "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$", "platforms": ["android"] }]
+          "mustShowLines": ["^Announcements$", "^Thanksgiving Sabbath\\b", "^Fellowship lunch after the service\\.$", "^Prayer meeting on Wednesday", "^Get the announcements for", "Turn on$", { "line": "^Sabbath School$", "platforms": ["android"] }, { "line": "^Anna-Katharina R\\.$", "platforms": ["android"] }, "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
         },
         "zh": {
-          "mustShowLines": ["^報告事項$", "^感恩安息日", "^崇拜後有愛筵。?$", "禱告[會会]", "^每週五早上", "開啟$", { "line": "^Anna-Katharina R\\.$", "platforms": ["android"] }, { "line": "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$", "platforms": ["android"] }],
+          "mustShowLines": ["^報告事項$", "^感恩安息日", "^崇拜後有愛筵。?$", "禱告[會会]", "^每週五早上", "開啟$", { "line": "^Anna-Katharina R\\.$", "platforms": ["android"] }, "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"],
           "mustNotShowLines": ["^Fellowship lunch"]
         },
         "landscape": {
-          "mustShowLines": ["^Announcements$", "^Thanksgiving Sabbath\\b", "^Fellowship lunch after the service\\.$", "^Prayer meeting on Wednesday", "^Get the announcements for", "Turn on$"]
+          "mustShowLines": ["^Announcements$", "^Thanksgiving Sabbath\\b", "^Fellowship lunch after the service\\.$", "^Prayer meeting on Wednesday", "^Get the announcements for", "Turn on$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
         }
       },
       "changesDaily": true
@@ -1083,7 +1083,7 @@
       }
     },
     {
-      "$comment": "This version's What's new after an update (#669), for a member who has already been asked the contrast: one page of what members can do, with no step dots, no contrast question and no Back. The Spanish shots at very large text check that its longest words stay whole: the list may scroll there, so only its top is required.",
+      "$comment": "This version's What's new after an update (#669), for a member who has already been asked the contrast: one page of what members can do, with no step dots, no contrast question and no Back. The Spanish shots at very large text check that its longest words stay whole: the list may scroll there, so only its top is required. OCR can read the icons with their headings.",
       "name": "whats-new-features",
       "group": "worship-and-you",
       "tabs": false,
@@ -1093,9 +1093,9 @@
       "ipadVariants": ["landscape"],
       "mustNotShowLines": ["^Close$", "easier to read", "看得比較清楚", "^Back$", "^上一步$"],
       "variantRules": {
-        "default": { "mustShowLines": ["^Announcements$", "\\bFriday morning\\b", "^Weekly Bulletin$", "^New Member", "^Bible audio$", "^Done$"] },
-        "zh": { "mustShowLines": ["^新功能$", "^報告事項$", "^聖經有聲書$"] },
-        "es-xl-ios-large-text": { "mustShowLines": ["^Novedades$", "^Bolet[ií]n\\b"] },
+        "default": { "mustShowLines": ["^Announcements$", "\\bFriday morning\\b", "^Weekly Bulletin$", "\\bNew Member", "^Bible audio$", "^Done$"] },
+        "zh": { "mustShowLines": ["^新功能$", "報告事項$", "聖經有聲書$"] },
+        "es-xl-ios-large-text": { "mustShowLines": ["^Novedades$", "Anuncios$", "^Notificaciones$"] },
         "es-xl-android-font-max": { "mustShowLines": ["^Novedades$", "^Bolet[ií]n\\b"] }
       }
     },
