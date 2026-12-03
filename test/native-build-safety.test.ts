@@ -232,6 +232,45 @@ describe.each([
   });
 });
 
+describe('Android production build dependencies', () => {
+  const yaml = require('js-yaml');
+  const workflow = yaml.load(readRepoFile('.github/workflows/native-android-build.yml'));
+  const { build_aab: aab, build_apk: apk, play_upload: play, release } = workflow.jobs;
+
+  it('builds both artifacts on main, with separate manual selections and signing guards', () => {
+    for (const [job, input, extension, profile] of [
+      [aab, 'android', 'aab', 'production'], [apk, 'android_apk', 'apk', 'preview'],
+    ]) {
+      expect(job.if).toContain("github.event.repository.fork == false");
+      expect(job.if).toContain("github.ref == 'refs/heads/main'");
+      expect(job.if).toContain(`github.event_name == 'push' || inputs.${input}`);
+      expect(job.environment).toBe('production');
+      expect(job.env).toMatchObject({ BUILD_EXTENSION: extension, ARTIFACT_PROFILE: profile });
+      expect(job.steps.find((step: { name?: string }) => step.name === 'Remove Android signing material').if).toBe('always()');
+      expect(job.steps.find((step: { name?: string }) => step.name === 'Upload binary').with.path).toContain('app.${{ env.BUILD_EXTENSION }}');
+    }
+  });
+
+  it('keeps the two builds on the same guarded signing and cleanup steps', () => {
+    expect(aab.steps).toEqual(apk.steps);
+  });
+
+  it('lets the Play upload proceed after AAB success without waiting for the APK', () => {
+    expect(play.needs).toBe('build_aab');
+    expect(play.if).toContain("needs.build_aab.result == 'success'");
+    expect(play.if).not.toContain('build_apk');
+    expect(play.steps.find((step: { name?: string }) => step.name === 'Download AAB').with.name)
+      .toContain('native-android-production-');
+  });
+
+  it('publishes both Android artifacts only after both builds succeed on a main push', () => {
+    expect(release.needs).toEqual(['build_aab', 'build_apk']);
+    expect(release.if).toContain("needs.build_aab.result == 'success'");
+    expect(release.if).toContain("needs.build_apk.result == 'success'");
+    expect(release.if).toContain("github.event_name == 'push'");
+  });
+});
+
 describe('Google Play upload', () => {
   it('lets only the upload job ask GitHub for an identity token', () => {
     // The keyless sign-in's token is accepted only for the store-upload

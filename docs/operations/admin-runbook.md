@@ -693,8 +693,8 @@ Background, signing setup, and recovery are in [Native mobile binary builds](nat
 - **Automatic:** every merge to `main` starts **Native Android build** and **Native
   iOS build**. Approve both `production` deployments.
 - **Manual:** Actions → **Native Android build** → **Run workflow** on `main`. It
-  builds both the AAB and the APK whichever boxes you tick; ticking **AAB** also
-  uploads it to Google Play internal testing. Actions → **Native iOS build** → **Run
+  builds the AAB and/or APK selected by the boxes; ticking **AAB** also uploads
+  it to Google Play internal testing. Actions → **Native iOS build** → **Run
   workflow** on `main`. Both refuse to sign from any other branch.
 
 There are no build numbers to raise. Both stores' build numbers are computed from the

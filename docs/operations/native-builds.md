@@ -99,6 +99,11 @@ Which secrets each job reads is under
    on a physical iPhone and Android phone, and check that each updates over the previous
    one.
 
+The Android AAB and APK build independently on `main`. Google Play internal
+testing waits only for the AAB; an APK failure does not block it. The GitHub
+Release waits for both Android builds so it can attach both binaries. Manual runs
+select either build separately and do not publish a GitHub Release.
+
 So the workflows own the Android signing configuration, the iOS keychain and export
 options, and the build numbers; this isn't a package-only setup. Keep native
 customization in `app.json` and config plugins; Expo warns that manual changes to
@@ -521,9 +526,8 @@ section: Android's are kept 14 days and the iOS IPA 90 days. A merge into `main`
 also attaches the AAB, APK, and IPA to that version's GitHub Release, where they stay.
 Neither workflow requires Expo authentication.
 GitHub compilation uses GitHub runner minutes/storage.
-On `main`, a manual Android run builds both the AAB and the APK whichever boxes are
-ticked; the AAB box only decides whether the AAB is also uploaded to Google Play
-internal testing. Native failures do not block the website deployment.
+On `main`, a manual Android run builds the AAB and/or APK selected by its boxes.
+Selecting the AAB also uploads it to Google Play internal testing. Native failures do not block the website deployment.
 
 ### Android preview APK
 

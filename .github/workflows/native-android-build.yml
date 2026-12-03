@@ -19,52 +19,35 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    # Do not attach the production Environment to a manual run from an
-    # arbitrary branch. Only the trusted main branch may reach signing secrets.
+  # Separate jobs let Google Play take the AAB without waiting for the APK.
+  # Keep their signing steps in sync.
+  build_aab:
+    # Only the trusted main branch in this repository may reach signing secrets.
     if: >-
       github.event.repository.fork == false &&
-      github.ref == 'refs/heads/main'
-    # SECURITY CONTRACT: This job can read production signing secrets. Never add
-    # `set -x`, secret-byte logging (`echo`/`printf`/`cat` to the terminal),
-    # debug dumps, or an artifact/upload step that includes secret files. Keep
-    # secret-bearing work limited to the explicitly reviewed steps below.
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || inputs.android)
+    # SECURITY CONTRACT: Never log secrets or upload secret-bearing files.
     environment: production
-    name: ${{ matrix.target.name }}
+    name: Android AAB
     runs-on: ubuntu-24.04
     timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        target:
-          - name: Android AAB
-            input: android
-            platform: android
-            extension: aab
-            profile: production
-          - name: Android APK
-            input: android_apk
-            platform: android
-            extension: apk
-            profile: preview
+    env:
+      BUILD_EXTENSION: aab
+      ARTIFACT_PROFILE: production
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        if: github.event_name == 'workflow_dispatch' && inputs[matrix.target.input] || github.ref == 'refs/heads/main'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        if: github.event_name == 'workflow_dispatch' && inputs[matrix.target.input] || github.ref == 'refs/heads/main'
         with:
           node-version: 22
           cache: npm
       - name: Install dependencies
-        if: github.event_name == 'workflow_dispatch' && inputs[matrix.target.input] || github.ref == 'refs/heads/main'
         run: npm ci
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
-        if: (github.event_name == 'workflow_dispatch' && inputs[matrix.target.input] || github.ref == 'refs/heads/main') && matrix.target.platform == 'android'
         with:
           distribution: temurin
           java-version: 17
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
-        if: (github.event_name == 'workflow_dispatch' && inputs[matrix.target.input] || github.ref == 'refs/heads/main') && matrix.target.platform == 'android'
         with:
           # License acceptance is performed in the next step so this action
           # cannot block on an interactive prompt on the hosted runner.
@@ -72,7 +55,6 @@ jobs:
           log-accepted-android-sdk-licenses: false
           packages: ''
       - name: Accept Android SDK licenses noninteractively
-        if: (github.event_name == 'workflow_dispatch' && inputs[matrix.target.input] || github.ref == 'refs/heads/main') && matrix.target.platform == 'android'
         run: |
           # SECURITY: SDK license text is not a secret, but keep it out of the
           # log. This step must remain noninteractive on GitHub-hosted runners.
@@ -83,7 +65,6 @@ jobs:
           set -o pipefail
           test "$license_status" -eq 0
       - name: Install Android SDK tools
-        if: (github.event_name == 'workflow_dispatch' && inputs[matrix.target.input] || github.ref == 'refs/heads/main') && matrix.target.platform == 'android'
         run: |
           # Android 37 uses the versioned 37.0 platform package name.
           set -euo pipefail
@@ -98,7 +79,6 @@ jobs:
           }
 
       - name: Restore Android upload keystore
-        if: github.event_name == 'workflow_dispatch' && inputs[matrix.target.input] || github.ref == 'refs/heads/main'
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
@@ -112,13 +92,11 @@ jobs:
           chmod 600 "$RUNNER_TEMP/nyccsda-upload.keystore"
           test -s "$RUNNER_TEMP/nyccsda-upload.keystore"
       - name: Compile signed binary on GitHub runner
-        if: github.event_name == 'workflow_dispatch' && inputs[matrix.target.input] || github.ref == 'refs/heads/main'
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/nyccsda-upload.keystore
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          BUILD_EXTENSION: ${{ matrix.target.extension }}
         run: |
           # SECURITY: Signing values are environment inputs for Gradle only.
           # Never add shell tracing (`set -x`), verbose environment dumps, or
@@ -140,14 +118,116 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: success()
         with:
-          name: native-${{ matrix.target.platform }}-${{ matrix.target.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/app.${{ matrix.target.extension }}
+          name: native-android-${{ env.ARTIFACT_PROFILE }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/app.${{ env.BUILD_EXTENSION }}
+          if-no-files-found: error
+          retention-days: 14
+
+  build_apk:
+    # Only the trusted main branch in this repository may reach signing secrets.
+    if: >-
+      github.event.repository.fork == false &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || inputs.android_apk)
+    # SECURITY CONTRACT: Never log secrets or upload secret-bearing files.
+    environment: production
+    name: Android APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      BUILD_EXTENSION: apk
+      ARTIFACT_PROFILE: preview
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          # License acceptance is performed in the next step so this action
+          # cannot block on an interactive prompt on the hosted runner.
+          accept-android-sdk-licenses: false
+          log-accepted-android-sdk-licenses: false
+          packages: ''
+      - name: Accept Android SDK licenses noninteractively
+        run: |
+          # SECURITY: SDK license text is not a secret, but keep it out of the
+          # log. This step must remain noninteractive on GitHub-hosted runners.
+          set -euo pipefail
+          license_status=0
+          set +o pipefail
+          yes | sdkmanager --licenses >/dev/null 2>&1 || license_status=$?
+          set -o pipefail
+          test "$license_status" -eq 0
+      - name: Install Android SDK tools
+        run: |
+          # Android 37 uses the versioned 37.0 platform package name.
+          set -euo pipefail
+          scripts/sdkmanager-install.sh "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006"
+          test -d "$ANDROID_HOME/platforms/android-37.0" || {
+            echo 'Android SDK platform android-37.0 is unavailable on this runner.' >&2
+            exit 1
+          }
+          test -d "$ANDROID_HOME/build-tools/37.0.0" || {
+            echo 'Android build tools 37.0.0 are unavailable on this runner.' >&2
+            exit 1
+          }
+
+      - name: Restore Android upload keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          # SECURITY: This is the only intentional shell write involving the
+          # encoded secret. Its stdout is piped directly into base64 decoding
+          # and redirected to a file; it must never be printed, inspected, or
+          # uploaded.
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo 'Set the protected production Environment secret ANDROID_KEYSTORE_BASE64 first.'; exit 1; }
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/nyccsda-upload.keystore"
+          chmod 600 "$RUNNER_TEMP/nyccsda-upload.keystore"
+          test -s "$RUNNER_TEMP/nyccsda-upload.keystore"
+      - name: Compile signed binary on GitHub runner
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/nyccsda-upload.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          # SECURITY: Signing values are environment inputs for Gradle only.
+          # Never add shell tracing (`set -x`), verbose environment dumps, or
+          # commands that echo/cat these variables or include them in artifacts.
+          set -euo pipefail
+          if [ "$BUILD_EXTENSION" = 'aab' ]; then
+            npm run build:android -- --output "$RUNNER_TEMP/app.$BUILD_EXTENSION"
+          else
+            npm run build:android:apk -- --output "$RUNNER_TEMP/app.$BUILD_EXTENSION"
+          fi
+      - name: Remove Android signing material
+        if: always()
+        run: |
+          # SECURITY: Always remove the decoded private keystore, including after
+          # failed builds. Do not replace this with an artifact upload or log dump.
+          rm -f "$RUNNER_TEMP/nyccsda-upload.keystore"
+
+      - name: Upload binary
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: success()
+        with:
+          name: native-android-${{ env.ARTIFACT_PROFILE }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/app.${{ env.BUILD_EXTENSION }}
           if-no-files-found: error
           retention-days: 14
 
   play_upload:
     name: Upload to Google Play internal testing
-    needs: build
+    needs: build_aab
     # It signs in without a key: GitHub vouches that the job runs in this
     # repository's store-upload environment on main, and Google returns a token
     # that expires within an hour. The job never sees the signing secrets and
@@ -157,7 +237,7 @@ jobs:
     if: >-
       github.event.repository.fork == false &&
       github.ref == 'refs/heads/main' &&
-      needs.build.result == 'success' &&
+      needs.build_aab.result == 'success' &&
       (github.event_name == 'push' || inputs.android)
     # SECURITY CONTRACT: This job can get a Google Play upload token. Never add
     # `set -x`, secret logging, environment dumps, or artifact uploads.
@@ -198,15 +278,17 @@ jobs:
             node scripts/upload-google-play.cjs "$RUNNER_TEMP/nyccsda-aab/app.aab"
 
   release:
+    # Publish both binaries together after both builds succeed.
     # A manual build should produce artifacts only; publish a GitHub Release
     # only after a successful push to main.
     if: >-
       github.event.repository.fork == false &&
       github.event_name == 'push' &&
-      needs.build.result == 'success' &&
+      needs.build_aab.result == 'success' &&
+      needs.build_apk.result == 'success' &&
       github.ref == 'refs/heads/main'
     name: Publish GitHub Release
-    needs: build
+    needs: [build_aab, build_apk]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
