@@ -174,6 +174,7 @@ describe('the Word copy for printing on a Mac (#627)', () => {
         getFileById: (id: string) => {
           if (id !== 'doc-1') throw new Error('No such file');
           return {
+            getId: () => 'doc-1',
             isTrashed: () => Boolean(overrides.trashed),
             getName: () => '2026-11-07 Bulletin - Regular Worship',
             getParents: () => ({ hasNext: () => true, next: () => folder }),

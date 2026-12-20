@@ -1216,7 +1216,8 @@ describe('announcements (#562)', () => {
       })()`,
     );
     expect(sent).toEqual([[{ english: 'A', chinese: '' }], null]);
-    expect(runInContext('createPrintedBulletinUnlocked_.toString()', context)).toContain(
+    expect(runInContext('createPrintedBulletinUnlocked_.toString()', context)).toContain('printAnnouncements,');
+    expect(runInContext('preparePrintedBulletinToRender_.toString()', context)).toContain(
       'completePrintedAnnouncements_(printAnnouncements, location)',
     );
   });
