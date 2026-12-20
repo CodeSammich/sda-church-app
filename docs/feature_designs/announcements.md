@@ -271,6 +271,15 @@ privacy-policy changes, against [tenets](../project-tenets.md) 1 to 3.
 - **Off until the member turns it on.** Below the bulletin's announcements, the app offers
   it, with **Not now** and **Turn on**, until the member answers, and You →
   **Announcement notifications** turns it on or off. It's never asked at launch.
+- **Explained once, before the phone asks (#933).** Phones ask before an app may notify, so
+  the first time the Bulletin page opens while the notice is off, a bottom sheet
+  (`components/AnnouncementPromptSheet.tsx`) says it's one notification a week, on Friday at
+  9 am, for church events and reminders, and that the phone may ask next. **Turn on** closes
+  it and brings the phone's question; the X closes it without asking. It comes once,
+  whatever the member chooses (`announcementNotificationsPrompt` is `shown`), and not where
+  the phone won't ask again or the channel is off, or for a member who turned the You
+  tab's switch off (`shouldShowAnnouncementPrompt`). A key-screens build shows it only for
+  `popup=notices`.
 - **The week's announcements,** for the member's location, the bulletin tab they last
   chose, in the app's language, as "Announcements · Queens" with each announcement on its
   own line (#862 may make it two). A tap

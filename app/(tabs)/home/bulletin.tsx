@@ -1,3 +1,4 @@
+import { AnnouncementPromptSheet } from '@/components/AnnouncementPromptSheet';
 import { BulletinHymnSheet } from '@/components/BulletinHymnSheet';
 import { TappableRow } from '@/components/TappableRow';
 import { WrappingButton as Button } from '@/components/WrappingButton';
@@ -55,11 +56,13 @@ import {
 import {
   declineAnnouncementNotifications,
   getAnnouncementNotificationsOn,
+  markAnnouncementPromptShown,
   setAnnouncementNotificationsEnabled,
   shouldOfferAnnouncementNotifications,
+  shouldShowAnnouncementPrompt,
   subscribeAnnouncementNotifications,
 } from '@/services/AnnouncementNotifications';
-import { getScreenshotPopup, getScreenshotState } from '@/services/ScreenshotRoute';
+import { getScreenshotPopup, getScreenshotState, isKeyScreensBuild } from '@/services/ScreenshotRoute';
 import { useDocumentStyles } from '@/styles/DocumentStyles';
 import { useNavigationStyles } from '@/styles/NavigationStyles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -638,10 +641,11 @@ export default function WeeklyBulletinScreen() {
   // the path for a bulletin that couldn't load (state=load-failed), or for the
   // worship program (section=program, #456) or the announcements
   // (section=announcements, #562) scrolled into view, or the sheet the Hymn of
-  // Praise opens (popup=hymn, #757).
+  // Praise opens (popup=hymn, #757), or the one-time sheet about the
+  // announcements' notice (popup=notices, #933).
   const { state: paramState, section: paramSection, popup: paramPopup } = useLocalSearchParams();
   const screenshotState = getScreenshotState(paramState, ['load-failed'] as const);
-  const screenshotPopup = getScreenshotPopup(paramPopup, ['hymn'] as const);
+  const screenshotPopup = getScreenshotPopup(paramPopup, ['hymn', 'notices'] as const);
   const screenshotSection = getScreenshotState(paramSection, ['program', 'announcements'] as const);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const programRef = useRef<ComponentRef<typeof View>>(null);
@@ -738,6 +742,29 @@ export default function WeeklyBulletinScreen() {
       () => undefined,
     );
   };
+  // The first time the page opens while the notice is off, a sheet explains
+  // it before the phone's question (#933), once, whatever the member chooses.
+  // A key-screens build shows it only for popup=notices, so it never covers
+  // the page's other shots.
+  const [announcementPromptOpen, setAnnouncementPromptOpen] = useState(false);
+  useEffect(() => {
+    if (screenshotPopup === 'notices') {
+      setAnnouncementPromptOpen(true);
+      return;
+    }
+    if (isKeyScreensBuild()) return;
+    let active = true;
+    void shouldShowAnnouncementPrompt()
+      .then(async (show) => {
+        if (!active || !show) return;
+        setAnnouncementPromptOpen(true);
+        await markAnnouncementPromptShown();
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [screenshotPopup]);
 
   const selectLocation = (location: BulletinLocationTab) => {
     setSelectedLocation(location);
@@ -1807,6 +1834,11 @@ export default function WeeklyBulletinScreen() {
         visible={hymnSheetOpen}
         onDismiss={() => setHymnSheetOpen(false)}
         onOpenHymnal={openBulletinHymn}
+      />
+      <AnnouncementPromptSheet
+        visible={announcementPromptOpen}
+        onDismiss={() => setAnnouncementPromptOpen(false)}
+        onTurnOn={() => answerAnnouncementOffer(true)}
       />
     </>
   );
