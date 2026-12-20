@@ -152,6 +152,9 @@ var PRINTED_BULLETIN_CONFIG = Object.freeze({
   // Bulletins were also exported as PDFs before #558. A remembered PDF is
   // trashed when its Doc is made again, so it can't be mistaken for the edited Doc.
   pdfPropertyPrefix: 'PHYSICAL_BULLETIN_PDF_ID_',
+  // The automatic drafts' record for each Sabbath (#855), one JSON value: see
+  // PrintedBulletinAutomaticDrafts.gs.
+  automaticDraftPropertyPrefix: 'PHYSICAL_BULLETIN_AUTO_',
   pageWidth: 792,
   pageHeight: 612,
   pageMargin: 28,
@@ -1215,7 +1218,10 @@ function isExpiredPrintedBulletinProperty_(key, cutoff) {
   if (prefix === config.printedAnnouncementsPropertyPrefix) {
     return !hasLocation;
   }
-  var weekly = prefix === config.documentPropertyPrefix || prefix === config.pdfPropertyPrefix;
+  var weekly =
+    prefix === config.documentPropertyPrefix ||
+    prefix === config.pdfPropertyPrefix ||
+    (prefix === config.automaticDraftPropertyPrefix && !hasLocation);
   return weekly && match[3] < cutoff;
 }
 
@@ -1366,27 +1372,20 @@ function createPrintedBulletinUnlocked_(
   }
 
   var location = normalizePrintedBulletinLocation_(requestedLocation);
-  var bibleTranslations = normalizePhysicalBibleTranslations_(requestedBibleTranslations);
-  var nameDictionary = buildPhysicalNameDictionary_();
-  // Without this Sabbath's schedule the roster prints as TBD, and the dialog
-  // says why (#580).
-  var bulletin = buildBulletin_(date, { includeFullNames: true, allowMissingSchedule: true });
-  var scheduleNotSet = Boolean(bulletin.scheduleNotSet);
-  var verseProblem = getPrintedBibleVerseProblem_(bulletin[location] && bulletin[location].bibleVerses);
-  if (verseProblem) {
-    throw new Error(verseProblem);
+  var prepared = preparePrintedBulletinToRender_(
+    date,
+    requestedFormat,
+    location,
+    requestedBibleTranslations,
+    printAnnouncements,
+  );
+  if (prepared.verseProblem) {
+    throw new Error(prepared.verseProblem);
   }
-  if (printAnnouncements && bulletin[location]) {
-    bulletin[location].announcements = completePrintedAnnouncements_(printAnnouncements, location);
-  }
-  bulletin = preparePrintedBulletinForPrint_(bulletin, nameDictionary);
-  bulletin.physicalBibleTranslations = bibleTranslations;
-  hydratePhysicalBibleVerses_(bulletin, bibleTranslations);
-  var format = resolvePrintedBulletinFormat_(requestedFormat, bulletin);
-  validatePrintedBulletinCombination_(location, format);
-  var nextBulletin = tryBuildPrivateBulletin_(getNextSabbathDate_(date), nameDictionary);
-  hydratePhysicalSunsetTimes_(bulletin, nextBulletin);
-  bulletin.sabbathSchoolLesson = getPhysicalSabbathSchoolLesson_(date);
+  var bulletin = prepared.bulletin;
+  var nextBulletin = prepared.nextBulletin;
+  var format = prepared.format;
+  var scheduleNotSet = prepared.scheduleNotSet;
   var title = getPrintedBulletinTitle_(location, date, format);
   var documentPropertyKey = getPrintedBulletinPropertyKey_(
     PRINTED_BULLETIN_CONFIG.documentPropertyPrefix,
@@ -1429,6 +1428,7 @@ function createPrintedBulletinUnlocked_(
     properties.deleteProperty(legacyDocumentPropertyKey);
   }
   trashPrintedBulletinPdf_(properties, location, date);
+  trashAutomaticDraftWordCopy_(properties, location, date);
 
   return {
     id: document.getId(),
@@ -1438,6 +1438,48 @@ function createPrintedBulletinUnlocked_(
     url: document.getUrl(),
     scheduleNotSet: scheduleNotSet,
     bibleTextNote: describePrintedBibleTextFit_(bulletin[location] && bulletin[location].bibleTextFit),
+  };
+}
+
+/**
+ * Reads one Sabbath and location's data and readies it for the renderer, as
+ * both Create and the automatic draft (#855) print it. A verse that can't be
+ * printed comes back as verseProblem, with nothing else read.
+ */
+function preparePrintedBulletinToRender_(
+  date,
+  requestedFormat,
+  location,
+  requestedBibleTranslations,
+  printAnnouncements,
+) {
+  var bibleTranslations = normalizePhysicalBibleTranslations_(requestedBibleTranslations);
+  var nameDictionary = buildPhysicalNameDictionary_();
+  // Without this Sabbath's schedule the roster prints as TBD, and the dialog
+  // says why (#580).
+  var bulletin = buildBulletin_(date, { includeFullNames: true, allowMissingSchedule: true });
+  var scheduleNotSet = Boolean(bulletin.scheduleNotSet);
+  var verseProblem = getPrintedBibleVerseProblem_(bulletin[location] && bulletin[location].bibleVerses);
+  if (verseProblem) {
+    return { verseProblem: verseProblem, scheduleNotSet: scheduleNotSet };
+  }
+  if (printAnnouncements && bulletin[location]) {
+    bulletin[location].announcements = completePrintedAnnouncements_(printAnnouncements, location);
+  }
+  bulletin = preparePrintedBulletinForPrint_(bulletin, nameDictionary);
+  bulletin.physicalBibleTranslations = bibleTranslations;
+  hydratePhysicalBibleVerses_(bulletin, bibleTranslations);
+  var format = resolvePrintedBulletinFormat_(requestedFormat, bulletin);
+  validatePrintedBulletinCombination_(location, format);
+  var nextBulletin = tryBuildPrivateBulletin_(getNextSabbathDate_(date), nameDictionary);
+  hydratePhysicalSunsetTimes_(bulletin, nextBulletin);
+  bulletin.sabbathSchoolLesson = getPhysicalSabbathSchoolLesson_(date);
+  return {
+    bulletin: bulletin,
+    nextBulletin: nextBulletin,
+    format: format,
+    scheduleNotSet: scheduleNotSet,
+    verseProblem: '',
   };
 }
 
@@ -1453,6 +1495,28 @@ function createPrintedBulletinWordCopy(request) {
   }
   var location = normalizePrintedBulletinLocation_(request && request.location);
   var properties = PropertiesService.getScriptProperties();
+  var file = findPrintedBulletinDocFile_(properties, location, date);
+  if (!file) {
+    throw new Error(
+      'There is no Google Doc for this Sabbath and location yet. Create it first, then make the Word copy.\n' +
+        '这个安息日和地点还没有 Google 文档。请先创建，再制作 Word 副本。',
+    );
+  }
+  var copy = makePrintedBulletinWordCopyFile_(file, properties);
+  return {
+    name: copy.name,
+    url: copy.file.getUrl(),
+    downloadUrl: getPrintedBulletinDownloadUrl_(copy.file),
+  };
+}
+
+function getPrintedBulletinDownloadUrl_(file) {
+  return 'https://drive.google.com/uc?export=download&id=' + file.getId();
+}
+
+// The Doc Create made for this Sabbath and location, or null when there's
+// none, or it's in the trash or out of reach.
+function findPrintedBulletinDocFile_(properties, location, date) {
   var documentId =
     properties.getProperty(
       getPrintedBulletinPropertyKey_(PRINTED_BULLETIN_CONFIG.documentPropertyPrefix, location, date),
@@ -1464,13 +1528,17 @@ function createPrintedBulletinWordCopy(request) {
   } catch (error) {
     file = null;
   }
-  if (!file || file.isTrashed()) {
-    throw new Error(
-      'There is no Google Doc for this Sabbath and location yet. Create it first, then make the Word copy.\n' +
-        '这个安息日和地点还没有 Google 文档。请先创建，再制作 Word 副本。',
-    );
-  }
+  return file && !file.isTrashed() ? file : null;
+}
 
+/**
+ * Makes the Word copy of a bulletin Doc in the Doc's own folder, named after
+ * the Doc, and trashes the copy made before under that name. The dialog's
+ * Word copy and the automatic draft's (#855) both come from here. Returns
+ * { file, name }.
+ */
+function makePrintedBulletinWordCopyFile_(file, properties) {
+  var documentId = file.getId();
   var response = UrlFetchApp.fetch(
     'https://www.googleapis.com/drive/v3/files/' +
       encodeURIComponent(documentId) +
@@ -1526,12 +1594,7 @@ function createPrintedBulletinWordCopy(request) {
   while (previous.hasNext()) {
     previous.next().setTrashed(true);
   }
-  var copy = folder.createFile(docx);
-  return {
-    name: name,
-    url: copy.getUrl(),
-    downloadUrl: 'https://drive.google.com/uc?export=download&id=' + copy.getId(),
-  };
+  return { file: folder.createFile(docx), name: name };
 }
 
 // styles.xml's default font size, in points, and line spacing multiple, which a
@@ -2847,6 +2910,35 @@ function trashPrintedBulletinPdf_(properties, location, date) {
     }
     properties.deleteProperty(key);
   });
+}
+
+/**
+ * Making the hand copy moves that Sabbath and location's automatic draft
+ * Word copy (#855) to the trash, as with the old PDFs above, so the week has
+ * one .docx to print. The draft's Doc stays, with its history. Create runs
+ * this inside the script lock, which the automatic run also takes to record
+ * its files.
+ */
+function trashAutomaticDraftWordCopy_(properties, location, date) {
+  var key = PRINTED_BULLETIN_CONFIG.automaticDraftPropertyPrefix + date;
+  var record = null;
+  try {
+    record = JSON.parse(properties.getProperty(key) || 'null');
+  } catch (error) {
+    record = null;
+  }
+  var draft = record && record.locations && record.locations[location];
+  if (!draft || !draft.docx) {
+    return;
+  }
+  try {
+    DriveApp.getFileById(draft.docx).setTrashed(true);
+  } catch (error) {
+    // One that's already gone, or that this account can't reach, is fine.
+  }
+  draft.docx = '';
+  draft.replacedByHand = true;
+  properties.setProperty(key, JSON.stringify(record));
 }
 
 function appendBookletPage_(body, leftRenderer, rightRenderer, isFirstPage, footerRenderer, footerOptions) {

@@ -86,6 +86,7 @@ the church's Workspace terms during annual maintenance.
 | `google-apps-script/PrintedCommunionBulletin.gs` | Communion service content both locations print: fixed Communion/Foot Washing readings, response hymn, and ceremony panels |
 | `google-apps-script/PrintedQueensBulletin.gs` | Queens Regular and Queens Communion page layouts |
 | `google-apps-script/PrintedBrooklynBulletin.gs` | Brooklyn cover, Zoom, Sabbath School, worship, and Communion layouts, and placing the Sabbath Encouragement spread |
+| `google-apps-script/PrintedBulletinAutomaticDrafts.gs` | The [weekly automatic draft](#weekly-automatic-draft): the time triggers, the schedule and skip settings, and the draft and its Word copy (#855) |
 | `google-apps-script/PrintedHymnLookup.gs` | Fills in a printed hymn's missing language, number and title, from `HymnalData.gs` |
 | `google-apps-script/SabbathEncouragement.gs` | 52-page Brooklyn encouragement rotation containing Ellen White quotations plus Bible/editorial/other source material, machine translation, direct Bible replacement, and the bilingual printed spread |
 | `google-apps-script/appsscript.json` | Apps Script runtime and web-app manifest |
@@ -99,6 +100,7 @@ the church's Workspace terms during annual maintenance.
 | `test/apps-script-bulletin-resilience.test.ts` | Renamed and moved tabs and columns found by their tags, bulletins without their schedule, and changeovers kept for older apps |
 | `test/apps-script-printed-type.test.ts` | The printed bulletin's type rules (#603) and the font Script Properties (#624, #887) |
 | `test/apps-script-word-copy.test.ts` | The Word copy for printing on a Mac (#627) |
+| `test/apps-script-automatic-drafts.test.ts` | The weekly automatic draft's trigger, schedule, skip, no-duplicate, retry and time-limit rules, its log lines, and that no script sends mail (#855) |
 | `test/apps-script-hymnal-data.test.ts` | The generated `HymnalData.gs` and the printed hymn lookup (#619) |
 | `test/apps-script-announcements.test.ts`, `test/apps-script-dialog-announcements.test.ts` | `Weekly Data`'s announcements, and the **Create Word Doc…** dialog's (#562) |
 | `tools/printed-bulletin-preview/`, `test/printed-bulletin-preview.test.ts` | The [printed bulletin preview](#printed-bulletin-preview): a fake Google Docs, made-up weeks, and the page images and fit checks of the **Printed Bulletin Preview** workflow (#844) |
@@ -1125,8 +1127,10 @@ manage only 50 properties by hand, so after each Doc is made the generator
 deletes these, and the PDF IDs from before #558, for Sabbaths more than four
 weeks past (#622). Until #562 the dialog saved each week's announcements there
 too (`PRINTED_ANNOUNCEMENTS_<date>`); the next Doc deletes any left, whatever
-their week. A reprint of an older week makes a new Doc. The Docs and PDFs
-themselves stay in Drive, and no other Script Property is touched.
+their week. The [weekly automatic draft](#weekly-automatic-draft)'s record of
+each week (`PHYSICAL_BULLETIN_AUTO_<date>`) goes after four weeks too. A reprint
+of an older week makes a new Doc. The Docs and PDFs themselves stay in Drive,
+and no other Script Property is touched.
 
 ### Page and fold order
 
@@ -1378,6 +1382,89 @@ it already has, and changes only `word/document.xml` and `word/styles.xml`:
 If the copy runs onto an extra page, lower `PRINTED_BULLETIN_WORD_LINE_HEIGHT`
 a little, such as to 1.1. If tall characters look clipped, raise it, such as to
 1.2. The next **Make .docx** uses it.
+
+## Weekly automatic draft
+
+Each week, at a set time, the script makes the Sabbath's bulletin by itself
+for each location, as a draft beside the usual one, and leaves it in Drive
+(#855). It sends no email or other notice. People still check it and print
+it. **Create Word Doc…** works as before, for any change.
+
+- **When:** Saturday around 9:30 am New York time, for that same day's
+  bulletin. The data is sometimes final only that morning, and printing
+  happens between 9 and 10 am. A weekly trigger runs it, and Apps Script runs
+  a weekly trigger within about 15 minutes either side of its time. The time
+  is a Script Property, so it can change without a deploy. A time on another
+  day makes the coming Sabbath's.
+- **What:** each location's Google Doc and Word copy, named as a hand copy is,
+  with ` (automatic draft)` after the title, such as
+  `2026-12-26 Bulletin - Regular Worship (automatic draft)`. They go in an
+  `Automatic drafts` folder inside the location's folder, which the script makes
+  the first time. Queens is Regular or Holy Communion as Create's automatic
+  choice picks it, from `Special Remark` ("communion" or "foot washing").
+  Brooklyn is Regular, as it has no Communion layout yet. The draft uses the
+  same data and layouts as Create, so the
+  [printed bulletin preview](#printed-bulletin-preview) shows its pages too.
+- **No duplicates:**
+  - Where someone already made that Sabbath's hand copy, no draft is made.
+  - Making the hand copy moves that week's automatic Word copy to the trash, as
+    Create does with old PDFs, so each week has one .docx to print. The draft's
+    Doc stays.
+  - A draft someone has edited is never made again: the script compares the
+    Doc's last-updated time with the one it recorded.
+  - Each week runs once: later runs see it's done, and a run by hand away from
+    the set time makes nothing.
+- **Failures:** a location that fails is tried again 5 minutes later, 3 times
+  in all. A location with no readable verse in `Weekly Data` isn't made. If
+  the drafts aren't in their folders by about 10 am, make the bulletin by hand
+  as usual, and tell IT.
+- **The log:** each run writes one line per location to its log (Apps Script →
+  **Executions**): made and its layout, skipped, left to the hand copy, left
+  as someone edited it, not made and why, or failed with the error. A setting
+  it can't read is logged there too.
+
+Nothing here runs when the sheet opens: `onOpen` stays menus and their upkeep
+([onOpen's 30 seconds](#header-protection-and-validation-automation)). Each
+location starts only in a run's first 2.5 minutes, so it can finish within Apps
+Script's 6-minute limit; any location left goes on in a one-off
+`runAutomaticBulletinDraftsSoon` run a minute later. A run counts from 20
+minutes before the set time to 3 hours after, for the trigger's early runs and
+the retries.
+
+### Settings
+
+Script Properties (Apps Script → Project Settings → Script properties):
+
+| Property | Value |
+| --- | --- |
+| `PRINTED_BULLETIN_AUTO_SCHEDULE` | The day and time, New York time, such as `SAT 09:30` (the default when blank). The weekly trigger is set from it, so run `installAutomaticBulletinDrafts` again after changing it; until then, runs keep the installed time and log the difference. Install refuses a setting it can't read. |
+| `PRINTED_BULLETIN_AUTO_SKIP` | Sabbaths to skip, for holidays and special services: `2026-12-26, 2027-01-02 brooklyn` skips both locations on the first and Brooklyn on the second. `off` stops every week until it's removed. No install needed. An entry it can't read, such as a date that isn't a Saturday, skips nothing, and the log lists it. |
+| `PRINTED_BULLETIN_AUTO_INSTALLED` | Set by `installAutomaticBulletinDrafts`: the time the trigger was installed for. Leave it alone. |
+
+### One-time setup
+
+The drafts run in the staff script project (#784), never in the sheet's own
+script, so that the technology account owns the triggers. Set them up there
+once, as the technology account, after #784's setup step that runs
+`setUpStaffTriggers`:
+
+1. Leave `PRINTED_BULLETIN_AUTO_SCHEDULE` blank in the staff project's Script
+   Properties for Saturday around 9:30 am.
+2. Check that the account is in `PHYSICAL_BULLETIN_ADMIN_EMAILS` there.
+3. `setUpStaffTriggers` installs the drafts' trigger with
+   `installAutomaticBulletinDrafts`. To install it alone, run that in the staff
+   project's editor. It's safe to run again: it replaces its own triggers.
+   Allow what Google asks for there, before the first run, including running
+   while the account is away. The drafts come from this account.
+4. Under **Triggers**, check there's one weekly `runAutomaticBulletinDrafts`
+   on Saturday, 9 to 10 am, and set its failure notices to **Notify me
+   immediately**.
+5. On the first Saturday, check both drafts in their `Automatic drafts`
+   folders, against the hand copies if made, and the run's log in
+   **Executions**. Each location should take well under 3 minutes.
+
+To stop the drafts for good, run `uninstallAutomaticBulletinDrafts` in the
+staff project. To pause them, set `PRINTED_BULLETIN_AUTO_SKIP` to `off`.
 
 ## Printed edge cases and content rules
 
@@ -1701,7 +1788,9 @@ The deployment helper:
 The current workflow is manual: use the printed-bulletin dialog after the reviewed
 sheet rows are ready. Remove any obsolete spreadsheet installable triggers left by
 the former append-only workflow; the current source does not install an automatic
-content-submission trigger. Keep the `onScheduleNameCheckEdit` trigger: it shows the unknown-name dialog
+content-submission trigger. Keep the [weekly automatic draft](#weekly-automatic-draft)'s
+`runAutomaticBulletinDrafts` trigger, and any one-off `runAutomaticBulletinDraftsSoon`
+it has set. Keep the `onScheduleNameCheckEdit` trigger: it shows the unknown-name dialog
 described under
 [Name not in the Name Dictionary](#name-not-in-the-name-dictionary-popup) and
 the [long passage message](#long-passage-message).
