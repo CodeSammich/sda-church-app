@@ -453,7 +453,7 @@ function onOpen() {
   var missingColumns = [];
   var renamed = [];
   try {
-    var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+    var spreadsheet = getBulletinSpreadsheet_();
     missingColumns = getMissingBulletinColumns_(spreadsheet);
     renamed = takeNewBulletinRenames_(getRenamedBulletinTabsAndColumns_(spreadsheet));
   } catch (error) {
@@ -461,7 +461,7 @@ function onOpen() {
       Logger.log('Bulletin column check failed: ' + error);
     }
   }
-  // Last, and only with time to spare: it's usually one Document Property
+  // Last, and only with time to spare: it's usually one Script Property
   // read, but a rewrite after a deploy takes seconds (#639).
   var used = new Date().getTime() - openedAt;
   if (used < HYMN_BANK_OPEN_BUDGET_MS) {
@@ -508,15 +508,13 @@ function getRenamedBulletinMessage_(renamed) {
 // Each rename is announced once, on the next open by anyone: the ones shown
 // are kept in the document's properties. A rename that's undone and made
 // again is announced again. Where the properties can't be read, every open
-// announces them.
+// announces them. The list is a marker (getBulletinMarker_).
 var BULLETIN_RENAMES_SHOWN_PROPERTY = 'bulletin.renamesShown';
 
 function takeNewBulletinRenames_(renamed) {
-  var properties;
   var shown = [];
   try {
-    properties = PropertiesService.getDocumentProperties();
-    shown = JSON.parse(properties.getProperty(BULLETIN_RENAMES_SHOWN_PROPERTY) || '[]');
+    shown = JSON.parse(getBulletinMarker_(BULLETIN_RENAMES_SHOWN_PROPERTY) || '[]');
   } catch (error) {
     return renamed;
   }
@@ -528,7 +526,7 @@ function takeNewBulletinRenames_(renamed) {
   });
   if (fresh.length || shown.length !== renamed.length) {
     try {
-      properties.setProperty(BULLETIN_RENAMES_SHOWN_PROPERTY, JSON.stringify(renamed));
+      setBulletinMarker_(BULLETIN_RENAMES_SHOWN_PROPERTY, JSON.stringify(renamed));
     } catch (error) {
       return renamed;
     }
@@ -556,7 +554,7 @@ function createPrintedBulletinFromPrompt() {
   );
   // While the dialog shows, as onOpen has no time for it (#639).
   try {
-    ensureWeeklyDataAnnouncementsHelp_(SpreadsheetApp.getActiveSpreadsheet());
+    ensureWeeklyDataAnnouncementsHelp_(getBulletinSpreadsheet_());
   } catch (error) {
     Logger.log('Could not add the Announcements help: ' + error);
   }
@@ -1238,7 +1236,7 @@ function getPhysicalUtf8ByteLength_(value) {
 // A link straight to the Weekly Data tab, or else to the spreadsheet.
 function getBulletinIntakeSheetUrl_() {
   try {
-    var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+    var spreadsheet = getBulletinSpreadsheet_();
     var sheet = spreadsheet && getBulletinSheet_(spreadsheet, CONFIG.intakeSheetName);
     if (sheet) {
       return spreadsheet.getUrl() + '#gid=' + sheet.getSheetId();
@@ -2484,7 +2482,7 @@ var PHYSICAL_NAME_TITLES = Object.freeze([
 ]);
 
 function buildPhysicalNameDictionary_() {
-  var sheet = getBulletinSheet_(SpreadsheetApp.getActiveSpreadsheet(), 'Name Dictionary');
+  var sheet = getBulletinSheet_(getBulletinSpreadsheet_(), 'Name Dictionary');
   var dictionary = {
     englishToChinese: {},
     chineseToEnglish: {},
@@ -2549,7 +2547,7 @@ function readPhysicalLeadershipTitles_(dictionary) {
     dictionary.titledNames[title.key] = [];
   });
   var sheet = getBulletinSheet_(
-    SpreadsheetApp.getActiveSpreadsheet(),
+    getBulletinSpreadsheet_(),
     PHYSICAL_LEADERSHIP_SHEET_NAME,
   );
   if (!sheet) {

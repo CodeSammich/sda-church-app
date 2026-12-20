@@ -453,7 +453,7 @@ Chinese Hymnal 505 中文赞美诗 | SDA Hymnal 1985 英文诗歌本
 `scripts/export-hymn-bank.cjs`). At the end of each open, `ensureHymnBankTab_`
 checks the tab, if the open has used less than 20 seconds
 (`HYMN_BANK_OPEN_BUDGET_MS`); otherwise it logs that it skipped, and the next
-open tries again. Usually that's one Document Property, `bulletin.hymnBank.fingerprint`: the
+open tries again. Usually that's one Script Property, `bulletin.hymnBank.fingerprint`: the
 fingerprint of the rows it last checked or wrote. Only when that differs (after a
 deploy that changed the hymnals), after an edit in the tab (`onEdit` clears the
 fingerprint), or when the tab is missing does it read the tab in one call and

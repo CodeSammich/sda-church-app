@@ -129,7 +129,7 @@ function splitScheduleCellNames_(value) {
  */
 function loadScheduleNameLookup_() {
   var sheet = getBulletinSheet_(
-    SpreadsheetApp.getActiveSpreadsheet(),
+    getBulletinSpreadsheet_(),
     SCHEDULE_ASSIGNMENT_CHECK_CONFIG.nameDictionarySheetName,
   );
   if (!sheet) {
@@ -476,7 +476,7 @@ function installScheduleNameCheckTrigger() {
   });
   if (!exists) {
     ScriptApp.newTrigger(handler)
-      .forSpreadsheet(SpreadsheetApp.getActiveSpreadsheet())
+      .forSpreadsheet(getBulletinSpreadsheet_())
       .onEdit()
       .create();
   }
@@ -554,8 +554,9 @@ function showUnknownScheduleNamesNotice_(unknown) {
   } catch (error) {
     // Fall through to a toast, matching the English-only guard's fallback.
   }
-  if (SpreadsheetApp.getActiveSpreadsheet) {
-    SpreadsheetApp.getActiveSpreadsheet().toast(message, title, 10);
+  var active = SpreadsheetApp.getActiveSpreadsheet && SpreadsheetApp.getActiveSpreadsheet();
+  if (active) {
+    active.toast(message, title, 10);
   }
 }
 
@@ -662,7 +663,7 @@ function addScheduleNameToDictionary(request) {
     };
   }
 
-  var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  var spreadsheet = getBulletinSpreadsheet_();
   var sheet = getBulletinSheet_(
     spreadsheet,
     SCHEDULE_ASSIGNMENT_CHECK_CONFIG.nameDictionarySheetName,
@@ -713,7 +714,7 @@ function replaceScheduleNameFromDialog(request) {
 }
 
 function openNameDictionaryFromDialog() {
-  var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  var spreadsheet = getBulletinSpreadsheet_();
   var sheet = getBulletinSheet_(
     spreadsheet,
     SCHEDULE_ASSIGNMENT_CHECK_CONFIG.nameDictionarySheetName,
