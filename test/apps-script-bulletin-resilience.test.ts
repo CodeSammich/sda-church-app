@@ -754,49 +754,6 @@ describe('the code, wherever it runs (#784)', () => {
     expect([scriptProperties.size, documentProperties.size]).toEqual([0, 0]);
     expect(run(context, `getBulletinMarker_('bulletin.hymnBank.fingerprint')`)).toBe(null);
   });
-
-  it('lists the Script Properties to copy to the staff project, by name only', () => {
-    const scriptProperties = new Map(
-      [
-        'PHYSICAL_BULLETIN_ADMIN_EMAILS',
-        'PRINTED_BULLETIN_CJK_FONT',
-        'SDA_LOGO_IMAGE_FILE_ID',
-        'SCHEDULE_NAME_CHECK_TRIGGER',
-        'PRINTED_ANNOUNCEMENTS_2026-09-26',
-        'PRINTED_BIBLE_VERSE_QUEENS_2026-09-26',
-        'PHYSICAL_BULLETIN_DOC_ID_QUEENS_2026-11-14',
-        'PHYSICAL_BULLETIN_DOC_ID_BROOKLYN_2026-11-21',
-        'PHYSICAL_BULLETIN_PDF_ID_QUEENS_2026-11-07',
-      ].map((key) => [key, 'made-up value']),
-    );
-    const context = load(createChurchWorkbook(), undefined, scriptProperties);
-    const logged: string[] = [];
-    Object.assign(context, { testLog: (line: string) => logged.push(line) });
-    runInContext(
-      `(function () {
-        var store = PropertiesService.getScriptProperties;
-        PropertiesService.getScriptProperties = function () {
-          return Object.assign(store(), { getKeys: function () { return Array.from(testKeys()); } });
-        };
-        Logger = { log: testLog };
-        isPrintedBulletinAdmin_ = function () { return true; };
-        getDefaultPrintedBulletinDate_ = function () { return '2026-11-14'; };
-      })()`,
-      Object.assign(context, { testKeys: () => scriptProperties.keys() }),
-    );
-
-    expect(run(context, 'listStaffScriptProperties()')).toEqual([
-      'PHYSICAL_BULLETIN_ADMIN_EMAILS',
-      'PHYSICAL_BULLETIN_DOC_ID_BROOKLYN_2026-11-21',
-      'PHYSICAL_BULLETIN_DOC_ID_QUEENS_2026-11-14',
-      'PRINTED_BULLETIN_CJK_FONT',
-      'SDA_LOGO_IMAGE_FILE_ID',
-      "BULLETIN_SPREADSHEET_ID (new: the ID in this sheet's address)",
-    ]);
-    expect(logged.join('\n')).not.toContain('made-up value');
-    runInContext('isPrintedBulletinAdmin_ = function () { return false; }', context);
-    expect(() => runInContext('listStaffScriptProperties()', context)).toThrow(/restricted/);
-  });
 });
 
 describe('a bulletin without its schedule', () => {

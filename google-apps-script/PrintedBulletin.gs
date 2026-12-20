@@ -1304,46 +1304,6 @@ function isPrintedBulletinAdmin_() {
   });
 }
 
-/**
- * Moving to the staff project (#784): run this once in the sheet's script
- * editor, as an admin. It logs the names of the Script Properties to copy to
- * the staff project, never their values: the settings, and this and next
- * Sabbath's Doc and PDF records, so Create reuses this week's Doc. Old
- * weekly records, the dialog's old announcements and verses, and the
- * sheet's own trigger marker stay behind.
- */
-function listStaffScriptProperties() {
-  requirePrintedBulletinAdmin_();
-  var config = PRINTED_BULLETIN_CONFIG;
-  var thisSabbath = getDefaultPrintedBulletinDate_();
-  var weeks = [thisSabbath, addPrintedBulletinDays_(thisSabbath, 7)];
-  var names = PropertiesService.getScriptProperties()
-    .getKeys()
-    .filter(function (key) {
-      if (key === SCHEDULE_ASSIGNMENT_CHECK_CONFIG.nameCheckTriggerProperty) {
-        return false;
-      }
-      if (
-        key.indexOf(config.printedAnnouncementsPropertyPrefix) === 0 ||
-        key.indexOf(config.printedBibleVersePropertyPrefix) === 0
-      ) {
-        return false;
-      }
-      var weekly = key.match(/(\d{4}-\d{2}-\d{2})$/);
-      if (
-        weekly &&
-        (key.indexOf(config.documentPropertyPrefix) === 0 || key.indexOf(config.pdfPropertyPrefix) === 0)
-      ) {
-        return weeks.indexOf(weekly[1]) !== -1;
-      }
-      return true;
-    })
-    .sort();
-  names.push(BULLETIN_SPREADSHEET_ID_PROPERTY + ' (new: the ID in this sheet\'s address)');
-  Logger.log('Copy these Script Properties to the staff project:\n' + names.join('\n'));
-  return names;
-}
-
 function requirePrintedBulletinAdmin_() {
   if (!isPrintedBulletinAdmin_()) {
     throw new Error(
