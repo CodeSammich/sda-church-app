@@ -315,10 +315,10 @@ jobs:
   comment:
     # Replaces the notice with the build's link, or with why it failed. It
     # needs the build, so it starts only once this attempt's build has
-    # finished, and it reports that attempt's result (#927). Rerunning the
-    # failed jobs reruns the build and then this job, since GitHub reruns the
-    # jobs that need a rerun job. A cancelled run, such as one a newer commit
-    # replaced, posts nothing, so it can't cover the newer run's notice.
+    # finished, and it reports that attempt's result (#927). When the build
+    # fails, this job fails too, so rerunning the failed jobs reruns both, and
+    # this one waits for the rerun build. A cancelled run, such as one a newer
+    # commit replaced, posts nothing, so it can't cover the newer run's notice.
     needs: [resolve-pr, notice, build]
     if: ${{ !cancelled() && needs.resolve-pr.result == 'success' }}
     name: Post the test APK link

@@ -570,9 +570,9 @@ the run. **Post the test APK link** needs the build, so it starts only when that
 build attempt has finished, and takes its result from GitHub (#927). It replaces the
 notice with a link that downloads the APK itself. If the build failed or timed out, or
 its APK can't be found, the comment says so, with the attempt number on a rerun, and
-links the run, and the job fails too. Rerunning the failed jobs reruns the build and
-then this job, since GitHub reruns the jobs that need a rerun job. So the comment
-always reports the attempt that just finished, never an earlier one. While a rerun
+links the run, and the job fails too. So rerunning the failed jobs reruns the build
+and this job, which waits for the rerun build. The comment always reports the attempt
+that just finished, never an earlier one. While a rerun
 builds, the comment still shows the earlier failure; the notice doesn't post again,
 since its job passed. A newer push cancels the run, and the newer run replaces the
 notice. A cancelled run posts no link, so a run cancelled by hand leaves the notice up. The finished comment shows the newest
