@@ -102,23 +102,34 @@ var PRIVATE_NAME_PLACEHOLDER = 'Name withheld';
 // its Chinese title, and the app its Chinese hymnal number. A location with
 // nothing else in it gets none, so it stays empty: an empty Brooklyn shows the
 // app's joint-service note. The Hymn of Praise is picked for each week from
-// the hymns in both hymnals (getWeeklyHymnOfPraise_, #948); AH 1 is only its
-// fallback when HymnalData.gs is missing.
+// a short list of well-known praise hymns (getWeeklyHymnOfPraise_, #948); AH 1
+// is only its fallback when HymnalData.gs is missing.
 var DEFAULT_SERVICE_HYMNS = Object.freeze({
   hymnOfPraise: 'AH 1 Praise to the Lord',
   hymnOfResponse: 'AH 348 The Church Has One Foundation',
 });
 
+// The hymns a blank Hymn of Praise is picked from (#948): well-known praise
+// and worship hymns, by their 1985 SDA Hymnal number, with nothing seasonal or
+// for one occasion (Christmas, Easter, Communion, baptism, weddings, funerals,
+// evening or close of worship). Each must have a twin in the 505 Chinese
+// Hymnal, with a title in both, so it prints in both languages; one that
+// doesn't is left out, and test/apps-script-hymnal-data.test.ts fails. With
+// 22 hymns, each comes back about every five months.
+var WEEKLY_HYMN_OF_PRAISE_NUMBERS = Object.freeze([
+  1, 12, 27, 43, 71, 73, 83, 88, 92, 103, 191,
+  223, 229, 240, 249, 250, 334, 341, 462, 506, 559, 565,
+]);
+
 // The order the weekly Hymn of Praise walks, one hymn a week. Changing the
-// seed reshuffles every week's pick, past and future, so leave it.
+// seed, or the list, reshuffles every week's pick, past and future.
 var WEEKLY_HYMN_OF_PRAISE_SEED = 948;
 
 var weeklyHymnOfPraiseOrder_ = null;
 
-// Every 1985 SDA Hymnal hymn with a twin in the 505 Chinese Hymnal, and a
-// title in both, as "AH 73 Holy, Holy, Holy", in a fixed shuffled order. The
-// data is HymnalData.gs (#619), made on every deploy; without it the list is
-// empty.
+// The listed hymns that have a title in both hymnals, as "AH 73 Holy, Holy,
+// Holy", in a fixed shuffled order. The data is HymnalData.gs (#619), made on
+// every deploy; without it the list is empty.
 function getWeeklyHymnOfPraiseOrder_() {
   if (weeklyHymnOfPraiseOrder_) {
     return weeklyHymnOfPraiseOrder_;
@@ -127,24 +138,17 @@ function getWeeklyHymnOfPraiseOrder_() {
   var englishTitles = data.englishTitles || {};
   var chineseTitles = data.chineseTitles || {};
   var twins = (data.numberMaps && data.numberMaps.englishToChinese) || {};
-  var hymns = Object.keys(englishTitles)
-    .map(Number)
-    .filter(function (number) {
-      var twin = twins[String(number)];
-      return (
-        number > 0 &&
-        String(englishTitles[String(number)] || '').trim() &&
-        twin &&
-        twin.length &&
-        String(chineseTitles[String(twin[0])] || '').trim()
-      );
-    })
-    .sort(function (a, b) {
-      return a - b;
-    })
-    .map(function (number) {
-      return 'AH ' + number + ' ' + String(englishTitles[String(number)]).trim();
-    });
+  var hymns = WEEKLY_HYMN_OF_PRAISE_NUMBERS.filter(function (number) {
+    var twin = twins[String(number)];
+    return (
+      String(englishTitles[String(number)] || '').trim() &&
+      twin &&
+      twin.length &&
+      String(chineseTitles[String(twin[0])] || '').trim()
+    );
+  }).map(function (number) {
+    return 'AH ' + number + ' ' + String(englishTitles[String(number)]).trim();
+  });
   // A seeded Fisher–Yates shuffle (mulberry32), the same on every run.
   var state = WEEKLY_HYMN_OF_PRAISE_SEED >>> 0;
   var random = function () {

@@ -98,24 +98,25 @@ describe('the printed hymn lookup (#619)', () => {
     });
   });
 
-  it('picks a two-language Hymn of Praise for each week, the same on every rebuild (#948)', () => {
+  it('picks a two-language Hymn of Praise for each week from the short list, the same on every rebuild (#948)', () => {
     const context = load(['BulletinApi.gs', 'PrintedBulletin.gs', 'PrintedHymnLookup.gs']);
     const run = (code: string) => JSON.parse(runInContext(`JSON.stringify(${code})`, context));
     const pick = (date: string): string => run(`getWeeklyHymnOfPraise_('${date}')`);
 
-    // The list is every English hymn with a Chinese twin, both titled.
-    const bilingual = Object.keys(data.englishTitles)
-      .map(Number)
-      .filter((number) => {
-        const twin = data.numberMaps.englishToChinese[String(number)];
-        return twin?.length && data.chineseTitles[String(twin[0])];
-      })
-      .map((number) => `AH ${number} ${data.englishTitles[String(number)]}`);
+    // Every listed hymn has a Chinese twin, both titled, so none is dropped.
+    const listed: number[] = run('WEEKLY_HYMN_OF_PRAISE_NUMBERS');
+    expect(listed.length).toBeGreaterThanOrEqual(20);
+    expect(new Set(listed).size).toBe(listed.length);
+    for (const number of listed) {
+      const twin = data.numberMaps.englishToChinese[String(number)];
+      expect([number, data.englishTitles[String(number)]]).toEqual([number, expect.any(String)]);
+      expect([number, twin?.length && data.chineseTitles[String(twin[0])]]).toEqual([number, expect.any(String)]);
+    }
     const order: string[] = run('getWeeklyHymnOfPraiseOrder_()');
-    expect(bilingual.length).toBeGreaterThan(200);
-    expect([...order].sort()).toEqual([...bilingual].sort());
+    const titled = listed.map((number) => `AH ${number} ${data.englishTitles[String(number)]}`);
+    expect([...order].sort()).toEqual([...titled].sort());
     // Shuffled, not in hymnal order.
-    expect(order).not.toEqual(bilingual);
+    expect(order).not.toEqual(titled);
 
     // Saturday after Saturday walks the list, so no hymn repeats until every
     // one has had its week, then it starts over.

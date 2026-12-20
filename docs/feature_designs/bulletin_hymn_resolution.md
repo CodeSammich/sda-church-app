@@ -131,7 +131,8 @@ and no TBD, fills both sides instead (`splitBilingualHymnTitle_`), as the older
 two-column layout did. Staff keep parentheses for the other language's title. A tab that still has the older English and Chinese columns is read
 as before. When a week's row leaves either cell blank, and the location has anything else, the
 Apps Script files its default the same way: for the Hymn of Praise, the week's pick
-from the hymns in both hymnals, in a fixed shuffled order walked one step per Sabbath
+from a short list of well-known praise hymns in both hymnals
+(`WEEKLY_HYMN_OF_PRAISE_NUMBERS`), in a fixed shuffled order walked one step per Sabbath
 (`getWeeklyHymnOfPraise_`, #948; AH 1 only if `HymnalData.gs` is missing), and for
 the Hymn of Response AH 348 (`DEFAULT_SERVICE_HYMNS`),
 so the app resolves it like any typed hymn. An empty location stays empty: its content
