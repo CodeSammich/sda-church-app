@@ -130,7 +130,11 @@ app needs no change. A cell typed `English (中文)` or `中文 (English)`, with
 and no TBD, fills both sides instead (`splitBilingualHymnTitle_`), as the older
 two-column layout did. Staff keep parentheses for the other language's title. A tab that still has the older English and Chinese columns is read
 as before. When a week's row leaves either cell blank, and the location has anything else, the
-Apps Script files its default (`DEFAULT_SERVICE_HYMNS`: AH 1 and AH 348) the same way,
+Apps Script files its default the same way: for the Hymn of Praise, the week's pick
+from a short list of well-known praise hymns in both hymnals
+(`WEEKLY_HYMN_OF_PRAISE_NUMBERS`), in a fixed shuffled order walked one step per Sabbath
+(`getWeeklyHymnOfPraise_`, #948; AH 1 only if `HymnalData.gs` is missing), and for
+the Hymn of Response AH 348 (`DEFAULT_SERVICE_HYMNS`),
 so the app resolves it like any typed hymn. An empty location stays empty: its content
 fields, `BULLETIN_LOCATION_CONTENT_FIELDS`, are the ones the app's
 `isBulletinLocationEmpty` counts, and a test keeps the two lists the same. A typed `TBD`

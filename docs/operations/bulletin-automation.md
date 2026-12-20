@@ -315,11 +315,19 @@ Rules:
   `奇異恩典 (Piano)`, would be read as the title: 合唱 prints where the Chinese
   title goes, which is easy to spot and fix in the cell. The Sabbath School cells
   aren't split this way.
-- Left blank, `Hymn of Praise` is `AH 1 Praise to the Lord` and `Hymn of
-  Response` is `AH 348 The Church Has One Foundation` (`DEFAULT_SERVICE_HYMNS` in
-  `BulletinApi.gs`). The default is read as if typed. The printed bulletin shows
-  its Chinese title too (第5首 讚美上主, 第413首 教會基礎), and the app in Chinese
-  shows hymns 5 and 413 of the Chinese hymnal.
+- Left blank, `Hymn of Praise` is the week's pick from a short list of 22
+  well-known praise hymns that are in both the English and the Chinese hymnal,
+  such as `AH 73 Holy, Holy, Holy` (#948, `WEEKLY_HYMN_OF_PRAISE_NUMBERS` and
+  `getWeeklyHymnOfPraise_` in `BulletinApi.gs`). Nothing seasonal or for one
+  occasion is on it. The pick follows the Sabbath's date, so the app, the printed
+  bulletin and the Word doc show the same hymn on every rebuild, and it moves one
+  step each week through the list in a fixed shuffled order, so each hymn comes
+  back about every five months. To change the list, edit its numbers: a test
+  fails if one has no Chinese twin. Left blank, `Hymn of Response` is
+  `AH 348 The Church Has One Foundation` (`DEFAULT_SERVICE_HYMNS`).
+  Either is read as if typed: the printed bulletin shows its Chinese title too
+  (such as 第413首 教會基礎), and the app in Chinese shows its Chinese hymnal
+  number. To choose the hymn, type it in the cell.
   - **To show TBD instead,** type `TBD`. The API sends it out blank, so the app
     shows its own "Not set yet" (尚未確定) in the reader's language, with no
     YouTube search, and the printed bulletin prints its bilingual TBD.
