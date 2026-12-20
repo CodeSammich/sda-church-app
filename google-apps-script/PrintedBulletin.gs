@@ -3156,7 +3156,11 @@ function appendPrintedAnnouncementsTable_(cell, entries) {
       tableCell.setPaddingLeft(1);
       tableCell.setPaddingRight(1);
       tableCell.setVerticalAlignment(DocumentApp.VerticalAlignment.TOP);
-      appendPrintedAnnouncementTableCell_(tableCell, numberedText);
+      appendPrintedAnnouncementTableCell_(
+        tableCell,
+        numberedText,
+        entries.length > 1 && numberedText ? String(rowIndex + 1).length + 1 : 0,
+      );
     });
   });
 }
@@ -3166,7 +3170,9 @@ function formatPrintedAnnouncementNumberedText_(value, rowIndex) {
   return text ? String(Number(rowIndex) + 1) + '. ' + text : '';
 }
 
-function appendPrintedAnnouncementTableCell_(cell, value) {
+// The announcement prints in regular weight (#932); only its number, when
+// there are two or more, is bold.
+function appendPrintedAnnouncementTableCell_(cell, value, boldNumberLength) {
   var text = protectPrintedChinesePunctuation_(String(value || '').trim());
   if (!text) {
     return;
@@ -3185,9 +3191,8 @@ function appendPrintedAnnouncementTableCell_(cell, value) {
   paragraph.setSpacingAfter(0);
   var rendered = paragraph.editAsText();
   styleText_(rendered, PRINTED_BULLETIN_TYPE.bodySize, false);
-  var firstSentenceLength = getFirstPrintedAnnouncementSentenceLength_(text);
-  if (firstSentenceLength > 0) {
-    setPrintedLatinBold_(rendered, 0, firstSentenceLength - 1);
+  if (boldNumberLength > 0) {
+    setPrintedLatinBold_(rendered, 0, boldNumberLength - 1);
   }
 }
 
@@ -3271,15 +3276,6 @@ function completePrintedAnnouncements_(entries, location) {
     });
   });
   return announcements;
-}
-
-function getFirstPrintedAnnouncementSentenceLength_(text) {
-  var value = String(text || '');
-  if (!value) {
-    return 0;
-  }
-  var match = value.match(/^[\s\S]*?[.!?。！？](?:["'’”」』）)]*)/);
-  return match ? match[0].length : value.length;
 }
 
 function appendTitheOfferingText_(cell, options) {

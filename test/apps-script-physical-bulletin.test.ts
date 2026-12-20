@@ -1240,23 +1240,6 @@ describe('printed bulletin Apps Script helpers', () => {
     expect(runInContext(`typeof getPrintedBulletinAnnouncements`, context)).toBe('undefined');
   });
 
-  it('bolds the first sentence of each printed announcement language', () => {
-    const context = loadAppsScript({});
-
-    expect(
-      runInContext(
-        `getFirstPrintedAnnouncementSentenceLength_('Please donate. Additional details follow.')`,
-        context,
-      ),
-    ).toBe('Please donate.'.length);
-    expect(
-      runInContext(
-        `getFirstPrintedAnnouncementSentenceLength_('請奉獻。詳情如下。')`,
-        context,
-      ),
-    ).toBe('請奉獻。'.length);
-  });
-
   it('keeps Chinese announcement punctuation with the preceding character', () => {
     const context = loadAppsScript({});
     const output = runInContext(

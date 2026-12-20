@@ -537,6 +537,47 @@ describe('printed bulletin type (#603)', () => {
     expect(offCentre).toEqual([]);
   });
 
+  it.each([
+    ['Queens', 'queens'],
+    ['Brooklyn', 'brooklyn'],
+  ])('prints the announcements in regular weight, under the bold heading (#932): %s', (_name, place) => {
+    const one = [{ chinese: '崇拜後聚餐', english: 'Potluck after worship' }];
+    const two = [...one, { chinese: '請為新堂奉獻', english: 'Please donate. Details follow.' }];
+    const printed = (announcements: Array<Record<string, string>>) => {
+      const data = bulletin();
+      Object.assign(data[place as 'queens' | 'brooklyn'] as Record<string, unknown>, { announcements });
+      const { paragraphs } = render(data, 'regular', place);
+      const bold = (paragraph: FakeParagraph) =>
+        Array.from(paragraph.text).filter((character, index) => /\S/.test(character) && paragraph.chars[index].bold).join('');
+      const texts = announcements.flatMap((entry) => [entry.chinese, entry.english]);
+      return {
+        heading: bold(paragraphs.find((paragraph) => paragraph.text === 'Announcements | 報告事項') as FakeParagraph),
+        announcements: paragraphs
+          .filter((paragraph) => texts.some((text) => paragraph.text.endsWith(text)))
+          .map((paragraph) => [paragraph.text, bold(paragraph)]),
+      };
+    };
+
+    // One announcement with no full stop printed all bold until #932.
+    expect(printed(one)).toEqual({
+      heading: 'Announcements|',
+      announcements: [
+        ['崇拜後聚餐', ''],
+        ['Potluck after worship', ''],
+      ],
+    });
+    // Two or more are numbered, and only the numbers are bold.
+    expect(printed(two)).toEqual({
+      heading: 'Announcements|',
+      announcements: [
+        ['1. 崇拜後聚餐', '1.'],
+        ['1. Potluck after worship', '1.'],
+        ['2. 請為新堂奉獻', '2.'],
+        ['2. Please donate. Details follow.', '2.'],
+      ],
+    });
+  });
+
   it('keeps the Chinese and English panel titles close together', () => {
     const { paragraphs } = render(bulletin(), 'regular', 'queens');
     const titles = paragraphs.filter((paragraph) => ['崇拜聚會', 'THE CHURCH AT WORSHIP'].includes(paragraph.text));
