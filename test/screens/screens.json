@@ -730,14 +730,17 @@
     {
       "name": "bulletin-notices",
       "group": "bible-text",
-      "$comment": "The one-time sheet the Bulletin page shows the first time it opens while announcement notifications are off (#933), over the dimmed page, opened by popup=notices in a key-screens build only, which never shows it on its own, so it covers no other shot. It says what comes, one notification a week, on Friday at 9 am, for church events and reminders, then that the phone may ask next, and Turn on goes on to the phone's question. Its body wraps, so only its first words are required, and OCR may read the bell before Turn on as a character. In Spanish at the largest text (es-xl-ios-large-text, and es-xl-android-font-max, Android's largest font), the hardest case for its words, the body pushes Activar below the fold, where the sheet scrolls, so only the title's and the body's first words are required. In bible-text, the lightest group, with the bulletin's other sheet.",
+      "$comment": "The one-time sheet the Bulletin page shows the first time it opens while announcement notifications are off (#933), over the dimmed page, opened by popup=notices in a key-screens build only, which never shows it on its own, so it covers no other shot. It says what comes, one notification a week, on Friday at 9 am, for church events and reminders, then that the phone may ask next, and Turn on goes on to the phone's question. Its body wraps, so only its first words are required, and OCR may read the bell before Turn on as a character. In Spanish at the largest text (es-xl-ios-large-text, and es-xl-android-font-max, Android's largest font), the hardest case for its words, the body pushes Activar below the fold, where the sheet scrolls, so only the title's and the body's first words are required. On the iPhone there, the title's words are too wide to fit beside the X, so it goes below the X, across the whole row (#933's fix in PopupHeader): on #950's first run with this shot (https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/actions/runs/50661803053) it broke inside its words as Anuncio / s / semanal / es, which the mustNotShowLines now catch. OCR can read the X and the title as one line, so the titles' checks allow something before them. In bible-text, the lightest group, with the bulletin's other sheet.",
       "path": "home/bulletin?popup=notices",
       "variants": ["default", "es-xl-ios-large-text", "es-xl-android-font-max"],
       "ipadVariants": ["landscape"],
       "variantRules": {
-        "default": { "mustShowLines": ["^Weekly Announcements$", "^Get one notification\\b", "\\bTurn on$"] },
-        "landscape": { "mustShowLines": ["^Weekly Announcements$", "^Get one notification\\b", "\\bTurn on$"] },
-        "es-xl-ios-large-text": { "mustShowLines": ["^Anuncios\\b", "^Reciba\\b"] },
+        "default": { "mustShowLines": ["\\bWeekly Announcements$", "^Get one notification\\b", "\\bTurn on$"] },
+        "landscape": { "mustShowLines": ["\\bWeekly Announcements$", "^Get one notification\\b", "\\bTurn on$"] },
+        "es-xl-ios-large-text": {
+          "mustShowLines": ["\\bAnuncios\\b", "\\bsemanales$", "^Reciba\\b"],
+          "mustNotShowLines": ["\\bAnuncio$", "^s$", "\\bsemanal$", "^es$"]
+        },
         "es-xl-android-font-max": { "mustShowLines": ["^Anuncios\\b", "^Reciba\\b"] }
       },
       "changesDaily": true
