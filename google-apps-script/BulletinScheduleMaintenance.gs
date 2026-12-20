@@ -32,9 +32,8 @@ var BULLETIN_SCHEDULE_MAINTENANCE_CONFIG = Object.freeze({
   populateLeadDays: 21,
   previousWeekDays: 7,
   // Weekly Data gets a row per location for every Sabbath from this coming one
-  // to the end of the next quarter, like the Sabbath Calendar's quarters, so
-  // the rows never run out between opens (#696). The app shows the first two.
-  weeklyDataQuartersAhead: 1,
+  // through the Sabbath Calendar's last quarter above, so the rows never run
+  // out between opens (#696). The app shows the first two.
   weeklyDataLocations: Object.freeze(['Queens', 'Brooklyn']),
 });
 
@@ -523,15 +522,7 @@ function populateUpcomingBulletinQuarters_(sheet, now) {
   var columns = getBulletinScheduleMaintenanceColumns_(sheet);
   var today = getBulletinMaintenanceDateOnly_(now || new Date());
   var currentQuarterStart = getBulletinQuarterStart_(today);
-  // Round rather than floor: a daylight-saving change between the two
-  // midnights makes the difference an hour off a whole number of days.
-  var daysUntilQuarterEnd = Math.round(
-    (getBulletinQuarterEnd_(today).getTime() - today.getTime()) / 86400000,
-  );
-  var quarterCount = BULLETIN_SCHEDULE_MAINTENANCE_CONFIG.quartersAhead;
-  if (daysUntilQuarterEnd <= BULLETIN_SCHEDULE_MAINTENANCE_CONFIG.populateLeadDays) {
-    quarterCount += 1;
-  }
+  var quarterCount = getBulletinQuartersAhead_(today);
 
   var existingDates = getBulletinScheduleDateKeys_(sheet, columns.dateColumn);
   var width = Math.max(sheet.getLastColumn(), columns.dateColumn, columns.quarterColumn);
@@ -821,8 +812,9 @@ function showWeeklyDataNotice_(spreadsheet, message) {
 }
 
 // Like the Sabbath Calendar's quarters, Weekly Data gets ready-to-fill rows on
-// open: a Queens and a Brooklyn row for each Sabbath from this coming one to
-// the end of the next quarter, with the date filled in (#558, #696). A row is added only when that date and location has
+// open: a Queens and a Brooklyn row for each Sabbath from this coming one
+// through the Sabbath Calendar's last quarter, with the date filled in (#558,
+// #696). A row is added only when that date and location has
 // none, so a row staff added themselves is never repeated, and nothing is ever
 // removed or reordered. New rows go at the bottom.
 function populateUpcomingWeeklyDataRows_(spreadsheet, now) {
@@ -860,14 +852,14 @@ function populateUpcomingWeeklyDataRows_(spreadsheet, now) {
   }
 
   // This coming Sabbath, which is today on a Saturday, through the last one
-  // of the next quarter. A quarter ends on its last day, so a Saturday on
-  // that day counts.
+  // of the Sabbath Calendar's last quarter. A quarter ends on its last day,
+  // so a Saturday on that day counts.
   var today = getBulletinMaintenanceDateOnly_(now || new Date());
   var quarterStart = getBulletinQuarterStart_(today);
   var lastDay = getBulletinQuarterEnd_(
     new Date(
       quarterStart.getFullYear(),
-      quarterStart.getMonth() + 3 * BULLETIN_SCHEDULE_MAINTENANCE_CONFIG.weeklyDataQuartersAhead,
+      quarterStart.getMonth() + 3 * getBulletinQuartersAhead_(today),
       1,
     ),
   );
@@ -1214,6 +1206,22 @@ function getBulletinScheduleDateKeys_(sheet, dateColumn) {
     }
   });
   return keys;
+}
+
+// How many quarters after today's have rows, in the Sabbath Calendar and
+// Weekly Data alike: `quartersAhead`, plus one more during the current
+// quarter's final `populateLeadDays` days.
+function getBulletinQuartersAhead_(today) {
+  // Round rather than floor: a daylight-saving change between the two
+  // midnights makes the difference an hour off a whole number of days.
+  var daysUntilQuarterEnd = Math.round(
+    (getBulletinQuarterEnd_(today).getTime() - today.getTime()) / 86400000,
+  );
+  var quarterCount = BULLETIN_SCHEDULE_MAINTENANCE_CONFIG.quartersAhead;
+  if (daysUntilQuarterEnd <= BULLETIN_SCHEDULE_MAINTENANCE_CONFIG.populateLeadDays) {
+    quarterCount += 1;
+  }
+  return quarterCount;
 }
 
 function getBulletinQuarterStart_(date) {
