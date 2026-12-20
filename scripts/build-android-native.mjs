@@ -182,8 +182,8 @@ if (architecturePreset) {
     `-PreactNativeArchitectures=${architecturePresets[architecturePreset]}`,
   );
 }
-// On CI, a failure shows its whole cause, such as which repository a plugin
-// couldn't be fetched from (#927).
+// On CI, a failure shows its exception chain (#927). A plugin that couldn't be
+// fetched has none, so run-gradle.cjs checks the repositories itself.
 if (process.env.CI === 'true') {
   gradleArgs.push('--stacktrace');
 }

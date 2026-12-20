@@ -429,9 +429,13 @@ status 408, 429 or 5xx), Gradle runs again, after 30 and then 60 seconds, up to 
 times in all, with `--refresh-dependencies`. Each retry adds a warning to the run's
 summary. After the last attempt, the log shows what each failing address answers at
 that moment. That tells a repository outage apart from a file that's really missing.
-Any other failure, such as a compile error, a 403 or a missing version, stops the
-build at once, as before. On CI, Gradle also runs with `--stacktrace`, so a failure
-shows its full cause. All four Android workflows build through this script.
+Gradle names no cause for a plugin it couldn't fetch, even with `--stacktrace`, so this
+check is the only way to see which repository failed. The foojay plugin is only on the
+Gradle Plugin Portal: Maven Central and Google answer 404 for it, so the failed build's
+request to the Plugin Portal is the one that failed. Any other failure, such as a
+compile error, a 403 or a missing version, stops the build at once, as before. On CI,
+Gradle also runs with `--stacktrace`, so a dependency failure shows its exception
+chain. All four Android workflows build through this script.
 
 Verify the artifact locally before uploading:
 

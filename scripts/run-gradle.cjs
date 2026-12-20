@@ -150,4 +150,4 @@ const runGradle = async ({
   return last.status;
 };
 
-module.exports = { runGradle, transientFailure, failedAddresses, failureReport };
+module.exports = { runGradle, transientFailure, failedAddresses, failureReport, checkAddresses };
