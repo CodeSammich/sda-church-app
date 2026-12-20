@@ -145,32 +145,35 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  comment:
+  notice:
     # Starts with the build, so the PR's test APK comment says at once that a
     # newer build is on the way, as the screenshot review's notice does. The
-    # earlier builds stay offered under it, marked as earlier. When the build
-    # finishes, the comment is replaced with its link, or with why it failed.
+    # earlier builds stay offered under it, marked as earlier. It shares its
+    # script with the comment job below (the YAML anchor), whose turn it is
+    # once the build has finished. It never fails the run: if it can't post,
+    # the comment job still does.
     needs: resolve-pr
-    name: Post the test APK link
+    name: Say the test APK is on the way
     runs-on: ubuntu-24.04
-    # The build's own limit, and a few minutes to post.
-    timeout-minutes: 45
+    timeout-minutes: 10
     permissions:
-      # To find this pull request's APKs and this run's build, and to replace
-      # the test APK comment. The job never checks out or runs the pull
-      # request's code.
+      # To list this pull request's earlier APKs, and to replace the test APK
+      # comment. The job never checks out or runs the pull request's code.
       actions: read
       pull-requests: write
     steps:
-      - name: Post the test APK link
+      - name: Say the test APK is on the way
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
           PR: ${{ github.event.pull_request.number }}
           SHA: ${{ github.event.pull_request.head.sha }}
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
-        run: |
+          PHASE: notice
+        run: &apk-comment-script |
           set -euo pipefail
           # The build job runs the pull request's code, so this job takes nothing
           # from it, not even the link. It finds each APK in GitHub's list of a
@@ -201,6 +204,9 @@ jobs:
           }
 
           run_url="https://github.com/$REPO/actions/runs/$RUN_ID"
+          # A rerun's attempt, named in a failure.
+          attempt=""
+          [ "${RUN_ATTEMPT:-1}" -gt 1 ] && attempt=", attempt $RUN_ATTEMPT"
           message=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq "$first_line") || message=""
 
           # Earlier builds of this pull request, newest first: the last one of
@@ -225,14 +231,15 @@ jobs:
             earlier=$(printf '<details><summary>Earlier builds of this pull request (%s)</summary>\n\n%s\n</details>' "$count" "$earlier")
           fi
 
-          # Says this commit has no APK, and why, and fails, so rerunning the
-          # failed jobs reruns this one.
+          # Says this commit has no APK, and why, and fails, so the run shows
+          # it. Rerunning the failed jobs reruns the build and, after it, this
+          # job, since it needs the build.
           fail() {
             body=$(cat <<BODY
           <!-- android-test-apk failed sha=$SHA -->
           ### 📱 Android test APK
 
-          ❌ **No APK of commit \`${SHA:0:7}\`** ($1): ${message:-no commit message}. [Its run]($run_url) says why. Rerun its failed jobs to try again.
+          ❌ **No APK of commit \`${SHA:0:7}\`** ($1$attempt): ${message:-no commit message}. [Its run]($run_url) says why. Rerun its failed jobs to try again: this comment is replaced when the rerun's build finishes.
 
           $earlier
           BODY
@@ -242,9 +249,11 @@ jobs:
             exit 1
           }
 
-          # 1. Say this commit's build is on the way, so nobody tests an
-          # earlier build by mistake. The earlier ones are still offered.
-          body=$(cat <<BODY
+          # 1. The notice job: say this commit's build is on the way, so nobody
+          # tests an earlier build by mistake. The earlier ones are still
+          # offered.
+          if [ "$PHASE" = notice ]; then
+            body=$(cat <<BODY
           <!-- android-test-apk pending sha=$SHA -->
           ### 📱 Android test APK
 
@@ -252,26 +261,28 @@ jobs:
 
           $earlier
           BODY
-          )
-          post "$body"
+            )
+            post "$body"
+            echo "Said commit $SHA's APK is on the way, with $count earlier builds."
+            exit 0
+          fi
 
-          # 2. Wait for this run's build, the latest attempt's when it's rerun.
-          build=""
-          for _ in $(seq 1 84); do
-            build=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" \
-              --jq '[.jobs[] | select(.name == "Build Android debug APK (ARM)")][0] // empty | "\(.status) \(.conclusion)"' || true)
-            case "$build" in "completed "*) break ;; esac
-            sleep 30
-          done
-          case "$build" in
-            "completed success") ;;
-            "completed "*) fail "the build ended as ${build#completed }" "The build ended as ${build#completed }." ;;
-            *) fail "the build didn't finish in time" "The build didn't finish in time." ;;
+          # 2. The comment job starts only once this attempt's build has
+          # finished, so the result is that attempt's, never an earlier one's.
+          case "$BUILD_RESULT" in
+            success) ;;
+            *) fail "the build ended as ${BUILD_RESULT:-unknown}" "The build ended as ${BUILD_RESULT:-unknown}." ;;
           esac
 
           # 3. Replace the notice with this build's link.
           export APK_NAME="sda-church-app-pr-$PR-$RUN_ID-arm-debug.apk"
-          found=$(apk "$RUN_ID" "$SHA") || found=""
+          # GitHub may take a moment to list an artifact just uploaded.
+          found=""
+          for wait in 0 10 20; do
+            sleep "$wait"
+            found=$(apk "$RUN_ID" "$SHA") || found=""
+            [ -n "$found" ] && break
+          done
           test -n "$found" || fail "its APK wasn't found" "This run stored no single $APK_NAME from $SHA."
           read -r apk_id apk_bytes created digest <<<"$found"
           case "$digest" in
@@ -300,3 +311,35 @@ jobs:
           )
           post "$body"
           echo "Posted the test APK link for $SHA, with $count earlier builds."
+
+  comment:
+    # Replaces the notice with the build's link, or with why it failed. It
+    # needs the build, so it starts only once this attempt's build has
+    # finished, and it reports that attempt's result (#927). Rerunning the
+    # failed jobs reruns the build and then this job, since GitHub reruns the
+    # jobs that need a rerun job. A cancelled run, such as one a newer commit
+    # replaced, posts nothing, so it can't cover the newer run's notice.
+    needs: [resolve-pr, notice, build]
+    if: ${{ !cancelled() && needs.resolve-pr.result == 'success' }}
+    name: Post the test APK link
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      # To find this pull request's APKs, and to replace the test APK comment.
+      # The job never checks out or runs the pull request's code, and takes
+      # only the build's result from the build job, which GitHub sets.
+      actions: read
+      pull-requests: write
+    steps:
+      - name: Post the test APK link
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PHASE: link
+          BUILD_RESULT: ${{ needs.build.result }}
+        run: *apk-comment-script

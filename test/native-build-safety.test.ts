@@ -74,6 +74,11 @@ describe('native Android build safety gates', () => {
 
 const readRepoFile = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
 
+// The Android preview workflow, parsed, and the script its notice and comment
+// jobs share.
+const previewWorkflow = () => require('js-yaml').load(readRepoFile('.github/workflows/android-preview-apk.yml'));
+const previewCommentScript = (): string => previewWorkflow().jobs.comment.steps[0].run;
+
 describe('Android preview APK', () => {
   it('keeps the job name the Main protection ruleset requires', () => {
     // Required check: "Build Android debug APK (ARM)". Renaming the job without
@@ -96,14 +101,15 @@ describe('Android preview APK', () => {
     expect(workflow).toContain('group: android-preview-apk-${{ github.event_name }}-');
     expect(workflow).toContain('<!-- android-test-apk sha=$SHA -->');
     // The comment trusts nothing from the build job, which runs pull request
-    // code: it finds each run's APK, and its run's commit, through GitHub's API.
-    const comment = workflow.slice(workflow.indexOf('\n  comment:\n'));
-    expect(comment).not.toContain('needs.build.outputs');
+    // code, but its result: it finds each run's APK, and its run's commit,
+    // through GitHub's API.
+    const comment = previewCommentScript();
+    expect(workflow).not.toContain('needs.build.outputs');
     expect(comment).toContain('gh api "repos/$REPO/actions/runs/$1/artifacts"');
     expect(comment).toContain('.workflow_run.head_sha == env.APK_SHA');
     expect(comment).toContain('APK_NAME="sda-church-app-pr-$PR-$1-arm-debug.apk"');
     expect(comment).toContain('found=$(apk "$RUN_ID" "$SHA")');
-    expect(comment).toContain('SHA: ${{ github.event.pull_request.head.sha }}');
+    expect(workflow.slice(workflow.indexOf('\n  comment:\n'))).toContain('SHA: ${{ github.event.pull_request.head.sha }}');
     expect(comment).toContain('Each SHA-256 is the one its upload recorded with GitHub');
     expect(workflow).toContain(
       'select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- android-test-apk")))',
@@ -111,19 +117,41 @@ describe('Android preview APK', () => {
   });
 
   it('says at once that a newer build is on the way, then replaces that with its link', () => {
-    const workflow = readRepoFile('.github/workflows/android-preview-apk.yml');
-    const comment = workflow.slice(workflow.indexOf('\n  comment:\n'));
-    // It starts with the build rather than after it, so the PR's comment never
-    // offers the previous build as the newest while this one builds.
-    expect(comment).toContain('    needs: resolve-pr\n');
-    expect(comment.indexOf('<!-- android-test-apk pending sha=$SHA -->')).toBeLessThan(
-      comment.indexOf('<!-- android-test-apk sha=$SHA -->'),
+    const { jobs } = previewWorkflow();
+    const script = previewCommentScript();
+    // The notice starts with the build rather than after it, so the PR's
+    // comment never offers the previous build as the newest while this one
+    // builds. It never fails the run, so a rerun of failed jobs doesn't post
+    // it over the link.
+    expect(jobs.notice.needs).toBe('resolve-pr');
+    expect(jobs.notice.steps[0]['continue-on-error']).toBe(true);
+    expect(jobs.notice.steps[0].env.PHASE).toBe('notice');
+    // Both jobs run one script (a YAML anchor), each its own part of it.
+    expect(jobs.comment.steps[0].run).toBe(jobs.notice.steps[0].run);
+    expect(script.indexOf('if [ "$PHASE" = notice ]; then')).toBeLessThan(
+      script.indexOf('<!-- android-test-apk pending sha=$SHA -->'),
     );
-    // It waits for this run's build by the required check's name, and says so
-    // if the build doesn't finish, failing too so a rerun of the failed jobs
-    // reruns it.
-    expect(comment).toContain('select(.name == "Build Android debug APK (ARM)")');
-    expect(comment).toMatch(/<!-- android-test-apk failed sha=\$SHA -->[\s\S]+post "\$body"[\s\S]+exit 1\n/);
+    expect(script.indexOf('<!-- android-test-apk pending sha=$SHA -->')).toBeLessThan(
+      script.indexOf('<!-- android-test-apk sha=$SHA -->'),
+    );
+    // A failure posts why, and fails too, so the run shows it.
+    expect(script).toMatch(/<!-- android-test-apk failed sha=\$SHA -->[\s\S]+post "\$body"[\s\S]+exit 1\n/);
+  });
+
+  it("posts the link only after the build attempt it belongs to, so a rerun can't report an earlier attempt (#927)", () => {
+    const { jobs } = previewWorkflow();
+    // It needs the build, so it starts once this attempt's build finishes, and
+    // reruns after the build when the failed jobs are rerun. It takes the
+    // build's result from GitHub rather than polling for it.
+    expect(jobs.comment.needs).toEqual(['resolve-pr', 'notice', 'build']);
+    expect(jobs.comment.steps[0].env.BUILD_RESULT).toBe('${{ needs.build.result }}');
+    expect(jobs.comment.steps[0].env.PHASE).toBe('link');
+    expect(previewCommentScript()).not.toContain('/jobs');
+    // It reports a failed build too, but a cancelled run, such as one a newer
+    // commit replaced, posts nothing over the newer run's notice.
+    expect(jobs.comment.if).toBe("${{ !cancelled() && needs.resolve-pr.result == 'success' }}");
+    // Its name is the one the PR's checks have shown.
+    expect(jobs.comment.name).toBe('Post the test APK link');
   });
 
   it("lists the pull request's earlier builds under the newest, each checked the same way", () => {
@@ -466,8 +494,9 @@ describe('pull_request_target', () => {
 
   it('keeps the Android preview away from secrets, and its pull request code away from write access', () => {
     const workflow = readRepoFile('.github/workflows/android-preview-apk.yml');
-    const build = workflow.slice(workflow.indexOf('\n  build:\n'), workflow.indexOf('\n  comment:\n'));
-    const comment = workflow.slice(workflow.indexOf('\n  comment:\n'));
+    const build = workflow.slice(workflow.indexOf('\n  build:\n'), workflow.indexOf('\n  notice:\n'));
+    // The notice and the comment jobs, which share one script.
+    const comment = workflow.slice(workflow.indexOf('\n  notice:\n'));
     // It reads no secret and no environment, so it has none to leak (#537).
     expect(workflow).not.toMatch(/\$\{\{\s*secrets\.|^\s+environment:/m);
     // The build job runs the pull request's code with read-only access and no
@@ -475,7 +504,8 @@ describe('pull_request_target', () => {
     expect(build).toContain('ref: ${{ needs.resolve-pr.outputs.head_sha }}');
     expect(build).toContain('persist-credentials: false');
     expect(build).not.toMatch(/:\s*write\b/);
-    // Only the comment job can write, and it never checks out or runs code.
+    // Only the notice and comment jobs can write, and they never check out or
+    // run code.
     expect(comment).toContain('pull-requests: write');
     expect(comment).not.toMatch(/actions\/checkout@|\bnpm |\bnpx /);
   });
@@ -501,7 +531,7 @@ describe('pull_request_target', () => {
   it('grants write access only to label issues and post the test APK link, and no secret but the workflow token to the gate or labels', () => {
     const writes = (file: string) => (readRepoFile(`.github/workflows/${file}`).match(/^\s+[a-z-]+:\s*write\b/gm) ?? [])
       .map((line) => line.trim());
-    expect(writes('android-preview-apk.yml')).toEqual(['pull-requests: write']);
+    expect(writes('android-preview-apk.yml')).toEqual(['pull-requests: write', 'pull-requests: write']);
     expect(writes('main-release-source-gate.yml')).toEqual([]);
     expect(writes('pending-release-label.yml')).toEqual(['issues: write']);
     for (const file of ['main-release-source-gate.yml', 'pending-release-label.yml']) {
