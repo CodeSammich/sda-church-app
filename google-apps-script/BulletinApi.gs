@@ -784,8 +784,68 @@ function getBulletin_(requestedDate, options) {
   return bulletin;
 }
 
+// The bulletin spreadsheet. The sheet's own script, and a library function
+// it calls, have it open already. The staff project (#784) has no sheet of
+// its own: its web app and triggers open the one named in the Script
+// Property BULLETIN_SPREADSHEET_ID.
+var BULLETIN_SPREADSHEET_ID_PROPERTY = 'BULLETIN_SPREADSHEET_ID';
+var bulletinSpreadsheetById_ = null;
+
+function getBulletinSpreadsheet_() {
+  var active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) {
+    return active;
+  }
+  if (!bulletinSpreadsheetById_) {
+    var id = String(
+      PropertiesService.getScriptProperties().getProperty(BULLETIN_SPREADSHEET_ID_PROPERTY) || '',
+    ).trim();
+    if (!id) {
+      throw new Error(
+        'No bulletin spreadsheet: set the Script Property ' + BULLETIN_SPREADSHEET_ID_PROPERTY + '.',
+      );
+    }
+    bulletinSpreadsheetById_ = SpreadsheetApp.openById(id);
+  }
+  return bulletinSpreadsheetById_;
+}
+
+// Small markers the code keeps about the sheet, such as which renames staff
+// have seen and the Hymn Bank fingerprint. They're Script Properties, since
+// the staff project's triggers run where a sheet has no Document Properties
+// (#784). A marker saved as a Document Property before still counts until
+// it's rewritten.
+function getBulletinMarker_(key) {
+  var value = PropertiesService.getScriptProperties().getProperty(key);
+  if (value !== null && value !== undefined) {
+    return value;
+  }
+  try {
+    var documentProperties = PropertiesService.getDocumentProperties();
+    return documentProperties ? documentProperties.getProperty(key) : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function setBulletinMarker_(key, value) {
+  PropertiesService.getScriptProperties().setProperty(key, value);
+}
+
+function deleteBulletinMarker_(key) {
+  PropertiesService.getScriptProperties().deleteProperty(key);
+  try {
+    var documentProperties = PropertiesService.getDocumentProperties();
+    if (documentProperties) {
+      documentProperties.deleteProperty(key);
+    }
+  } catch (error) {
+    // Only the Script Property counts from now on.
+  }
+}
+
 function buildBulletin_(requestedDate, options) {
-  var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  var spreadsheet = getBulletinSpreadsheet_();
   var schedule = readScheduleRow_(
     spreadsheet,
     getScheduleSheetName_(requestedDate),

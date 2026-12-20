@@ -690,8 +690,7 @@ describe('bulletin tab and column tags', () => {
   });
 
   it('announces each rename once', () => {
-    const properties = new Map<string, string>();
-    const context = load(createChurchWorkbook(), properties);
+    const context = load(createChurchWorkbook(), undefined, new Map<string, string>());
     // The lines go in through the context, so no code is built from them.
     const take = (lines: string[]) =>
       run<string[]>(Object.assign(context, { testLines: lines }), 'takeNewBulletinRenames_(testLines)');
@@ -704,11 +703,99 @@ describe('bulletin tab and column tags', () => {
     expect(take(['A', 'B'])).toEqual(['A']);
   });
 
-  it('announces renames on every open where document properties are unavailable', () => {
+  it('announces renames on every open where the properties are unavailable', () => {
     const context = load(createChurchWorkbook());
 
     expect(run(context, `takeNewBulletinRenames_(['A'])`)).toEqual(['A']);
     expect(run(context, `takeNewBulletinRenames_(['A'])`)).toEqual(['A']);
+  });
+});
+
+describe('the code, wherever it runs (#784)', () => {
+  it('opens the sheet named in BULLETIN_SPREADSHEET_ID where none is open', () => {
+    const workbook = createChurchWorkbook();
+    const scriptProperties = new Map<string, string>();
+    const context = load(workbook, undefined, scriptProperties);
+    const opened: string[] = [];
+    runInContext('SpreadsheetApp.getActiveSpreadsheet = function () { return null; }', context);
+    Object.assign(context, { testOpen: (id: string) => (opened.push(id), workbook) });
+    runInContext('SpreadsheetApp.openById = testOpen', context);
+
+    expect(() => runInContext('getBulletinSpreadsheet_()', context)).toThrow(/BULLETIN_SPREADSHEET_ID/);
+    scriptProperties.set('BULLETIN_SPREADSHEET_ID', ' made-up-sheet-id ');
+    expect(runInContext('getBulletinSpreadsheet_() === workbook', context)).toBe(true);
+    // Once a run.
+    expect(runInContext('getBulletinSpreadsheet_() === workbook', context)).toBe(true);
+    expect(opened).toEqual(['made-up-sheet-id']);
+  });
+
+  it('keeps its markers in Script Properties, still reading one saved as a Document Property', () => {
+    const documentProperties = new Map([['bulletin.hymnBank.fingerprint', '916:old']]);
+    const scriptProperties = new Map<string, string>();
+    const context = load(createChurchWorkbook(), documentProperties, scriptProperties);
+    const deleting = (store: Map<string, string>) => ({ deleteProperty: (key: string) => store.delete(key) });
+    Object.assign(context, { testDeleting: deleting });
+    runInContext(
+      `(function () {
+        var getDocument = PropertiesService.getDocumentProperties;
+        var getScript = PropertiesService.getScriptProperties;
+        PropertiesService.getDocumentProperties = function () { return Object.assign(getDocument(), testDeleting(testDocumentStore)); };
+        PropertiesService.getScriptProperties = function () { return Object.assign(getScript(), testDeleting(testScriptStore)); };
+      })()`,
+      Object.assign(context, { testDocumentStore: documentProperties, testScriptStore: scriptProperties }),
+    );
+
+    expect(run(context, `getBulletinMarker_('bulletin.hymnBank.fingerprint')`)).toBe('916:old');
+    runInContext(`setBulletinMarker_('bulletin.hymnBank.fingerprint', '916:new')`, context);
+    expect(scriptProperties.get('bulletin.hymnBank.fingerprint')).toBe('916:new');
+    expect(run(context, `getBulletinMarker_('bulletin.hymnBank.fingerprint')`)).toBe('916:new');
+    // An edit in the tab forgets both, so the old one can't come back.
+    runInContext('forgetHymnBankFingerprint_()', context);
+    expect([scriptProperties.size, documentProperties.size]).toEqual([0, 0]);
+    expect(run(context, `getBulletinMarker_('bulletin.hymnBank.fingerprint')`)).toBe(null);
+  });
+
+  it('lists the Script Properties to copy to the staff project, by name only', () => {
+    const scriptProperties = new Map(
+      [
+        'PHYSICAL_BULLETIN_ADMIN_EMAILS',
+        'PRINTED_BULLETIN_CJK_FONT',
+        'SDA_LOGO_IMAGE_FILE_ID',
+        'SCHEDULE_NAME_CHECK_TRIGGER',
+        'PRINTED_ANNOUNCEMENTS_2026-09-26',
+        'PRINTED_BIBLE_VERSE_QUEENS_2026-09-26',
+        'PHYSICAL_BULLETIN_DOC_ID_QUEENS_2026-11-14',
+        'PHYSICAL_BULLETIN_DOC_ID_BROOKLYN_2026-11-21',
+        'PHYSICAL_BULLETIN_PDF_ID_QUEENS_2026-11-07',
+      ].map((key) => [key, 'made-up value']),
+    );
+    const context = load(createChurchWorkbook(), undefined, scriptProperties);
+    const logged: string[] = [];
+    Object.assign(context, { testLog: (line: string) => logged.push(line) });
+    runInContext(
+      `(function () {
+        var store = PropertiesService.getScriptProperties;
+        PropertiesService.getScriptProperties = function () {
+          return Object.assign(store(), { getKeys: function () { return Array.from(testKeys()); } });
+        };
+        Logger = { log: testLog };
+        isPrintedBulletinAdmin_ = function () { return true; };
+        getDefaultPrintedBulletinDate_ = function () { return '2026-11-14'; };
+      })()`,
+      Object.assign(context, { testKeys: () => scriptProperties.keys() }),
+    );
+
+    expect(run(context, 'listStaffScriptProperties()')).toEqual([
+      'PHYSICAL_BULLETIN_ADMIN_EMAILS',
+      'PHYSICAL_BULLETIN_DOC_ID_BROOKLYN_2026-11-21',
+      'PHYSICAL_BULLETIN_DOC_ID_QUEENS_2026-11-14',
+      'PRINTED_BULLETIN_CJK_FONT',
+      'SDA_LOGO_IMAGE_FILE_ID',
+      "BULLETIN_SPREADSHEET_ID (new: the ID in this sheet's address)",
+    ]);
+    expect(logged.join('\n')).not.toContain('made-up value');
+    runInContext('isPrintedBulletinAdmin_ = function () { return false; }', context);
+    expect(() => runInContext('listStaffScriptProperties()', context)).toThrow(/restricted/);
   });
 });
 

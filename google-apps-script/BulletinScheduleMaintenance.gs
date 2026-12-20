@@ -168,8 +168,9 @@ function showSabbathCalendarEnglishValidationNotice_() {
     // to a toast so the edit is still explained without failing the guard.
   }
 
-  if (SpreadsheetApp.getActiveSpreadsheet) {
-    SpreadsheetApp.getActiveSpreadsheet().toast(
+  var active = SpreadsheetApp.getActiveSpreadsheet && SpreadsheetApp.getActiveSpreadsheet();
+  if (active) {
+    active.toast(
       getSabbathCalendarEnglishValidationToastText_(),
       'Invalid input / 输入无效',
       8,
@@ -234,7 +235,7 @@ function runBulletinScheduleMaintenance_(now) {
     // when a step above stops the upkeep, such as on a Sabbath Calendar
     // without its Date column, so the other tabs and columns keep their tags.
     try {
-      tagBulletinTabsAndColumnsSafely_(SpreadsheetApp.getActiveSpreadsheet());
+      tagBulletinTabsAndColumnsSafely_(getBulletinSpreadsheet_());
       timed('tags');
     } finally {
       lock.releaseLock();
@@ -247,7 +248,7 @@ function runBulletinScheduleMaintenance_(now) {
 // and the open-time check stopped the bulletin when one changed. Columns are
 // now read by name, so the leftover rules are removed.
 function ensureBulletinHeaderProtections_() {
-  var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  var spreadsheet = getBulletinSpreadsheet_();
   Object.keys(BULLETIN_SHEET_COLUMNS).forEach(function (sheetName) {
     var sheet = getBulletinSheet_(spreadsheet, sheetName);
     if (!sheet) {
@@ -500,7 +501,7 @@ function applySabbathCalendarEnglishValidation_(sheet) {
 
 function getBulletinScheduleMaintenanceSheet_() {
   var sheet = getBulletinSheet_(
-    SpreadsheetApp.getActiveSpreadsheet(),
+    getBulletinSpreadsheet_(),
     BULLETIN_SCHEDULE_MAINTENANCE_CONFIG.scheduleSheetName,
   );
   if (!sheet) {
@@ -931,7 +932,7 @@ function applyWeeklyDataRules_(sheet, dateColumn, locationColumn) {
  * HYMN_BANK_OPEN_BUDGET_MS of its 30 seconds: the first open after the 1.6.1
  * deploy ran out of time rewriting this tab, before it built the menu (#639).
  *
- * Most runs read nothing but one Document Property: the fingerprint of the
+ * Most runs read nothing but one Script Property: the fingerprint of the
  * rows last checked or written. Only a deploy that changed the hymnals, an
  * edit in the tab (onEdit clears the fingerprint), or a missing tab leads to
  * the read and compare below.
@@ -942,10 +943,9 @@ function ensureHymnBankTab_(spreadsheet) {
     return 'no data';
   }
   var name = HYMN_BANK_TAB_NAME;
-  var properties = PropertiesService.getDocumentProperties();
   var fingerprint = getHymnBankFingerprint_(rows);
   var sheet = getBulletinSheet_(spreadsheet, name);
-  if (sheet && properties.getProperty(HYMN_BANK_FINGERPRINT_PROPERTY) === fingerprint) {
+  if (sheet && getBulletinMarker_(HYMN_BANK_FINGERPRINT_PROPERTY) === fingerprint) {
     return 'unchanged';
   }
   var created = !sheet;
@@ -954,7 +954,7 @@ function ensureHymnBankTab_(spreadsheet) {
   } else {
     var current = sheet.getLastRow() ? sheet.getDataRange().getDisplayValues() : [];
     if (isSameHymnBank_(current, rows)) {
-      properties.setProperty(HYMN_BANK_FINGERPRINT_PROPERTY, fingerprint);
+      setBulletinMarker_(HYMN_BANK_FINGERPRINT_PROPERTY, fingerprint);
       return 'unchanged';
     }
     sheet.clearContents();
@@ -968,7 +968,7 @@ function ensureHymnBankTab_(spreadsheet) {
   if (sheet.getFrozenRows() !== 1) {
     sheet.setFrozenRows(1);
   }
-  properties.setProperty(HYMN_BANK_FINGERPRINT_PROPERTY, fingerprint);
+  setBulletinMarker_(HYMN_BANK_FINGERPRINT_PROPERTY, fingerprint);
   return created ? 'created' : 'rewritten';
 }
 
@@ -976,7 +976,7 @@ var HYMN_BANK_TAB_NAME = 'Hymn Bank';
 // An open that has used more than this skips the check, which the next open
 // does instead.
 var HYMN_BANK_OPEN_BUDGET_MS = 20000;
-// A Document Property, so it stays off the Script Properties page.
+// A marker (getBulletinMarker_).
 var HYMN_BANK_FINGERPRINT_PROPERTY = 'bulletin.hymnBank.fingerprint';
 
 // A short fingerprint of the rows: their count and a 32-bit hash of their text.
@@ -992,7 +992,7 @@ function getHymnBankFingerprint_(rows) {
 // An edit in the Hymn Bank tab means it may differ now, so the next check reads it.
 function forgetHymnBankFingerprint_() {
   try {
-    PropertiesService.getDocumentProperties().deleteProperty(HYMN_BANK_FINGERPRINT_PROPERTY);
+    deleteBulletinMarker_(HYMN_BANK_FINGERPRINT_PROPERTY);
   } catch (error) {
     // The next check after a deploy still compares the tab.
   }
@@ -1016,7 +1016,7 @@ function isSameHymnBank_(current, rows) {
 // not stop the rest of the upkeep.
 function ensureHymnBankTabSafely_() {
   try {
-    return ensureHymnBankTab_(SpreadsheetApp.getActiveSpreadsheet());
+    return ensureHymnBankTab_(getBulletinSpreadsheet_());
   } catch (error) {
     if (typeof Logger !== 'undefined') {
       Logger.log('Could not refresh the Hymn Bank tab: ' + error);
@@ -1028,7 +1028,7 @@ function ensureHymnBankTabSafely_() {
 // A Weekly Data problem must not stop the Sabbath Calendar's upkeep.
 function populateUpcomingWeeklyDataRowsSafely_(now) {
   try {
-    return populateUpcomingWeeklyDataRows_(SpreadsheetApp.getActiveSpreadsheet(), now);
+    return populateUpcomingWeeklyDataRows_(getBulletinSpreadsheet_(), now);
   } catch (error) {
     if (typeof Logger !== 'undefined') {
       Logger.log('Could not add Weekly Data rows: ' + error);

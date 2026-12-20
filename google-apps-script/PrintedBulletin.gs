@@ -453,7 +453,7 @@ function onOpen() {
   var missingColumns = [];
   var renamed = [];
   try {
-    var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+    var spreadsheet = getBulletinSpreadsheet_();
     missingColumns = getMissingBulletinColumns_(spreadsheet);
     renamed = takeNewBulletinRenames_(getRenamedBulletinTabsAndColumns_(spreadsheet));
   } catch (error) {
@@ -461,7 +461,7 @@ function onOpen() {
       Logger.log('Bulletin column check failed: ' + error);
     }
   }
-  // Last, and only with time to spare: it's usually one Document Property
+  // Last, and only with time to spare: it's usually one Script Property
   // read, but a rewrite after a deploy takes seconds (#639).
   var used = new Date().getTime() - openedAt;
   if (used < HYMN_BANK_OPEN_BUDGET_MS) {
@@ -508,15 +508,13 @@ function getRenamedBulletinMessage_(renamed) {
 // Each rename is announced once, on the next open by anyone: the ones shown
 // are kept in the document's properties. A rename that's undone and made
 // again is announced again. Where the properties can't be read, every open
-// announces them.
+// announces them. The list is a marker (getBulletinMarker_).
 var BULLETIN_RENAMES_SHOWN_PROPERTY = 'bulletin.renamesShown';
 
 function takeNewBulletinRenames_(renamed) {
-  var properties;
   var shown = [];
   try {
-    properties = PropertiesService.getDocumentProperties();
-    shown = JSON.parse(properties.getProperty(BULLETIN_RENAMES_SHOWN_PROPERTY) || '[]');
+    shown = JSON.parse(getBulletinMarker_(BULLETIN_RENAMES_SHOWN_PROPERTY) || '[]');
   } catch (error) {
     return renamed;
   }
@@ -528,7 +526,7 @@ function takeNewBulletinRenames_(renamed) {
   });
   if (fresh.length || shown.length !== renamed.length) {
     try {
-      properties.setProperty(BULLETIN_RENAMES_SHOWN_PROPERTY, JSON.stringify(renamed));
+      setBulletinMarker_(BULLETIN_RENAMES_SHOWN_PROPERTY, JSON.stringify(renamed));
     } catch (error) {
       return renamed;
     }
@@ -556,7 +554,7 @@ function createPrintedBulletinFromPrompt() {
   );
   // While the dialog shows, as onOpen has no time for it (#639).
   try {
-    ensureWeeklyDataAnnouncementsHelp_(SpreadsheetApp.getActiveSpreadsheet());
+    ensureWeeklyDataAnnouncementsHelp_(getBulletinSpreadsheet_());
   } catch (error) {
     Logger.log('Could not add the Announcements help: ' + error);
   }
@@ -1238,7 +1236,7 @@ function getPhysicalUtf8ByteLength_(value) {
 // A link straight to the Weekly Data tab, or else to the spreadsheet.
 function getBulletinIntakeSheetUrl_() {
   try {
-    var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+    var spreadsheet = getBulletinSpreadsheet_();
     var sheet = spreadsheet && getBulletinSheet_(spreadsheet, CONFIG.intakeSheetName);
     if (sheet) {
       return spreadsheet.getUrl() + '#gid=' + sheet.getSheetId();
@@ -1304,6 +1302,46 @@ function isPrintedBulletinAdmin_() {
   return addresses.some(function (email) {
     return allowed.indexOf(email) !== -1;
   });
+}
+
+/**
+ * Moving to the staff project (#784): run this once in the sheet's script
+ * editor, as an admin. It logs the names of the Script Properties to copy to
+ * the staff project, never their values: the settings, and this and next
+ * Sabbath's Doc and PDF records, so Create reuses this week's Doc. Old
+ * weekly records, the dialog's old announcements and verses, and the
+ * sheet's own trigger marker stay behind.
+ */
+function listStaffScriptProperties() {
+  requirePrintedBulletinAdmin_();
+  var config = PRINTED_BULLETIN_CONFIG;
+  var thisSabbath = getDefaultPrintedBulletinDate_();
+  var weeks = [thisSabbath, addPrintedBulletinDays_(thisSabbath, 7)];
+  var names = PropertiesService.getScriptProperties()
+    .getKeys()
+    .filter(function (key) {
+      if (key === SCHEDULE_ASSIGNMENT_CHECK_CONFIG.nameCheckTriggerProperty) {
+        return false;
+      }
+      if (
+        key.indexOf(config.printedAnnouncementsPropertyPrefix) === 0 ||
+        key.indexOf(config.printedBibleVersePropertyPrefix) === 0
+      ) {
+        return false;
+      }
+      var weekly = key.match(/(\d{4}-\d{2}-\d{2})$/);
+      if (
+        weekly &&
+        (key.indexOf(config.documentPropertyPrefix) === 0 || key.indexOf(config.pdfPropertyPrefix) === 0)
+      ) {
+        return weeks.indexOf(weekly[1]) !== -1;
+      }
+      return true;
+    })
+    .sort();
+  names.push(BULLETIN_SPREADSHEET_ID_PROPERTY + ' (new: the ID in this sheet\'s address)');
+  Logger.log('Copy these Script Properties to the staff project:\n' + names.join('\n'));
+  return names;
 }
 
 function requirePrintedBulletinAdmin_() {
@@ -2484,7 +2522,7 @@ var PHYSICAL_NAME_TITLES = Object.freeze([
 ]);
 
 function buildPhysicalNameDictionary_() {
-  var sheet = getBulletinSheet_(SpreadsheetApp.getActiveSpreadsheet(), 'Name Dictionary');
+  var sheet = getBulletinSheet_(getBulletinSpreadsheet_(), 'Name Dictionary');
   var dictionary = {
     englishToChinese: {},
     chineseToEnglish: {},
@@ -2549,7 +2587,7 @@ function readPhysicalLeadershipTitles_(dictionary) {
     dictionary.titledNames[title.key] = [];
   });
   var sheet = getBulletinSheet_(
-    SpreadsheetApp.getActiveSpreadsheet(),
+    getBulletinSpreadsheet_(),
     PHYSICAL_LEADERSHIP_SHEET_NAME,
   );
   if (!sheet) {

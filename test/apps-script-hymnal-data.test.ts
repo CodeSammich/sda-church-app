@@ -208,7 +208,7 @@ describe('the Hymn Bank tab, kept on open with time to spare (#619, #639)', () =
     };
     return sheet;
   };
-  const documentProperties = (initial: Record<string, string> = {}) => {
+  const markerProperties = (initial: Record<string, string> = {}) => {
     const values: Record<string, string> = { ...initial };
     return {
       values,
@@ -224,7 +224,7 @@ describe('the Hymn Bank tab, kept on open with time to spare (#619, #639)', () =
   const run = (
     sheet: ReturnType<typeof fakeSheet> | null,
     withData = true,
-    properties = documentProperties(),
+    properties = markerProperties(),
   ) => {
     const inserted: Array<[string, number]> = [];
     const created = fakeSheet([]);
@@ -240,7 +240,7 @@ describe('the Hymn Bank tab, kept on open with time to spare (#619, #639)', () =
     };
     const context = load(['BulletinApi.gs', 'BulletinScheduleMaintenance.gs'], {
       testSpreadsheet: spreadsheet,
-      PropertiesService: { getDocumentProperties: () => properties },
+      PropertiesService: { getScriptProperties: () => properties },
     }, withData);
     const result = runInContext('ensureHymnBankTab_(testSpreadsheet)', context);
     return { result, inserted, created, properties, context };
@@ -284,7 +284,7 @@ describe('the Hymn Bank tab, kept on open with time to spare (#619, #639)', () =
     const { properties } = run(fakeSheet(rows));
     const edit = (tab: string) => {
       const context = load(['BulletinApi.gs', 'BulletinScheduleMaintenance.gs', 'ScheduleAssignmentChecks.gs'], {
-        PropertiesService: { getDocumentProperties: () => properties },
+        PropertiesService: { getScriptProperties: () => properties },
         SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: () => null }) },
       });
       const event = { range: { getSheet: () => ({ getName: () => tab }) } };
@@ -334,7 +334,7 @@ describe('the Hymn Bank tab, kept on open with time to spare (#619, #639)', () =
     const logs: string[] = [];
     const context = load(['BulletinApi.gs', 'BulletinScheduleMaintenance.gs'], {
       Logger: { log: (message: string) => logs.push(message) },
-      PropertiesService: { getDocumentProperties: () => documentProperties() },
+      PropertiesService: { getScriptProperties: () => markerProperties() },
       SpreadsheetApp: {
         getActiveSpreadsheet: () => ({
           getSheetByName: () => ({
