@@ -271,7 +271,7 @@ describe('printed bulletin Apps Script helpers', () => {
     ]);
   });
 
-  describe('Weekly Data rows for the next Sabbaths (#558)', () => {
+  describe('Weekly Data rows for the next Sabbaths (#558, #696)', () => {
     // In the order a new tab gets them, with the announcements by the location (#562).
     const HEADERS = [
       'Date', 'Location', 'Announcement 1', 'Announcement 2',
@@ -403,19 +403,94 @@ describe('printed bulletin Apps Script helpers', () => {
       'requireValueInList(Queens,Brooklyn, true) | setAllowInvalid(false) | ' +
       'setHelpText(Location must be Queens or Brooklyn. / 地点必须是 Queens 或 Brooklyn。)';
 
-    it('adds a Queens and a Brooklyn row for this coming Sabbath and the two after', () => {
+    // The first and last Sabbath of what a run added, and how many.
+    const span = (sheet: WeeklySheet, from: number) => {
+      const rows = added(sheet, from);
+      return { first: rows[0], last: rows[rows.length - 1], sabbaths: rows.length / 2 };
+    };
+
+    it('adds a Queens and a Brooklyn row for each Sabbath of the next three quarters', () => {
       const sheet = weeklySheet([['2026-10-31', 'Queens', 'Matthew 6:10']]);
-      // A Wednesday: the coming Sabbath is November 7.
-      expect(run(sheet, '2026-11-04')).toBe(6);
-      expect(added(sheet, 2)).toEqual([
+      // A Wednesday: the coming Sabbath is November 7, and the Sabbath
+      // Calendar's last quarter ends on 2027-09-30.
+      expect(run(sheet, '2026-11-04')).toBe(94);
+      expect(added(sheet, 2).slice(0, 4)).toEqual([
         ['Sat Nov 07 2026', 'Queens'],
         ['Sat Nov 07 2026', 'Brooklyn'],
         ['Sat Nov 14 2026', 'Queens'],
         ['Sat Nov 14 2026', 'Brooklyn'],
-        ['Sat Nov 21 2026', 'Queens'],
-        ['Sat Nov 21 2026', 'Brooklyn'],
+      ]);
+      expect(added(sheet, 2).slice(-2)).toEqual([
+        ['Sat Sep 25 2027', 'Queens'],
+        ['Sat Sep 25 2027', 'Brooklyn'],
       ]);
       expect(sheet.values[1][2]).toBe('Matthew 6:10');
+      expect(run(sheet, '2026-11-04')).toBe(0);
+    });
+
+    it('reaches as far as the Sabbath Calendar, across the new year (#696)', () => {
+      // The tab as it stood on Sunday 2026-12-20: rows to January 2 only.
+      // That is within the quarter's final 21 days, so a fourth quarter
+      // comes too, as in the Sabbath Calendar, and all in one write.
+      const sheet = weeklySheet([
+        ['2026-12-19', 'Queens'],
+        ['2026-12-19', 'Brooklyn'],
+        ['2026-12-26', 'Queens'],
+        ['2026-12-26', 'Brooklyn'],
+        ['2027-01-02', 'Queens'],
+        ['2027-01-02', 'Brooklyn'],
+      ]);
+      expect(run(sheet, '2026-12-20')).toBe(102);
+      expect(span(sheet, 7)).toEqual({
+        first: ['Sat Jan 09 2027', 'Queens'],
+        last: ['Sat Dec 25 2027', 'Brooklyn'],
+        sabbaths: 51,
+      });
+      expect(run(sheet, '2026-12-20')).toBe(0);
+
+      // Mid-November is before the final 21 days: three quarters ahead.
+      const november = weeklySheet([]);
+      expect(run(november, '2026-11-15')).toBe(90);
+      expect(span(november, 1)).toEqual({
+        first: ['Sat Nov 21 2026', 'Queens'],
+        last: ['Sat Sep 25 2027', 'Brooklyn'],
+        sabbaths: 45,
+      });
+
+      // New Year's Eve, a Thursday: from January 2 to the end of 2027.
+      const newYear = weeklySheet([]);
+      expect(run(newYear, '2026-12-31')).toBe(104);
+      expect(span(newYear, 1)).toEqual({
+        first: ['Sat Jan 02 2027', 'Queens'],
+        last: ['Sat Dec 25 2027', 'Brooklyn'],
+        sabbaths: 52,
+      });
+
+      // The end of March: to the end of March 2028.
+      for (const [date, first, sabbaths] of [
+        ['2027-03-27', 'Sat Mar 27 2027', 53],
+        ['2027-03-31', 'Sat Apr 03 2027', 52],
+      ] as const) {
+        const spring = weeklySheet([]);
+        expect(run(spring, date)).toBe(sabbaths * 2);
+        expect(span(spring, 1)).toEqual({
+          first: [first, 'Queens'],
+          last: ['Sat Mar 25 2028', 'Brooklyn'],
+          sabbaths,
+        });
+      }
+    });
+
+    it('counts a Saturday on the last day of the last quarter', () => {
+      // September 30, 2023 was a Saturday, the last day of the last quarter
+      // for a run on Friday, September 30, 2022, the final day of its quarter.
+      const sheet = weeklySheet([]);
+      expect(run(sheet, '2022-09-30')).toBe(106);
+      expect(span(sheet, 1)).toEqual({
+        first: ['Sat Oct 01 2022', 'Queens'],
+        last: ['Sat Sep 30 2023', 'Brooklyn'],
+        sabbaths: 53,
+      });
     });
 
     it('takes only a Saturday in Date, shown as YYYY-MM-DD, on every open', () => {
@@ -426,13 +501,15 @@ describe('printed bulletin Apps Script helpers', () => {
         ['2026-11-14', 'Brooklyn'],
         ['2026-11-21', 'Queens'],
         ['2026-11-21', 'Brooklyn'],
-      ]);
+      ], 200);
+      expect(run(sheet, '2026-11-04')).toBe(88);
       expect(run(sheet, '2026-11-04')).toBe(0);
-      // From under the header to the bottom of the 40-row grid.
-      expect(sheet.formats).toEqual(['2:1:39:yyyy-mm-dd']);
-      expect(sheet.rules).toEqual([
-        `2:2:39:${LOCATION_RULE}`,
-        '2:1:39:' +
+      // From under the header to the bottom of the 200-row grid, set again on
+      // the open that added nothing.
+      expect(sheet.formats.slice(-1)).toEqual(['2:1:199:yyyy-mm-dd']);
+      expect(sheet.rules.slice(-2)).toEqual([
+        `2:2:199:${LOCATION_RULE}`,
+        '2:1:199:' +
           'requireFormulaSatisfied(=IF(ISNUMBER(A2),AND(A2>=DATE(2020,1,1),WEEKDAY(A2)=7),' +
           'OR(A2="",REGEXMATCH(TO_TEXT(A2),"(?i)^example")))) | ' +
           'setAllowInvalid(false) | ' +
@@ -446,7 +523,7 @@ describe('printed bulletin Apps Script helpers', () => {
         ['Example', 'Queens', 'John 10:11-16', 'The Good Shepherd'],
         ['Example', 'Brooklyn', 'Psalms 23:1-6'],
       ]);
-      expect(run(sheet, '2026-11-04')).toBe(6);
+      expect(run(sheet, '2026-11-04')).toBe(94);
       expect(sheet.values.slice(1, 3).map((row) => row[0])).toEqual(['Example', 'Example']);
     });
 
@@ -455,8 +532,8 @@ describe('printed bulletin Apps Script helpers', () => {
         ['2026-11-07', 'queens'],
         [new Date(2026, 10, 14), 'Brooklyn'],
       ]);
-      expect(run(sheet, '2026-11-07')).toBe(4);
-      expect(added(sheet, 3)).toEqual([
+      expect(run(sheet, '2026-11-07')).toBe(92);
+      expect(added(sheet, 3).slice(0, 4)).toEqual([
         ['Sat Nov 07 2026', 'Brooklyn'],
         ['Sat Nov 14 2026', 'Queens'],
         ['Sat Nov 21 2026', 'Queens'],
@@ -475,9 +552,9 @@ describe('printed bulletin Apps Script helpers', () => {
       ]);
       const before = sheet.values.map((row) => [...row]);
       // A Friday, the day before the filled-in Sabbath.
-      expect(run(sheet, '2026-11-06')).toBe(2);
+      expect(run(sheet, '2026-11-06')).toBe(90);
       expect(sheet.values.slice(0, before.length)).toEqual(before);
-      expect(added(sheet, before.length)).toEqual([
+      expect(added(sheet, before.length).slice(0, 2)).toEqual([
         ['Sat Nov 21 2026', 'Queens'],
         ['Sat Nov 21 2026', 'Brooklyn'],
       ]);
@@ -486,18 +563,18 @@ describe('printed bulletin Apps Script helpers', () => {
 
     it('adds grid rows when the tab has run out', () => {
       const sheet = weeklySheet([['2026-10-31', 'Queens']], 2);
-      expect(run(sheet, '2026-11-01')).toBe(6);
-      expect(sheet.values).toHaveLength(8);
+      expect(run(sheet, '2026-11-01')).toBe(94);
+      expect(sheet.values).toHaveLength(96);
       // The rules cover the grown grid too.
-      expect(sheet.rules.map((rule) => rule.split(':').slice(0, 3).join(':'))).toEqual(['2:2:7', '2:1:7']);
+      expect(sheet.rules.map((rule) => rule.split(':').slice(0, 3).join(':'))).toEqual(['2:2:95', '2:1:95']);
     });
 
     it('sets a deleted or emptied tab up again, with its headers and examples', () => {
       for (const spreadsheet of [book(null), book(weeklySheet([], 1000, null))]) {
-        expect(run(spreadsheet, '2026-11-04')).toBe(6);
+        expect(run(spreadsheet, '2026-11-04')).toBe(94);
         const sheet = spreadsheet.tabs['Weekly Data'];
         expect(sheet.values[0]).toEqual(HEADERS);
-        expect(added(sheet, 1)).toEqual([
+        expect(added(sheet, 1).slice(0, 8)).toEqual([
           ['Example', 'Queens'],
           ['Example', 'Brooklyn'],
           ['Sat Nov 07 2026', 'Queens'],
@@ -657,7 +734,7 @@ describe('printed bulletin Apps Script helpers', () => {
           : range;
       };
       const spreadsheet = book(sheet);
-      expect(run(spreadsheet, '2026-11-04')).toBe(6);
+      expect(run(spreadsheet, '2026-11-04')).toBe(94);
       expect(sheet.values[0]).toEqual(before);
       // Nothing says they were added; the next technology-group open adds them.
       expect(spreadsheet.toasts).toEqual([]);
