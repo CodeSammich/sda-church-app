@@ -57,7 +57,7 @@ on 2026-11-23 ([measured on #770](https://github.com/New-York-Chinese-Seventh-da
 | Audio Power, Mandarin fallback | `https://theaudiopower.com/CUV/Recordings/%E7%BA%A6%E7%BF%B0%E7%A6%8F%E9%9F%B3%203.mp3` | `HEAD` |
 | HelloAO, English audio | `https://audio.bible.helloao.org/api/BSB/JHN/3/audio/souer.mp3` | `HEAD` |
 | HelloAO, Bible text | `https://bible.helloao.org/api/BSB/JHN/3.simple.json` | `GET`; down unless the answer contains `"type":"verse"` |
-| Bulletin API | `https://script.google.com/macros/s/AKfycbzBDlptzh5JpDyAiucJBXO4pQXe2hy2X3DL_1t6NixK-2tV3md_WbyhdDAtCGvGCwzX/exec?changeovers=1&client=check` | `GET`; down unless the answer contains `"ok":true` |
+| Bulletin API | `https://script.google.com/macros/s/AKfycbxN9zD_y3s3KcdXlT0RTbtRQPRlsVPcQJYPCuKXlArqrBEmrwKikAgkZjqKmtwrHnJR_Q/exec?changeovers=1&client=check` | `GET`; down unless the answer contains `"ok":true` |
 | Chinese hymnal pages | `https://m.zgaxr.com/index.php?m=content&c=index&a=lists&catid=59` | `HEAD` |
 | EGW Writings | `https://text.egwwritings.org/` | `HEAD` |
 
