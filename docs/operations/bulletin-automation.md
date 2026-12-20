@@ -220,11 +220,11 @@ English and a Chinese column for each hymn of praise and response, and no
 Sabbath School or special music columns. #558 replaced it with this tab.
 
 Opening the spreadsheet adds the rows to fill in: a `Queens` and a `Brooklyn`
-row, with the date, for this coming Sabbath and the two after (see [Automatic
-quarter and visibility
+row, with the date, for every Sabbath from this coming one to the end of the
+next quarter (see [Automatic quarter and visibility
 maintenance](#automatic-quarter-and-visibility-maintenance)). The app shows the
-first two. The third is there because the pastor usually knows a sermon about
-two weeks ahead.
+first two. The rows reach that far, like the `Sabbath Calendar`'s quarters, so
+the coming Sabbaths always have rows, across the new year too (#696).
 
 Rows 2 and 3 are worked examples, one for each location, with `Example` in
 `Date`. Nothing reads a row whose `Date` isn't a date, so they never reach a
@@ -497,7 +497,8 @@ On open, the script:
    the fourth quarter ahead when the current quarter is in its final 21 days,
    and then sets the English-only rule again to cover them;
 6. puts back a deleted `Weekly Data` tab or its missing columns, adds its rows
-   for the next three Sabbaths, and sets its `Date` and `Location` rules;
+   for every Sabbath to the end of the next quarter, and sets its `Date` and
+   `Location` rules;
 7. hides old schedule rows without deleting them;
 8. repaints the conflict highlights described below across every schedule row;
 9. tags the tabs and columns it finds by name, so a later rename doesn't lose
@@ -612,9 +613,13 @@ opening the sheet repeatedly does not create duplicates. If rows already exist
 for a future quarter, the script does not delete or rewrite them.
 
 The same run gives `Weekly Data` a `Queens` and a `Brooklyn` row, with the date
-filled in, for this coming Sabbath (today, on a Saturday) and the two after
-(`weeklyDataSabbaths` in `BULLETIN_SCHEDULE_MAINTENANCE_CONFIG`). It adds a row
-only where that date and location has none, however the date is written, so a
+filled in, for every Sabbath from this coming one (today, on a Saturday) to the
+end of the next quarter (`weeklyDataQuartersAhead` in
+`BULLETIN_SCHEDULE_MAINTENANCE_CONFIG`). On 2026-12-20, for example, that is
+December 26 to March 27, and on the last day of March it is April 3 to June
+26. Like the `Sabbath Calendar`'s quarters, the rows are added only when
+someone opens the spreadsheet. It adds a row only where that date and location
+has none, however the date is written, so a
 row staff added themselves is never repeated. New rows go at the bottom, and
 nothing is removed, reordered, or hidden. Every run also sets the `Date` column's
 `yyyy-mm-dd` format and its Saturday rule, described under
