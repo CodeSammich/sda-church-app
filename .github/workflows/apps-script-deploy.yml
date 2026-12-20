@@ -64,12 +64,15 @@ jobs:
         env:
           APPS_SCRIPT_PROJECT_ID: ${{ secrets.APPS_SCRIPT_PROJECT_ID }}
           APPS_SCRIPT_DEPLOYMENT_ID: ${{ secrets.APPS_SCRIPT_DEPLOYMENT_ID }}
+          APPS_SCRIPT_STAFF_DEPLOYMENT_ID: ${{ secrets.APPS_SCRIPT_STAFF_DEPLOYMENT_ID }}
           CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
           DEPLOYMENT_DESCRIPTION: ${{ inputs.description }}
         run: |
           set -euo pipefail
           test -n "$APPS_SCRIPT_PROJECT_ID" || { echo 'Missing APPS_SCRIPT_PROJECT_ID.' >&2; exit 1; }
-          test -n "$APPS_SCRIPT_DEPLOYMENT_ID" || { echo 'Missing APPS_SCRIPT_DEPLOYMENT_ID.' >&2; exit 1; }
+          # Once the staff project serves the API (#784), the old deployment's
+          # ID is only needed until that address is retired.
+          test -n "$APPS_SCRIPT_DEPLOYMENT_ID" || test -n "$APPS_SCRIPT_STAFF_DEPLOYMENT_ID" || { echo 'Missing APPS_SCRIPT_DEPLOYMENT_ID.' >&2; exit 1; }
           test -n "$CLASPRC_JSON" || { echo 'Missing CLASPRC_JSON.' >&2; exit 1; }
           # A merge's deploy is described by its release pull request's title, the
           # subject of the squash-merge commit. Read it with git: pasting the
@@ -81,8 +84,12 @@ jobs:
 
       # Anyone who can edit the bulletin spreadsheet can edit its bound script.
       # Before the push puts main's code back, the deploy reports any live file
-      # that matches neither the last release (HEAD^) nor this one.
+      # that matches neither the last release (HEAD^) nor this one. With both
+      # staff secrets set, the code goes to the staff project and the sheet
+      # gets only its menus (#784; docs/operations/bulletin-automation.md).
       - name: Push and redeploy existing web app
         env:
           APPS_SCRIPT_PREVIOUS_REF: HEAD^
+          APPS_SCRIPT_STAFF_PROJECT_ID: ${{ secrets.APPS_SCRIPT_STAFF_PROJECT_ID }}
+          APPS_SCRIPT_STAFF_DEPLOYMENT_ID: ${{ secrets.APPS_SCRIPT_STAFF_DEPLOYMENT_ID }}
         run: npm run apps-script:deploy

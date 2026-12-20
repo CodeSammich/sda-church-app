@@ -800,7 +800,10 @@ describe('printed bulletin Apps Script helpers', () => {
 
       it('runs from Create Word Doc…, not from onOpen, which has no time to spare (#639)', () => {
         const context = loadAppsScript({});
-        expect(runInContext('createPrintedBulletinFromPrompt.toString()', context)).toContain('ensureWeeklyDataAnnouncementsHelp_');
+        // The menu opens it through openPrintedBulletinDialog, in the sheet's
+        // own script and in the staff project (#784).
+        expect(runInContext('createPrintedBulletinFromPrompt.toString()', context)).toContain('openPrintedBulletinDialog()');
+        expect(runInContext('openPrintedBulletinDialog.toString()', context)).toContain('ensureWeeklyDataAnnouncementsHelp_');
         for (const name of ['onOpen', 'runBulletinScheduleMaintenance_', 'populateUpcomingWeeklyDataRows_', 'ensureWeeklyDataTab_']) {
           expect({ name, adds: (runInContext(`${name}.toString()`, context) as string).includes('ensureWeeklyDataAnnouncementsHelp_') }).toEqual({ name, adds: false });
         }

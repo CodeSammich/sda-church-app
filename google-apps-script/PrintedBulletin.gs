@@ -453,17 +453,7 @@ function onOpen() {
   }
   // After the upkeep, which puts back what it can of Weekly Data and tags
   // what it finds.
-  var missingColumns = [];
-  var renamed = [];
-  try {
-    var spreadsheet = getBulletinSpreadsheet_();
-    missingColumns = getMissingBulletinColumns_(spreadsheet);
-    renamed = takeNewBulletinRenames_(getRenamedBulletinTabsAndColumns_(spreadsheet));
-  } catch (error) {
-    if (typeof Logger !== 'undefined') {
-      Logger.log('Bulletin column check failed: ' + error);
-    }
-  }
+  var changes = findBulletinColumnChanges_();
   // Last, and only with time to spare: it's usually one Script Property
   // read, but a rewrite after a deploy takes seconds (#639).
   var used = new Date().getTime() - openedAt;
@@ -472,6 +462,33 @@ function onOpen() {
   } else if (typeof Logger !== 'undefined') {
     Logger.log('Skipped the Hymn Bank check: this open has used ' + used + ' ms.');
   }
+  alertBulletinColumnChanges_(ui, changes);
+}
+
+// The sheet's own script calls this after building its menus, once the code
+// is in the staff project (#784). The staff project's open trigger does the
+// upkeep and the Hymn Bank check, as it can't show an alert.
+function showBulletinOpenNotices() {
+  alertBulletinColumnChanges_(SpreadsheetApp.getUi(), findBulletinColumnChanges_());
+}
+
+function findBulletinColumnChanges_() {
+  var changes = { missingColumns: [], renamed: [] };
+  try {
+    var spreadsheet = getBulletinSpreadsheet_();
+    changes.missingColumns = getMissingBulletinColumns_(spreadsheet);
+    changes.renamed = takeNewBulletinRenames_(getRenamedBulletinTabsAndColumns_(spreadsheet));
+  } catch (error) {
+    if (typeof Logger !== 'undefined') {
+      Logger.log('Bulletin column check failed: ' + error);
+    }
+  }
+  return changes;
+}
+
+function alertBulletinColumnChanges_(ui, changes) {
+  var missingColumns = changes.missingColumns;
+  var renamed = changes.renamed;
   if (!ui.alert || !ui.ButtonSet || !ui.ButtonSet.OK) {
     return;
   }
@@ -545,6 +562,13 @@ function createPrintedBulletinFromPrompt() {
   // Menu clicks run with full authorization, unlike onOpen, so this is where
   // the unknown-name dialog trigger can install itself.
   ensureScheduleNameCheckTrigger_();
+  return openPrintedBulletinDialog();
+}
+
+// The Create Word Doc dialog. The sheet's menu calls this directly once the
+// code is in the staff project (#784), where the name check runs from the
+// sheet's onEdit instead of a trigger of its own.
+function openPrintedBulletinDialog() {
   var defaultDate = getDefaultPrintedBulletinDate_();
   var output = HtmlService.createHtmlOutput(
     buildPrintedBulletinPromptHtml_(defaultDate),

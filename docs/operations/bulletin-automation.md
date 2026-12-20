@@ -1,7 +1,7 @@
 # Bulletin Automation Operations
 
 This is the operator runbook for the church bulletin system: the master Google
-Spreadsheet, the bound Apps Script project, the public mobile-app API, and the
+Spreadsheet, the Apps Script code, the public mobile-app API, and the
 printed Google Doc workflow. It records the behavior to preserve when
 editing the workbook or changing a bulletin layout.
 
@@ -53,9 +53,10 @@ Master spreadsheet
         └── Printed*.gs ── authorized full-name render ──> Google Doc
 ```
 
-There is one bound Apps Script project. `BulletinApi.gs`, the printed renderers,
-the schedule-maintenance script, and the generated `PinyinPro.gs` and
-`HymnalData.gs` are deployed together. The public web-app endpoint is read-only; users enter or correct
+`BulletinApi.gs`, the printed renderers, the schedule-maintenance script, and the
+generated `PinyinPro.gs` and `HymnalData.gs` are deployed together, to the staff
+project once it's set up, with the sheet's own script holding only the menus
+([The staff project](#the-staff-project-and-the-sheets-own-script-784)). The public web-app endpoint is read-only; users enter or correct
 content in the spreadsheet, not through the mobile app.
 
 ### Why this architecture
@@ -710,7 +711,9 @@ Create Word Doc…**, because that click runs with full authorization.
 It installs an `onEdit` trigger for `onScheduleNameCheckEdit`, owned by that
 admin, and sets the `SCHEDULE_NAME_CHECK_TRIGGER` script property. After that,
 the plain alert stops, so an edit never shows two popups, and no other admin
-installs a duplicate.
+installs a duplicate. Once the code is in the
+[staff project](#the-staff-project-and-the-sheets-own-script-784), the sheet's own
+script has no trigger, so the name check is always the plain alert.
 
 `PHYSICAL_BULLETIN_ADMIN_EMAILS` is set by hand, in **Extensions → Apps Script →
 Project Settings → Script properties**, to the bulletin admins' Google account
@@ -762,7 +765,9 @@ can ignore it: **Create Word Doc…** checks again when the bulletin is made.
   saved, so it can't print for hours after the service is back.
 
 It runs at the end of the `onScheduleNameCheckEdit` trigger, after the name
-check, and catches its own errors, so it can't affect that check. A simple
+check, and catches its own errors, so it can't affect that check. With the
+[staff project](#the-staff-project-and-the-sheets-own-script-784), the staff
+project's own edit trigger runs it instead (`noticeWeeklyDataVersesOnEdit`). A simple
 `onEdit` trigger can't fetch Bible text. Without the
 [installed trigger](#name-not-in-the-name-dictionary-popup), there's no
 message, and the dialog still checks. It needs no new permission: the script
@@ -1787,17 +1792,121 @@ The deployment helper:
 
 The current workflow is manual: use the printed-bulletin dialog after the reviewed
 sheet rows are ready. Remove any obsolete spreadsheet installable triggers left by
-the former append-only workflow; the current source does not install an automatic
-content-submission trigger. Keep the [weekly automatic draft](#weekly-automatic-draft)'s
-`runAutomaticBulletinDrafts` trigger, and any one-off `runAutomaticBulletinDraftsSoon`
-it has set. Keep the `onScheduleNameCheckEdit` trigger: it shows the unknown-name dialog
-described under
-[Name not in the Name Dictionary](#name-not-in-the-name-dictionary-popup) and
-the [long passage message](#long-passage-message).
+the former append-only workflow. Until the code is in the staff project (below),
+keep the [weekly automatic draft](#weekly-automatic-draft)'s
+`runAutomaticBulletinDrafts` trigger, any one-off `runAutomaticBulletinDraftsSoon`
+it has set, and the `onScheduleNameCheckEdit` trigger, which shows the unknown-name
+dialog described under
+[Name not in the Name Dictionary](#name-not-in-the-name-dictionary-popup) and the
+[long passage message](#long-passage-message). Once the code is in the staff
+project, the sheet's own script has no triggers at all: those all run from the
+staff project's own.
+
+### The staff project and the sheet's own script (#784)
+
+The code lives in the **staff project**, a standalone Apps Script project in a
+shared drive that only the technology group edits. One home for the staff tools,
+and a sheet that opens faster: the sheet's own `onOpen` only builds the menu and
+shows the column alerts, and the upkeep runs from a trigger with six minutes
+instead of the 30 seconds an open has (#639).
+
+| What | Where it runs | As whom |
+| --- | --- | --- |
+| The bulletin API (`doGet`) | The staff project's web app | The account that deploys it |
+| The **Printed Bulletin** menu, its dialog, the column alerts, the English-only guard, the name check's alert | The sheet's own script ([`sheet/BulletinMenus.gs`](../../google-apps-script/sheet/BulletinMenus.gs)), which passes each to the staff project as the library `Staff` | The person at the sheet |
+| The upkeep and the Hymn Bank check when the sheet opens, the [long passage message](#long-passage-message), #855's automatic drafts | The staff project's triggers, made by `setUpStaffTriggers` for the sheet by its ID | The account that ran `setUpStaffTriggers` |
+
+Only a script bound to the sheet can show an alert or a dialog, so everything that
+shows one runs through the library. The name check shows its plain alert: its
+dialog needs an installable trigger in the sheet's own script
+([Name not in the Name Dictionary](#name-not-in-the-name-dictionary-popup)), which
+the sheet's script no longer has. The staff project reads its own
+Script Properties; the sheet's script reads none. The staff project opens the sheet
+by the ID in its `BULLETIN_SPREADSHEET_ID` Script Property.
+
+**How the deploy chooses.** With both `APPS_SCRIPT_STAFF_PROJECT_ID` and
+`APPS_SCRIPT_STAFF_DEPLOYMENT_ID` set in the `production` environment, each deploy
+(`scripts/deploy-apps-script.mjs`, in the order `planStaffDeploy` in
+`scripts/apps-script-staff.cjs` gives):
+
+1. checks both live projects against the last release;
+2. pushes the code to the staff project, saves a version, and moves the staff web
+   app to it. If any of this fails, the deploy stops, and the sheet's script keeps
+   what it had;
+3. while `APPS_SCRIPT_DEPLOYMENT_ID` is set, pushes the full code to the sheet's
+   script and moves the **old** web app deployment to a new version of it, so app
+   versions from before the switch keep the latest API;
+4. replaces the sheet's script with `sheet/`, with a manifest that pins the library
+   to the version from step 2. The library's script ID comes from the secret and is
+   never in the repository.
+
+With either staff secret missing, the deploy works as before: the full code in the
+sheet's script, and its web app redeployed.
+
+The sheet's manifest ([`sheet/appsscript.json`](../../google-apps-script/sheet/appsscript.json))
+lists its permissions, so operators approve only what the menus and edits use.
+`test/apps-script-staff-project.test.ts` fails when the code starts using a service
+that isn't accounted for there.
+
+**One-time setup, in one sitting.** Before approving the first deploy with both
+secrets set:
+
+1. In the staff project's **Project Settings → Script Properties**, add every
+   Script Property the sheet's script has except the weekly records (names ending in
+   a date, such as `PHYSICAL_BULLETIN_DOC_ID_…`, `PHYSICAL_BULLETIN_PDF_ID_…` and
+   `PHYSICAL_BULLETIN_AUTO_…`), the dialog's old `PRINTED_ANNOUNCEMENTS_…` and
+   `PRINTED_BIBLE_VERSE_…` entries, and `SCHEDULE_NAME_CHECK_TRIGGER`. Copy the
+   names exactly, and never paste the values anywhere else. The settings are
+   `PRINTED_BULLETIN_LATIN_FONT`, `PRINTED_BULLETIN_CJK_FONT`,
+   `PRINTED_BULLETIN_CJK_FALLBACK_FONT`, `PRINTED_BULLETIN_WORD_LINE_HEIGHT`,
+   `PHYSICAL_BULLETIN_FOLDER_ID`, `PHYSICAL_BULLETIN_QUEENS_FOLDER_ID`,
+   `PHYSICAL_BULLETIN_BROOKLYN_FOLDER_ID`, `PHYSICAL_BULLETIN_ADMIN_EMAILS`,
+   `CHURCH_SKETCH_IMAGE_FILE_ID`, `LAST_SUPPER_IMAGE_FILE_ID`, `SDA_LOGO_IMAGE_FILE_ID`,
+   `ZELLE_QR_IMAGE_FILE_ID`, `MOBILE_APP_QR_IMAGE_FILE_ID`,
+   `PRINTED_BULLETIN_QR_FOLDER_ID`, `BROOKLYN_BULLETIN_COVER_IMAGE_FILE_ID` if set, and
+   any #855 automatic-draft setting the sheet's script has. Then add
+   `BULLETIN_SPREADSHEET_ID`: the ID in the bulletin sheet's address.
+2. Share the staff project file as **Viewer** with the group or groups that edit the
+   bulletin sheet. Share the file, not the drive: a sheet editor who can't read the
+   library loses the menus and the edit checks.
+3. Make sure the account in `CLASPRC_JSON` can edit the staff project.
+
+Then approve the deploy. Right after it, as the account that created the staff web
+app deployment:
+
+1. In the staff project's editor, run `authorizeStaffProject` and approve the
+   permissions. It names the sheet it found and any setting not yet copied. **Until
+   then, the new web app answers "authorization required".** Apps that still use
+   the old address aren't affected.
+2. Run `setUpStaffTriggers`. It needs that account on
+   `PHYSICAL_BULLETIN_ADMIN_EMAILS`, and it installs #855's automatic drafts too.
+   **Until then, nothing runs the upkeep or the Hymn Bank check when the sheet
+   opens, there's no long passage message, and no automatic drafts.**
+3. In the sheet's script (**Extensions → Apps Script → Triggers**), delete the old
+   `onScheduleNameCheckEdit` trigger. **Until then, it fails on every edit**, since
+   the sheet's script no longer has that function, and Google may email its owner
+   about it.
+4. Check: run **Bulletin API Integration** against the new address, reload the
+   sheet and see the **Printed Bulletin** menu, make one Word Doc, and type a name
+   that isn't in the Name Dictionary into the `Sabbath Calendar`.
+
+The first deploy reports the staff project's starter `Code.gs` as **Apps Script
+edited outside git**. That's expected once; the push removes it.
+
+**Retiring the old address,** eight weeks after the app release that switched to the
+new one: in the sheet's script, **Deploy → Manage deployments**, archive the old web
+app, then delete the `APPS_SCRIPT_DEPLOYMENT_ID` secret. After that, the sheet's
+script no longer needs its own Script Properties.
+
+**Going back** to the code in the sheet: delete `APPS_SCRIPT_STAFF_DEPLOYMENT_ID` and
+run the deploy from `main`. Then delete the staff project's triggers (its editor,
+**Triggers**), and have an admin use the **Printed Bulletin** menu once, which
+reinstalls the name-check trigger.
 
 From GitHub, **Deploy Bulletin Apps Script** runs the same deploy with the
-`production` environment's `APPS_SCRIPT_PROJECT_ID`, `APPS_SCRIPT_DEPLOYMENT_ID`, and
-`CLASPRC_JSON` secrets. Every merge into `main` starts it, and it waits for
+`production` environment's `APPS_SCRIPT_PROJECT_ID`, `APPS_SCRIPT_DEPLOYMENT_ID`,
+`APPS_SCRIPT_STAFF_PROJECT_ID`, `APPS_SCRIPT_STAFF_DEPLOYMENT_ID`, and `CLASPRC_JSON`
+secrets. Every merge into `main` starts it, and it waits for
 `production` approval; a pull request never deploys. How to approve it, or run it by
 hand from `main`, is in the Admin Runbook's
 [Deploying the bulletin Apps Script](admin-runbook.md#deploying-the-bulletin-apps-script).
