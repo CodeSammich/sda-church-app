@@ -87,6 +87,7 @@ describe('the printed hymn lookup (#619)', () => {
     const context = load(['BulletinApi.gs', 'PrintedBulletin.gs', 'PrintedHymnLookup.gs']);
     const defaults = JSON.parse(runInContext('JSON.stringify(DEFAULT_SERVICE_HYMNS)', context));
 
+    // AH 1 is now only the fallback without HymnalData.gs (#948).
     expect(resolve(context, defaults.hymnOfPraise, '')).toEqual({
       english: 'AH 1 Praise to the Lord',
       chinese: '第5首 讚美上主',
@@ -95,6 +96,63 @@ describe('the printed hymn lookup (#619)', () => {
       english: 'AH 348 The Church Has One Foundation',
       chinese: '第413首 教會基礎',
     });
+  });
+
+  it('picks a two-language Hymn of Praise for each week, the same on every rebuild (#948)', () => {
+    const context = load(['BulletinApi.gs', 'PrintedBulletin.gs', 'PrintedHymnLookup.gs']);
+    const run = (code: string) => JSON.parse(runInContext(`JSON.stringify(${code})`, context));
+    const pick = (date: string): string => run(`getWeeklyHymnOfPraise_('${date}')`);
+
+    // The list is every English hymn with a Chinese twin, both titled.
+    const bilingual = Object.keys(data.englishTitles)
+      .map(Number)
+      .filter((number) => {
+        const twin = data.numberMaps.englishToChinese[String(number)];
+        return twin?.length && data.chineseTitles[String(twin[0])];
+      })
+      .map((number) => `AH ${number} ${data.englishTitles[String(number)]}`);
+    const order: string[] = run('getWeeklyHymnOfPraiseOrder_()');
+    expect(bilingual.length).toBeGreaterThan(200);
+    expect([...order].sort()).toEqual([...bilingual].sort());
+    // Shuffled, not in hymnal order.
+    expect(order).not.toEqual(bilingual);
+
+    // Saturday after Saturday walks the list, so no hymn repeats until every
+    // one has had its week, then it starts over.
+    const saturdays = Array.from({ length: order.length + 1 }, (_, week) =>
+      new Date(Date.UTC(2026, 11, 19 + 7 * week)).toISOString().slice(0, 10),
+    );
+    const picks = saturdays.map(pick);
+    expect(new Set(picks.slice(0, order.length)).size).toBe(order.length);
+    expect(picks[order.length]).toBe(picks[0]);
+    expect(order.indexOf(picks[1])).toBe((order.indexOf(picks[0]) + 1) % order.length);
+
+    // Any day of the week gets its Saturday's hymn, and a rebuild in a fresh
+    // run gets the same one.
+    expect(pick('2026-12-13')).toBe(pick('2026-12-19'));
+    expect(pick('2026-12-20')).not.toBe(pick('2026-12-19'));
+    const fresh = load(['BulletinApi.gs', 'PrintedBulletin.gs', 'PrintedHymnLookup.gs']);
+    expect(runInContext("getWeeklyHymnOfPraise_('2026-12-26')", fresh)).toBe(pick('2026-12-26'));
+
+    // Each pick prints with its Chinese title.
+    for (const hymn of picks.slice(0, 8)) {
+      expect(resolve(context, hymn, '').chinese).toMatch(/^第\d+首 \S/);
+    }
+
+    // Without a date, or without HymnalData.gs, it falls back to AH 1.
+    expect(pick('')).toBe('AH 1 Praise to the Lord');
+    const noData = load(['BulletinApi.gs'], {}, false);
+    expect(runInContext("getWeeklyHymnOfPraise_('2026-12-26')", noData)).toBe('AH 1 Praise to the Lord');
+
+    // A blank cell gets the week's pick; the Hymn of Response keeps AH 348.
+    const location = run(`(function () {
+      var location = createLocation_();
+      location.sermonTitle.english = 'Sermon';
+      populateBulletinIntake_(location, { headers: ['Date'], rows: [['2026-12-26']] }, '2026-12-26');
+      return location;
+    })()`);
+    expect(location.hymnOfPraise).toEqual({ english: pick('2026-12-26'), chinese: '' });
+    expect(location.hymnOfResponse).toEqual({ english: 'AH 348 The Church Has One Foundation', chinese: '' });
   });
 
   it("fills in the other hymnal's number and title", () => {

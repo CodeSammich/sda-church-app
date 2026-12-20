@@ -101,11 +101,87 @@ var PRIVATE_NAME_PLACEHOLDER = 'Name withheld';
 // Each is filed and looked up like a typed entry, so the printed bulletin finds
 // its Chinese title, and the app its Chinese hymnal number. A location with
 // nothing else in it gets none, so it stays empty: an empty Brooklyn shows the
-// app's joint-service note.
+// app's joint-service note. The Hymn of Praise is picked for each week from
+// the hymns in both hymnals (getWeeklyHymnOfPraise_, #948); AH 1 is only its
+// fallback when HymnalData.gs is missing.
 var DEFAULT_SERVICE_HYMNS = Object.freeze({
   hymnOfPraise: 'AH 1 Praise to the Lord',
   hymnOfResponse: 'AH 348 The Church Has One Foundation',
 });
+
+// The order the weekly Hymn of Praise walks, one hymn a week. Changing the
+// seed reshuffles every week's pick, past and future, so leave it.
+var WEEKLY_HYMN_OF_PRAISE_SEED = 948;
+
+var weeklyHymnOfPraiseOrder_ = null;
+
+// Every 1985 SDA Hymnal hymn with a twin in the 505 Chinese Hymnal, and a
+// title in both, as "AH 73 Holy, Holy, Holy", in a fixed shuffled order. The
+// data is HymnalData.gs (#619), made on every deploy; without it the list is
+// empty.
+function getWeeklyHymnOfPraiseOrder_() {
+  if (weeklyHymnOfPraiseOrder_) {
+    return weeklyHymnOfPraiseOrder_;
+  }
+  var data = typeof BULLETIN_HYMNAL_DATA !== 'undefined' ? BULLETIN_HYMNAL_DATA : {};
+  var englishTitles = data.englishTitles || {};
+  var chineseTitles = data.chineseTitles || {};
+  var twins = (data.numberMaps && data.numberMaps.englishToChinese) || {};
+  var hymns = Object.keys(englishTitles)
+    .map(Number)
+    .filter(function (number) {
+      var twin = twins[String(number)];
+      return (
+        number > 0 &&
+        String(englishTitles[String(number)] || '').trim() &&
+        twin &&
+        twin.length &&
+        String(chineseTitles[String(twin[0])] || '').trim()
+      );
+    })
+    .sort(function (a, b) {
+      return a - b;
+    })
+    .map(function (number) {
+      return 'AH ' + number + ' ' + String(englishTitles[String(number)]).trim();
+    });
+  // A seeded Fisher–Yates shuffle (mulberry32), the same on every run.
+  var state = WEEKLY_HYMN_OF_PRAISE_SEED >>> 0;
+  var random = function () {
+    state = (state + 0x6d2b79f5) >>> 0;
+    var t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  for (var index = hymns.length - 1; index > 0; index -= 1) {
+    var other = Math.floor(random() * (index + 1));
+    var swap = hymns[index];
+    hymns[index] = hymns[other];
+    hymns[other] = swap;
+  }
+  weeklyHymnOfPraiseOrder_ = hymns;
+  return hymns;
+}
+
+// The Hymn of Praise for a week with the cell blank (#948): the same for a
+// date on every rebuild, so the app, the printed bulletin and the Word doc
+// agree, and the next hymn in the shuffled order each week, so no hymn comes
+// back until the whole list has been sung. Any day of a week gets its
+// Saturday's hymn.
+function getWeeklyHymnOfPraise_(isoDate) {
+  var hymns = getWeeklyHymnOfPraiseOrder_();
+  var match = String(isoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!hymns.length || !match) {
+    return DEFAULT_SERVICE_HYMNS.hymnOfPraise;
+  }
+  var days = Math.floor(
+    Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])) / 86400000,
+  );
+  // 1970-01-01 was a Thursday, so each week counted here runs Sunday to Saturday.
+  var week = Math.floor((days + 4) / 7);
+  return hymns[((week % hymns.length) + hymns.length) % hymns.length];
+}
 
 // The fields the app's isBulletinLocationEmpty (services/BulletinService.ts)
 // counts as content. They're the bulletin's field names, not sheet columns:
@@ -863,10 +939,12 @@ function buildBulletin_(requestedDate, options) {
   populateBulletinIntake_(
     bulletin.queens,
     getBulletinIntakeRows_(spreadsheet, requestedDate, 'queens'),
+    requestedDate,
   );
   populateBulletinIntake_(
     bulletin.brooklyn,
     getBulletinIntakeRows_(spreadsheet, requestedDate, 'brooklyn'),
+    requestedDate,
   );
   // The app and the printed bulletin both get each announcement in English
   // and Chinese, whatever it was typed in, and the app gets Spanish (#562).
@@ -1281,7 +1359,7 @@ function createLocation_() {
   };
 }
 
-function populateBulletinIntake_(location, intakeRows) {
+function populateBulletinIntake_(location, intakeRows, requestedDate) {
   if (!intakeRows) {
     return;
   }
@@ -1320,7 +1398,8 @@ function populateBulletinIntake_(location, intakeRows) {
     });
   delete location.announcementText;
   delete location.announcementText2;
-  // A blank Hymn of Praise or Hymn of Response gets its default. A typed TBD
+  // A blank Hymn of Praise gets the week's pick (#948), and a blank Hymn of
+  // Response its default. A typed TBD
   // goes out blank instead, so the app shows its own TBD in the reader's
   // language, with no YouTube search for "TBD", and the printed bulletin its
   // bilingual one.
@@ -1335,7 +1414,8 @@ function populateBulletinIntake_(location, intakeRows) {
         hymn[side] = '';
       });
     } else if (hasContent && isBlank_(hymn.english) && isBlank_(hymn.chinese)) {
-      var text = DEFAULT_SERVICE_HYMNS[key];
+      var text =
+        key === 'hymnOfPraise' ? getWeeklyHymnOfPraise_(requestedDate) : DEFAULT_SERVICE_HYMNS[key];
       setPath_(location, [key, getBulletinHymnLanguage_(text)], text);
     }
   });
