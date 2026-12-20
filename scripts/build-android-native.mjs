@@ -182,7 +182,18 @@ if (architecturePreset) {
     `-PreactNativeArchitectures=${architecturePresets[architecturePreset]}`,
   );
 }
-run('./gradlew', gradleArgs, androidRoot);
+// On CI, a failure shows its exception chain (#927). A plugin that couldn't be
+// fetched has none, so run-gradle.cjs checks the repositories itself.
+if (process.env.CI === 'true') {
+  gradleArgs.push('--stacktrace');
+}
+// Gradle runs again, up to three times in all, when it failed only to fetch a
+// plugin or dependency; any other failure stops the build at once (#927).
+const { runGradle } = require('./run-gradle.cjs');
+const gradleStatus = await runGradle({ args: gradleArgs, cwd: androidRoot });
+if (gradleStatus !== 0) {
+  process.exit(gradleStatus);
+}
 
 const extension = isApk ? 'apk' : 'aab';
 const sourcePath = resolve(

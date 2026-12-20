@@ -417,6 +417,26 @@ path. The signed path refuses to build without complete signing values, and ever
 build refuses a hand-set `versionCode` in `app.json`. The signed APK is useful for
 physical-device testing; the AAB is what goes to Google Play.
 
+**Gradle tries again when a download fails (#927).** CI keeps no Gradle cache, so
+every build downloads its Gradle plugins and dependencies, and a network blip used to
+fail it. It once failed at the start, with React Native's
+`org.gradle.toolchains.foojay-resolver-convention` plugin "not found" in Maven
+Central, Google and the Gradle Plugin Portal, and passed on a rerun. The build script
+runs Gradle through `scripts/run-gradle.cjs`, which reads Gradle's failure report. If
+the report shows that a plugin or dependency failed to download (a plugin that
+couldn't be fetched, a timeout, a refused or reset connection, an unknown host, or
+status 408, 429 or 5xx), Gradle runs again, after 30 and then 60 seconds, up to three
+times in all, with `--refresh-dependencies`. Each retry adds a warning to the run's
+summary. After the last attempt, the log shows what each failing address answers at
+that moment. That tells a repository outage apart from a file that's really missing.
+Gradle names no cause for a plugin it couldn't fetch, even with `--stacktrace`, so this
+check is the only way to see which repository failed. The foojay plugin is only on the
+Gradle Plugin Portal: Maven Central and Google answer 404 for it, so the failed build's
+request to the Plugin Portal is the one that failed. Any other failure, such as a
+compile error, a 403 or a missing version, stops the build at once, as before. On CI,
+Gradle also runs with `--stacktrace`, so a dependency failure shows its exception
+chain. All four Android workflows build through this script.
+
 Verify the artifact locally before uploading:
 
 ```sh
@@ -541,15 +561,21 @@ in this repository, and skips fork PRs. It does not accept manual commit or pull
 SHA inputs.
 
 The build uploads the APK unzipped (`archive: false`) as
-`sda-church-app-pr-<number>-<run>-arm-debug.apk`, kept 14 days. A separate job starts
-with the build and keeps one test APK comment on the release PR, about its newest
-commit. First it replaces the comment with a notice that this commit's build is on the
-way, with a progress link, so nobody tests the previous build by mistake; the earlier
-builds stay listed under it. When the build finishes, it replaces the notice with a link
-that downloads the APK itself. If the build fails or times out, or its APK can't be
-found, the comment says so and links the run, and the job fails too, so rerunning the
-failed jobs reruns it. A newer push cancels the run, and the newer run replaces the
-notice; a run cancelled by hand leaves it up. The finished comment shows the newest
+`sda-church-app-pr-<number>-<run>-arm-debug.apk`, kept 14 days. Two jobs keep one test
+APK comment on the release PR, about its newest commit, and share one script.
+**Say the test APK is on the way** starts with the build. It replaces the comment with
+a notice that this commit's build is on the way, with a progress link, so nobody tests
+the previous build by mistake. The earlier builds stay listed under it. It never fails
+the run. **Post the test APK link** needs the build, so it starts only when that
+build attempt has finished, and takes its result from GitHub (#927). It replaces the
+notice with a link that downloads the APK itself. If the build failed or timed out, or
+its APK can't be found, the comment says so, with the attempt number on a rerun, and
+links the run, and the job fails too. So rerunning the failed jobs reruns the build
+and this job, which waits for the rerun build. The comment always reports the attempt
+that just finished, never an earlier one. While a rerun
+builds, the comment still shows the earlier failure; the notice doesn't post again,
+since its job passed. A newer push cancels the run, and the newer run replaces the
+notice. A cancelled run posts no link, so a run cancelled by hand leaves the notice up. The finished comment shows the newest
 build in bold,
 with its commit, the time it was built in New York time, and the commit message's
 first line. Under it, a collapsed list links the PR's earlier builds that haven't
@@ -557,8 +583,8 @@ expired, newest first: the last build of each other commit, up to ten. GitHub gi
 artifact downloads only to signed-in users, so on a phone, sign in to GitHub in the
 browser first.
 
-The comment job takes nothing from the build job, which runs the pull request's code,
-not even the link. It asks GitHub's API for each run's artifacts and requires exactly
+The comment jobs take nothing from the build job, which runs the pull request's code,
+but its result, not even the link. It asks GitHub's API for each run's artifacts and requires exactly
 one with the expected name, which includes the PR and run numbers, that hasn't expired
 and was stored for that run's commit. The earlier builds come from GitHub's list of
 this workflow's `pull_request` runs for the branch, each checked the same way. It links
