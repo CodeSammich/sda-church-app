@@ -106,6 +106,6 @@ describe("expo-audio's media session hears the player (#804)", () => {
     const build = fs.readFileSync(path.join(root, 'scripts', 'build-android-native.mjs'), 'utf8');
     const patch = build.indexOf('ensureExpoAudioPatched();');
     expect(patch).toBeGreaterThan(0);
-    expect(patch).toBeLessThan(build.indexOf("run('./gradlew'"));
+    expect(patch).toBeLessThan(build.indexOf('await runGradle('));
   });
 });
