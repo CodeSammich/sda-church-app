@@ -7,13 +7,16 @@ import { customLightTheme } from '@/constants/Themes';
 import {
   ANNOUNCEMENT_NOTIFICATIONS_STORAGE_KEY,
   ANNOUNCEMENT_OFFER_STORAGE_KEY,
+  ANNOUNCEMENT_PROMPT_STORAGE_KEY,
   resetAnnouncementNotificationsForTests,
 } from '@/services/AnnouncementNotifications';
 import type { Bulletin, BulletinLocation } from '@/services/BulletinService';
 import { renderWithPreferences } from './helpers/render-preferences';
+import { getSheetHosts } from './helpers/sheets';
 
-// Where the member meets the announcements' notice (#709): offered once below
-// the bulletin's announcements, and a switch in the You tab. Phones only.
+// Where the member meets the announcements' notice (#709): a one-time sheet
+// the first time the Bulletin page opens (#933), offered once below the
+// bulletin's announcements, and a switch in the You tab. Phones only.
 
 jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: { version: '1.10.0' } } }));
 jest.mock('expo-router', () => ({
@@ -36,8 +39,10 @@ jest.mock('@/hooks/useBibleAudioDownloads', () => ({ useDownloadedBibleAudioByte
 const mockPhone = {
   available: true,
   granted: false,
+  // False once the member turned the phone's question down for good.
+  canAsk: true,
   setChannel: jest.fn(async () => undefined),
-  getPermission: jest.fn(async (): Promise<{ status: string; granted: boolean; canAskAgain: boolean }> => ({ status: mockPhone.granted ? 'granted' : 'undetermined', granted: mockPhone.granted, canAskAgain: !mockPhone.granted })),
+  getPermission: jest.fn(async (): Promise<{ status: string; granted: boolean; canAskAgain: boolean }> => ({ status: mockPhone.granted ? 'granted' : 'undetermined', granted: mockPhone.granted, canAskAgain: !mockPhone.granted && mockPhone.canAsk })),
   requestPermission: jest.fn(async () => {
     mockPhone.granted = true;
     return { status: 'granted', granted: true, canAskAgain: false };
@@ -102,6 +107,87 @@ beforeEach(async () => {
   await AsyncStorage.clear();
   mockPhone.available = true;
   mockPhone.granted = false;
+  mockPhone.canAsk = true;
+});
+
+const PROMPT = 'Get one notification a week, on Friday at 9 am, for church events and reminders. Nothing more.';
+const promptSheet = (rendered: typeof screen) =>
+  getSheetHosts(rendered).find((node) => findTestId(node, 'announcement-prompt-sheet'));
+const findTestId = (node: unknown, id: string): boolean => {
+  const element = node as { props?: Record<string, unknown>; children?: unknown[] | null } | string | null;
+  if (!element || typeof element === 'string') return false;
+  return element.props?.testID === id || (element.children ?? []).some((child) => findTestId(child, id));
+};
+
+describe('the Bulletin page’s one-time sheet (#933)', () => {
+  it('comes up the first time, says what comes and when, and Turn on asks the phone once it has closed', async () => {
+    await open(WeeklyBulletinScreen);
+    expect(screen.getByText('Weekly Announcements')).toBeTruthy();
+    expect(screen.getByText(PROMPT)).toBeTruthy();
+    expect(screen.getByText('Your phone may ask you to allow notifications next.')).toBeTruthy();
+    expect(promptSheet(screen)?.props.isOpen).toBe(true);
+    expect(await AsyncStorage.getItem(ANNOUNCEMENT_PROMPT_STORAGE_KEY)).toBe('shown');
+    expect(mockPhone.requestPermission).not.toHaveBeenCalled();
+
+    // The banner's offer below the announcements has a Turn on too; the
+    // sheet's comes after the page.
+    const buttons = screen.getAllByText('Turn on');
+    expect(buttons).toHaveLength(2);
+    await fireEvent.press(buttons[1]);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    });
+    expect(promptSheet(screen)?.props.isOpen ?? false).toBe(false);
+    expect(mockPhone.requestPermission).toHaveBeenCalledTimes(1);
+    expect(await AsyncStorage.getItem(ANNOUNCEMENT_NOTIFICATIONS_STORAGE_KEY)).toBe('on');
+    expect(screen.queryByText(OFFER)).toBeNull();
+  });
+
+  it('closes with its X, asking nothing; the banner’s offer stays', async () => {
+    await open(WeeklyBulletinScreen);
+    await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+    await settle();
+    expect(promptSheet(screen)?.props.isOpen ?? false).toBe(false);
+    expect(mockPhone.requestPermission).not.toHaveBeenCalled();
+    expect(await AsyncStorage.getItem(ANNOUNCEMENT_NOTIFICATIONS_STORAGE_KEY)).toBeNull();
+    expect(await AsyncStorage.getItem(ANNOUNCEMENT_PROMPT_STORAGE_KEY)).toBe('shown');
+    expect(screen.getByText(OFFER)).toBeTruthy();
+  });
+
+  it('never comes back once it has come up, whatever the member chose', async () => {
+    await AsyncStorage.setItem(ANNOUNCEMENT_PROMPT_STORAGE_KEY, 'shown');
+    await open(WeeklyBulletinScreen);
+    expect(screen.queryByText(PROMPT)).toBeNull();
+    expect(screen.getByText(OFFER)).toBeTruthy();
+  });
+
+  it.each([
+    ['notifications are already on', async () => {
+      mockPhone.granted = true;
+      await AsyncStorage.setItem(ANNOUNCEMENT_NOTIFICATIONS_STORAGE_KEY, 'on');
+    }],
+    ['the phone won’t ask again', async () => {
+      mockPhone.canAsk = false;
+    }],
+    ['the member turned the You tab’s switch off', async () => {
+      await AsyncStorage.setItem(ANNOUNCEMENT_NOTIFICATIONS_STORAGE_KEY, 'off');
+    }],
+    ['on the web', async () => {
+      mockPhone.available = false;
+    }],
+  ])('doesn’t come up when %s', async (_case, arrange) => {
+    await arrange();
+    await open(WeeklyBulletinScreen);
+    expect(screen.getByText('Fellowship lunch after the service.')).toBeTruthy();
+    expect(screen.queryByText(PROMPT)).toBeNull();
+    expect(await AsyncStorage.getItem(ANNOUNCEMENT_PROMPT_STORAGE_KEY)).toBeNull();
+  });
+
+  it('is in the reader’s language', async () => {
+    await open(WeeklyBulletinScreen, 'zh');
+    expect(screen.getByText('每週報告事項')).toBeTruthy();
+    expect(screen.getByText('每週一則通知，於週五上午9時發送，告訴您教會活動與提醒。不會發送其他通知。')).toBeTruthy();
+  });
 });
 
 afterEach(() => {
@@ -110,6 +196,11 @@ afterEach(() => {
 });
 
 describe('the bulletin’s offer', () => {
+  // The one-time sheet has come and gone.
+  beforeEach(async () => {
+    await AsyncStorage.setItem(ANNOUNCEMENT_PROMPT_STORAGE_KEY, 'shown');
+  });
+
   it('comes below the announcements, for the location shown, and Turn on asks the phone', async () => {
     await open(WeeklyBulletinScreen);
     expect(screen.getByText(OFFER)).toBeTruthy();

@@ -761,6 +761,15 @@ simple, blended colors.
     announcements, the app offers it in a line of its own, with **Not now** and **Turn
     on**, rather than a popup during the service, until the member answers. **Turn on**
     brings the phone's question. After either, the offer is gone, and the switch stays.
+  - **Announcements: explained once before the phone asks.** Phones can't have them on from
+    the start: iOS and Android 13 and later ask first. So the first time the Bulletin page
+    opens while they're off, a bottom sheet comes up once (#933): one notification a week,
+    on Friday at 9 am, for church events and reminders, and that the phone may ask next.
+    **Turn on** closes it, then brings the phone's question; the X closes it without
+    asking. It never comes again, whatever the member chose. It doesn't come where the
+    phone won't ask again, or its channel is off, which only Settings can change, or for a
+    member who turned the switch in You off. The banner's offer and the switch stay as they
+    are.
   - **Announcements: one switch.** **Announcement notifications**, in the You tab's
     settings, with "On Friday mornings, when there are any". It shows on only
     when the member wants them and the phone allows them. On Android it's also its own
