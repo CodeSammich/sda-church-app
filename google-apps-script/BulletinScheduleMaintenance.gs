@@ -183,7 +183,8 @@ function maintainBulletinScheduleOnOpen_() {
 
 // `now` defaults to the current time; tests pass a fixed date.
 function runBulletinScheduleMaintenance_(now) {
-  var lock = LockService.getDocumentLock();
+  // The staff project's open trigger (#784) has no document, so no document lock.
+  var lock = LockService.getDocumentLock() || LockService.getScriptLock();
   if (!lock.tryLock(5000)) {
     return { skipped: true, reason: 'another maintenance run is active' };
   }

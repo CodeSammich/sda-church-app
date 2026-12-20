@@ -785,6 +785,9 @@ describe('Bulletin Apps Script deploy', () => {
     // The script is bound to the bulletin spreadsheet, so its editors can
     // change the live code by hand; the deploy shows that to the approver.
     expect(job).toMatch(/fetch-depth: 2\n/);
-    expect(job).toMatch(/APPS_SCRIPT_PREVIOUS_REF: HEAD\^\n\s+run: npm run apps-script:deploy\n/);
+    expect(job).toMatch(/APPS_SCRIPT_PREVIOUS_REF: HEAD\^\n(?:\s+[A-Z_]+: .*\n)*\s+run: npm run apps-script:deploy\n/);
+    // The staff project (#784) gets the code when both of its secrets are set.
+    expect(job).toMatch(/APPS_SCRIPT_STAFF_PROJECT_ID: \$\{\{ secrets\.APPS_SCRIPT_STAFF_PROJECT_ID \}\}/);
+    expect(job).toMatch(/APPS_SCRIPT_STAFF_DEPLOYMENT_ID: \$\{\{ secrets\.APPS_SCRIPT_STAFF_DEPLOYMENT_ID \}\}/);
   });
 });
