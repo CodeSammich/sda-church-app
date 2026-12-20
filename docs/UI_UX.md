@@ -757,21 +757,22 @@ simple, blended colors.
     and every few hours in the background; some iPhones, which decide when an app may check,
     only once the app is next opened. See
     [Notifications](feature_designs/announcements.md#notifications-709).
-  - **Announcements: off until turned on, never asked at launch.** Below the bulletin's
-    announcements, the app offers it in a line of its own, with **Not now** and **Turn
-    on**, rather than a popup during the service, until the member answers. **Turn on**
-    brings the phone's question. After either, the offer is gone, and the switch stays.
-  - **Announcements: explained once before the phone asks.** Phones can't have them on from
-    the start: iOS and Android 13 and later ask first. So the first time the Bulletin page
-    opens while they're off, a bottom sheet comes up once (#933): one notification a week,
-    on Friday at 9 am, for church events and reminders, and that the phone may ask next.
-    **Turn on** closes it, then brings the phone's question; the X closes it without
-    asking. It never comes again, whatever the member chose. It doesn't come where the
-    phone won't ask again, or its channel is off, which only Settings can change, or for a
-    member who turned the switch in You off. The banner's offer and the switch stay as they
-    are.
-  - **Announcements: one switch.** **Announcement notifications**, in the You tab's
-    settings, with "On Friday mornings, when there are any". It shows on only
+  - **Announcements: off until turned on, never asked at launch.** Phones can't have them on
+    from the start: iOS and Android 13 and later ask first. So the bulletin's
+    **Announcements** box always has a switch for them on a phone (#933), on or off, with
+    no popup during the service: **Notify me**, with "Friday 9 am only" under it, below
+    the week's announcements, or, in a week with none, the line "Don't miss future
+    announcements, once every Friday 9 am" beside it. Before the bulletin has loaded, or
+    when it couldn't, the box comes below the page's message in that second form.
+    Turning it on brings the phone's question; where the phone won't ask again, or the
+    member turned the Android channel off, it opens the phone's notification settings for
+    the app instead, and a line under the switch says so. Its words keep the reader's size
+    until the widest no longer fits beside the switch, then shrink just enough to stay
+    whole (`useWordFit`), and the whole row is the switch, so it stays easy to press. The
+    web has no switch.
+  - **Announcements: one setting, two switches.** **Announcement notifications**, in the
+    You tab's settings, with "On Friday mornings, when there are any", is the same setting
+    as the bulletin's switch, so the two always agree. It shows on only
     when the member wants them and the phone allows them. On Android it's also its own
     channel, **Announcements**, which the member can turn off in Android's settings, and the
     switch then shows off; turning the switch on there opens that channel's settings. iOS's

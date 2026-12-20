@@ -2,16 +2,16 @@ import {
   ANNOUNCEMENT_NOTICE_URL,
   ANNOUNCEMENT_NOTIFICATIONS_STORAGE_KEY,
   checkAnnouncementNotice,
-  declineAnnouncementNotifications,
   getAnnouncementNoticeSabbath,
   getAnnouncementNoticeText,
   getAnnouncementNoticeTime,
   getAnnouncementNoticeWindow,
+  getAnnouncementNotificationsNeedSettings,
   getAnnouncementNotificationsOn,
   loadAnnouncementNotifications,
+  refreshAnnouncementNotificationPermission,
   resetAnnouncementNotificationsForTests,
   setAnnouncementNotificationsEnabled,
-  shouldOfferAnnouncementNotifications,
 } from '@/services/AnnouncementNotifications';
 import type { Bulletin, BulletinLocation } from '@/services/BulletinService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -289,20 +289,23 @@ describe('turning it on and off', () => {
     expect(getAnnouncementNotificationsOn()).toBe(false);
   });
 
-  it('offers it in the bulletin once: until the member answers, and not where it can’t be had', async () => {
-    expect(await shouldOfferAnnouncementNotifications()).toBe(true);
-    await declineAnnouncementNotifications();
-    expect(await shouldOfferAnnouncementNotifications()).toBe(false);
-
-    await AsyncStorage.clear();
-    jest.spyOn(global, 'fetch').mockRejectedValue(new Error('offline'));
-    await setAnnouncementNotificationsEnabled(true);
-    await setAnnouncementNotificationsEnabled(false);
-    expect(await shouldOfferAnnouncementNotifications()).toBe(false);
-
-    await AsyncStorage.clear();
-    mockPhone.available = false;
-    expect(await shouldOfferAnnouncementNotifications()).toBe(false);
+  it('says when turning it on opens the settings, not the phone’s question (#933)', async () => {
+    // Not asked yet: the phone's question.
+    await refreshAnnouncementNotificationPermission();
+    expect(getAnnouncementNotificationsNeedSettings()).toBe(false);
+    // Turned down for good.
+    Object.assign(mockPermission, { status: 'denied', granted: false, canAskAgain: false });
+    await refreshAnnouncementNotificationPermission();
+    expect(getAnnouncementNotificationsNeedSettings()).toBe(true);
+    // Allowed, but the Announcements channel turned off in Android's settings.
+    Object.assign(mockPermission, { status: 'granted', granted: true, canAskAgain: false });
+    mockPhone.channelOn = false;
+    await refreshAnnouncementNotificationPermission();
+    expect(getAnnouncementNotificationsNeedSettings()).toBe(true);
+    // Allowed, with the channel on.
+    mockPhone.channelOn = true;
+    await refreshAnnouncementNotificationPermission();
+    expect(getAnnouncementNotificationsNeedSettings()).toBe(false);
   });
 });
 
