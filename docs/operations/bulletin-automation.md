@@ -1864,11 +1864,12 @@ secrets set:
    `CHURCH_SKETCH_IMAGE_FILE_ID`, `LAST_SUPPER_IMAGE_FILE_ID`, `SDA_LOGO_IMAGE_FILE_ID`,
    `ZELLE_QR_IMAGE_FILE_ID`, `MOBILE_APP_QR_IMAGE_FILE_ID`,
    `PRINTED_BULLETIN_QR_FOLDER_ID`, `BROOKLYN_BULLETIN_COVER_IMAGE_FILE_ID` if set, and
-   any #855 automatic-draft setting the sheet's script has. Then add
+   any #855 automatic-draft setting the sheet's script has, but not
+   `PRINTED_BULLETIN_AUTO_INSTALLED`, which the install sets. Then add
    `BULLETIN_SPREADSHEET_ID`: the ID in the bulletin sheet's address.
-2. Share the staff project file as **Viewer** with the group or groups that edit the
-   bulletin sheet. Share the file, not the drive: a sheet editor who can't read the
-   library loses the menus and the edit checks.
+2. Make sure everyone who edits the bulletin sheet can at least view the staff
+   project, as the shared drive's Viewers or through a Viewer share of the file. A
+   sheet editor who can't read the library loses the menus and the edit checks.
 3. Make sure the account in `CLASPRC_JSON` can edit the staff project.
 
 Then approve the deploy. Right after it, as the account that created the staff web
@@ -1886,9 +1887,17 @@ app deployment:
    `onScheduleNameCheckEdit` trigger. **Until then, it fails on every edit**, since
    the sheet's script no longer has that function, and Google may email its owner
    about it.
-4. Check: run **Bulletin API Integration** against the new address, reload the
-   sheet and see the **Printed Bulletin** menu, make one Word Doc, and type a name
-   that isn't in the Name Dictionary into the `Sabbath Calendar`.
+4. Check: run **Bulletin API Integration** against the new address (its `url`
+   input), reload the sheet and see the **Printed Bulletin** menu, make one Word
+   Doc, and type a name that isn't in the Name Dictionary into the
+   `Sabbath Calendar`.
+5. In the status repository, `sda-church-app-status`, change the Bulletin API check
+   in `.upptimerc.yml` to the new address, as the table in
+   [Status page](status-page.md) shows.
+
+Don't send the app release that switches to the new address to the stores until
+step 1 has run and step 4's check passes. Until then, that release would get no
+new bulletin, only the last copy it saved.
 
 The first deploy reports the staff project's starter `Code.gs` as **Apps Script
 edited outside git**. That's expected once; the push removes it.
