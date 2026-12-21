@@ -363,11 +363,12 @@ The bulletin spreadsheet's own script holds only the menus, which call the staff
 project ([The staff project and the sheet's own script](bulletin-automation.md#the-staff-project-and-the-sheets-own-script-784)).
 Google lets everyone who can edit the spreadsheet open **Extensions → Apps Script**
 and change that script, and has no setting that keeps a spreadsheet editor out of it.
-So:
+That's an accepted trade-off, since the bound script is what gives the sheet its
+menu. So:
 
 - **Keep the editor list short.** Give edit access to the spreadsheet only to the
-  people who plan the roster and make bulletins; everyone else gets view or comment
-  access. Check the list in **Share** at each [yearly checkup](#yearly-checkup) and
+  people trusted with the bulletin itself, who plan the roster and make bulletins;
+  everyone else gets view or comment access. Check the list in **Share** at each [yearly checkup](#yearly-checkup) and
   when someone leaves a role.
 - **Change code only through a pull request.** A hand edit in the Apps Script editor
   lasts only until the next deploy, which replaces the whole project with `main`.
@@ -377,6 +378,14 @@ So:
   run's summary. The deploy still goes ahead, which puts `main`'s code back. A warning
   also appears when an earlier deploy was rejected, since the live code is then
   older than the last release.
+- **Redeploy if the menus behave strangely.** Run **Deploy Bulletin Apps Script** by
+  hand from `main` and approve it
+  ([Deploying the bulletin Apps Script](#deploying-the-bulletin-apps-script)). It
+  writes `main`'s code back to both projects.
+- **Tell the people who make bulletins:** if a bulletin menu asks for Google
+  permissions they didn't expect, stop and tell IT. Google asks each person the first
+  time they use the script, and again only after an update starts using a new service
+  ([Google's guide](https://developers.google.com/apps-script/guides/services/authorization)).
 
 If you get the warning and nobody on the technology team made the change:
 
