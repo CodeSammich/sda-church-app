@@ -72,7 +72,9 @@ Each chapter is **one audio file**, like the app's other recordings, and each ve
    - Grammar markers are skipped too. There's no pause where they stand: the pairs go straight from one
      word with English to the next, so the audio stays all vocabulary.
 3. **The same verse in English (BSB),** read by the English voice. It isn't a grammar lesson: it lets the
-   listener hear many of the new words in a real sentence.
+   listener hear many of the new words in a real sentence. It's read slowly by the same English voice. The
+   pilot tries John 3:16 with and without this sentence on one or two members who are learning English,
+   and keeps it unless they find it confusing.
 
 It plays in the app's existing chapter player, so the lock screen, progress bar, verse highlighting and
 offline downloads work as they do for other narrators. Controls are play/pause, previous verse, next verse
