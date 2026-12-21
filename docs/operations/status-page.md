@@ -59,7 +59,15 @@ on 2026-11-23 ([measured on #770](https://github.com/New-York-Chinese-Seventh-da
 | HelloAO, Bible text | `https://bible.helloao.org/api/BSB/JHN/3.simple.json` | `GET`; down unless the answer contains `"type":"verse"` |
 | Bulletin API | `https://script.google.com/macros/s/AKfycbxN9zD_y3s3KcdXlT0RTbtRQPRlsVPcQJYPCuKXlArqrBEmrwKikAgkZjqKmtwrHnJR_Q/exec?changeovers=1&client=check` | `GET`; down unless the answer contains `"ok":true` |
 | Chinese hymnal pages | `https://m.zgaxr.com/index.php?m=content&c=index&a=lists&catid=59` | `HEAD` |
-| EGW Writings | `https://text.egwwritings.org/` | `HEAD` |
+| EGW Writings | `https://a.egwwritings.org/covers/108?type=small` | `GET`, following its redirect to EGW's media server |
+
+EGW Writings' reading pages, which the Library opens, answer scripts with a
+Cloudflare challenge (HTTP 403), though people in a browser get through
+([#965](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/965)).
+So the check reads a cover from EGW's API instead, Steps to Christ's, as the
+Library does. The API isn't challenged. A book that's gone answers 404 there,
+and an outage answers with an error, so either reads as down. The check can't
+see the reading pages alone going down.
 
 HelloAO's Bible text is the one check that isn't for the app: the app ships the
 text it uses, but the printed bulletins' Apps Script fetches every verse from
