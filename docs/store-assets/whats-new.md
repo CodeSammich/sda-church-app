@@ -8,6 +8,110 @@ Each store and language has its own block of plain text, with no Markdown inside
 GitHub's **Copy** button on a block copies exactly what goes into the store. The notes
 stay outside the blocks.
 
+## 2.0.1 store submission: 2.0.0 → 2.0.1
+
+These blocks are for members on 2.0.0. Before pasting, check that each store's public
+version is 2.0.0; if one is older, its text needs 2.0.0's changes too, from the
+section below.
+
+**Only what members notice is listed.** The rest of 2.0.1 is for staff or behind the
+scenes: the printed bulletin and its Apps Script (the automatic weekly Word draft
+(#954), Weekly Data rows a year ahead (#953), announcements in regular weight
+(#952), and the staff script project (#955, #957)), the app's new bulletin address
+(#958), and the build workflows (#931, #959, #939). The Hymn of Praise from a list
+of well-known hymns (#951) shows in the app's bulletin too, but it comes from the
+bulletin's Apps Script, so every app version gets it once it's deployed, not with
+2.0.1.
+
+The names are the app's own. Notify me is 通知我 and Notificarme; the Announcements
+box is 報告事項, 报告事项 and Anuncios; Announcement notifications is 報告事項通知,
+报告事项通知 and Notificaciones de anuncios.
+
+The two stores get the same text. **Only the English and Spanish texts** mention popup
+titles (#961): the fix keeps a long word from breaking at large text sizes, and
+Chinese titles have no such words.
+
+### App Store
+
+Paste each block into App Store Connect's **What's New in This Version** for that
+language.
+
+#### App Store · English (U.S.)
+
+```text
+• Weekly Bulletin: the Notify me switch in the Announcements box turns on Announcement notifications, the church's announcements every Friday at 9 am.
+• At large text sizes, sheet and popup titles keep their words whole.
+• Other fixes and improvements.
+```
+
+#### App Store · Chinese (Simplified)
+
+```text
+• 周报：“报告事项”方框中的“通知我”开关可开启“报告事项通知”，每周五上午9点收到教会的报告事项。
+• 其他修复与改进。
+```
+
+#### App Store · Chinese (Traditional)
+
+```text
+• 週報：「報告事項」方框中的「通知我」開關可開啟「報告事項通知」，每週五上午9時收到教會的報告事項。
+• 其他修正與改進。
+```
+
+#### App Store · Spanish (Mexico), and the same text for Spanish (Spain)
+
+```text
+• Boletín Semanal: el interruptor Notificarme del recuadro Anuncios activa Notificaciones de anuncios, con los anuncios de la iglesia cada viernes a las 9 a. m.
+• Con texto grande, los títulos de paneles y ventanas emergentes quedan con sus palabras enteras.
+• Otras correcciones y mejoras.
+```
+
+### Google Play (production), at most 500 characters each
+
+Promoting the internal testing build to production copies the testers' notes, the
+release PR's title; replace them with these. Keep Play's language tags: `en-US`;
+`zh-TW` and `zh-HK` (Traditional, the same text); `zh-CN` (Simplified); `es-US` and
+`es-419` (Spanish, the same text).
+
+#### Google Play · all languages (paste as one block)
+
+Paste it into the Play Console's release notes as it is, tags included.
+
+```text
+<en-US>
+• Weekly Bulletin: the Notify me switch in the Announcements box turns on Announcement notifications, the church's announcements every Friday at 9 am.
+• At large text sizes, sheet and popup titles keep their words whole.
+• Other fixes and improvements.
+</en-US>
+
+<zh-TW>
+• 週報：「報告事項」方框中的「通知我」開關可開啟「報告事項通知」，每週五上午9時收到教會的報告事項。
+• 其他修正與改進。
+</zh-TW>
+
+<zh-HK>
+• 週報：「報告事項」方框中的「通知我」開關可開啟「報告事項通知」，每週五上午9時收到教會的報告事項。
+• 其他修正與改進。
+</zh-HK>
+
+<zh-CN>
+• 周报：“报告事项”方框中的“通知我”开关可开启“报告事项通知”，每周五上午9点收到教会的报告事项。
+• 其他修复与改进。
+</zh-CN>
+
+<es-US>
+• Boletín Semanal: el interruptor Notificarme del recuadro Anuncios activa Notificaciones de anuncios, con los anuncios de la iglesia cada viernes a las 9 a. m.
+• Con texto grande, los títulos de paneles y ventanas emergentes quedan con sus palabras enteras.
+• Otras correcciones y mejoras.
+</es-US>
+
+<es-419>
+• Boletín Semanal: el interruptor Notificarme del recuadro Anuncios activa Notificaciones de anuncios, con los anuncios de la iglesia cada viernes a las 9 a. m.
+• Con texto grande, los títulos de paneles y ventanas emergentes quedan con sus palabras enteras.
+• Otras correcciones y mejoras.
+</es-419>
+```
+
 ## 2.0.0 store submission: everything since 1.9.0
 
 1.9.1, 1.9.2 and 1.10.0 never reached the stores (1.9.1 and 1.9.2 went to testers only),
