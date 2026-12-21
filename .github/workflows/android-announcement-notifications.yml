@@ -6,7 +6,7 @@ name: Android announcement notices
 # nothing is posted for a week with no announcement or with the switch off.
 # It also turns the bulletin's switch on with notifications not yet allowed:
 # the phone asks, allowing it posts the notice and denying it doesn't, and
-# turning the switch off takes the notice back out of the shade.
+# turning it off again shows it off.
 # The cases are in scripts/e2e/android-announcement-notifications.cjs; the
 # rules' own tests are in test/announcement-notifications.test.ts.
 #

@@ -20,7 +20,8 @@
  * the switch in the bulletin's Announcements box (#933, #956):
  * - allow: the switch brings the phone's question; allowing it posts the
  *   notice at once, since it's Friday after 9 am, and the switch shows on.
- *   Turning the switch off then takes the notice back out of the shade.
+ *   Turning the switch off then shows it off, and leaves the notice already
+ *   posted in the shade, as the native module's cancel means to.
  * - deny: nothing is posted, and the switch stays off.
  *
  * The delivery cases:
@@ -345,14 +346,16 @@ const runPromptCase = async (pkg, testCase, out, work) => {
   screenshot(out, `${testCase.name}-on`);
   if (!on || !on.checked) throw new Error('The switch shows off after the member allowed notifications.');
 
-  // Turned off again: the week's notice leaves the shade.
+  // Turned off again: the switch shows off. Only a waiting notice goes; the
+  // one already posted stays (AnnouncementNotifications.cancel).
   shell(`input tap ${on.x} ${on.y}`);
-  if (!(await waitFor(() => !notificationNow(pkg), { seconds: 20 }))) {
-    throw new Error('The notice stayed in the shade after the switch was turned off.');
-  }
-  const offAgain = await findSwitch();
+  let offAgain = null;
+  await waitFor(() => (offAgain = findNode(uiDump(), SWITCH_LABEL, 'content-desc', { startsWith: true }))?.checked === false, {
+    seconds: 20,
+  });
   screenshot(out, `${testCase.name}-off-again`);
   if (!offAgain || offAgain.checked) throw new Error('The switch shows on after it was turned off.');
+  if (!notificationNow(pkg)) throw new Error('Turning the switch off took the posted notice out of the shade.');
 };
 
 const main = async () => {

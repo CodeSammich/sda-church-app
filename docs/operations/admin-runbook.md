@@ -1412,7 +1412,8 @@ waits for a real Friday, and the app has no test hook. The cases, in
 - **Allowing notifications:** with notifications not yet allowed, the bulletin's
   **Notify me** switch brings the phone's question. Allowing it posts the week's
   notice at once, since it's after 9 am, and the switch shows on. Turning the switch
-  off takes the notice back out of the shade.
+  off shows it off, and leaves the notice already posted in the shade: only a notice
+  still waiting is taken away.
 - **Denying notifications:** nothing is posted, and the switch stays off.
 - **App closed:** the app is closed at 8:57 am, and the phone's own alarm posts the
   notice at 9. Tapping it opens the bulletin, and no second notice follows.
