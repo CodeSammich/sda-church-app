@@ -298,7 +298,9 @@ export default function SabbathEncouragementScreen() {
             )}
           </View>
 
-          {/* Fixed slots: Previous, This week, Next. None moves when This week shows. */}
+          {/* Previous at the left and Next at the right, each with half the row, so neither
+              breaks mid-word at large text; This week has a centred row of its own below, so
+              Next never moves when it appears. */}
           <View style={styles.navRow}>
             <View style={styles.navSlot}>
               <Button
@@ -312,13 +314,6 @@ export default function SabbathEncouragementScreen() {
               </Button>
             </View>
             <View style={styles.navSlot}>
-              {sabbath !== comingSabbath && (
-                <Button compact mode="outlined" onPress={() => goTo(comingSabbath)} style={[styles.navButton, styles.navMiddle]}>
-                  {labels.thisWeek}
-                </Button>
-              )}
-            </View>
-            <View style={styles.navSlot}>
               <Button
                 compact
                 icon="chevron-right"
@@ -330,6 +325,11 @@ export default function SabbathEncouragementScreen() {
               </Button>
             </View>
           </View>
+          {sabbath !== comingSabbath && (
+            <Button compact mode="outlined" onPress={() => goTo(comingSabbath)} style={styles.navMiddle}>
+              {labels.thisWeek}
+            </Button>
+          )}
 
           <View style={[styles.buttonRow, styles.centred]}>
             {(['chinese', 'english', 'both'] as const).map((option) => (
