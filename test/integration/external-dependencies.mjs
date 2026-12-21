@@ -59,8 +59,14 @@ const record = async (name, provider, run) => {
   await runCheck(entry, run);
 };
 
+// Cloudflare's bot protection answers some scripts with a challenge page:
+// HTTP 403 with `cf-mitigated: challenge`. A script can't pass it, so a retry
+// doesn't help.
+const isCloudflareChallenge = (response) =>
+  response.status === 403 && response.headers.get('cf-mitigated') === 'challenge';
+
 const request = async (url, options = {}) => {
-  const { accept429 = false, ...fetchOptions } = options;
+  const { accept429 = false, acceptChallenge = false, ...fetchOptions } = options;
   let lastError;
   for (let attempt = 0; attempt <= RETRIES; attempt += 1) {
     const controller = new AbortController();
@@ -84,7 +90,7 @@ const request = async (url, options = {}) => {
         response.status === 408 ||
         response.status === 425 ||
         (response.status === 429 && !accept429) ||
-        response.status === 403 ||
+        (response.status === 403 && !(acceptChallenge && isCloudflareChallenge(response))) ||
         response.status >= 500;
       if (retryableStatus && attempt < RETRIES) {
         await response.body?.cancel();
@@ -477,6 +483,44 @@ const probeBookPage = async (url) => {
   return describeResponse(response);
 };
 
+const egwCatalogSource = await readFile('features/library/EgwBookCatalog.ts', 'utf8');
+const egwCoverBaseUrl = egwCatalogSource.match(
+  /EGW_COVER_BASE_URL\s*=\s*'(https:\/\/[^']+)'/,
+)?.[1];
+// EGW currently redirects cover thumbnails from the public API host to its
+// media CDN. Both hosts are official EGW Writings endpoints.
+const egwCoverHosts = [
+  'a.egwwritings.org',
+  'media1.egwwritings.org',
+  'media2.egwwritings.org',
+  'media3.egwwritings.org',
+  'media4.egwwritings.org',
+];
+const probeEgwCover = (bookId) => {
+  if (!egwCoverBaseUrl) throw new Error('cover base URL is missing');
+  return probe(`${egwCoverBaseUrl}${bookId}?type=small`, { binary: true, expectedHosts: egwCoverHosts });
+};
+
+// Since 2026-12-17, EGW Writings' Cloudflare bot protection has answered the
+// monitor's requests for text pages with a challenge, while people in a
+// browser get through (#965). A challenge shows the site answered, but not
+// the page, so the book's cover on EGW's API, which the bot protection lets
+// through, stands in: a 404 there means the book is gone. Any other answer,
+// such as a plain 403, a 404, a 5xx, or a timeout, still fails, and once EGW
+// lets the monitor through again, the page itself is read as before.
+const getEgwTextPage = async (url) => {
+  const response = await request(url, { acceptChallenge: true });
+  if (isCloudflareChallenge(response)) {
+    await response.body?.cancel();
+    const bookId = new URL(url).pathname.match(/^\/read\/(\d+)\./)?.[1];
+    if (!bookId) throw new Error(`${url} is not an EGW Writings paragraph link`);
+    return { challenged: true, detail: `Cloudflare challenge, book ${bookId}'s cover ${await probeEgwCover(bookId)}` };
+  }
+  expectOk(response, url);
+  expectFinalHost(response, url, ['text.egwwritings.org']);
+  return { challenged: false, response, html: await response.text() };
+};
+
 // Spanish readers see a book's Spanish edition when it has one. Those open on
 // EGW Writings, on Amazing Facts (sampled with the free originals below), or
 // in the publisher's own free copy.
@@ -488,10 +532,11 @@ await record('Spanish editions open', 'Library', async () => {
   if (spanishEditionUrls.length !== 9) {
     throw new Error(`found ${spanishEditionUrls.length} Spanish edition links, expected 9`);
   }
+  let challenged = 0;
   for (const url of spanishEditionUrls) {
     const { hostname } = new URL(url);
     if (hostname === 'text.egwwritings.org') {
-      await getTextPage(url, { expectedHosts: ['text.egwwritings.org'] });
+      if ((await getEgwTextPage(url)).challenged) challenged += 1;
     } else if (hostname === 'www.amazingfacts.org') {
       continue;
     } else {
@@ -503,7 +548,8 @@ await record('Spanish editions open', 'Library', async () => {
       });
     }
   }
-  return `${spanishEditionUrls.length} Spanish editions, Amazing Facts' sampled with the free originals`;
+  const covers = challenged ? `, ${challenged} on EGW Writings checked by cover (Cloudflare challenge)` : '';
+  return `${spanishEditionUrls.length} Spanish editions, Amazing Facts' sampled with the free originals${covers}`;
 });
 
 // Chinese readers see a book's Chinese edition when it has one: a
@@ -568,7 +614,6 @@ await record('public-domain scans stay openly downloadable', 'Internet Archive',
 });
 
 const chineseLibrarySource = await readFile('features/library/ChineseLibrary.ts', 'utf8');
-const egwCatalogSource = await readFile('features/library/EgwBookCatalog.ts', 'utf8');
 // The Mission's id for each of Ellen G. White's books, which keys her Chinese
 // covers and opens her Chinese editions in the Mission's reader.
 const chineseEgwBookIds = [...egwCatalogSource.matchAll(
@@ -605,9 +650,6 @@ await record('current EGW cover catalog', 'Chinese Union Mission library', async
   );
 });
 
-const egwCoverBaseUrl = egwCatalogSource.match(
-  /EGW_COVER_BASE_URL\s*=\s*'(https:\/\/[^']+)'/,
-)?.[1];
 // English and Spanish editions open on EGW Writings; the Chinese ones open in
 // the Chinese Union Mission's reader, checked below with its other books.
 const egwEditions = [...egwCatalogSource.matchAll(
@@ -635,20 +677,10 @@ await record('catalog contains eleven deep links per language', 'EGW Writings', 
 
 for (const language of ['en', 'es']) {
   await record(`daily ${language} cover samples`, 'EGW Writings', async (warn) => {
-    if (!egwCoverBaseUrl) throw new Error('cover base URL is missing');
     const editions = egwEditions.filter((entry) => entry.language === language);
-    return spotCheck(editions, language.charCodeAt(0) + 41, ({ bookId }) => probe(`${egwCoverBaseUrl}${bookId}?type=small`, {
-      binary: true,
-      // EGW currently redirects cover thumbnails from the public API host to
-      // its media CDN. Both hosts are official EGW Writings endpoints.
-      expectedHosts: [
-        'a.egwwritings.org',
-        'media1.egwwritings.org',
-        'media2.egwwritings.org',
-        'media3.egwwritings.org',
-        'media4.egwwritings.org',
-      ],
-    }), warn, { label: ({ bookId }) => `book ${bookId}` });
+    return spotCheck(editions, language.charCodeAt(0) + 41, ({ bookId }) => probeEgwCover(bookId), warn, {
+      label: ({ bookId }) => `book ${bookId}`,
+    });
   });
 }
 
@@ -656,9 +688,9 @@ for (const language of ['en', 'es']) {
   await record(`daily ${language} text edition samples`, 'EGW Writings', async (warn) => {
     const editions = egwEditions.filter((entry) => entry.language === language);
     return spotCheck(editions, language.charCodeAt(0), async ({ url }) => {
-      const { response, text: html } = await getTextPage(url, {
-        expectedHosts: ['text.egwwritings.org'],
-      });
+      const page = await getEgwTextPage(url);
+      if (page.challenged) return page.detail;
+      const { response, html } = page;
       if (
         !html.includes('data-booktype="egwwritings"') ||
         !html.includes('reader-tools-fontsize-increase') ||
