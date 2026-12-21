@@ -287,31 +287,31 @@ export default function SabbathEncouragementScreen() {
 
           {/* Fixed slots: Previous, This week, Next. None moves when This week shows. */}
           <View style={styles.navRow}>
-            <View style={[styles.navSlot, styles.navStart]}>
+            <View style={styles.navSlot}>
               <Button
                 compact
                 icon="chevron-left"
                 mode="outlined"
                 onPress={() => goTo(addSabbathWeeks(sabbath, -1))}
-                style={styles.navButton}
+                style={[styles.navButton, styles.navStart]}
               >
                 {labels.previous}
               </Button>
             </View>
-            <View style={[styles.navSlot, styles.navMiddle]}>
+            <View style={styles.navSlot}>
               {sabbath !== comingSabbath && (
-                <Button compact mode="outlined" onPress={() => goTo(comingSabbath)} style={styles.navButton}>
+                <Button compact mode="outlined" onPress={() => goTo(comingSabbath)} style={[styles.navButton, styles.navMiddle]}>
                   {labels.thisWeek}
                 </Button>
               )}
             </View>
-            <View style={[styles.navSlot, styles.navEnd]}>
+            <View style={styles.navSlot}>
               <Button
                 compact
                 icon="chevron-right"
                 mode="outlined"
                 onPress={() => goTo(addSabbathWeeks(sabbath, 1))}
-                style={styles.navButton}
+                style={[styles.navButton, styles.navEnd]}
               >
                 {labels.next}
               </Button>
@@ -432,14 +432,15 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
   },
+  // The button pins itself to the start, so each slot's button says where it sits.
   navStart: {
-    alignItems: 'flex-start',
+    alignSelf: 'flex-start',
   },
   navMiddle: {
-    alignItems: 'center',
+    alignSelf: 'center',
   },
   navEnd: {
-    alignItems: 'flex-end',
+    alignSelf: 'flex-end',
   },
   navButton: {
     maxWidth: '100%',
