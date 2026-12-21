@@ -60,8 +60,9 @@ Each verse plays in three parts:
 
 1. **The CUV verse in Mandarin,** played from the recording the app already streams, between that verse's
    times in `assets/bible/audio-timings/cuv-mandarin`.
-2. **Word pairs,** "中文 — English", for each word that has English. A pair already heard earlier in the
-   same chapter is skipped, so 神 — God isn't repeated in every verse.
+2. **Word pairs:** each Chinese word that has English, said once, then its English, said once (起初 …
+   "in the beginning"). A pair already heard earlier in the same chapter is skipped, so 神 — God isn't
+   repeated in every verse.
 3. **The same verse in English,** from the app's existing BSB narration (timings in
    `assets/bible/audio-timings/`). It isn't a grammar lesson: it lets the listener hear the new words in a
    real sentence.
@@ -109,8 +110,8 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 - **Only the Traditional data is made.** The Simplified edition's Chinese comes from the app's converter
   (`traditionalToSimplified` and `BibleSimplifiedFixes.json`), the same way CUVS is made. Word
   boundaries and English stay identical.
-- **Size:** the text data is a few MB for the whole Bible (estimate; the pilot measures it). Bundle it or
-  download it by book; the pilot decides.
+- **Bundled with the app,** like the Bible texts, so the words work offline from the start. The text
+  data is a few MB for the whole Bible (estimate; the pilot measures it). Only the audio downloads.
 
 ### How it's made
 
@@ -123,14 +124,22 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 
 ## Audio
 
-- **Word-pair clips are generated** by a text-to-speech model on the maintainer's GPU. There is one clip
-  per unique pair, reused across the Bible.
+- **Word-pair clips are generated** on the maintainer's GPU by
+  [Qwen3-TTS](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) (1.7B CustomVoice,
+  Apache-2.0). There is one clip per unique pair, reused across the Bible.
+  - **Voices:** two of its built-in voices: Serena ("warm, gentle", Mandarin) for the Chinese, and Aiden
+    (American English) for the English, since members are learning the English they hear in America.
+    Both are told to speak slowly and clearly.
+  - **Fallbacks:** if the pilot finds it too slow or too poor, use its 0.6B version, then
+    [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0).
   - Mandarin pronunciation comes from the app's pinyin of the whole verse, so characters with two readings
     (長, 行, 重) are read correctly.
   - English words whose sound depends on meaning (read, live, lead, close, present) store a pronunciation
     hint.
-- **The model's licence must allow distributing its audio,** and its voices must not imitate a real
-  person.
+  - **A pronunciation check:** each Chinese clip is run through speech recognition, and its pinyin is
+    compared with the app's pinyin. Mismatches are made again or reviewed.
+- **Licence:** Apache-2.0 allows distributing the audio. Built-in voices don't imitate a real person;
+  cloning a real person's voice is out.
 - **Size:** the clips are about 100–200 MB for the whole Bible (estimate). They download by book with
   progress and a cache, like the offline Bible audio (`components/OfflineBibleAudio.tsx`), using the
   shared `services/FileDownloads.ts`.
@@ -192,8 +201,10 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 - **Other language pairs:** later, under the same heading. The code takes the language pair as a
   parameter, so a Korean or Spanish edition needs only data and labels.
 
-## Open questions
+## Decisions
 
-- Which TTS model, after a licence and quality check in the pilot?
-- Is the text data bundled or downloaded?
-- Is each English word in a pair said once or twice?
+- **2026-12-21 (maintainer):**
+  - the text data is bundled;
+  - each pair is said once in each language;
+  - the TTS model is an open, free one of the designer's choosing, so Qwen3-TTS, with the fallbacks
+    above.
