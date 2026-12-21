@@ -1848,6 +1848,24 @@ lists its permissions, so operators approve only what the menus and edits use.
 `test/apps-script-staff-project.test.ts` fails when the code starts using a service
 that isn't accounted for there.
 
+**Who can change the sheet's script.** A script bound to a spreadsheet has the same
+owners, editors, and viewers as the spreadsheet
+([Google's guide](https://developers.google.com/apps-script/guides/bound)), so
+everyone who can edit the bulletin sheet can also change its own script. That's an
+accepted trade-off: the script bound to the sheet is what gives it the **Printed
+Bulletin** menu and its dialogs. So give edit access only to people trusted with the
+bulletin itself, and view or comment access to everyone else. Each deploy from
+`main` compares both projects with git and writes `main`'s code back
+([Apps Script edited outside git](admin-runbook.md#apps-script-edited-outside-git)).
+If the sheet's menus ever behave strangely, an admin runs the deploy by hand from
+`main` and approves it.
+
+Google asks each person to approve the script's permissions the first time they use
+it, and again only after an update starts using a new service
+([Google's guide](https://developers.google.com/apps-script/guides/services/authorization)).
+Tell the people who make bulletins: **if a bulletin menu asks for Google permissions
+you didn't expect, stop and tell IT.**
+
 **One-time setup, in one sitting.** Before approving the first deploy with both
 secrets set:
 
