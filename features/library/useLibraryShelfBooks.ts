@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import type { ImageSourcePropType } from 'react-native';
 
@@ -33,6 +34,7 @@ const LIBRARY_BOOK_LABELS = {
     egwOpenError: 'Could not open this EGW Writings book.',
     opensGutenberg: 'Opens externally on Project Gutenberg',
     opensPdf: 'Opens the PDF',
+    opensInApp: 'Opens the reading in the app',
     opensInternetArchive: 'Opens externally on the Internet Archive',
     opensWebsite: "Opens externally on the book's source website",
     opensSdaBible: "Opens in the Chinese Union Mission's SDA Bible reader",
@@ -45,6 +47,7 @@ const LIBRARY_BOOK_LABELS = {
     egwOpenError: '無法開啟這本懷愛倫著作。',
     opensGutenberg: '在 Project Gutenberg 外部網站開啟',
     opensPdf: '開啟 PDF 文件',
+    opensInApp: '在應用程式中閱讀',
     opensInternetArchive: '在 Internet Archive 外部網站開啟',
     opensWebsite: '在此書的來源網站外部開啟',
     opensSdaBible: '在華安聯合會的 SDA聖經註釋+ 閱讀器開啟',
@@ -57,6 +60,7 @@ const LIBRARY_BOOK_LABELS = {
     egwOpenError: '无法打开这本怀爱伦著作。',
     opensGutenberg: '在 Project Gutenberg 外部网站打开',
     opensPdf: '打开 PDF 文件',
+    opensInApp: '在应用中阅读',
     opensInternetArchive: '在 Internet Archive 外部网站打开',
     opensWebsite: '在此书的来源网站外部打开',
     opensSdaBible: '在华安联合会的 SDA圣经注释+ 阅读器打开',
@@ -69,6 +73,7 @@ const LIBRARY_BOOK_LABELS = {
     egwOpenError: 'No se pudo abrir este libro de EGW Writings.',
     opensGutenberg: 'Se abre externamente en Project Gutenberg',
     opensPdf: 'Abre el PDF',
+    opensInApp: 'Abre la lectura en la app',
     opensInternetArchive: 'Se abre externamente en Internet Archive',
     opensWebsite: 'Se abre externamente en el sitio de origen del libro',
     opensSdaBible: 'Se abre en el lector SDA Bible de la Unión China',
@@ -174,8 +179,9 @@ export function useLibraryShelfBooks(
           key: item.id,
           title: text.title,
           author: text.author,
-          accessibilityHint:
-            source.sourceName === 'EGW Writings'
+          accessibilityHint: item.appRoute
+            ? labels.opensInApp
+            : source.sourceName === 'EGW Writings'
               ? labels.opensOfficial
               : source.sourceName === 'SDA Bible'
                 ? labels.opensSdaBible
@@ -192,7 +198,10 @@ export function useLibraryShelfBooks(
             BOOK_COVERS[item.id],
           coverUrls: coverUrl ? [coverUrl] : undefined,
           byEllenWhite: item.author === 'Ellen G. White',
-          onPress: () => openURL(source.sourceUrl, labels.title, labels.openError),
+          onPress: () =>
+            item.appRoute
+              ? router.push(item.appRoute as any)
+              : openURL(source.sourceUrl, labels.title, labels.openError),
         };
       });
     return orderShelfBooks(shelf, [...egwBooks, ...otherBooks]);

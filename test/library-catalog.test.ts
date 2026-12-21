@@ -123,13 +123,13 @@ describe('library catalog', () => {
     );
   });
 
-  it('lists Sabbath Encouragement only for Chinese readers until it has an English translation', () => {
-    const lists = (language: 'en' | 'es' | 'zh' | 'zh-cn') =>
-      getLibraryItemsForLanguage(language).churchDocuments.map(({ id }) => id);
-    expect(lists('zh')).toContain('sabbath-encouragement');
-    expect(lists('zh-cn')).toContain('sabbath-encouragement');
-    expect(lists('en')).not.toContain('sabbath-encouragement');
-    expect(lists('es')).not.toContain('sabbath-encouragement');
+  it('lists Sabbath Encouragement for every reader, opening the in-app reader (#936)', () => {
+    for (const language of ['en', 'es', 'zh', 'zh-cn'] as const) {
+      const item = getLibraryItemsForLanguage(language).churchDocuments.find(
+        ({ id }) => id === 'sabbath-encouragement',
+      );
+      expect(item?.appRoute).toBe('/explore/sabbath-encouragement');
+    }
   });
 
   it('opens the Spanish edition of a book for Spanish readers', () => {

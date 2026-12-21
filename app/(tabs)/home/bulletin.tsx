@@ -11,6 +11,11 @@ import {
   openURL,
 } from '@/constants/ExternalLinks';
 import { formatAppDate, formatAppTime } from '@/constants/DateFormat';
+import {
+  getSabbathEncouragementPage,
+  getSabbathEncouragementPageNumber,
+  getSabbathEncouragementTitle,
+} from '@/features/sabbath-encouragement/SabbathEncouragement';
 import { LanguageContext } from '@/constants/LanguageContext';
 import { useAppTheme } from '@/constants/Themes';
 import { useGlobalHeaderHeight } from '@/hooks/useGlobalHeaderHeight';
@@ -129,6 +134,8 @@ const LABELS = {
     openHymnInHymnal: 'Open {hymn} in the hymnal',
     noChineseVersion: 'No Chinese version',
     readLessonOnline: 'Read {lesson} on the Sabbath School website',
+    encouragementReading: 'Reading',
+    openEncouragement: 'Read this Sabbath’s Encouragement: {title}',
     metadata: {
       quarter: 'Quarter',
       tithePurpose: 'Tithe Purpose',
@@ -226,6 +233,8 @@ const LABELS = {
     openHymnInHymnal: '在詩歌本中開啟{hymn}',
     noChineseVersion: '無中文版',
     readLessonOnline: '在安息日學網站閱讀{lesson}',
+    encouragementReading: '本週讀本',
+    openEncouragement: '閱讀本安息日的勉勵：{title}',
     metadata: {
       quarter: '季度',
       tithePurpose: '什一用途',
@@ -323,6 +332,8 @@ const LABELS = {
     openHymnInHymnal: '在诗歌本中打开{hymn}',
     noChineseVersion: '无中文版',
     readLessonOnline: '在安息日学网站阅读{lesson}',
+    encouragementReading: '本周读本',
+    openEncouragement: '阅读本安息日的勉励：{title}',
     metadata: {
       quarter: '季度',
       tithePurpose: '什一用途',
@@ -417,6 +428,8 @@ const LABELS = {
     openHymnInHymnal: 'Abrir {hymn} en el himnario',
     noChineseVersion: 'Sin versión en chino',
     readLessonOnline: 'Leer {lesson} en el sitio de la Escuela Sabática',
+    encouragementReading: 'Lectura',
+    openEncouragement: 'Leer el ánimo de este sábado: {title}',
     metadata: {
       quarter: 'Trimestre',
       tithePurpose: 'Propósito del Diezmo',
@@ -1233,7 +1246,7 @@ export default function WeeklyBulletinScreen() {
     );
   };
 
-  const renderSabbathSchool = (location: BulletinLocation, isQueens: boolean) => {
+  const renderSabbathSchool = (location: BulletinLocation, isQueens: boolean, date: string) => {
     type Row = { render: (last: boolean) => ReactNode };
     const person = (label: string, value?: string): Row => ({
       render: (last) => (
@@ -1304,6 +1317,38 @@ export default function WeeklyBulletinScreen() {
         />
       ),
     };
+    // Brooklyn's Sabbath Encouragement: who reads it, and that Sabbath's
+    // reading, the one the printed bulletin carries (#936).
+    const encouragementTitle = getSabbathEncouragementTitle(
+      getSabbathEncouragementPage(getSabbathEncouragementPageNumber(date)),
+      language as SupportedLanguage,
+    );
+    const encouragementRow: Row = {
+      render: (last) => (
+        <DataRow
+          key="encouragement"
+          label={labels.roles.sabbathEncouragement}
+          value={getRosterValue(location.encouragement, labels)}
+          emptyText={labels.notAssigned}
+          last={last}
+          note={nameWithheldNote(location.encouragement)}
+          assignment={{
+            label: labels.encouragementReading,
+            value: encouragementTitle,
+            action: {
+              accessibilityLabel: labels.openEncouragement.replace('{title}', encouragementTitle),
+              accessibilityRole: 'link',
+              icon: 'book-open-variant',
+              onPress: () =>
+                router.push({
+                  pathname: '/home/sabbath-encouragement',
+                  params: { date: date.substring(0, 10), backTo: '/home/bulletin' },
+                } as any),
+            },
+          }}
+        />
+      ),
+    };
     const rows: Row[] = isQueens
       ? [
           person(labels.roles.ssChair, location.ssChair),
@@ -1319,7 +1364,7 @@ export default function WeeklyBulletinScreen() {
       : [
           hymns,
           person(labels.roles.prayer, location.chairPastoralPrayer),
-          person(labels.roles.sabbathEncouragement, location.encouragement),
+          encouragementRow,
           person(labels.roles.sabbathSchool, location.sabbathSchool),
           lessonRow,
         ];
@@ -1435,6 +1480,7 @@ export default function WeeklyBulletinScreen() {
     specialRemark: string,
     tithePurpose: string,
     scheduleNotSet: boolean,
+    date: string,
   ) => (
     <Card
       mode="outlined"
@@ -1494,7 +1540,7 @@ export default function WeeklyBulletinScreen() {
           </View>
         )}
 
-        {renderSabbathSchool(location, isQueens)}
+        {renderSabbathSchool(location, isQueens, date)}
         {renderProgram(location, isQueens, tithePurpose)}
         {renderRoster(location, isQueens)}
       </Card.Content>
@@ -1576,6 +1622,7 @@ export default function WeeklyBulletinScreen() {
           localizedSpecialRemark,
           localizedTithePurpose,
           Boolean(bulletin.scheduleNotSet),
+          bulletin.date,
         )}
       </>
     );

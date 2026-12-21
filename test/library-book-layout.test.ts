@@ -14,6 +14,8 @@ jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
 }));
 
 jest.mock('expo-router', () => ({
+  // The Library opens Sabbath Encouragement in the app's own reader (#936).
+  router: { push: jest.fn() },
   Stack: { Screen: () => null },
   useLocalSearchParams: () => ({ collection: 'youth' }),
 }));

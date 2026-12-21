@@ -1,0 +1,165 @@
+import { act, fireEvent } from '@testing-library/react-native';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createContext, runInContext } from 'node:vm';
+import { createElement } from 'react';
+
+import SabbathEncouragementScreen from '@/app/(tabs)/home/sabbath-encouragement';
+import { customLightTheme } from '@/constants/Themes';
+
+import {
+  addSabbathWeeks,
+  getComingSabbathDateKey,
+  getDefaultSabbathEncouragementView,
+  getSabbathDateKeyForPage,
+  getSabbathEncouragementPage,
+  getSabbathEncouragementPageNumber,
+  getSabbathEncouragementTitle,
+  SABBATH_ENCOURAGEMENT_PAGE_COUNT,
+  SABBATH_ENCOURAGEMENT_PAGES,
+} from '@/features/sabbath-encouragement/SabbathEncouragement';
+import { renderWithPreferences } from './helpers/render-preferences';
+
+// The Brooklyn bulletin's own copy and rules, from the Apps Script (#936).
+const loadAppsScript = () => {
+  const context = createContext({});
+  runInContext(
+    readFileSync(join(process.cwd(), 'google-apps-script/SabbathEncouragement.gs'), 'utf8') +
+      '\nthis.exported = { pages: SABBATH_ENCOURAGEMENT_PAGES, pageNumber: getSabbathEncouragementPageNumber_, ' +
+      'normalize: normalizeSabbathEncouragementText_, toTraditional: toPrintedTraditionalChinese_ };',
+    context,
+  );
+  return context.exported as {
+    pages: string[];
+    pageNumber: (date: string) => number;
+    normalize: (text: string) => string;
+    toTraditional: (text: string) => string;
+  };
+};
+
+describe('Sabbath Encouragement in the app (#936)', () => {
+  const appsScript = loadAppsScript();
+
+  it('carries the same 52 readings as the printed bulletin, in both Chinese scripts', () => {
+    // Out of step: run node scripts/build-sabbath-encouragement.cjs.
+    expect(SABBATH_ENCOURAGEMENT_PAGES).toHaveLength(appsScript.pages.length);
+    expect(SABBATH_ENCOURAGEMENT_PAGE_COUNT).toBe(appsScript.pages.length);
+    SABBATH_ENCOURAGEMENT_PAGES.forEach((page, index) => {
+      expect(page.page).toBe(index + 1);
+      const printed = appsScript
+        .normalize(appsScript.pages[index])
+        .split('\n\n')
+        // The first page opens with the book's title, which the screen shows.
+        .filter((paragraph) => paragraph !== '安息日勉言');
+      expect(page.paragraphs.map(({ simplified }) => simplified)).toEqual(printed);
+      page.paragraphs.forEach(({ simplified, traditional }) => {
+        expect(traditional).toBe(appsScript.toTraditional(simplified));
+      });
+    });
+  });
+
+  it('opens every reading with its title, and has English for every paragraph', () => {
+    SABBATH_ENCOURAGEMENT_PAGES.forEach(({ page, paragraphs }) => {
+      expect(paragraphs[0].heading).toBe(true);
+      expect(paragraphs[0].english).toMatch(new RegExp(`^${page}\\. \\S`));
+      expect(paragraphs.slice(1).some(({ heading }) => heading)).toBe(false);
+      paragraphs.forEach(({ english }) => {
+        expect(english.trim()).not.toBe('');
+        expect(english).not.toMatch(/[\u3400-\u9fff]/);
+        expect(english).not.toMatch(/SABBATH_BSB_TOKEN|unavailable/i);
+      });
+    });
+  });
+
+  it('picks the same reading for each Sabbath as the printed bulletin', () => {
+    for (let week = -60; week <= 160; week += 1) {
+      const sabbath = addSabbathWeeks('2026-08-22', week);
+      expect(getSabbathEncouragementPageNumber(sabbath)).toBe(appsScript.pageNumber(sabbath));
+    }
+    expect(getSabbathEncouragementPageNumber('2026-08-22')).toBe(20);
+    expect(getSabbathEncouragementPageNumber('2027-08-21')).toBe(20);
+  });
+
+  it('gives Thursday’s fellowship the coming Sabbath’s reading', () => {
+    // Thursday, Friday and the Sabbath itself: that Sabbath. Sunday: the next.
+    expect(getComingSabbathDateKey(new Date(2026, 11, 24, 19, 30))).toBe('2026-12-26');
+    expect(getComingSabbathDateKey(new Date(2026, 11, 25, 23, 59))).toBe('2026-12-26');
+    expect(getComingSabbathDateKey(new Date(2026, 11, 26, 9, 0))).toBe('2026-12-26');
+    expect(getComingSabbathDateKey(new Date(2026, 11, 27, 0, 1))).toBe('2027-01-02');
+  });
+
+  it('finds the next Sabbath a reading is read on, for the list of all readings', () => {
+    const from = '2026-12-26';
+    const fromPage = getSabbathEncouragementPageNumber(from);
+    expect(getSabbathDateKeyForPage(fromPage, from)).toBe(from);
+    for (let page = 1; page <= SABBATH_ENCOURAGEMENT_PAGE_COUNT; page += 1) {
+      const date = getSabbathDateKeyForPage(page, from);
+      expect(getSabbathEncouragementPageNumber(date)).toBe(page);
+      expect(date >= from && date < addSabbathWeeks(from, SABBATH_ENCOURAGEMENT_PAGE_COUNT)).toBe(true);
+    }
+  });
+
+  it('titles a reading in the reader’s language and starts Chinese readers in Chinese', () => {
+    const page = getSabbathEncouragementPage(21);
+    expect(getSabbathEncouragementTitle(page, 'zh-cn')).toBe('二十一、当谨守安息日的边缘');
+    expect(getSabbathEncouragementTitle(page, 'zh')).toBe('二十一、當謹守安息日的邊緣');
+    expect(getSabbathEncouragementTitle(page, 'en')).toMatch(/^21\. /);
+    expect(getSabbathEncouragementTitle(page, 'es')).toBe(getSabbathEncouragementTitle(page, 'en'));
+    expect(getSabbathEncouragementTitle(getSabbathEncouragementPage(1), 'zh-cn')).toBe('一、安息日的设立');
+    expect(getDefaultSabbathEncouragementView('zh')).toBe('chinese');
+    expect(getDefaultSabbathEncouragementView('zh-cn')).toBe('chinese');
+    expect(getDefaultSabbathEncouragementView('en')).toBe('english');
+    expect(getDefaultSabbathEncouragementView('es')).toBe('english');
+  });
+});
+
+let mockParams: Record<string, string> = {};
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn() },
+  Stack: { Screen: () => null },
+  useLocalSearchParams: () => mockParams,
+}));
+jest.mock('react-native-safe-area-context', () =>
+  require('react-native-safe-area-context/jest/mock').default,
+);
+
+describe('the Sabbath Encouragement reader', () => {
+  const page20 = getSabbathEncouragementPage(20);
+
+  const renderReader = (language: 'en' | 'zh' | 'zh-cn' | 'es', date = '2026-08-22') => {
+    mockParams = { date };
+    return renderWithPreferences(createElement(SabbathEncouragementScreen), { language, theme: customLightTheme });
+  };
+
+  it('shows the Sabbath’s reading in the reader’s language, and the other on request', async () => {
+    const view = await renderReader('zh');
+    expect(view.getByText('二十、安息日時間的起止')).toBeTruthy();
+    expect(view.getByText(page20.paragraphs[1].traditional)).toBeTruthy();
+    expect(view.queryByText(page20.paragraphs[1].english)).toBeNull();
+    await act(async () => fireEvent.press(view.getByText('中英對照')));
+    expect(view.getByText(page20.paragraphs[1].traditional)).toBeTruthy();
+    expect(view.getByText(page20.paragraphs[0].english)).toBeTruthy();
+    expect(view.getByText(/英文為中文的機器翻譯/)).toBeTruthy();
+  });
+
+  it('starts English readers in English, and steps a week at a time', async () => {
+    const view = await renderReader('en');
+    expect(view.getByText(/Reading 20 of 52/)).toBeTruthy();
+    expect(view.getByText(page20.paragraphs[0].english)).toBeTruthy();
+    await act(async () => fireEvent.press(view.getByText('Next')));
+    expect(view.getByText(/Reading 21 of 52/)).toBeTruthy();
+    expect(view.getByText(getSabbathEncouragementPage(21).paragraphs[0].english)).toBeTruthy();
+  });
+
+  it('hides each paragraph for practice until it’s tapped', async () => {
+    const view = await renderReader('zh-cn');
+    const paragraph = page20.paragraphs[1].simplified;
+    await act(async () => fireEvent.press(view.getByText('背诵练习')));
+    expect(view.queryByText(paragraph)).toBeNull();
+    const hidden = view.getAllByText('点一下显示');
+    expect(hidden).toHaveLength(page20.paragraphs.length - 1);
+    await act(async () => fireEvent.press(hidden[0]));
+    expect(view.getByText(paragraph)).toBeTruthy();
+    expect(view.getAllByText('点一下显示')).toHaveLength(page20.paragraphs.length - 2);
+  });
+});
