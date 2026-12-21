@@ -169,11 +169,13 @@ describe('Android preview APK', () => {
 });
 
 // The slow checks run once per release, on the release PR into main, where
-// the Main protection ruleset requires them. Feature PRs into release-candidate
+// the Main protection ruleset requires most of them (not yet the announcement
+// notices, #929). Feature PRs into release-candidate
 // get only the quick checks, and PRs into main from any other branch, such as
 // Dependabot's, skip them without taking a runner.
 describe.each([
   ['android-audio-e2e.yml', 'e2e'],
+  ['android-announcement-notifications.yml', 'notices'],
   ['bulletin-integration.yml', 'verify-bulletin-api'],
   ['ios-key-screens.yml', 'simulator'],
   ['android-key-screens.yml', 'screens'],

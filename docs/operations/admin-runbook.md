@@ -1397,11 +1397,10 @@ exits.
 
 ## Announcement notice emulator test
 
-**Workflow:** **Android announcement notices**. It runs on pull requests into
-`release-candidate` or `main` that change the Friday announcements notice ([#709](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/709)),
-its switch, the bulletin page, the made-up bulletin, `app.json` or the dependencies,
-and it can be run manually. It isn't a required check, since most pull requests don't
-run it. It took 31 minutes on its first full run ([run](https://github.com/CodeSammich/sda-church-app/actions/runs/50723862353)), most of it the build and the
+**Workflow:** **Android announcement notices**. It checks the Friday announcements
+notice ([#709](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/709)) on every release pull request into `main`, and it can be run manually.
+It isn't a required check. Feature pull requests into `release-candidate` don't run it;
+to test a notice change before the release, run it manually on your branch. It took 31 minutes on its first full run ([run](https://github.com/CodeSammich/sda-church-app/actions/runs/50723862353)), most of it the build and the
 closed-app case's wait for the phone's alarm: an inexact one, which Android can deliver
 minutes late.
 

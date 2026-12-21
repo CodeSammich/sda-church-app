@@ -15,26 +15,12 @@ name: Android announcement notices
 # emulator's clock to a Friday in New York, so nothing waits for a real one.
 on:
   workflow_dispatch: {}
-  # PRs that change the notice, its native module, the switch, the made-up
-  # bulletin it reads, the app's native setup or its dependencies, or this
-  # check. A release PR runs it when its release changed any of them.
+  # Only the release PR into main. Feature PRs into release-candidate skip
+  # this 30-minute run; start it by hand on a branch to test a notice change
+  # early.
   pull_request:
     branches:
-      - release-candidate
       - main
-    paths:
-      - modules/announcement-notifications/**
-      - services/AnnouncementNotifications.ts
-      - services/AnnouncementNotificationTask.ts
-      - components/AnnouncementNoticeSwitch.tsx
-      - app/(tabs)/home/bulletin.tsx
-      - services/KeyScreensFixtures.ts
-      - app.json
-      - package.json
-      - package-lock.json
-      - scripts/e2e/android-announcement-notifications.cjs
-      - scripts/capture-android-screens.cjs
-      - .github/workflows/android-announcement-notifications.yml
 
 permissions:
   contents: read
@@ -45,6 +31,14 @@ concurrency:
 
 jobs:
   notices:
+    # A release PR comes from this repository's release-candidate branch.
+    # Other PRs into main, such as Dependabot's security updates, can't
+    # merge there, so they skip it.
+    if: >-
+      github.event.repository.fork == false &&
+      (github.event_name != 'pull_request' ||
+        (github.head_ref == 'release-candidate' &&
+          github.event.pull_request.head.repo.full_name == github.repository))
     name: Announcement notices on an Android emulator
     runs-on: ubuntu-24.04
     timeout-minutes: 75

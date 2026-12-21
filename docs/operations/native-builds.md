@@ -497,8 +497,8 @@ project's default. The `:arm` and `:intel` versions pass `--architectures arm`
 (`armeabi-v7a` and `arm64-v8a`, for phones and other ARM devices) or
 `--architectures intel` (`x86` and `x86_64`, for emulators on Intel and AMD computers)
 to `scripts/build-android-native.mjs`, which builds only those, so the build is faster
-and the APK smaller. **Android preview APK** uses `:arm`; **Android audio e2e** uses
-`:intel` for its emulator. Without `--output`, the file name ends in `-arm` or
+and the APK smaller. **Android preview APK** uses `:arm`; **Android audio e2e** and
+**Android announcement notices** use `:intel` for their emulators. Without `--output`, the file name ends in `-arm` or
 `-intel`.
 
 The signed APK is for direct installation/testing, and the AAB is the Google Play artifact.
@@ -1452,9 +1452,8 @@ to do when it fails, and how to run the script on your own emulator.
 
 **Android announcement notices** (`android-announcement-notifications.yml`) checks the
 Friday announcements notice ([#709](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/709)) on an Android emulator, which Jest can't reach
-([#929](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/929)). It runs on PRs into `release-candidate` or `main` that change the notice,
-its native module, the switch, the bulletin page, the made-up bulletin, `app.json` or
-the dependencies, and it can be started by hand. It reads no secrets. On an Ubuntu
+([#929](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/929)). It runs on each release PR into `main`, and it can be started by hand on
+any branch. It skips other PRs and forks, and reads no secrets. On an Ubuntu
 runner it builds the key-screens debug APK (`EXPO_PUBLIC_KEY_SCREENS=1`, so the bulletin
 is the made-up one), boots an Android 16 (API 36) `google_apis` emulator, and runs
 `scripts/e2e/android-announcement-notifications.cjs`. The
