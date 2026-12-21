@@ -72,7 +72,7 @@ Each chapter is **one audio file**, like the app's other recordings, and each ve
    - Grammar markers are skipped too. There's no pause where they stand: the pairs go straight from one
      word with English to the next, so the audio stays all vocabulary.
 3. **The same verse in English (BSB),** read by the English voice. It isn't a grammar lesson: it lets the
-   listener hear the new words in a real sentence.
+   listener hear many of the new words in a real sentence.
 
 It plays in the app's existing chapter player, so the lock screen, progress bar, verse highlighting and
 offline downloads work as they do for other narrators. Controls are play/pause, previous verse, next verse
@@ -87,9 +87,11 @@ the same in both scripts, so the two editions share all their audio.
   single characters it would read "alone / born / son".
 - **Every character is covered.** The Chinese of a verse's units, joined, must equal the CUV verse
   without its punctuation.
-- **Prefer the BSB's word.** If the BSB verse has a word for the unit, use it, in dictionary form. Most
-  English then comes from a human translation, and the English verse in the audio repeats it. Otherwise
-  give a plain dictionary English word or short phrase.
+- **Literal first.** The English is what the Chinese word itself means in this verse, in dictionary form,
+  because the point is to teach vocabulary. For example, 一切 is "all", not "everyone", and 得 is
+  "receive", not "have".
+  - The BSB is only a tie-breaker, when two English words mean the same.
+  - The English verse at the end shows how a translator put the whole sentence.
 - **Names** are spelled as in the BSB. 耶和華 is "the LORD".
 - **Connecting words get the English that fits the verse.** English has words for these, and learners
   need them: 甚至 "even", 反 "but", 因為 "because", 叫 (as "so that") "so that".
@@ -105,7 +107,7 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 
 | 神 | 愛 | 世人 | 甚至 | 將 | 他的 | 獨生子 | 賜給 | 他們 | 叫 | 一切 | 信 | 他 | 的 | 不至 | 滅亡 | 反 | 得 | 永生 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| God | love | world | even | – | his | one and only Son | give | them | so that | everyone | believe | him | – | not | perish | but | have | eternal life |
+| God | love | people of the world | so much that | – | his | only son | give | them | so that | all | believe | him | – | will not | perish | instead | receive | eternal life |
 
 ### Format and the two scripts
 
@@ -186,7 +188,7 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 | Use | Source | Terms |
 |---|---|---|
 | Chinese text | CUV 1919, already in the app | Public domain; see [LEGAL.md](../LEGAL.md#chinese-union-version-text-1919) |
-| English the pairs prefer, and the spoken English verse | BSB, already in the app | Public domain; ["All uses are freely permitted"](https://berean.bible/terms.htm) |
+| The English verse read at the end, a tie-breaker for pairs, and names | BSB, already in the app | Public domain; ["All uses are freely permitted"](https://berean.bible/terms.htm) |
 | The pairs and their audio | This project | The repository's licence |
 | All the audio (verses and pairs) | Generated with [Qwen3-TTS](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) on the maintainer's GPU | Apache-2.0; the app ships only the audio, not the model |
 
@@ -202,8 +204,8 @@ from the CUV and the BSB, and the voices were generated with Qwen3-TTS.
 2. The key-term list holds everywhere.
 3. Names match the BSB.
 4. Consistency: each Chinese word's English is listed across the book, and rare outliers go to review.
-5. Each pair's English appears in that verse's BSB text, in some form. If it doesn't, the pair goes to a
-   review queue; many will be fine, such as a dictionary word the BSB doesn't use there.
+5. Reverse check: a second model sees only the verse and each pair's English, and names the Chinese word
+   it belongs to. If it points to a different word, the pair goes to a review queue.
 
 **People:**
 
