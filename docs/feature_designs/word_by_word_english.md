@@ -62,19 +62,22 @@ There's a new section below the main list of translations:
 
 ### Listening
 
-Each verse plays in three parts:
+Each chapter is **one audio file**, like the app's other recordings, and each verse in it has three parts:
 
-1. **The CUV verse in Mandarin,** played from the recording the app already streams, between that verse's
-   times in `assets/bible/audio-timings/cuv-mandarin`.
+1. **The CUV verse in Mandarin,** cut from the Mandarin recording the app already plays, between that
+   verse's times in `assets/bible/audio-timings/cuv-mandarin`.
 2. **Word pairs:** each Chinese word that has English, said once, then its English, said once (起初 …
-   "in the beginning"). A pair already heard earlier in the same chapter is skipped, so 神 — God isn't
-   repeated in every verse. Grammar markers are skipped too. There's no pause where they stand: the pairs
-   go straight from one word with English to the next, so the audio stays all vocabulary.
-3. **The same verse in English,** from the app's existing BSB narration (timings in
-   `assets/bible/audio-timings/`). It isn't a grammar lesson: it lets the listener hear the new words in a
-   real sentence.
+   "in the beginning").
+   - A pair already heard earlier in the same chapter is skipped, so 神 — God isn't repeated in every
+     verse.
+   - Grammar markers are skipped too. There's no pause where they stand: the pairs go straight from one
+     word with English to the next, so the audio stays all vocabulary.
+3. **The same verse in English,** from the app's BSB narration (see [Audio](#audio)). It isn't a grammar
+   lesson: it lets the listener hear the new words in a real sentence.
 
-Controls are play/pause, previous verse, next verse and repeat verse, with no settings. Spoken Chinese is
+It plays in the app's existing chapter player, so the lock screen, progress bar, verse highlighting and
+offline downloads work as they do for other narrators. Controls are play/pause, previous verse, next verse
+and repeat verse, with no settings. Spoken Chinese is
 the same in both scripts, so the two editions share all their audio.
 
 ## Data
@@ -131,27 +134,50 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 
 ## Audio
 
-- **Word-pair clips are generated** on the maintainer's GPU by
+### Making it
+
+- **Word pairs are spoken** on the maintainer's GPU by
   [Qwen3-TTS](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) (1.7B CustomVoice,
-  Apache-2.0). There is one clip per unique pair, reused across the Bible.
+  Apache-2.0). Each unique pair is generated once and reused wherever it's needed.
   - **Voices:** two of its built-in voices: Serena ("warm, gentle", Mandarin) for the Chinese, and Aiden
     (American English) for the English, since members are learning the English they hear in America.
     Both are told to speak slowly and clearly.
   - **Fallbacks:** if the pilot finds it too slow or too poor, use its 0.6B version, then
     [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0).
-  - Mandarin pronunciation comes from the app's pinyin of the whole verse, so characters with two readings
-    (長, 行, 重) are read correctly.
-  - English words whose sound depends on meaning (read, live, lead, close, present) store a pronunciation
-    hint.
+  - **Mandarin pronunciation** comes from the app's pinyin of the whole verse, so characters with two
+    readings (長, 行, 重) are read correctly.
+  - **English words whose sound depends on meaning** (read, live, lead, close, present) store a
+    pronunciation hint.
   - **A pronunciation check:** each Chinese clip is run through speech recognition, and its pinyin is
     compared with the app's pinyin. Mismatches are made again or reviewed.
-- **Licence:** Apache-2.0 allows distributing the audio. Built-in voices don't imitate a real person;
-  cloning a real person's voice is out.
-- **Size:** the clips are about 100–200 MB for the whole Bible (estimate). They download by book with
-  progress and a cache, like the offline Bible audio (`components/OfflineBibleAudio.tsx`), using the
-  shared `services/FileDownloads.ts`.
-- **Verse audio** for both languages is already in the app, so only the pairs are new. Before release,
-  confirm that the Mandarin recording's terms allow playing single verses in this mode.
+- **Each chapter is assembled** from the CUV verse audio, the pairs and the English verse audio into one
+  file. The file has no metadata tags.
+- **Verse timings are written while assembling,** so they're exact and need no aligner.
+  - They use the same format as `assets/bible/audio-timings/`: one file per book, with each verse's start
+    time in seconds.
+  - Each verse also carries the start time of each pair, so the reader can highlight the word being said.
+  - The timings are bundled with the app, like the others.
+- **The English verse:** the pilot uses the app's first BSB narrator (Souer). Before release, check that
+  the narrators' terms allow re-hosting the recording inside these files. HelloAO's own terms add no
+  restrictions, but the narrations may have their own. If they don't allow it, Aiden reads the English
+  verse instead.
+- **Size (estimate; the pilot measures it):** about 30 seconds per verse, so about 20 minutes for John 3.
+  The whole Bible is about 4–6 GB at speech bitrates, and John alone about 100–160 MB.
+
+### Hosting
+
+- **HelloAO first, if they accept it.** HelloAO already hosts the church's CUV recordings and verse times
+  ([HelloAO issue #112](https://github.com/HelloAOLab/bible-api/issues/112#issuecomment-6858082592)), and
+  the app plays HelloAO first.
+  - After the pilot, ask whether they'd host the chapter files and timings, and the word pairs as a
+    dataset, with John 3 as the example.
+  - Asking is the maintainer's call.
+- **nyccsda.org as the church's copy:** the first host until HelloAO says yes, and the fallback after.
+  - The maintainer uploads the files.
+  - Each batch is prepared in the maintainer's research folder, one folder per book.
+  - The files never go in this repository; only their timings do.
+- **The app downloads by book,** with progress and a cache, like the offline Bible audio
+  (`components/OfflineBibleAudio.tsx`), using the shared `services/FileDownloads.ts`.
 
 ## Sources and licences
 
@@ -160,9 +186,11 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 | Chinese text | CUV 1919, already in the app | Public domain; see [LEGAL.md](../LEGAL.md#chinese-union-version-text-1919) |
 | English the pairs prefer, and the spoken English verse | BSB, already in the app | Public domain; ["All uses are freely permitted"](https://berean.bible/terms.htm) |
 | The pairs and their audio | This project | The repository's licence |
+| Mandarin verse audio | The CUV recording the app already plays (Audio Power; credited to 基督徒团契) | Its owner approved the church app's use, download and self-hosting ([#134](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/134#issuecomment-5274730608)) |
+| English verse audio | The app's BSB narration, from HelloAO | Check the narrators' terms before re-hosting; otherwise the verse is spoken by Aiden |
 | Pair voices | Generated with [Qwen3-TTS](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) on the maintainer's GPU | Apache-2.0; the app ships only the audio, not the model |
 
-No outside data is used to make or check the pairs, so nothing else needs a credit.
+No outside data is used to make or check the pairs.
 [LEGAL.md](../LEGAL.md) gets a short entry when the editions ship: the pairs are this project's work, made
 from the CUV and the BSB, and the voices were generated with Qwen3-TTS.
 
