@@ -1,9 +1,10 @@
 # Word-by-Word English (逐字英文): Design
 
-Last reviewed: 2026-12-20
+Last reviewed: 2026-12-21
 
-Status: **Proposed; not built.** Tracks #935. The next step is a pilot on John 3, with no app code;
-see [Plan](#plan).
+Status: **Approved; not built.** Tracks #935. The maintainer approved the design on 2026-12-21 after
+listening to a 13-verse test set. The next step is a pilot on the Gospel of John, with no app code; see
+[Plan](#plan).
 
 ## Purpose
 
@@ -67,6 +68,8 @@ Each chapter is **one audio file**, like the app's other recordings, and each ve
 1. **The CUV verse in Mandarin,** read by the Chinese voice.
 2. **Word pairs:** each Chinese word that has English, said once, then its English, said once (起初 …
    "in the beginning").
+   - The Chinese word is cut out of the verse reading itself, so it sounds just as it did in the
+     sentence.
    - A pair already heard earlier in the same chapter is skipped, so 神 — God isn't repeated in every
      verse.
    - Grammar markers are skipped too. There's no pause where they stand: the pairs go straight from one
@@ -77,9 +80,10 @@ Each chapter is **one audio file**, like the app's other recordings, and each ve
    and keeps it unless they find it confusing.
 
 It plays in the app's existing chapter player, so the lock screen, progress bar, verse highlighting and
-offline downloads work as they do for other narrators. Controls are play/pause, previous verse, next verse
-and repeat verse, with no settings. Spoken Chinese is
-the same in both scripts, so the two editions share all their audio.
+offline downloads work as they do for other narrators. While the Chinese verse is read, a highlight moves
+across its characters. During the pairs, the word being said is highlighted. Controls are play/pause,
+previous verse, next verse and repeat verse, with no settings. Spoken Chinese is the same in both
+scripts, so the two editions share all their audio.
 
 ## Data
 
@@ -94,19 +98,29 @@ the same in both scripts, so the two editions share all their audio.
     "born" would mislead.
 - **Every character is covered.** The Chinese of a verse's units, joined, must equal the CUV verse
   without its punctuation.
+  - Notes in brackets inside the verse (（拉比翻出來、就是夫子）) are part of it: they get pairs and are
+    read aloud, as the BSB's are. Footnotes stored apart from the verse text are neither.
 - **Literal first.** The English is what the Chinese word itself means in this verse, in dictionary form,
   because the point is to teach vocabulary. For example, 一切 is "all", not "everyone", and 得 is
   "receive", not "have".
   - The BSB is only a tie-breaker, when two English words mean the same.
   - The English verse at the end shows how a translator put the whole sentence.
-- **Names** are spelled as in the BSB. 耶和華 is "the LORD".
+  - **One word, one English:** pronouns take their basic form wherever they stand: 我 "I", 他 "he", 他們
+    "they" (not "me" or "them").
+  - **One exception the maintainer chose:** 生 in the genealogies (亞伯拉罕生以撒) is "fathered".
+- **Names** are spelled as in the BSB. God's names are literal: 耶和華 is "Jehovah", and 主 is "Lord".
 - **Connecting words get the English that fits the verse.** English has words for these, and learners
   need them: 甚至 (here "so much that"), 反 "instead", 因為 "because", 叫 (as "so that") "so that".
 - **Pure grammar markers get no English:** 的, 了, 著, 之, and 將 or 把 when they only mark the object. Any
   English for these would be grammar ("-'s", "already") or wrong.
+- **Direction words after a verb get English when English has a word for them:** 出 "out", 進 "in", 上
+  "up", 回 "back" (walk out, go in). 來 and 去 that only show direction, toward or away, are grammar
+  markers.
 - **The verse's meaning wins over today's.** Some 1919 words have shifted: here 叫 means "so that", not
   "call", and 將 marks the object rather than meaning "will". The pair gives the meaning in this verse, or
   nothing.
+  - The 1919 text writes 他 for "she" and "it" too (the app's copy has 她 once and 它 never), so 他 is
+    "she" or "it" where that is what it means.
 - **Key terms are fixed** by a reviewed list, about 100–250 entries: divine names and doctrinal words such
   as soul, spirit, Sabbath, law, grace and the Lord's day. They're checked in every verse.
 
@@ -114,7 +128,7 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 
 | 神 | 愛 | 世 | 人 | 甚至 | 將 | 他的 | 獨生 | 子 | 賜給 | 他們 | 叫 | 一切 | 信 | 他 | 的 | 不至 | 滅亡 | 反 | 得 | 永 | 生 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| God | love | world | people | so much that | – | his | only | son | give | them | so that | all | believe | him | – | will not | perish | instead | receive | eternal | life |
+| God | love | world | people | so much that | – | his | only | son | give | they | so that | all | believe | he | – | will not | perish | instead | receive | eternal | life |
 
 ### Format and the two scripts
 
@@ -144,36 +158,83 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 
 ### Making it
 
-- **All of it is machine-spoken,** both verses and the pairs, on the maintainer's GPU by
-  [Qwen3-TTS](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) (1.7B CustomVoice,
-  Apache-2.0). So every second of audio is this project's, and it needs no one's permission.
-  - Each unique pair is generated once and reused wherever it's needed.
-  - The same voices read everything, so the edition sounds consistent.
-  - **Voices:** two of its built-in voices: Serena ("warm, gentle", Mandarin) for the Chinese, and Aiden
-    (American English) for the English, since members are learning the English they hear in America.
-    Both are told to speak slowly and clearly.
-  - **Fallbacks:** if the pilot finds it too slow or too poor, use its 0.6B version, then
-    [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0).
-  - **Mandarin pronunciation** comes from the app's pinyin of the whole verse, so characters with two
-    readings (長, 行, 重) are read correctly.
-  - **English words whose sound depends on meaning** (read, live, lead, close, present) store a
-    pronunciation hint.
-  - **A pronunciation check:** each Chinese clip is run through speech recognition, and its pinyin is
-    compared with the app's pinyin. Mismatches are made again or reviewed.
-- **Each chapter is assembled** from its verses, pairs and English verses into one file. The file has no
-  metadata tags.
-- **Verse timings are written while assembling,** so they're exact and need no aligner.
-  - They use the same format as `assets/bible/audio-timings/`: one file per book, with each verse's start
-    time in seconds.
-  - Each verse also carries the start time of each pair, so the reader can highlight the word being said.
+- **All of it is machine-spoken,** both verses and the pairs, on the maintainer's GPU by Kokoro
+  (Apache-2.0). So every second of audio is this project's, and it needs no one's permission.
+  - **Chinese:** [Kokoro-82M-v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh), voice
+    `zf_003`, at speed 0.65: slow and gentle.
+  - **English:** [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), voice `af_bella` (American
+    English, the English members hear around them), at speed 0.75. Clear English matters most, because
+    members are learning it.
+  - The maintainer chose both by ear on 2026-12-21, over Qwen3-TTS's Serena and Aiden voices. Serena's
+    English had an accent, and Qwen3-TTS's Chinese words sounded odd read one at a time.
+  - **Slowed inside the model,** never stretched afterwards: stretched or padded audio sounded bad. Kokoro
+    slows every sound, including the silent markers at the start and end of a reading. Slowed, the start
+    marker made a stray sound before the first word, so the generator keeps those two markers at normal
+    speed.
+- **A verse is read in one go,** with the pairs' words deciding how Kokoro groups the characters, so the
+  reading pauses where the pairs split the verse. On the test set this sounded better than Kokoro's own
+  word splitting.
+- **The Chinese words in the pairs are cut out of the verse reading,** so each one sounds as it did in
+  the sentence. A word read alone by the model sounded odd.
+  - A cut word shorter than about 0.3 seconds sounds clipped. Some single characters (他, 在, 有) are
+    that short. Kokoro reads those words alone instead, in their dictionary tone (一 yī, 不 bù). In the
+    test set that was 23 of 153 words.
+- **English pairs are read word by word,** with a short pause between the words of a phrase ("so much
+  that"), as a reader would.
+- **The English verse** is the BSB, read as printed, except that LORD is said "Lord" rather than spelled
+  out.
+- **Mandarin pronunciation** comes from the app's pinyin of the whole verse
+  ([pinyin-pro](https://github.com/zh-lx/pinyin-pro), as in `services/BiblePinyinService.ts`).
+  - The generator turns that pinyin into Kokoro's phonemes itself, instead of letting Kokoro guess. Left to
+    guess, Kokoro read 得 and 子 in John 3:16 wrongly.
+  - A hand-checked readings list fixes the few words where the app's pinyin is wrong for the 1919 text,
+    such as 甚麼 "shénme" and the place name 本都 "Běndū".
+- **Each chapter is assembled** from its verses, pairs and English verses into one file, with set gaps:
+  1 s after the Chinese verse, 0.5 s inside a pair, 0.9 s after a pair, 0.4 s before the English verse,
+  and 1.6 s between verses. Every clip is brought to the same loudness, and the file has no metadata tags.
+- **Timings are written while assembling,** so they're exact and need no aligner.
+  - Verse start times use the same format as `assets/bible/audio-timings/`: one file per book, with each
+    verse's start time in seconds.
+  - Each verse also carries the start time of each pair, and the start and end of each character in the
+    verse reading, for the moving highlight.
+  - Character times come from Kokoro's own predicted length of each sound, moved 0.06 s earlier,
+    because the sound starts slightly before Kokoro's boundary. That shift was measured against a speech
+    aligner over the 13 test verses; after it, the two agree within about 0.08 s.
+  - That aligner, Meta's MMS (torchaudio's
+    [MMS_FA](https://docs.pytorch.org/audio/2.8.0/generated/torchaudio.pipelines.MMS_FA.html)), is
+    licensed CC-BY-NC 4.0, for non-commercial use only. So it was used only for that one-off check, and
+    none of its output ships.
   - The timings are bundled with the app, like the others.
-- **Names and old words:** Bible names (Nicodemus, Melchizedek) and old CUV words are checked by ear in
-  the pilot. Fixes go into a pronunciation list.
-- **Size and time (estimates; the pilot measures both):**
-  - about 30 seconds per verse, so about 20 minutes for John 3;
-  - the whole Bible is about 260 hours of speech: 4–6 GB at speech bitrates, and about 100–160 MB for
-    John alone;
-  - it's made book by book over nights on the GPU.
+- **Size and time (measured on the 13-verse test set, 2026-12-21; the John run measures again):**
+  - the test set is 11.7 minutes, about 54 seconds a verse. Almost every pair was said, because the verses
+    come from different chapters. Real chapters repeat many words, so they come out shorter per verse.
+  - It took 76 seconds on the maintainer's GPU with nothing else running on it, model loading included.
+    So John (879 verses) takes about an hour or two, and the whole Bible about two days.
+  - The bitrate is chosen by ear in the pilot, from 48–96 kbps mono. At 64 kbps an hour of audio is about
+    29 MB.
+
+### Pronunciation checks
+
+The maintainer's rule: every word must be pronounced correctly in both languages before a book is
+recorded, because one obvious mistake spoils the recording for learners. So before each run:
+
+- **English:** every word of the BSB and every English pair goes through Kokoro's pronunciation
+  dictionary ([misaki](https://github.com/hexgrad/misaki)).
+  - Every word it has to guess goes on a list to check.
+  - So do words whose sound depends on meaning (live, read, lead, close, wind, tear, blessed). Pairs are
+    dictionary forms, so they take the verb's sound ("live" as in "to live").
+- **Names:** a hand-made pronunciation table, seeded from open lists where they exist
+  ([CMUdict](http://www.speech.cs.cmu.edu/cgi-bin/cmudict)). It is checked against a complete list of
+  Bible names ([STEPBible's TIPNR](https://github.com/STEPBible/STEPBible-Data)), so none is missed.
+  Hebrew "ch" is "k" (Elimelech).
+- **Chinese:**
+  - Each character with more than one reading is read by two sources, the app's pinyin and
+    [pypinyin](https://github.com/mozillazg/python-pinyin), and every disagreement is checked.
+  - Names and places, and old 1919 words, are checked by hand.
+- **After recording:** each Chinese verse goes through speech recognition, and its pinyin is compared
+  with the app's.
+- Everything flagged goes on the review list (see [Checks and review](#checks-and-review)). Its fixes go
+  into the pronunciation tables, which every later run uses.
 
 ### Hosting
 
@@ -197,11 +258,12 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 | Chinese text | CUV 1919, already in the app | Public domain; see [LEGAL.md](../LEGAL.md#chinese-union-version-text-1919) |
 | The English verse read at the end, a tie-breaker for pairs, and names | BSB, already in the app | Public domain; ["All uses are freely permitted"](https://berean.bible/terms.htm) |
 | The pairs and their audio | This project | The repository's licence |
-| All the audio (verses and pairs) | Generated with [Qwen3-TTS](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) on the maintainer's GPU | Apache-2.0; the app ships only the audio, not the model |
+| All the audio (verses and pairs) | Generated with Kokoro ([Chinese](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh), [English](https://huggingface.co/hexgrad/Kokoro-82M)) on the maintainer's GPU | Apache-2.0; the app ships only the audio, not the model |
+| Character timings | Kokoro's own predicted sound lengths, from the same runs | As above |
 
 No outside data is used to make or check the pairs.
 [LEGAL.md](../LEGAL.md) gets a short entry when the editions ship: the pairs are this project's work, made
-from the CUV and the BSB, and the voices were generated with Qwen3-TTS.
+from the CUV and the BSB, and the voices were generated with Kokoro.
 
 ## Checks and review
 
@@ -226,7 +288,7 @@ of asking.
   - whether a word is a connector or a grammar marker;
   - the first use of each key term;
   - names;
-  - any Chinese clip whose pronunciation check failed;
+  - any word flagged by the [pronunciation checks](#pronunciation-checks);
   - anything that fails a check above.
 - **Each entry** gives the verse, the word, the options, the default chosen, and why it's unsure.
 - **The default is used meanwhile,** so the text and audio are complete while the list waits.
@@ -247,14 +309,14 @@ of asking.
 
 ## Plan
 
-1. **Pilot, John 3, with no app code:**
-   - the pairs, the checks and the draft key-term list;
+1. **Pilot, the Gospel of John, with no app code:**
+   - the pairs for all 21 chapters, made by Claude, with the checks and the draft key-term list;
    - the Simplified data;
-   - word-pair clips for John 3 and one assembled verse to listen to;
+   - the pronunciation checks, then the audio and timings for all of John, made in one unattended run;
    - a review sheet for the bilingual reader;
    - the review list of judgment calls, gone through one by one, with the affected verses regenerated.
    - **Exit:** the maintainer has listened to it, the pastor has approved the note and the key terms, and
-     the reviewer's error rate is acceptable.
+     the reviewer's error rate is acceptable. The rest of the Bible waits for this.
 2. **John in the app, for testers:**
    - the picker section, the reader layout, the player and downloads;
    - key-screen shots and text checks.
@@ -276,5 +338,14 @@ of asking.
 - **2026-12-21 (maintainer):**
   - the text data is bundled;
   - each pair is said once in each language;
-  - the TTS model is an open, free one of the designer's choosing, so Qwen3-TTS, with the fallbacks
-    above.
+  - the TTS model is an open, free one of the designer's choosing (first Qwen3-TTS; replaced by Kokoro
+    below).
+- **2026-12-21, after listening tests (maintainer):**
+  - Kokoro reads everything: `zf_003` at 0.65 for Chinese, `af_bella` at 0.75 for English;
+  - the Chinese words in the pairs are cut from the verse reading, grouped by the pairs' words. Words too
+    short to hear that way are read alone;
+  - the English is literal for vocabulary: 耶和華 "Jehovah", pronouns in their basic form, and 生 in the
+    genealogies "fathered";
+  - direction words after a verb get English when English has a word for them;
+  - every word's pronunciation is checked in both languages before recording;
+  - the pilot is all of John, and the rest of the Bible waits for its review.
