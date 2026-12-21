@@ -311,7 +311,7 @@ export default function SabbathEncouragementScreen() {
             />
             <View style={styles.navMiddle}>
               {sabbath !== comingSabbath && (
-                <Button compact mode="outlined" onPress={() => goTo(comingSabbath)}>
+                <Button compact mode="outlined" onPress={() => goTo(comingSabbath)} style={styles.thisWeek}>
                   {labels.thisWeek}
                 </Button>
               )}
@@ -431,6 +431,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     minWidth: 0,
+  },
+  // The button pins itself to the start; This week sits in the middle.
+  thisWeek: {
+    alignSelf: 'center',
   },
   listLink: {
     alignSelf: 'flex-start',
