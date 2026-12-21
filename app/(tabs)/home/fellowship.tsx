@@ -16,6 +16,7 @@ import {
 import { LanguageContext } from '@/constants/LanguageContext';
 import { useTextSize } from '@/constants/TextSizeContext';
 import { useAppTheme } from '@/constants/Themes';
+import { getComingSabbathDateKey } from '@/features/sabbath-encouragement/SabbathEncouragement';
 import { useHeroHeaderTitle } from '@/hooks/useHeroHeaderTitle';
 import { useContentColumnScale } from '@/hooks/useContentColumnScale';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
@@ -58,8 +59,8 @@ const allLabels = {
     flushingWeeklyDesc: 'Thursday: 6:30 - 9:00 PM • Basement',
     flushingMealTitle: 'Fellowship Meal',
     flushingMealDesc: 'Thursday: 6:30 - 7:30 PM • Basement',
-    flushingTestimonyTitle: 'Testimony & Sharing',
-    flushingTestimonyDesc: 'Thursday: 7:30 - 8:00 PM • Basement',
+    flushingEncouragementTitle: 'Sabbath Encouragement',
+    flushingEncouragementDesc: 'Thursday: 7:30 - 8:00 PM • Basement • Study and memorize the coming Sabbath’s reading together',
     flushingSermonTitle: 'Sermon & Bible Study',
     flushingSermonDesc: 'Thursday: 8:00 - 9:00 PM • Basement',
     flushingMealsTitle: 'Free Fellowship Meals',
@@ -96,8 +97,8 @@ const allLabels = {
     flushingWeeklyDesc: '星期四晚上 6:30 - 9:00 • 地下室',
     flushingMealTitle: '團契晚餐',
     flushingMealDesc: '星期四晚上 6:30 - 7:30 • 地下室',
-    flushingTestimonyTitle: '見證分享',
-    flushingTestimonyDesc: '星期四晚上 7:30 - 8:00 • 地下室',
+    flushingEncouragementTitle: '安息日勉勵',
+    flushingEncouragementDesc: '星期四晚上 7:30 - 8:00 • 地下室 • 一起學習、背誦本安息日的讀本',
     flushingSermonTitle: '證道與查經',
     flushingSermonDesc: '星期四晚上 8:00 - 9:00 • 地下室',
     flushingMealsTitle: '免費團契晚餐',
@@ -134,8 +135,8 @@ const allLabels = {
     flushingWeeklyDesc: '星期四晚上 6:30 - 9:00 • 地下室',
     flushingMealTitle: '团契晚餐',
     flushingMealDesc: '星期四晚上 6:30 - 7:30 • 地下室',
-    flushingTestimonyTitle: '见证分享',
-    flushingTestimonyDesc: '星期四晚上 7:30 - 8:00 • 地下室',
+    flushingEncouragementTitle: '安息日勉励',
+    flushingEncouragementDesc: '星期四晚上 7:30 - 8:00 • 地下室 • 一起学习、背诵本安息日的读本',
     flushingSermonTitle: '证道与查经',
     flushingSermonDesc: '星期四晚上 8:00 - 9:00 • 地下室',
     flushingMealsTitle: '免费团契晚餐',
@@ -172,8 +173,8 @@ const allLabels = {
     flushingWeeklyDesc: 'Jueves: 6:30 - 9:00 PM • Sótano',
     flushingMealTitle: 'Comida de Compañerismo',
     flushingMealDesc: 'Jueves: 6:30 - 7:30 PM • Sótano',
-    flushingTestimonyTitle: 'Testimonio y Compartir',
-    flushingTestimonyDesc: 'Jueves: 7:30 - 8:00 PM • Sótano',
+    flushingEncouragementTitle: 'Ánimo sabático',
+    flushingEncouragementDesc: 'Jueves: 7:30 - 8:00 PM • Sótano • Estudiamos y memorizamos juntos la lectura del próximo sábado',
     flushingSermonTitle: 'Sermón y Estudio Bíblico',
     flushingSermonDesc: 'Jueves: 8:00 - 9:00 PM • Sótano',
     flushingMealsTitle: 'Comidas Gratuitas de Compañerismo',
@@ -384,12 +385,18 @@ export default function FellowshipsScreen() {
                   iconColor={theme.colors.tertiary}
                   rightIcon={null}
                 />
+                {/* In place of testimony time, the fellowship studies and
+                    memorizes the coming Sabbath's Encouragement (#936). */}
                 <MenuCard
-                  title={labels.flushingTestimonyTitle}
-                  description={labels.flushingTestimonyDesc}
-                  icon="account-group"
+                  title={labels.flushingEncouragementTitle}
+                  description={labels.flushingEncouragementDesc}
+                  icon="book-open-variant"
                   iconColor={theme.colors.tertiary}
-                  rightIcon={null}
+                  accessibilityRole="link"
+                  onPress={() => router.push({
+                    pathname: '/home/sabbath-encouragement',
+                    params: { date: getComingSabbathDateKey(), backTo: '/home/fellowship' },
+                  } as any)}
                 />
                 <MenuCard
                   title={labels.flushingSermonTitle}

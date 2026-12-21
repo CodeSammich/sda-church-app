@@ -493,7 +493,7 @@ recording there instead is only a short-term step, if a launch is an emergency; 
 | Sabbath School | Alive in Jesus | `aliveinjesus.info` | Children's age-group websites, opened when this week's lesson isn't found; Babies resources | Link |
 | Sabbath School | Adventist Mission | `adventistmission.org` | The Mission Spotlight page with this week's mission video, in Spanish for Spanish readers and in English otherwise | Link |
 | Sabbath School | YouTube (CHTV 希望電視台) | `youtube.com` | For Chinese readers, the channel's feed, to find the week's Mandarin mission video (聖工剪影), which opens in YouTube | Feed and link |
-| Library | Chinese Union Mission | `read.sdabible.org`, `api.sdabible.org`, `cms.sdabible.site`, App Store | For Chinese readers: Ellen G. White's Chinese editions and 14 other Chinese books, opened in the Mission's online reader (link), with their cover thumbnails (in app); the Explore tab's In-depth Bible Study card, which opens the SDA Bible app's App Store page on iPhone and iPad and the online reader elsewhere (link) | In app and link |
+| Library | Chinese Union Mission | `read.sdabible.org`, `api.sdabible.org`, `cms.sdabible.site` | For Chinese readers: Ellen G. White's Chinese editions and 14 other Chinese books, opened in the Mission's online reader (link), with their cover thumbnails (in app) | In app and link |
 | Library | EGW Writings | `a.egwwritings.org`, `text.egwwritings.org` | Book covers (in app); reading in English and Spanish (link) | In app and link |
 | Library | Project Gutenberg | `gutenberg.org` | Public-domain Christian classics | Link |
 | Library | Internet Archive | `archive.org` | Scans of public-domain books, such as *The Bruised Reed* and *Pastor Hsi* | Link |

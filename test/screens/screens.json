@@ -462,15 +462,15 @@
     {
       "name": "explore",
       "group": "library",
-      "$comment": "xl-ios-large-text and es-xl-ios-large-text check the tab labels at about 4× text, as on Home (#380), and their Android counterparts at Android's largest font. xl-android-font-max is also the Android counterpart of max. max is the app at 200% with the iPhone's very largest text, about 6× before the combined cap (MAX_COMBINED_TEXT_SCALE) held it to 3.2×; at 6× the Library card's title read \"Libr\". In Chinese the Library is 精選書庫 (hand-picked library), and the In-depth Bible Study card for the SDA Bible app shows below Spotify; it's Chinese only, since the app's commentary and nearly all its books are Chinese (#554).",
+      "$comment": "xl-ios-large-text and es-xl-ios-large-text check the tab labels at about 4× text, as on Home (#380), and their Android counterparts at Android's largest font. xl-android-font-max is also the Android counterpart of max. max is the app at 200% with the iPhone's very largest text, about 6× before the combined cap (MAX_COMBINED_TEXT_SCALE) held it to 3.2×; at 6× the Library card's title read \"Libr\". In Chinese the Library is 精選書庫 (hand-picked library), and the Sabbath Encouragement card, 安息日勉言, shows below Spotify; it's Chinese only, and took the place of In-depth Bible Study, the SDA Bible app's link (#554, #936).",
       "path": "explore",
       "variants": ["default", "dark", "zh", "zh-cn", "es", "xl-ios-large-text", "es-xl-ios-large-text", "max", "xl-android-font-max", "es-xl-android-font-max"],
       "ipadVariants": ["default", "landscape", "zh", "zh-cn"],
       "androidTabletVariants": ["default", "zh", "zh-cn", "landscape"],
       "variantRules": {
-        "default": { "mustNotShowLines": ["^In-depth Bible"] },
-        "zh": { "mustShowLines": ["^精選書庫", "^深入研經"], "mustNotShowLines": ["圖書館"] },
-        "es": { "mustNotShowLines": ["^Estudio bíblico a fondo"] },
+        "default": { "mustNotShowLines": ["^In-depth Bible", "^Sabbath Encouragement"] },
+        "zh": { "mustShowLines": ["^精選書庫", "^安息日勉言"], "mustNotShowLines": ["圖書館", "^深入研經"] },
+        "es": { "mustNotShowLines": ["^Estudio bíblico a fondo", "^Ánimo sabático"] },
         "max": { "mustShowLines": ["^Library\\b"] },
         "xl-android-font-max": { "mustShowLines": ["^Library\\b"] }
       }
@@ -496,6 +496,19 @@
       "path": "explore/library/egw",
       "variants": ["default", "zh"],
       "ipadVariants": ["landscape"]
+    },
+    {
+      "name": "sabbath-encouragement",
+      "group": "library",
+      "$comment": "The Sabbath Encouragement reader (#936), at the Sabbath of 2026-08-22: page 20, the one the printed Brooklyn bulletin counts its weeks from, so the reading never changes. The Library, the Brooklyn bulletin's Encouragement row, and the Flushing Fellowship's Thursday row open it. English readers start in English and Chinese readers in Chinese, under the Sabbath it's read on and its number, such as Reading 20 of 52 on a line of its own; the year shows only when the run is in another year. The reading's title is the Chinese heading, without the PDF's space after 、, or its English, numbered 20. The page starts below the floating header: when it didn't, the header's back button and title covered the Sabbath line, Reading 38 of 52 and the title, so the checks on Reading 20 of 52 and the title fail if they're covered again. That line also opens the list of all readings in a sheet (All readings ›). Nothing is hidden when it opens, so no paragraph shows Tap to reveal, and the caption over the reading says what the header's Hide all button (an eye) is for.",
+      "path": "home/sabbath-encouragement?date=2026-08-22",
+      "variants": ["default", "zh"],
+      "ipadVariants": ["landscape"],
+      "mustNotShowLines": ["Tap to reveal", "點一下顯示"],
+      "variantRules": {
+        "default": { "mustShowLines": ["^Sabbath Encouragement$", "^Reading 20 of 52\\W+All readings", "^20\\. ", "^Hide the text to memorize"] },
+        "zh": { "mustShowLines": ["^安息日勉勵$", "^第 ?20 ?篇[，,] ?共 ?52 ?篇\\W*全部讀本", "^二十、安息日時間的起止$", "^隱藏文字，方便背誦"] }
+      }
     },
     {
       "name": "library-contemporary",
@@ -759,6 +772,15 @@
         }
       },
       "changesDaily": true
+    },
+    {
+      "name": "bulletin-encouragement",
+      "group": "home",
+      "$comment": "Brooklyn's Sabbath Encouragement in the bulletin (#936), opened on Brooklyn and scrolled to by section=encouragement, in a key-screens build only. It is the reading the printed Brooklyn bulletin carries that Sabbath, so the reading changes every week: its title is checked only for its Chinese numbering, 二十、 and so on, which must come without the PDF's space after 、. Under it are its opening lines in Traditional, cut off at eight, then the row that opens the whole reading, 閱讀全文, with its icon and › (OCR may read either as part of the line). One Chinese shot only: the reader's own page has the English one.",
+      "path": "home/bulletin?section=encouragement",
+      "variants": ["zh"],
+      "ipadVariants": ["landscape-zh"],
+      "mustShowLines": ["^安息日勉勵$", "^[一二三四五六七八九十]+、\\S", "閱讀全文"]
     },
     {
       "name": "worship",

@@ -125,6 +125,60 @@ treats every source the same way:
 - **Label:** under the English heading, the column prints "Machine-translated from Chinese; may
   not be fully accurate. Bible quotations use the Berean Standard Bible (BSB)."
 
+## What the app shows (#936)
+
+The app has a reader for all 52 pages: the Library's *Sabbath Encouragement* entry opens it for
+readers in every app language. Brooklyn's Sabbath Encouragement row in the bulletin opens that Sabbath's page.
+The Flushing Fellowship's Thursday row on the Fellowships page opens the coming Sabbath's page,
+which the fellowship studies and memorizes in place of its testimony time. The reader shows
+Chinese, English, or both, and its Practice switch hides each paragraph until it's tapped.
+
+Its text is `features/sabbath-encouragement/pages.json`, built from the Apps Script's snapshot
+by `scripts/build-sabbath-encouragement.cjs`. The Chinese is the same text, and the Traditional
+is the printed bulletin's own conversion. `test/sabbath-encouragement.test.ts` checks that both,
+and the week-to-page rule, match the Apps Script.
+
+Unlike the printed column, the app's English gives Ellen G. White's quotations in her own
+original wording, not a translation back from the Chinese. The compilation quotes Chinese
+translations of her writings. Its page numbers are often the Chinese edition's, so a page alone
+can't find her English. `scripts/match-sabbath-encouragement-originals.cjs` searches her English
+text instead:
+
+1. It downloads the EPUBs the Ellen G. White Estate offers on EGW Writings: the cited books, and
+   then the compilations and periodicals that reprint her manuscripts and articles (*Selected
+   Messages*, *Manuscript Releases*, *The SDA Bible Commentary*, *The Youth's Instructor*,
+   *The Review and Herald*, *The Signs of the Times*).
+2. It finds where each quotation comes from by comparing its machine English with her sentences,
+   using a local embedding model through Ollama. That machine English is used only as a search
+   query, never shown.
+3. A local model reads the Chinese beside her passage and copies out the sentences it
+   translates. The copy counts only if every piece is word for word in her text. Together, the
+   pieces must also be about as long as the quotation and say the same thing. Where the compiler
+   left sentences out, … marks the gap. Her English page goes in the citation, such as
+   — *Patriarchs and Prophets*, p. 48.
+
+The build drops the EPUBs' footnote numbers and the letter or manuscript references a
+compilation adds. Some matches come from a different book than the one the quotation cites.
+These go back on the list: one may be a reprint, or a passage that only looks alike.
+
+A quotation that isn't matched with confidence isn't filled in quietly. The reader shows its
+machine translation and marks it as one. The quotation goes on
+[the lookup list](sabbath-encouragement-lookup.md), with its Chinese and the closest passages
+found, for a person to look up. Words found by hand go in
+`scripts/data/sabbath-encouragement-looked-up.json`, and they win over the matches.
+
+Bible quotations follow the printed column's rule, with the BSB text bundled in the app. The compiler's headings, which aren't her words, are machine
+translated.
+
+On 2026-12-20 the church decided to treat this use as cleared for its own ministry
+([#936](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/936#issuecomment-7900448723)).
+The pastor is confident that the Ellen White publishers won't object to the church showing the
+compilation in the app, with her original English beside it. In the church's experience, the Ellen G. White
+Estate acts against misuse: misquoting her, or using her writings to attack her. A church's proper
+use of her writings for instruction is generally accepted. Written confirmation is still being
+sought, which is step 4 below. If a rights holder objects, remove the reader's text, its screen, and the
+Library entry.
+
 ## Fair-use analysis for this project
 
 US fair use is a case-specific analysis under 17 U.S.C. §107. The four factors are:

@@ -4,6 +4,9 @@ import type { SupportedLanguage } from '@/constants/LanguageContext';
 import { FEATURED_LIBRARY_BOOKS, LIBRARY_SHELVES } from '@/features/library/LibraryShelves';
 import { useLibraryShelfBooks } from '@/features/library/useLibraryShelfBooks';
 
+// The Library opens Sabbath Encouragement in the app's own reader (#936).
+jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+
 type ShelfBooks = ReturnType<typeof useLibraryShelfBooks>;
 
 // Every app language gets the same balance (#391): the featured books and the
@@ -17,6 +20,15 @@ describe.each<SupportedLanguage>(['en', 'zh', 'zh-cn', 'es'])('the library in %s
       useLibraryShelfBooks(language, { loadEgwCovers: false }),
     );
     ({ getBooks, getShelfBooks } = result.current);
+  });
+
+  it('leads her shelf with Sabbath Encouragement, which opens the app’s reader (#936)', () => {
+    const [first] = getShelfBooks('egw');
+    expect(first.key).toBe('sabbath-encouragement');
+    first.onPress();
+    expect(jest.requireMock('expo-router').router.push).toHaveBeenLastCalledWith(
+      '/explore/sabbath-encouragement',
+    );
   });
 
   it('features one Ellen G. White book at most, after a book by someone else', () => {

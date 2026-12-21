@@ -50,6 +50,9 @@ export type LibraryItem = Readonly<{
   // own source and rights basis; see "Library Sources and Licensing" in
   // docs/LEGAL.md.
   spanish?: LibraryItemEdition;
+  // A screen of this app that opens the book instead of its source link,
+  // such as the Sabbath Encouragement reader.
+  appRoute?: string;
   // The publisher's own cover thumbnail, shown only to identify the book, for
   // books with no bundled cover; see the Chinese Union Mission row in
   // docs/LEGAL.md. Without a connection the book shows the placeholder.
@@ -355,9 +358,10 @@ const churchDocuments: readonly LibraryItem[] = [
     author: 'Various',
     collection: 'adventist-pioneers',
     description:
-      'Fifty-two readings of Bible verses and Ellen G. White quotations on the Sabbath, compiled by churches in China. The Brooklyn bulletin prints one each week.',
+      'Fifty-two readings of Bible verses and Ellen G. White quotations on the Sabbath, compiled by churches in China, with her original English. The Brooklyn bulletin prints one each week.',
     language: 'zh',
-    onlyForChineseReaders: true,
+    // Read in the app, in Chinese and English, so every reader sees it (#936).
+    appRoute: '/explore/sabbath-encouragement',
     rights: 'church-hosted',
     sourceName: 'New York Chinese SDA Church',
     sourceUrl: 'https://app.nyccsda.org/library/sabbath_encouragement.pdf',
@@ -365,13 +369,13 @@ const churchDocuments: readonly LibraryItem[] = [
       title: '安息日勉言',
       author: '多位作者',
       description:
-        '五十二篇關於安息日的聖經經文與懷愛倫著作摘錄，由中國教會編輯。布魯克林週報每週刊登一篇。',
+        '五十二篇關於安息日的聖經經文與懷愛倫著作摘錄，由中國教會編輯，附英文原文。布魯克林週報每週刊登一篇。',
     },
     simplifiedChinese: {
       title: '安息日勉言',
       author: '多位作者',
       description:
-        '五十二篇关于安息日的圣经经文与怀爱伦著作摘录，由中国教会编辑。布鲁克林周报每周刊登一篇。',
+        '五十二篇关于安息日的圣经经文与怀爱伦著作摘录，由中国教会编辑，附英文原文。布鲁克林周报每周刊登一篇。',
     },
   },
 ];

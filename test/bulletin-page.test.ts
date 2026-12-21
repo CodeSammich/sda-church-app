@@ -7,6 +7,11 @@ import { Linking, StyleSheet } from 'react-native';
 
 import type { SupportedLanguage } from '@/constants/LanguageContext';
 import { customLightTheme } from '@/constants/Themes';
+import {
+  getSabbathEncouragementPage,
+  getSabbathEncouragementPageNumber,
+  getSabbathEncouragementTitle,
+} from '@/features/sabbath-encouragement/SabbathEncouragement';
 import { cacheBulletin, setRefreshAvailableAt, type Bulletin } from '@/services/BulletinService';
 import { getKeyScreensBulletinResponse } from '@/services/KeyScreensFixtures';
 import { renderWithPreferences } from './helpers/render-preferences';
@@ -387,9 +392,11 @@ describe('the Sabbath School hymns (#841)', () => {
     expect(screen.getByText('Opening Hymn')).toBeTruthy();
     expect(screen.getByText('Closing Hymn')).toBeTruthy();
     expect(screen.getByText('Same as the opening hymn')).toBeTruthy();
-    for (const label of ['Prayer', 'Sabbath Encouragement', 'Chair / Pastoral Prayer', 'Encouragement']) {
+    for (const label of ['Prayer', 'Chair / Pastoral Prayer', 'Encouragement']) {
       expect(screen.getByText(label)).toBeTruthy();
     }
+    // Its row, then the heading over the reading itself (#936).
+    expect(screen.getAllByText('Sabbath Encouragement')).toHaveLength(2);
     expect(screen.getAllByText('Sabbath School')).toHaveLength(3);
   });
 
@@ -608,5 +615,25 @@ describe('the floating title, once the page scrolls (#837)', () => {
   ] as const)('in %s too', async (language, title) => {
     await openBulletin(language);
     expect(mockScreenOptions[0].title).toBe(title);
+  });
+});
+
+describe("Brooklyn's Sabbath Encouragement (#936)", () => {
+  it.each([
+    ['en', 'Read the whole reading', /^\d+\. /],
+    ['zh', '閱讀全文', /^[一二三四五六七八九十]+、\S/],
+  ] as const)('shows the reading for that Sabbath in %s and opens all of it', async (language, read, title) => {
+    await openBulletin(language);
+    expect(screen.queryByText(read)).toBeNull();
+    await fireEvent.press(screen.getByText(language === 'en' ? 'Brooklyn' : '布魯克林'));
+    await settle();
+    await fireEvent.press(screen.getByText(read));
+    const [[{ pathname, params }]] = (router.push as jest.Mock).mock.calls.slice(-1);
+    expect(pathname).toBe('/home/sabbath-encouragement');
+    expect(params).toEqual({ date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), backTo: '/home/bulletin' });
+    const page = getSabbathEncouragementPage(getSabbathEncouragementPageNumber(params.date));
+    const shown = getSabbathEncouragementTitle(page, language);
+    expect(shown).toMatch(title);
+    expect(screen.getByText(shown)).toBeTruthy();
   });
 });

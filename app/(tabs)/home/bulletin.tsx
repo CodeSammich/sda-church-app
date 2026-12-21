@@ -11,6 +11,12 @@ import {
   openURL,
 } from '@/constants/ExternalLinks';
 import { formatAppDate, formatAppTime } from '@/constants/DateFormat';
+import {
+  getChineseText,
+  getSabbathEncouragementPage,
+  getSabbathEncouragementPageNumber,
+  getSabbathEncouragementTitle,
+} from '@/features/sabbath-encouragement/SabbathEncouragement';
 import { LanguageContext } from '@/constants/LanguageContext';
 import { useAppTheme } from '@/constants/Themes';
 import { useGlobalHeaderHeight } from '@/hooks/useGlobalHeaderHeight';
@@ -129,6 +135,8 @@ const LABELS = {
     openHymnInHymnal: 'Open {hymn} in the hymnal',
     noChineseVersion: 'No Chinese version',
     readLessonOnline: 'Read {lesson} on the Sabbath School website',
+    readWholeEncouragement: 'Read the whole reading',
+    openEncouragement: 'Read this Sabbath’s Encouragement: {title}',
     metadata: {
       quarter: 'Quarter',
       tithePurpose: 'Tithe Purpose',
@@ -226,6 +234,8 @@ const LABELS = {
     openHymnInHymnal: '在詩歌本中開啟{hymn}',
     noChineseVersion: '無中文版',
     readLessonOnline: '在安息日學網站閱讀{lesson}',
+    readWholeEncouragement: '閱讀全文',
+    openEncouragement: '閱讀本安息日的勉勵：{title}',
     metadata: {
       quarter: '季度',
       tithePurpose: '什一用途',
@@ -323,6 +333,8 @@ const LABELS = {
     openHymnInHymnal: '在诗歌本中打开{hymn}',
     noChineseVersion: '无中文版',
     readLessonOnline: '在安息日学网站阅读{lesson}',
+    readWholeEncouragement: '阅读全文',
+    openEncouragement: '阅读本安息日的勉励：{title}',
     metadata: {
       quarter: '季度',
       tithePurpose: '什一用途',
@@ -417,6 +429,8 @@ const LABELS = {
     openHymnInHymnal: 'Abrir {hymn} en el himnario',
     noChineseVersion: 'Sin versión en chino',
     readLessonOnline: 'Leer {lesson} en el sitio de la Escuela Sabática',
+    readWholeEncouragement: 'Leer la lectura completa',
+    openEncouragement: 'Leer el ánimo de este sábado: {title}',
     metadata: {
       quarter: 'Trimestre',
       tithePurpose: 'Propósito del Diezmo',
@@ -642,22 +656,28 @@ export default function WeeklyBulletinScreen() {
   // The key-screen capture can't tap or cut the network, so its build reads
   // the path for a bulletin that couldn't load (state=load-failed), or for the
   // worship program (section=program, #456) or the announcements
-  // (section=announcements, #562) scrolled into view, or the sheet the Hymn of
+  // (section=announcements, #562) scrolled into view, or Brooklyn's Sabbath
+  // Encouragement (section=encouragement, #936), or the sheet the Hymn of
   // Praise opens (popup=hymn, #757).
   const { state: paramState, section: paramSection, popup: paramPopup } = useLocalSearchParams();
   const screenshotState = getScreenshotState(paramState, ['load-failed'] as const);
   const screenshotPopup = getScreenshotPopup(paramPopup, ['hymn'] as const);
-  const screenshotSection = getScreenshotState(paramSection, ['program', 'announcements'] as const);
+  const screenshotSection = getScreenshotState(paramSection, ['program', 'announcements', 'encouragement'] as const);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const programRef = useRef<ComponentRef<typeof View>>(null);
   const announcementsRef = useRef<ComponentRef<typeof View>>(null);
+  const encouragementRef = useRef<ComponentRef<typeof View>>(null);
   // Each time the section moves, as when the lesson above it loads, so the
   // shot is taken with the section's heading just below the header. Android
   // ignores a scroll while the page slides in, so it's tried again once the
   // page has settled, as Offline Bible Audio does.
   const scrollToScreenshotSection = () => {
     const content = scrollRef.current?.getInnerViewRef();
-    const section = screenshotSection === 'announcements' ? announcementsRef.current : programRef.current;
+    const section = {
+      announcements: announcementsRef,
+      encouragement: encouragementRef,
+      program: programRef,
+    }[screenshotSection ?? 'program'].current;
     if (!screenshotSection || !content || !section) return;
     section.measureLayout(
       content,
@@ -689,7 +709,9 @@ export default function WeeklyBulletinScreen() {
     };
   }, [language, lessonKey, selectedDate]);
   const lesson = lessons[lessonKey];
-  const [selectedLocation, setSelectedLocation] = useState<BulletinLocationTab>('queens');
+  const [selectedLocation, setSelectedLocation] = useState<BulletinLocationTab>(
+    screenshotSection === 'encouragement' ? 'brooklyn' : 'queens',
+  );
   const [sheetHymn, setSheetHymn] = useState<BulletinHymnPresentation | null>(null);
   const [hymnSheetOpen, setHymnSheetOpen] = useState(false);
   const thisWeeksPraiseHymn = weeks[0].bulletin?.queens.hymnOfPraise;
@@ -709,7 +731,12 @@ export default function WeeklyBulletinScreen() {
     let active = true;
     void AsyncStorage.getItem(BULLETIN_LOCATION_STORAGE_KEY)
       .then((storedLocation) => {
-        if (active && (storedLocation === 'queens' || storedLocation === 'brooklyn')) {
+        // A key-screen shot of Brooklyn's Encouragement stays on Brooklyn.
+        if (
+          active &&
+          screenshotSection !== 'encouragement' &&
+          (storedLocation === 'queens' || storedLocation === 'brooklyn')
+        ) {
           setSelectedLocation(storedLocation);
         }
       })
@@ -1340,6 +1367,56 @@ export default function WeeklyBulletinScreen() {
     );
   };
 
+  // Brooklyn's Sabbath Encouragement, the reading its printed bulletin
+  // carries on a page of its own (#936): the reading's title and opening lines
+  // here, in the reader's language, and a row that opens the whole reading,
+  // as a hymn's row opens the hymnal.
+  const renderEncouragement = (date: string) => {
+    const page = getSabbathEncouragementPage(getSabbathEncouragementPageNumber(date));
+    const appLanguage = language as SupportedLanguage;
+    const title = getSabbathEncouragementTitle(page, appLanguage);
+    const opening = page.paragraphs[1];
+    const chinese = appLanguage === 'zh' || appLanguage === 'zh-cn';
+    return (
+      <View ref={encouragementRef} onLayout={scrollToScreenshotSection} style={styles.cardSection}>
+        <View style={[styles.sectionHeading, { borderLeftColor: theme.colors.primary }]}>
+          <Text
+            variant="titleMedium"
+            style={{ color: theme.colors.primary, fontWeight: '700' }}
+          >
+            {labels.roles.sabbathEncouragement}
+          </Text>
+        </View>
+        <Divider style={styles.sectionHeadingDivider} />
+        <View style={styles.encouragement}>
+          <Text variant="titleSmall" style={{ fontWeight: '700' }}>
+            {title}
+          </Text>
+          {opening && (
+            <Text variant="bodyMedium" numberOfLines={8}>
+              {chinese
+                ? getChineseText(opening, appLanguage)
+                : opening.english.replace(/\*([^*]+)\*/g, '$1')}
+            </Text>
+          )}
+          <RowItem
+            text={labels.readWholeEncouragement}
+            action={{
+              accessibilityLabel: labels.openEncouragement.replace('{title}', title),
+              accessibilityRole: 'link',
+              icon: 'book-open-variant',
+              onPress: () =>
+                router.push({
+                  pathname: '/home/sabbath-encouragement',
+                  params: { date: date.substring(0, 10), backTo: '/home/bulletin' },
+                } as any),
+            }}
+          />
+        </View>
+      </View>
+    );
+  };
+
   // The week's announcements, in a box at the top of each location's card,
   // where the Special Remark was (#709): the Sabbath Calendar's Special Remark
   // first, if there is one, then the location's announcements from Weekly
@@ -1435,6 +1512,7 @@ export default function WeeklyBulletinScreen() {
     specialRemark: string,
     tithePurpose: string,
     scheduleNotSet: boolean,
+    date: string,
   ) => (
     <Card
       mode="outlined"
@@ -1495,6 +1573,7 @@ export default function WeeklyBulletinScreen() {
         )}
 
         {renderSabbathSchool(location, isQueens)}
+        {!isQueens && renderEncouragement(date)}
         {renderProgram(location, isQueens, tithePurpose)}
         {renderRoster(location, isQueens)}
       </Card.Content>
@@ -1576,6 +1655,7 @@ export default function WeeklyBulletinScreen() {
           localizedSpecialRemark,
           localizedTithePurpose,
           Boolean(bulletin.scheduleNotSet),
+          bulletin.date,
         )}
       </>
     );
@@ -1893,6 +1973,10 @@ const styles = StyleSheet.create({
   locationTab: {
     flex: 1,
     minWidth: 0,
+  },
+  encouragement: {
+    gap: 6,
+    paddingTop: 4,
   },
   cardSection: {
     marginBottom: 16,

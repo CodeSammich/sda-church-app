@@ -15,7 +15,7 @@ When any point is uncertain, the work is not included. Copyrighted material may 
 
 ## Initial catalog
 
-The first release links to source records rather than copying full text. This validates navigation, localization, catalog metadata, and rights labeling before a native reader and offline storage are introduced. That still holds, apart from the church's own *Sabbath Encouragement* PDF, which is served with the web app from `public/library/`. There is no native reader or offline storage yet.
+The first release links to source records rather than copying full text. This validates navigation, localization, catalog metadata, and rights labeling before a native reader and offline storage are introduced. That still holds, apart from the church's own *Sabbath Encouragement*, which the app's own reader shows in Chinese and in Ellen G. White's original English, offline (#936); its PDF is served with the web app from `public/library/`. No other book has a native reader or offline storage yet.
 
 Books outside the EGW collection use original covers made for this app: typographic covers in the style of gilt cloth bindings, each with an emblem for its title, drawn by `scripts/generate-library-covers.py` with open-licensed fonts. They are decorative rather than reproductions of historical covers. Book titles and all actionable information remain real text beside or below the images. On a shelf's own page, the default two-column bookshelf changes to a single-column, horizontal-cover list when the screen is narrow or effective text scale is enlarged. In the grid, every card in a row is as tall as the row's tallest, with its cover at the top and its author and arrow along the bottom, so a title or author that wraps further doesn't leave the row ragged (#777).
 
@@ -40,7 +40,7 @@ The Library is a Christian library with an Adventist section, not an Ellen G. Wh
 | Andrew Murray, *Abide in Christ* (1882) | Internet Archive scan of the 1895 Revell edition | Public domain in the U.S.; devotional classic on the Christian Classics shelf |
 | John Foxe, *Foxe's Book of Martyrs* | Project Gutenberg record of an abridged nineteenth-century American edition | Explicitly marked public domain in the U.S.; Protestant history on the Christian Classics shelf |
 | Richard Sibbes, *The Bruised Reed* (1630) | Internet Archive scan of the 1838 Pickering edition | Public domain in the U.S.; Puritan classic that leads the Christian Classics shelf |
-| *Sabbath Encouragement* (安息日勉言) | The church's own PDF, from `public/library/` | Bible verses and Ellen G. White quotations compiled by churches in China; shown only to Chinese readers, first on the Ellen G. White shelf |
+| *Sabbath Encouragement* (安息日勉言) | The app's own reader, built from the Brooklyn bulletin's copy, with her original English; the reader links the church's PDF from `public/library/` | Bible verses and Ellen G. White quotations compiled by churches in China; shown to every reader, first on the Ellen G. White shelf; see [Sabbath Encouragement](../operations/sabbath-encouragement-copyright.md#what-the-app-shows-936) |
 | Ellen G. White writings | Official EGW Writings website | Copyright and edition rights remain with the official service |
 
 Three of these books have a Spanish edition, which Spanish readers see and open instead, with a Spanish version of its cover (`spanish` in `features/library/LibraryCatalog.ts`). Six books from the Chinese Union Mission's reader have one too; see [Free originals for English and Spanish readers](#free-originals-for-english-and-spanish-readers).
@@ -92,7 +92,7 @@ All 14 were written in English. Seven are free in English from their publisher o
 
 回想羅得的妻子's cover credits Doug Batchelor, but its chapters are Joe Crews's *Remember Lot's Wife*, heading for heading, so every language credits Joe Crews. Amazing Facts credits *Baptized Paganism* to Dennis Crews, as its Chinese cover does.
 
-To add or swap a book, check in the reader that it has its full text, then copy its slug and cover from the reader's API (`/api/trpc/library.work`, which returns `coverThumbUrl`). The daily dependency monitor checks every book's link, text, and cover, and expects 14; change its count with the list. It also opens the seven free originals and the six Spanish editions. The Explore tab's In-depth Bible Study card links the whole app (see [UI/UX](../UI_UX.md)).
+To add or swap a book, check in the reader that it has its full text, then copy its slug and cover from the reader's API (`/api/trpc/library.work`, which returns `coverThumbUrl`). The daily dependency monitor checks every book's link, text, and cover, and expects 14; change its count with the list. It also opens the seven free originals and the six Spanish editions.
 
 ### Free originals for English and Spanish readers
 

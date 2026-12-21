@@ -5,6 +5,9 @@ import type { SupportedLanguage } from '@/constants/LanguageContext';
 import { LIBRARY_CATALOG } from '@/features/library/LibraryCatalog';
 import { useLibraryShelfBooks } from '@/features/library/useLibraryShelfBooks';
 
+// The Library opens Sabbath Encouragement in the app's own reader (#936).
+jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+
 jest.mock('@/constants/ExternalLinks', () => ({
   ...jest.requireActual('@/constants/ExternalLinks'),
   openURL: jest.fn(),

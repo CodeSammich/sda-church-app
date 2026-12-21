@@ -34,7 +34,7 @@ import { useContentColumnScale } from '@/hooks/useContentColumnScale';
 import { prepareBibleSearch } from '@/services/BibleSearch';
 import { isKeyScreensBuild } from '@/services/ScreenshotRoute';
 import { useAppTheme } from '@/constants/Themes';
-import { AppIcon } from '@/components/AppIcon';
+import { AppIcon, type MaterialCommunityIconName } from '@/components/AppIcon';
 import { getFloatingSurfaceStyle } from '@/components/CapsuleTabBar';
 import {
   getDockControlBorderColor,
@@ -112,6 +112,8 @@ type CustomHeaderSearch = {
 type HeaderSearchButton = {
   label: string;
   onPress: () => void;
+  /** Another action in the same round button, such as the Sabbath Encouragement's Hide all (#936). */
+  icon?: MaterialCommunityIconName;
 };
 type HeaderSearchResult = BibleSearchRow | CustomHeaderSearchItem;
 
@@ -953,7 +955,7 @@ export const GlobalHeader = (props: any) => {
             ]}
           >
             <AppIcon
-              name="magnify"
+              name={headerSearchButton.icon ?? 'magnify'}
               size={24}
               textScale={headerTextScale}
               color={theme.colors.onSurfaceVariant}

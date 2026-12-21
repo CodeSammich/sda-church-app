@@ -164,6 +164,7 @@ describe('key screen list (test/screens/screens.json)', () => {
     const asking = config.screens.filter((screen: { path: string }) => /[?&](state|section)=/.test(screen.path));
     expect(asking.map((screen: { name: string }) => screen.name).sort()).toEqual([
       'bulletin-announcements',
+      'bulletin-encouragement',
       'bulletin-load-failed',
       'bulletin-program',
       'discover-steps',
