@@ -234,7 +234,7 @@ recorded, because one obvious mistake spoils the recording for learners. So befo
   - Where CMUdict lacks a name or differs, [Dictionary.com](https://www.dictionary.com) (Random House)
     decides. CMUdict's names often follow modern given names, such as Nathanael.
   - Names in neither dictionary are checked by ear.
-  - In John this moved the stress of Magdalene (MAG-duh-leen) and Siloam (sih-LOH-um).
+  - In John this moved the stress of Magdalene (MAG-duh-leen) and Siloam (sigh-LOH-um).
 - **Chinese:**
   - Each character with more than one reading is read by two sources, the app's pinyin and
     [pypinyin](https://github.com/mozillazg/python-pinyin), and every disagreement is checked.
