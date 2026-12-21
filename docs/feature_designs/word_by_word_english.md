@@ -152,11 +152,12 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 |---|---|---|
 | Chinese text | CUV 1919, already in the app | Public domain; see [LEGAL.md](../LEGAL.md#chinese-union-version-text-1919) |
 | English the pairs prefer, and the spoken English verse | BSB, already in the app | Public domain; ["All uses are freely permitted"](https://berean.bible/terms.htm) |
-| Candidate senses and checks while building | [ECDICT](https://github.com/skywind3000/ECDICT) English–Chinese dictionary | MIT; a notice is needed only if it ships |
-| Independent check of each pair while building | [MACULA Greek](https://github.com/Clear-Bible/macula-greek/blob/main/LICENSE.md) and [MACULA Hebrew](https://github.com/Clear-Bible/macula-hebrew/blob/main/LICENSE.md) Mandarin glosses, linked to the BSB by its translation tables | CC BY 4.0; credit and a change note only if any of it ships |
-| The pairs themselves | This project | The repository's licence |
+| The pairs and their audio | This project | The repository's licence |
+| Pair voices | Generated with [Qwen3-TTS](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) on the maintainer's GPU | Apache-2.0; the app ships only the audio, not the model |
 
-[LEGAL.md](../LEGAL.md) gets entries for anything that ships: the data, and the TTS model's terms.
+No outside data is used to make or check the pairs, so nothing else needs a credit.
+[LEGAL.md](../LEGAL.md) gets a short entry when the editions ship: the pairs are this project's work, made
+from the CUV and the BSB, and the voices were generated with Qwen3-TTS.
 
 ## Checks and review
 
@@ -166,8 +167,8 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 2. The key-term list holds everywhere.
 3. Names match the BSB.
 4. Consistency: each Chinese word's English is listed across the book, and rare outliers go to review.
-5. The English agrees with MACULA's independent Mandarin gloss for the same original word. Disagreements
-   go to a review queue; many are harmless.
+5. Each pair's English appears in that verse's BSB text, in some form. If it doesn't, the pair goes to a
+   review queue; many will be fine, such as a dictionary word the BSB doesn't use there.
 
 **People:**
 
