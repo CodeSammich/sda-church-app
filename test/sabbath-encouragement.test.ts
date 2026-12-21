@@ -71,6 +71,44 @@ describe('Sabbath Encouragement in the app (#936)', () => {
     });
   });
 
+  it('gives Ellen G. White’s quotations in her original English, and marks any still to be found', () => {
+    // scripts/match-sabbath-encouragement-originals.cjs found them; the
+    // unmatched are listed there for a person to look up (#936).
+    const originals = JSON.parse(
+      readFileSync(join(process.cwd(), 'scripts/data/sabbath-encouragement-originals.json'), 'utf8'),
+    ) as {
+      matched: Record<string, { text: string; title: string; where: string }>;
+      unmatched: Array<{ chinese: string }>;
+    };
+    const paragraphs = SABBATH_ENCOURAGEMENT_PAGES.flatMap((page) => page.paragraphs);
+    const containing = (chinese: string) => paragraphs.find(({ simplified }) => simplified.includes(chinese));
+    // A match shows her words with her English page, unless the build sent
+    // it back to the list (another book than the cited one) or another
+    // quotation in its paragraph is still to be found.
+    let shown = 0;
+    Object.entries(originals.matched).forEach(([chinese, original]) => {
+      const paragraph = containing(chinese);
+      expect(paragraph?.englishSource).toMatch(/^(original|pending)$/);
+      if (paragraph?.englishSource !== 'original') return;
+      shown += 1;
+      expect(paragraph.english).toContain(`— *${original.title}*, ${original.where}`);
+      expect(paragraph.english).toContain(original.text.split(' ').slice(0, 6).join(' '));
+    });
+    expect(shown).toBeGreaterThan(60);
+    originals.unmatched.forEach(({ chinese }) => {
+      expect(containing(chinese)?.englishSource).toBe('pending');
+    });
+    // Every paragraph the reader marks as machine translated is on the list
+    // for a person to look up, and each one of hers names its source.
+    const lookupList = readFileSync(join(process.cwd(), 'docs/operations/sabbath-encouragement-lookup.md'), 'utf8');
+    const listed = [...lookupList.matchAll(/```text\n([^]*?)\n```/g)].map(([, chinese]) => chinese);
+    expect(listed.length).toBeGreaterThan(0);
+    paragraphs.forEach(({ englishSource, references, simplified }) => {
+      if (englishSource === 'pending') expect(listed.some((chinese) => simplified.includes(chinese))).toBe(true);
+      if (englishSource === 'original') expect(references?.length).toBeGreaterThan(0);
+    });
+  });
+
   it('picks the same reading for each Sabbath as the printed bulletin', () => {
     for (let week = -60; week <= 160; week += 1) {
       const sabbath = addSabbathWeeks('2026-08-22', week);
@@ -139,7 +177,7 @@ describe('the Sabbath Encouragement reader', () => {
     await act(async () => fireEvent.press(view.getByText('中英對照')));
     expect(view.getByText(page20.paragraphs[1].traditional)).toBeTruthy();
     expect(view.getByText(page20.paragraphs[0].english)).toBeTruthy();
-    expect(view.getByText(/英文為中文的機器翻譯/)).toBeTruthy();
+    expect(view.getByText(/懷愛倫的話取自她的英文原著/)).toBeTruthy();
   });
 
   it('starts English readers in English, and steps a week at a time', async () => {

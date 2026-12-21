@@ -17,10 +17,11 @@
  * the rest only as a search query. A quotation whose original wasn't found
  * yet keeps its machine translation, which the app marks as one.
  *
- *   node scripts/build-sabbath-encouragement.cjs [--model qwen3.5:9b] [--cache <file>]
+ *   node scripts/build-sabbath-encouragement.cjs [--model qwen3.5:9b]
  *
- * --cache keeps each translated piece of prose in a JSON file, so a rerun
- * after a change to the Chinese only translates what changed.
+ * scripts/data/sabbath-encouragement-translations.json keeps each translated
+ * piece of prose, so a rerun after a change to the Chinese only translates
+ * what changed (--cache names another file).
  * test/sabbath-encouragement.test.ts checks the Chinese still matches the
  * Apps Script, so a change there fails until this script runs again.
  */
@@ -31,13 +32,18 @@ const { createContext, runInContext } = require('node:vm');
 const root = join(__dirname, '..');
 const outputPath = join(root, 'features/sabbath-encouragement/pages.json');
 const originalsPath = join(root, 'scripts/data/sabbath-encouragement-originals.json');
+// Quotations a person looked up by hand, by their Chinese: { "“…”──《…》…": {
+// "text": her words, "title": "Patriarchs and Prophets", "where": "p. 47",
+// "reference": "PP 47" } }. They win over the matches.
+const lookedUpPath = join(root, 'scripts/data/sabbath-encouragement-looked-up.json');
+const lookupListPath = join(root, 'docs/operations/sabbath-encouragement-lookup.md');
 
 const argument = (name, fallback) => {
   const index = process.argv.indexOf(name);
   return index >= 0 ? process.argv[index + 1] : fallback;
 };
 const model = argument('--model', 'qwen3.5:9b');
-const cachePath = argument('--cache', null);
+const cachePath = argument('--cache', join(root, 'scripts/data/sabbath-encouragement-translations.json'));
 
 // One BSB verse's text from the bundled HelloAO chapter, without footnote
 // markers, its pieces joined as the printed bulletin joins them.
@@ -228,6 +234,68 @@ const translateWithOllama = async (text) => {
   throw new Error(`No acceptable translation for: ${text}`);
 };
 
+/**
+ * The matches as the app uses them. Her text loses the EPUBs' footnote
+ * numbers (heaven.8) and the references a compilation adds inside it
+ * (—Letter 22, 1897, pp. 3, 4.). A match from another book than the one the
+ * quotation cites goes back on the list, with that match as a candidate: it
+ * may be a reprint, or a passage that only looks alike, and a person tells.
+ */
+const checkOriginals = (found, lookedUp) => {
+  const { CITATION, chineseNumber, citedBooks } = require('./match-sabbath-encouragement-originals.cjs');
+  const matched = {};
+  const unmatched = found.unmatched.filter(({ chinese }) => !lookedUp[chinese]);
+  for (const [chinese, original] of Object.entries(found.matched)) {
+    if (lookedUp[chinese]) continue;
+    const citation = chinese.match(CITATION);
+    const cited = citation && !citation[2] ? citedBooks(citation[1], citation[3] ? chineseNumber(citation[3]) : null) || [] : [];
+    const code = original.reference.split(' ')[0];
+    if (cited.length && !cited.includes(code)) {
+      unmatched.push({
+        page: original.page,
+        chinese,
+        cited: citation[0],
+        candidates: [{ reference: `${original.title}, ${original.where}`, text: original.text.slice(0, 240) }],
+      });
+      continue;
+    }
+    matched[chinese] = {
+      ...original,
+      text: original.text
+        .replace(/([.!?;:,”’"])\d{1,3}(?=\s|$)/g, '$1')
+        .replace(/\s*—\s*(?:Letter|Manuscript)\s+\d+[a-z]?,\s*\d{4}(?:,\s*pp?\.\s*[\d,\s–-]+)?\.?(?:\s*\([^)]*\)\.?)?/g, '')
+        .trim(),
+    };
+  }
+  unmatched.sort((a, b) => a.page - b.page);
+  return { matched: { ...matched, ...lookedUp }, unmatched };
+};
+
+/** The quotations still to look up, for a person, as Markdown. */
+const describeLookupList = (unmatched) =>
+  [
+    '# Sabbath Encouragement: quotations to look up',
+    '',
+    `These ${unmatched.length} Ellen G. White quotations in the Sabbath Encouragement readings (#936) weren't matched to her original English with confidence. Until they are, the app shows each one's machine translation and says it's one. This file is written by \`scripts/build-sabbath-encouragement.cjs\`; don't edit it.`,
+    '',
+    'To add one, find her words in EGW Writings (the candidates below are the closest passages found), then add them to `scripts/data/sabbath-encouragement-looked-up.json`, keyed by the Chinese exactly as shown here, as `{ "text": "her words", "title": "Patriarchs and Prophets", "where": "p. 47", "reference": "PP 47" }`, and run `node scripts/build-sabbath-encouragement.cjs`. Where the Chinese leaves out sentences (……), put … between hers.',
+    '',
+    ...unmatched.flatMap(({ page, chinese, cited, candidates }) => [
+      `## Reading ${page}`,
+      '',
+      '```text',
+      chinese,
+      '```',
+      '',
+      `Cited: ${cited ? cited.replace(/^──\s*/, '') : 'no citation of its own'}`,
+      '',
+      ...(candidates.length
+        ? candidates.map(({ reference, score, text }) => `- ${reference}${score ? ` (${score})` : ''}: “${text}…”`)
+        : ['- No close passage found.']),
+      '',
+    ]),
+  ].join('\n');
+
 // The title of each reading, such as 二十一、当谨守安息日的边缘. The first
 // page also opens with the book's own title, 安息日勉言, which the app's
 // screen already shows.
@@ -259,9 +327,11 @@ const main = async () => {
 
   // Her original English for each quotation, from
   // match-sabbath-encouragement-originals.cjs, by the quotation's Chinese.
-  const originals = existsSync(originalsPath)
+  const found = existsSync(originalsPath)
     ? JSON.parse(readFileSync(originalsPath, 'utf8'))
     : { matched: {}, unmatched: [] };
+  const lookedUp = existsSync(lookedUpPath) ? JSON.parse(readFileSync(lookedUpPath, 'utf8')) : {};
+  const originals = checkOriginals(found, lookedUp);
   const unmatched = new Set(originals.unmatched.map(({ chinese }) => chinese));
 
   // Second pass: the English. Her quotations are her own words, with her
@@ -296,7 +366,9 @@ const main = async () => {
         english,
         // Her words in her English, or still to be looked up, shown as a
         // machine translation and marked as one.
-        ...(sources.some(({ found }) => !found)
+        // A quotation of hers with a Bible reference inside it prints only
+        // the BSB verse, as the printed bulletin does, so it's looked up too.
+        ...(sources.some(({ found }) => !found) || (!sources.length && /──\s*(?:《|同上)/.test(simplified))
           ? { englishSource: 'pending' }
           : references.length
             ? { englishSource: 'original', references }
@@ -307,6 +379,13 @@ const main = async () => {
   output.forEach(({ page, paragraphs }) => {
     if (!paragraphs[0] || !paragraphs[0].heading) throw new Error(`Page ${page} doesn't open with its title`);
   });
+  const listed = new Set(originals.unmatched.map(({ chinese }) => chinese));
+  const alsoPending = output.flatMap(({ page, paragraphs }) =>
+    paragraphs
+      .filter(({ englishSource, simplified }) => englishSource === 'pending' && ![...listed].some((chinese) => simplified.includes(chinese)))
+      .map(({ simplified }) => ({ page, chinese: simplified, cited: (simplified.match(/──.*$/) || [null])[0], candidates: [] })),
+  );
+  writeFileSync(lookupListPath, describeLookupList([...originals.unmatched, ...alsoPending].sort((a, b) => a.page - b.page)));
   writeFileSync(outputPath, `${JSON.stringify(output, null, 1)}\n`);
   console.log(`Wrote ${output.length} readings to ${outputPath}`);
 };

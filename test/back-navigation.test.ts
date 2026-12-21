@@ -131,7 +131,8 @@ describe('global header back navigation', () => {
       expect([page, readFileSync(page, 'utf8')]).toEqual([
         page,
         // A redirect, such as the old hymn lookup's, replaces itself at once.
-        expect.stringMatching(/<Stack\.Screen|<HymnalScreen|<Redirect/),
+        // HymnalScreen and SabbathEncouragementScreen set their own options.
+        expect.stringMatching(/<Stack\.Screen|<HymnalScreen|<SabbathEncouragementScreen|<Redirect/),
       ]);
     }
   });

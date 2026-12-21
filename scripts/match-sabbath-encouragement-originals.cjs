@@ -25,7 +25,11 @@
  * a list for a person to look up; the app never fills them in with a
  * machine translation without saying so.
  *
- *   node scripts/match-sabbath-encouragement-originals.cjs --epubs <dir> --translations <cache.json>
+ *   node scripts/match-sabbath-encouragement-originals.cjs --epubs <dir>
+ *
+ * The machine English it searches with is
+ * scripts/data/sabbath-encouragement-translations.json, which
+ * build-sabbath-encouragement.cjs keeps. Run this, then that script again.
  */
 const { execFileSync } = require('node:child_process');
 const { existsSync, mkdirSync, readFileSync, writeFileSync } = require('node:fs');
@@ -38,10 +42,10 @@ const argument = (name, fallback) => {
   return index >= 0 ? process.argv[index + 1] : fallback;
 };
 const epubDir = argument('--epubs', null);
-const translationsPath = argument('--translations', null);
+const translationsPath = argument('--translations', join(root, 'scripts/data/sabbath-encouragement-translations.json'));
 const outputPath = join(root, 'scripts/data/sabbath-encouragement-originals.json');
-if (require.main === module && (!epubDir || !translationsPath)) {
-  console.error('Usage: --epubs <dir> --translations <cache.json from build-sabbath-encouragement.cjs>');
+if (require.main === module && !epubDir) {
+  console.error('Usage: --epubs <dir for the EPUBs and their indexes> [--translations <file>]');
   process.exit(1);
 }
 
@@ -152,23 +156,26 @@ const readBook = (code) => {
   const paragraphs = [];
   let page = null;
   let heading = '';
+  // A periodical's issues are headed by their dates, such as June 11, 1874.
+  let date = null;
   for (const href of spine) {
     const html = execFileSync('unzip', ['-p', path, `OEBPS/${href}`], { encoding: 'utf8', maxBuffer: 1 << 28 });
     for (const [, tag, body] of html.matchAll(/<(h[1-6]|p)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
-      const pages = [...body.matchAll(/title="(\d+)"[^>]*class="pagebreak"|class="pagebreak"[^>]*title="(\d+)"/g)];
+      const pages = [...body.matchAll(/<span[^>]*class="pagebreak"[^>]*>\[(\d+)\]<\/span>/g)];
       const startPage = page;
       const text = decodeEntities(
         body.replace(/<span[^>]*class="pagebreak"[^>]*>[^<]*<\/span>/g, ' ').replace(/<[^>]+>/g, ''),
       )
         .replace(/\s+/g, ' ')
         .trim();
-      if (pages.length) page = Number(pages[pages.length - 1][1] || pages[pages.length - 1][2]);
+      if (pages.length) page = Number(pages[pages.length - 1][1]);
       if (!text) continue;
       if (tag !== 'p') {
-        heading = text;
+        if (/^[A-Z][a-z]+ \d{1,2}, \d{4}$/.test(text)) date = text;
+        else heading = text;
         continue;
       }
-      paragraphs.push({ page: startPage ?? page, endPage: page, heading, text });
+      paragraphs.push({ page: startPage ?? page, endPage: page, heading, date, text });
     }
   }
   return paragraphs;
@@ -199,6 +206,7 @@ const embed = async (texts, kind) => {
 };
 
 const indexes = new Map();
+const INDEX_VERSION = 3;
 /** A book's sentences and their embeddings, cached beside its EPUB. */
 const loadIndex = async (code) => {
   if (indexes.has(code)) return indexes.get(code);
@@ -207,6 +215,13 @@ const loadIndex = async (code) => {
   let index;
   if (existsSync(cachePath) && existsSync(vectorPath)) {
     index = JSON.parse(readFileSync(cachePath, 'utf8'));
+    if (index.version !== INDEX_VERSION) {
+      // Same sentences, newer details (such as a periodical's dates): the
+      // embeddings stay.
+      index.paragraphs = readBook(code);
+      index.version = INDEX_VERSION;
+      writeFileSync(cachePath, JSON.stringify({ ...index, vectors: undefined }));
+    }
     const buffer = readFileSync(vectorPath);
     const all = new Float32Array(buffer.buffer, buffer.byteOffset, buffer.byteLength / 4);
     index.vectors = index.sentences.map((_, i) => all.subarray(i * 768, (i + 1) * 768));
@@ -220,7 +235,7 @@ const loadIndex = async (code) => {
     );
     process.stdout.write(`Embedding ${code}: ${list.length} sentences\n`);
     const vectors = await embed(list.map(({ text }) => text), 'search_document');
-    index = { code, paragraphs, sentences: list };
+    index = { code, version: INDEX_VERSION, paragraphs, sentences: list };
     writeFileSync(cachePath, JSON.stringify(index));
     const all = new Float32Array(vectors.length * 768);
     vectors.forEach((vector, i) => all.set(vector, i * 768));
@@ -239,80 +254,148 @@ const dot = (left, right) => {
 
 // --- Matching -------------------------------------------------------------
 
-// A sentence counts as hers when it's this close; a passage, when most of
-// the quotation's sentences find one near each other.
-const SENTENCE_MATCH = 0.86;
-const PASSAGE_SHARE = 0.75;
-const WINDOW = 12; // paragraphs
+// A quotation is placed by its closest sentence of hers: this close in a
+// book it cites, or closer still in one it doesn't. Around that place, the
+// local model copies out her words (extractOriginal).
+// Calibrated on Patriarchs and Prophets p. 47, where her sentences scored
+// 0.91 to 0.93 and the next best 0.88.
+const ANCHOR = 0.82;
+const ANCHOR_ELSEWHERE = 0.86;
 
-const matchIn = async (codes, queryVectors) => {
-  // Every query sentence's best few sentences across these books.
+/** Each query sentence's best few sentences in these books. */
+const search = async (codes, queryVectors) => {
   const candidates = queryVectors.map(() => []);
   for (const code of codes) {
     const index = await loadIndex(code);
     queryVectors.forEach((query, q) => {
       index.vectors.forEach((vector, s) => {
         const score = dot(query, vector);
-        if (score < 0.7) return;
+        if (score < 0.75) return;
         candidates[q].push({ code, s, score, paragraphIndex: index.sentences[s].paragraphIndex });
       });
-      candidates[q].sort((a, b) => b.score - a.score).splice(8);
+      candidates[q].sort((a, b) => b.score - a.score).splice(5);
     });
   }
-  // The place most of the best matches point to.
-  const votes = new Map();
-  candidates.forEach((list) => {
-    const best = list[0];
-    if (best && best.score >= SENTENCE_MATCH) {
-      const key = `${best.code}:${Math.floor(best.paragraphIndex / WINDOW)}`;
-      votes.set(key, (votes.get(key) || 0) + 1);
-    }
-  });
-  const [place] = [...votes.entries()].sort((a, b) => b[1] - a[1])[0] || [];
-  if (!place) return { candidates, chosen: [] };
-  const [code, bucket] = place.split(':');
-  const centre = Number(bucket) * WINDOW;
-  const chosen = candidates.map(
-    (list) =>
-      list.find(
-        (candidate) =>
-          candidate.code === code &&
-          candidate.score >= SENTENCE_MATCH &&
-          Math.abs(candidate.paragraphIndex - centre) <= WINDOW * 2,
-      ) || null,
-  );
-  return { candidates, chosen, code };
+  return candidates;
 };
 
-/** Her sentences in her order, with … where the compiler left some out. */
-const composeOriginal = (index, picks) => {
-  const ordered = [...new Set(picks.map(({ s }) => s))].sort((a, b) => a - b);
-  // One sentence between two that matched is very likely merged into a
-  // neighbour by the translation, so it's kept.
-  const filled = [];
-  ordered.forEach((s, i) => {
-    if (i > 0 && s - ordered[i - 1] === 2) filled.push(s - 1);
-    filled.push(s);
-  });
-  let text = '';
-  filled.forEach((s, i) => {
-    const sentence = index.sentences[s].text;
-    if (i === 0) text = sentence;
-    else text += filled[i] - filled[i - 1] === 1 ? ` ${sentence}` : ` … ${sentence}`;
-  });
-  const first = index.paragraphs[index.sentences[filled[0]].paragraphIndex];
-  const last = index.paragraphs[index.sentences[filled[filled.length - 1]].paragraphIndex];
+/** The places the quotation may come from, best first. */
+const locate = async (codes, cited, queryVectors) => {
+  const candidates = await search(codes, queryVectors);
+  // A book the quotation cites wins a near tie with a reprint elsewhere.
+  const weight = (candidate) => candidate.score + (cited.includes(candidate.code) ? 0.03 : 0);
+  const anchors = [];
+  for (const candidate of candidates.flat().sort((a, b) => weight(b) - weight(a))) {
+    if (candidate.score < (cited.includes(candidate.code) ? ANCHOR : ANCHOR_ELSEWHERE)) continue;
+    const near = anchors.some(
+      (anchor) => anchor.code === candidate.code && Math.abs(anchor.paragraphIndex - candidate.paragraphIndex) <= 3,
+    );
+    if (!near) anchors.push(candidate);
+    if (anchors.length === 3) break;
+  }
+  return { candidates, anchors };
+};
+
+// --- Her exact words ------------------------------------------------------
+
+const normalize = (text) =>
+  text
+    .replace(/[‘’]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/[—–]/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const EXTRACT_PROMPT = [
+  'You are given a Chinese translation of a passage by Ellen G. White, and English text from her writings.',
+  'Copy, word for word, the English sentences that the Chinese translates, in the same order.',
+  'Where the Chinese leaves out English sentences between two it translates (often marked ……), put … between them.',
+  'Copy exactly as written: do not change, add, shorten or translate anything.',
+  'If the English text does not contain what the Chinese translates, reply NONE.',
+  'Reply with the copied English only.',
+].join('\n');
+
+// A reply that runs on is cut off, and a call that hangs is tried once more.
+const askModel = async (chinese, english, attempt = 1) => {
+  let response;
+  try {
+    response = await fetch('http://localhost:11434/api/chat', {
+    signal: AbortSignal.timeout(240_000),
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: argument('--model', 'qwen3.5:9b'),
+      stream: false,
+      think: false,
+      options: { temperature: 0, num_ctx: 8192, num_predict: 1200 },
+      messages: [
+        { role: 'system', content: EXTRACT_PROMPT },
+        { role: 'user', content: `CHINESE:\n${chinese}\n\nENGLISH:\n${english}` },
+      ],
+    }),
+    });
+  } catch (error) {
+    if (attempt > 1) return '';
+    return askModel(chinese, english, attempt + 1);
+  }
+  if (!response.ok) throw new Error(`Ollama: ${response.status} ${await response.text()}`);
+  const { message } = await response.json();
+  return message.content.trim();
+};
+
+/**
+ * Her words for a quotation, from the passage around where it was placed:
+ * the local model copies out the sentences the Chinese translates, and they
+ * count only if every piece is word for word in her text and, together,
+ * they're about as long as the quotation and say the same thing.
+ */
+const extractOriginal = async (index, anchorParagraph, quotation, queryText) => {
+  const first = Math.max(0, anchorParagraph - 2);
+  const paragraphs = index.paragraphs.slice(first, anchorParagraph + 4);
+  const chinese = quotation.chinese.replace(/──.*$/, '').trim();
+  const reply = await askModel(chinese, paragraphs.map(({ text }) => text).join('\n\n'));
+  if (!reply || /^NONE\b/.test(reply)) return null;
+  const pieces = reply
+    .split(/\s*(?:…|\.\.\.)\s*/)
+    .map((piece) => piece.trim())
+    .filter((piece) => /[A-Za-z]{3}/.test(piece));
+  if (!pieces.length) return null;
+  // Each piece must be her text, and the paragraph it's in gives its page.
+  const found = [];
+  for (const piece of pieces) {
+    const at = paragraphs.findIndex(({ text }) => normalize(text).includes(normalize(piece)));
+    if (at < 0) return null;
+    found.push({ piece, paragraph: paragraphs[at] });
+  }
+  const text = pieces.join(' … ');
+  const ratio = text.length / Math.max(1, queryText.length);
+  if (ratio < 0.6 || ratio > 1.7) return null;
+  const [mine, theirs] = await embed([text, queryText], 'search_query');
+  if (dot(mine, theirs) < 0.85) return null;
   const periodical = ['RH', 'YI', 'ST'].includes(index.code);
+  const firstPage = found[0].paragraph.page;
+  const lastPage = found[found.length - 1].paragraph.endPage ?? firstPage;
   const where = periodical
-    ? first.heading
-    : first.page === last.endPage || !last.endPage
-      ? `p. ${first.page}`
-      : `pp. ${first.page}–${last.endPage}`;
+    ? found[0].paragraph.date || found[0].paragraph.heading
+    : !lastPage || firstPage === lastPage
+      ? `p. ${firstPage}`
+      : `pp. ${firstPage}–${lastPage}`;
   return {
     text,
     title: TITLES[index.code],
     where,
-    reference: `${index.code} ${first.page ?? where}`,
+    reference: `${index.code} ${periodical ? where : firstPage}`,
+  };
+};
+
+const describeCandidate = async ({ code, paragraphIndex, score }) => {
+  const index = await loadIndex(code);
+  const paragraph = index.paragraphs[paragraphIndex];
+  const periodical = ['RH', 'YI', 'ST'].includes(code);
+  return {
+    reference: `${TITLES[code]}, ${periodical ? paragraph.date || paragraph.heading : `p. ${paragraph.page}`}`,
+    score: Math.round(score * 100) / 100,
+    text: paragraph.text.slice(0, 240),
   };
 };
 
@@ -392,44 +475,56 @@ const main = async () => {
   }
   console.log(`${quotations.length} quotations`);
 
+  // The books the compilation cites, for a quotation with no citation.
+  const MAIN = ['PP', 'DA', 'GC', 'AA', 'PK', 'Ed', 'COL', 'EW', 'TM', 'CG', '1TT', '2TT', '3TT'].concat(
+    Array.from({ length: 9 }, (_, index) => `${index + 1}T`),
+  );
+  // Each quotation's result is kept as it's found, so a run that stops
+  // picks up where it left off.
+  const progressPath = join(epubDir, 'progress.json');
+  const progress = existsSync(progressPath) ? JSON.parse(readFileSync(progressPath, 'utf8')) : {};
   const results = {};
   const unmatched = [];
   for (const [n, quotation] of quotations.entries()) {
+    const done = progress[quotation.chinese];
+    if (done) {
+      if (done.matched) results[quotation.chinese] = done.matched;
+      else unmatched.push(done.unmatched);
+      continue;
+    }
     const querySentences = sentences(quotation.query);
     if (!querySentences.length) continue;
     const queryVectors = await embed(querySentences, 'search_query');
-    let match = quotation.books.length ? await matchIn(quotation.books, queryVectors) : { chosen: [] };
-    const share = (m) => m.chosen.filter(Boolean).length / querySentences.length;
-    for (const tier of WIDER) {
-      if (share(match) >= PASSAGE_SHARE) break;
-      const wider = await matchIn([...new Set([...quotation.books, ...tier])], queryVectors);
-      if (share(wider) > share(match)) match = wider;
+    let original = null;
+    let candidates = [];
+    const tried = new Set();
+    for (const codes of [quotation.books.length ? quotation.books : MAIN, ...WIDER]) {
+      const located = await locate([...new Set([...quotation.books, ...codes])], quotation.books, queryVectors);
+      if (!candidates.length) candidates = located.candidates;
+      for (const anchor of located.anchors) {
+        const key = `${anchor.code}:${anchor.paragraphIndex}`;
+        if (tried.has(key)) continue;
+        tried.add(key);
+        original = await extractOriginal(await loadIndex(anchor.code), anchor.paragraphIndex, quotation, quotation.query);
+        if (original) break;
+      }
+      if (original) break;
     }
     process.stdout.write(`\r${n + 1}/${quotations.length}`);
-    if (share(match) >= PASSAGE_SHARE) {
-      const index = await loadIndex(match.code);
-      results[quotation.chinese] = {
-        page: quotation.page,
-        ...composeOriginal(index, match.chosen.filter(Boolean)),
-        share: Math.round(share(match) * 100) / 100,
-      };
+    if (original) {
+      results[quotation.chinese] = { page: quotation.page, ...original };
+      progress[quotation.chinese] = { matched: results[quotation.chinese] };
     } else {
-      const best = match.candidates
-        .flat()
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 3);
-      const candidates = [];
-      for (const candidate of best) {
-        const index = await loadIndex(candidate.code);
-        const paragraph = index.paragraphs[candidate.paragraphIndex];
-        candidates.push({
-          reference: `${TITLES[candidate.code]}, p. ${paragraph.page}`,
-          score: Math.round(candidate.score * 100) / 100,
-          text: paragraph.text.slice(0, 240),
-        });
-      }
-      unmatched.push({ page: quotation.page, chinese: quotation.chinese, cited: quotation.cited, candidates });
+      const best = candidates.flat().sort((a, b) => b.score - a.score).slice(0, 3);
+      unmatched.push({
+        page: quotation.page,
+        chinese: quotation.chinese,
+        cited: quotation.cited,
+        candidates: await Promise.all(best.map(describeCandidate)),
+      });
+      progress[quotation.chinese] = { unmatched: unmatched[unmatched.length - 1] };
     }
+    writeFileSync(progressPath, JSON.stringify(progress));
   }
   process.stdout.write('\n');
   mkdirSync(join(root, 'scripts/data'), { recursive: true });
@@ -444,4 +539,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { embed, loadIndex, matchIn, sentences };
+module.exports = { citedBooks, chineseNumber, CITATION, embed, extractOriginal, loadIndex, locate, sentences };

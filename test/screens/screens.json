@@ -503,6 +503,7 @@
       "$comment": "The Sabbath Encouragement reader (#936), at the Sabbath of 2026-08-22: page 20, the one the printed Brooklyn bulletin counts its weeks from, so the reading never changes. The Library, the Brooklyn bulletin's Encouragement row, and the Flushing Fellowship's Thursday row open it. English readers start in English and Chinese readers in Chinese, under the Sabbath it's read on and its number, such as Reading 20 of 52 on a line of its own; the year shows only when the run is in another year. The reading's title is the Chinese heading, without the PDF's space after 、, or its English, numbered 20. The Practice switch starts off, so no paragraph is hidden behind Tap to reveal.",
       "path": "home/sabbath-encouragement?date=2026-08-22",
       "variants": ["default", "zh"],
+      "ipadVariants": ["landscape"],
       "mustNotShowLines": ["Tap to reveal", "點一下顯示"],
       "variantRules": {
         "default": { "mustShowLines": ["^Sabbath Encouragement$", "^Reading 20 of 52$", "^20\\. "] },
@@ -771,6 +772,15 @@
         }
       },
       "changesDaily": true
+    },
+    {
+      "name": "bulletin-encouragement",
+      "group": "home",
+      "$comment": "Brooklyn's Sabbath Encouragement in the bulletin (#936), opened on Brooklyn and scrolled to by section=encouragement, in a key-screens build only. It is the reading the printed Brooklyn bulletin carries that Sabbath, so the reading changes every week: its title is checked only for its Chinese numbering, 二十、 and so on, which must come without the PDF's space after 、. Under it are its opening lines in Traditional, cut off at eight, then the row that opens the whole reading, 閱讀全文, with its icon and › (OCR may read either as part of the line). One Chinese shot only: the reader's own page has the English one.",
+      "path": "home/bulletin?section=encouragement",
+      "variants": ["zh"],
+      "ipadVariants": ["landscape-zh"],
+      "mustShowLines": ["^安息日勉勵$", "^[一二三四五六七八九十]+、\\S", "閱讀全文"]
     },
     {
       "name": "worship",

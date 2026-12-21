@@ -148,22 +148,32 @@ text instead:
    then the compilations and periodicals that reprint her manuscripts and articles (*Selected
    Messages*, *Manuscript Releases*, *The SDA Bible Commentary*, *The Youth's Instructor*,
    *The Review and Herald*, *The Signs of the Times*).
-2. It finds the passage whose sentences best match each quotation's machine English, with a
-   local model through Ollama. That machine English is used only as a search query.
-3. It keeps her sentences in her order, marking a gap with … where the compiler left some out.
-   Her English page goes in the citation, such as — *Patriarchs and Prophets*, p. 47.
+2. It finds where each quotation comes from by comparing its machine English with her sentences,
+   using a local embedding model through Ollama. That machine English is used only as a search
+   query, never shown.
+3. A local model reads the Chinese beside her passage and copies out the sentences it
+   translates. The copy counts only if every piece is word for word in her text. Together, the
+   pieces must also be about as long as the quotation and say the same thing. Where the compiler
+   left sentences out, … marks the gap. Her English page goes in the citation, such as
+   — *Patriarchs and Prophets*, p. 48.
 
-A quotation it can't match with confidence isn't filled in quietly. The reader shows the machine
-translation and marks it as one, and the quotation goes on a list in
-`scripts/data/sabbath-encouragement-originals.json` (`unmatched`), with its Chinese and the best
-candidates, for a person to look up. Bible quotations follow the printed column's rule, with the
-BSB text bundled in the app. The compiler's headings, which aren't her words, are machine
+The build drops the EPUBs' footnote numbers and the letter or manuscript references a
+compilation adds. Some matches come from a different book than the one the quotation cites.
+These go back on the list: one may be a reprint, or a passage that only looks alike.
+
+A quotation that isn't matched with confidence isn't filled in quietly. The reader shows its
+machine translation and marks it as one. The quotation goes on
+[the lookup list](sabbath-encouragement-lookup.md), with its Chinese and the closest passages
+found, for a person to look up. Words found by hand go in
+`scripts/data/sabbath-encouragement-looked-up.json`, and they win over the matches.
+
+Bible quotations follow the printed column's rule, with the BSB text bundled in the app. The compiler's headings, which aren't her words, are machine
 translated.
 
 On 2026-12-20 the church decided to treat this use as cleared for its own ministry
 ([#936](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/936#issuecomment-7900448723)).
 The pastor is confident that the Ellen White publishers won't object to the church showing the
-compilation and its machine translation in the app. In the church's experience, the Ellen G. White
+compilation in the app, with her original English beside it. In the church's experience, the Ellen G. White
 Estate acts against misuse: misquoting her, or using her writings to attack her. A church's proper
 use of her writings for instruction is generally accepted. Written confirmation is still being
 sought, which is step 4 below. If a rights holder objects, remove the reader's text, its screen, and the
