@@ -92,7 +92,7 @@ All 14 were written in English. Seven are free in English from their publisher o
 
 回想羅得的妻子's cover credits Doug Batchelor, but its chapters are Joe Crews's *Remember Lot's Wife*, heading for heading, so every language credits Joe Crews. Amazing Facts credits *Baptized Paganism* to Dennis Crews, as its Chinese cover does.
 
-To add or swap a book, check in the reader that it has its full text, then copy its slug and cover from the reader's API (`/api/trpc/library.work`, which returns `coverThumbUrl`). The daily dependency monitor checks every book's link, text, and cover, and expects 14; change its count with the list. It also opens the seven free originals and the six Spanish editions. The Explore tab's In-depth Bible Study card links the whole app (see [UI/UX](../UI_UX.md)).
+To add or swap a book, check in the reader that it has its full text, then copy its slug and cover from the reader's API (`/api/trpc/library.work`, which returns `coverThumbUrl`). The daily dependency monitor checks every book's link, text, and cover, and expects 14; change its count with the list. It also opens the seven free originals and the six Spanish editions.
 
 ### Free originals for English and Spanish readers
 

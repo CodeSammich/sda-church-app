@@ -10,7 +10,6 @@ import {
   openZoomClass,
 } from '@/constants/ExternalLinks';
 import { LanguageContext } from '@/constants/LanguageContext';
-import { openSdaBible } from '@/features/library/SdaBibleReader';
 import { APP_ICONOGRAPHY } from '@/constants/Iconography';
 import { contentColumnStyle } from '@/constants/Layout';
 import { useAppTheme } from '@/constants/Themes';
@@ -40,8 +39,8 @@ const allLabels = {
       'Interactive Bible study and fellowship',
     library: 'Library',
     librarySub: 'Books our church recommends: Christian classics, children\'s books, and Adventist writings',
-    sdaBible: 'In-depth Bible Study',
-    sdaBibleSub: 'SDA Bible app: commentary and 1,000+ books',
+    sabbathEncouragement: 'Sabbath Encouragement',
+    sabbathEncouragementSub: 'This week’s reading, in Chinese and English',
   },
   zh: {
     title: '探索',
@@ -55,8 +54,8 @@ const allLabels = {
     zoomSub: '互動式研經與團契。',
     library: '精選書庫',
     librarySub: '教會推薦的書籍：基督教經典、兒童讀物與復臨著作',
-    sdaBible: '深入研經',
-    sdaBibleSub: 'SDA Bible 應用程式：聖經註釋與一千多本書籍',
+    sabbathEncouragement: '安息日勉言',
+    sabbathEncouragementSub: '本週的讀本，中英對照',
   },
   'zh-cn': {
     title: '探索',
@@ -70,8 +69,8 @@ const allLabels = {
     zoomSub: '互动式研经与团契。',
     library: '精选书库',
     librarySub: '教会推荐的书籍：基督教经典、儿童读物与复临著作',
-    sdaBible: '深入研经',
-    sdaBibleSub: 'SDA Bible 应用程序：圣经注释与一千多本书籍',
+    sabbathEncouragement: '安息日勉言',
+    sabbathEncouragementSub: '本周的读本，中英对照',
   },
   es: {
     title: 'Explorar',
@@ -86,8 +85,8 @@ const allLabels = {
       'Estudio bíblico interactivo y compañerismo.',
     library: 'Biblioteca',
     librarySub: 'Libros que recomienda nuestra iglesia: clásicos cristianos, libros infantiles y escritos adventistas',
-    sdaBible: 'Estudio bíblico a fondo',
-    sdaBibleSub: 'App SDA Bible: comentarios y más de 1.000 libros',
+    sabbathEncouragement: 'Ánimo sabático',
+    sabbathEncouragementSub: 'La lectura de esta semana, en chino e inglés',
   },
 };
 
@@ -161,15 +160,16 @@ export default function ExploreScreen() {
             onPress={openSpotifyPodcast}
           />
 
-          {/* The SDA Bible app's commentary and nearly all its books are in
-              Chinese, so the card shows only in Chinese (#554). */}
+          {/* Chinese readers get this week's Sabbath Encouragement, read in
+              the app, in place of the SDA Bible app's link (#554, #936). */}
           {(language === 'zh' || language === 'zh-cn') && (
             <MenuCard
-              title={labels.sdaBible}
-              description={labels.sdaBibleSub}
-              icon={APP_ICONOGRAPHY.explore.sdaBible}
+              title={labels.sabbathEncouragement}
+              description={labels.sabbathEncouragementSub}
+              icon={APP_ICONOGRAPHY.explore.sabbathEncouragement}
               iconColor={theme.colors.tertiary}
-              onPress={() => openSdaBible(language)}
+              rightIcon={{ name: 'chevron-right' }}
+              onPress={() => router.push('/explore/sabbath-encouragement')}
             />
           )}
 

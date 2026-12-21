@@ -224,15 +224,38 @@ describe('the Sabbath Encouragement reader', () => {
     expect(view.getByText(getSabbathEncouragementPage(21).paragraphs[0].english)).toBeTruthy();
   });
 
-  it('hides each paragraph for practice until it’s tapped', async () => {
+  it('opens the list of all readings from the reading’s number, and goes to the one picked', async () => {
+    const view = await renderReader('en');
+    await act(async () => fireEvent.press(view.getByLabelText('Reading 20 of 52. All readings')));
+    const first = getSabbathEncouragementTitle(getSabbathEncouragementPage(1), 'en');
+    await act(async () => fireEvent.press(view.getByText(first)));
+    expect(view.getByText(/Reading 1 of 52/)).toBeTruthy();
+    expect(view.getByText(getSabbathEncouragementPage(1).paragraphs[1].english)).toBeTruthy();
+  });
+
+  it('hides the text to memorize, and a tap shows or hides each paragraph again', async () => {
     const view = await renderReader('zh-cn');
     const paragraph = page20.paragraphs[1].simplified;
-    await act(async () => fireEvent.press(view.getByText('背诵练习')));
+    const count = page20.paragraphs.length - 1;
+    // Each paragraph hides and shows with a tap, both ways.
+    await act(async () => fireEvent.press(view.getByText(paragraph)));
     expect(view.queryByText(paragraph)).toBeNull();
-    const hidden = view.getAllByText('点一下显示');
-    expect(hidden).toHaveLength(page20.paragraphs.length - 1);
-    await act(async () => fireEvent.press(hidden[0]));
+    expect(view.getByText('全部显示')).toBeTruthy();
+    const box = view.getByLabelText('点一下显示');
+    expect(box.props.accessibilityState).toMatchObject({ expanded: false });
+    await act(async () => fireEvent.press(box));
     expect(view.getByText(paragraph)).toBeTruthy();
-    expect(view.getAllByText('点一下显示')).toHaveLength(page20.paragraphs.length - 2);
+    expect(view.queryByText('点一下显示')).toBeNull();
+    // Hide all, then one shown and hidden again, then Show all.
+    await act(async () => fireEvent.press(view.getByText('全部隐藏')));
+    expect(view.getAllByText('点一下显示')).toHaveLength(count);
+    await act(async () => fireEvent.press(view.getAllByText('点一下显示')[0]));
+    expect(view.getByText(paragraph)).toBeTruthy();
+    expect(view.getAllByText('点一下显示')).toHaveLength(count - 1);
+    await act(async () => fireEvent.press(view.getByText(paragraph)));
+    expect(view.getAllByText('点一下显示')).toHaveLength(count);
+    await act(async () => fireEvent.press(view.getByText('全部显示')));
+    expect(view.queryByText('点一下显示')).toBeNull();
+    expect(view.getByText(/隐藏文字，方便背诵/)).toBeTruthy();
   });
 });

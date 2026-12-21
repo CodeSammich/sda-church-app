@@ -265,7 +265,7 @@ describe('the bugs fixed in 0.42.0', () => {
     expect(checkShot(shot('explore-zh'), englishTabs)).toEqual([
       'tab labels missing: 首頁, 聖經, 探索',
       'no line matches /^精選書庫/',
-      'no line matches /^深入研經/',
+      'no line matches /^安息日勉言/',
     ]);
   });
 
