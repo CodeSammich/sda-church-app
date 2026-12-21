@@ -212,6 +212,30 @@ from the CUV and the BSB, and the voices were generated with Qwen3-TTS.
 5. Reverse check: a second model sees only the verse and each pair's English, and names the Chinese word
    it belongs to. If it points to a different word, the pair goes to a review queue.
 
+**The review list (judgment calls):**
+
+Throughout the process, every call the generator isn't sure of goes on a review list. It errs on the side
+of asking.
+
+- **What goes on it:**
+  - whether to split a compound or keep it whole;
+  - two plausible English words;
+  - a 1919 meaning against today's;
+  - whether a word is a connector or a grammar marker;
+  - the first use of each key term;
+  - names;
+  - any Chinese clip whose pronunciation check failed;
+  - anything that fails a check above.
+- **Each entry** gives the verse, the word, the options, the default chosen, and why it's unsure.
+- **The default is used meanwhile,** so the text and audio are complete while the list waits.
+- **Review is one entry at a time.** Each answer goes into a decisions file that the generator applies
+  first, so a rerun never undoes a human decision.
+- **Regenerating:** a changed answer remakes only the verses it touches. Their clips are made again, the
+  chapter is reassembled and its timings rewritten, and the changed chapter files are uploaded again.
+  - Each chapter file is listed with a hash in a per-book manifest, so phones download again only the
+    chapters that changed.
+- **Doctrinal entries** also go on the pastor's key-term list.
+
 **People:**
 
 - **A bilingual member** reviews a random sample of verses plus the review queue. With no errors in 300
@@ -225,7 +249,8 @@ from the CUV and the BSB, and the voices were generated with Qwen3-TTS.
    - the pairs, the checks and the draft key-term list;
    - the Simplified data;
    - word-pair clips for John 3 and one assembled verse to listen to;
-   - a review sheet for the bilingual reader.
+   - a review sheet for the bilingual reader;
+   - the review list of judgment calls, gone through one by one, with the affected verses regenerated.
    - **Exit:** the maintainer has listened to it, the pastor has approved the note and the key terms, and
      the reviewer's error rate is acceptable.
 2. **John in the app, for testers:**
