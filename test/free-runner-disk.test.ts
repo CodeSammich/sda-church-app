@@ -58,7 +58,11 @@ describe('scripts/free-runner-disk.sh', () => {
         job: workflow.slice(workflow.lastIndexOf('\n    steps:\n', match.index), match.index),
       }));
     });
-    expect(jobs.map(({ file }) => file).sort()).toEqual(['android-audio-e2e.yml', 'android-key-screens.yml']);
+    expect(jobs.map(({ file }) => file).sort()).toEqual([
+      'android-announcement-notifications.yml',
+      'android-audio-e2e.yml',
+      'android-key-screens.yml',
+    ]);
     for (const { file, job } of jobs) {
       const free = job.indexOf('run: scripts/free-runner-disk.sh\n');
       expect({ file, free: free > -1 }).toEqual({ file, free: true });

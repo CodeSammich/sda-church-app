@@ -116,11 +116,13 @@ describe('which builds can open a saved screen', () => {
   const setters = readdirSync(workflows)
     .filter((name: string) => readFileSync(join(workflows, name), 'utf8').includes('EXPO_PUBLIC_KEY_SCREENS'));
 
-  it('is only the key-screen builds: the iOS Simulator app and the Android emulator APK', () => {
-    expect(setters).toEqual(['android-key-screens.yml', 'ios-key-screens.yml']);
+  it('is only the key-screen builds: the iOS Simulator app and the Android emulator APKs', () => {
+    // The announcement notice check (#929) uses the made-up bulletin too.
+    expect(setters).toEqual(['android-announcement-notifications.yml', 'android-key-screens.yml', 'ios-key-screens.yml']);
     for (const [file, name] of [
       ['ios-key-screens.yml', 'Build for the Simulator without signing'],
       ['android-key-screens.yml', 'Build the emulator APK'],
+      ['android-announcement-notifications.yml', 'Build the key-screens APK for the emulator'],
     ]) {
       const workflow = readFileSync(join(workflows, file), 'utf8');
       const step = workflow.slice(workflow.indexOf(`- name: ${name}`));
