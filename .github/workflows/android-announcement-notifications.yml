@@ -4,6 +4,9 @@ name: Android announcement notices
 # can't reach (#929): the phone's own alarm posts it with the app closed, it
 # shows in the shade in the member's language, a tap opens the bulletin, and
 # nothing is posted for a week with no announcement or with the switch off.
+# It also turns the bulletin's switch on with notifications not yet allowed:
+# the phone asks, allowing it posts the notice and denying it doesn't, and
+# turning the switch off takes the notice back out of the shade.
 # The cases are in scripts/e2e/android-announcement-notifications.cjs; the
 # rules' own tests are in test/announcement-notifications.test.ts.
 #
@@ -12,7 +15,9 @@ name: Android announcement notices
 # emulator's clock to a Friday in New York, so nothing waits for a real one.
 on:
   workflow_dispatch: {}
-  # PRs that change the notice, its native module, or this check.
+  # PRs that change the notice, its native module, the switch, the made-up
+  # bulletin it reads, the app's native setup or its dependencies, or this
+  # check. A release PR runs it when its release changed any of them.
   pull_request:
     branches:
       - release-candidate
@@ -20,6 +25,13 @@ on:
     paths:
       - modules/announcement-notifications/**
       - services/AnnouncementNotifications.ts
+      - services/AnnouncementNotificationTask.ts
+      - components/AnnouncementNoticeSwitch.tsx
+      - app/(tabs)/home/bulletin.tsx
+      - services/KeyScreensFixtures.ts
+      - app.json
+      - package.json
+      - package-lock.json
       - scripts/e2e/android-announcement-notifications.cjs
       - scripts/capture-android-screens.cjs
       - .github/workflows/android-announcement-notifications.yml
@@ -125,7 +137,9 @@ jobs:
           # The made-up bulletin (services/KeyScreensFixtures.ts) instead of
           # the live one. Expo writes it into this build only.
           EXPO_PUBLIC_KEY_SCREENS: '1'
-        run: npm run build:android:apk:debug:intel -- --output "$RUNNER_TEMP/app.apk"
+        run: |
+          set -euo pipefail
+          npm run build:android:apk:debug:intel -- --output "$RUNNER_TEMP/app.apk"
 
       - name: Run the notice cases
         run: |

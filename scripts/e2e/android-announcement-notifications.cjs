@@ -14,10 +14,16 @@
  * nothing waits for a real Friday, and the app has no test hook: it runs as a
  * member's does. The bulletin is the key-screens build's made-up one
  * (services/KeyScreensFixtures.ts), so no live sheet, Apps Script or member's
- * name is involved, and the expected text below is its text. The phone's
- * question and the app's offer are left to the prompt cases (#933).
+ * name is involved, and the expected text below is its text.
  *
- * The cases:
+ * The prompt cases start with notifications not yet allowed, and go through
+ * the switch in the bulletin's Announcements box (#933, #956):
+ * - allow: the switch brings the phone's question; allowing it posts the
+ *   notice at once, since it's Friday after 9 am, and the switch shows on.
+ *   Turning the switch off then takes the notice back out of the shade.
+ * - deny: nothing is posted, and the switch stays off.
+ *
+ * The delivery cases:
  * - closed: set before 9 am, the notice waits for its alarm. The app is then
  *   killed, and the alarm posts it at 9 am. A tap opens the bulletin; opening
  *   the app again posts nothing more.
@@ -94,6 +100,30 @@ const CASES = [
   { name: 'queens-off', language: 'en', location: 'queens', on: false, time: '10:00:00', expect: null },
 ];
 
+/**
+ * The prompt cases: notifications not yet allowed, and the member answers the
+ * phone's question. The switch's words are the bulletin's English labels
+ * (notifyMe and notifyMeNote in app/(tabs)/home/bulletin.tsx).
+ */
+const SWITCH_LABEL = 'Notify me, Friday 9 am only';
+const PROMPT_CASES = [
+  {
+    name: 'prompt-allow',
+    language: 'en',
+    location: 'queens',
+    on: false,
+    time: '10:00:00',
+    answer: 'allow',
+    expect: { title: 'Announcements · Queens', body: QUEENS_ENGLISH },
+  },
+  { name: 'prompt-deny', language: 'en', location: 'queens', on: false, time: '10:00:00', answer: 'deny', expect: null },
+];
+// The buttons of Android's permission question.
+const PERMISSION_BUTTONS = {
+  allow: 'com.android.permissioncontroller:id/permission_allow_button',
+  deny: 'com.android.permissioncontroller:id/permission_deny_button',
+};
+
 /** This version's "What's new", already seen, as the key screens set it. */
 const whatsNewVersion = () =>
   readFileSync(join(__dirname, '..', '..', 'constants', 'WhatsNew.ts'), 'utf8').match(/WHATS_NEW_VERSION = '([^']+)'/)[1];
@@ -107,8 +137,6 @@ const storageFor = (testCase) => ({
   'user-language': testCase.language,
   'preferred-bulletin-location': testCase.location,
   announcementNotifications: testCase.on ? 'on' : 'off',
-  // Already answered, so the bulletin opens without the offer.
-  announcementNotificationsOffer: 'answered',
 });
 
 /** The case's clock, in ms since 1970: its time on the Friday, in New York standard time. */
@@ -130,14 +158,19 @@ const parseNotification = (dump, pkg, id = NOTIFICATION_ID) => {
   return { title: extra('title'), body: extra('bigText') ?? extra('text') };
 };
 
-/** The middle of the first node in a uiautomator dump whose text is `text`, or null. */
-const findNode = (xml, text) => {
-  const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const node = xml.match(new RegExp(`<node [^>]*text="${escaped.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>`));
+/**
+ * The first node in a uiautomator dump whose `attribute` (text, content-desc
+ * or resource-id) is `value`, or with `startsWith` begins with it: its middle,
+ * and whether it's checked. Or null.
+ */
+const findNode = (xml, value, attribute = 'text', { startsWith = false } = {}) => {
+  const escaped = value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const pattern = escaped.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (startsWith ? '[^"]*' : '');
+  const node = xml.match(new RegExp(`<node [^>]*\\b${attribute}="${pattern}"[^>]*>`));
   const bounds = node && node[0].match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
   if (!bounds) return null;
   const [, x1, y1, x2, y2] = bounds.map(Number);
-  return { x: Math.round((x1 + x2) / 2), y: Math.round((y1 + y2) / 2) };
+  return { x: Math.round((x1 + x2) / 2), y: Math.round((y1 + y2) / 2), checked: /\bchecked="true"/.test(node[0]) };
 };
 
 // ---------- The emulator ----------
@@ -157,8 +190,9 @@ const waitFor = async (check, { seconds, every = 2 }) => {
 
 const notificationNow = (pkg) => parseNotification(shell('dumpsys notification --noredact'), pkg);
 const running = (pkg) => shell(`pidof ${pkg} || true`).trim() !== '';
+// A fresh dump each time: a failed one leaves nothing, not the last screen.
 const uiDump = () => {
-  shell('uiautomator dump /sdcard/e2e-ui.xml >/dev/null 2>&1 || true');
+  shell('rm -f /sdcard/e2e-ui.xml; uiautomator dump /sdcard/e2e-ui.xml >/dev/null 2>&1 || true');
   return shell('cat /sdcard/e2e-ui.xml 2>/dev/null || true');
 };
 const screenshot = (out, name) => {
@@ -175,12 +209,20 @@ const setClock = (ms) => {
   if (zone !== 'EST' || drift > 60000) throw new Error(`The clock didn't set: ${shell('date').trim()}`);
 };
 
-/** A cleared app with the case's choices saved, notifications allowed, and the clock set. */
-const prepare = (pkg, testCase, work) => {
+/**
+ * A cleared app with the case's choices saved and the clock set. Notifications
+ * are allowed, or with `ask`, not yet asked about, so the phone asks.
+ */
+const prepare = (pkg, testCase, work, { ask = false } = {}) => {
   shell(`am force-stop ${pkg}`);
   shell(`pm clear ${pkg}`);
   if (notificationNow(pkg)) throw new Error('A notice from the last case is still in the shade.');
-  shell(`pm grant ${pkg} android.permission.POST_NOTIFICATIONS`);
+  if (ask) {
+    shell(`pm revoke ${pkg} android.permission.POST_NOTIFICATIONS`);
+    shell(`pm clear-permission-flags ${pkg} android.permission.POST_NOTIFICATIONS user-set user-fixed`);
+  } else {
+    shell(`pm grant ${pkg} android.permission.POST_NOTIFICATIONS`);
+  }
   const database = join(work, `${testCase.name}.db`);
   writeStorage(database, storageFor(testCase));
   const pushed = `/data/local/tmp/${STORAGE_DATABASE}-e2e`;
@@ -192,6 +234,10 @@ const prepare = (pkg, testCase, work) => {
 };
 
 const launch = (pkg) => shell(`monkey -p ${pkg} -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1`);
+// Scrolled to the Announcements box, as the key-screens build allows (#562).
+const openBulletin = (pkg) =>
+  shell(`am start -W -a android.intent.action.VIEW -d 'sdachurchapp://home/bulletin?section=announcements' ${pkg}`);
+const allowed = (pkg) => /android\.permission\.POST_NOTIFICATIONS: granted=true/.test(shell(`dumpsys package ${pkg}`));
 
 const expectNotice = (testCase, seen) => {
   if (!seen) throw new Error('No notice reached the shade.');
@@ -254,6 +300,61 @@ const runCase = async (pkg, testCase, out, work) => {
   if (notificationNow(pkg)) throw new Error('The notice was posted twice.');
 };
 
+/**
+ * The bulletin's switch, once it's on screen, or null. Its description starts
+ * with its words; Android may add the hint or state after them.
+ */
+const findSwitch = async () => {
+  let found = null;
+  await waitFor(() => (found = findNode(uiDump(), SWITCH_LABEL, 'content-desc', { startsWith: true })), {
+    seconds: 45,
+    every: 3,
+  });
+  return found;
+};
+
+const runPromptCase = async (pkg, testCase, out, work) => {
+  prepare(pkg, testCase, work, { ask: true });
+  openBulletin(pkg);
+  const off = await findSwitch();
+  if (!off) throw new Error('The bulletin has no switch for the notices.');
+  if (off.checked) throw new Error('The switch is on before the member turned it on.');
+  shell(`input tap ${off.x} ${off.y}`);
+
+  let button = null;
+  await waitFor(() => (button = findNode(uiDump(), PERMISSION_BUTTONS[testCase.answer], 'resource-id')), { seconds: 30 });
+  if (!button) throw new Error("The phone didn't ask to allow notifications.");
+  screenshot(out, `${testCase.name}-question`);
+  shell(`input tap ${button.x} ${button.y}`);
+
+  if (!testCase.expect) {
+    await sleep(15000);
+    const seen = notificationNow(pkg);
+    if (seen) throw new Error(`A notice was posted: ${JSON.stringify(seen)}.`);
+    if (allowed(pkg)) throw new Error('Notifications are allowed after the member said no.');
+    const after = await findSwitch();
+    screenshot(out, `${testCase.name}-after`);
+    if (!after || after.checked) throw new Error('The switch shows on after the member said no.');
+    return;
+  }
+
+  const seen = await waitFor(() => notificationNow(pkg), { seconds: 60, every: 5 });
+  expectNotice(testCase, seen);
+  if (!allowed(pkg)) throw new Error('Notifications are not allowed after the member allowed them.');
+  const on = await findSwitch();
+  screenshot(out, `${testCase.name}-on`);
+  if (!on || !on.checked) throw new Error('The switch shows off after the member allowed notifications.');
+
+  // Turned off again: the week's notice leaves the shade.
+  shell(`input tap ${on.x} ${on.y}`);
+  if (!(await waitFor(() => !notificationNow(pkg), { seconds: 20 }))) {
+    throw new Error('The notice stayed in the shade after the switch was turned off.');
+  }
+  const offAgain = await findSwitch();
+  screenshot(out, `${testCase.name}-off-again`);
+  if (!offAgain || offAgain.checked) throw new Error('The switch shows on after it was turned off.');
+};
+
 const main = async () => {
   const outIndex = process.argv.indexOf('--out');
   if (outIndex === -1 || !process.argv[outIndex + 1]) throw new Error('Usage: --out <dir>');
@@ -266,10 +367,14 @@ const main = async () => {
   shell('settings put system screen_off_timeout 1800000');
 
   const results = [];
-  for (const testCase of CASES) {
+  const all = [
+    ...PROMPT_CASES.map((testCase) => ({ testCase, run: runPromptCase })),
+    ...CASES.map((testCase) => ({ testCase, run: runCase })),
+  ];
+  for (const { testCase, run } of all) {
     const started = Date.now();
     try {
-      await runCase(pkg, testCase, out, work);
+      await run(pkg, testCase, out, work);
       results.push({ name: testCase.name, passed: true, seconds: Math.round((Date.now() - started) / 1000) });
       console.log(`✓ ${testCase.name}`);
     } catch (error) {
@@ -291,7 +396,7 @@ const main = async () => {
   if (results.some((result) => !result.passed)) process.exit(1);
 };
 
-module.exports = { CASES, FRIDAY, clockFor, findNode, parseNotification, storageFor };
+module.exports = { CASES, FRIDAY, PROMPT_CASES, SWITCH_LABEL, clockFor, findNode, parseNotification, storageFor };
 
 if (require.main === module) {
   main().catch((error) => {

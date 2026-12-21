@@ -262,6 +262,39 @@ jobs:
         if: ${{ matrix.builds && !cancelled() }}
         run: ccache --show-stats
 
+      # The Friday announcements notice (#709) is checked end to end on
+      # Android only (#929). On iOS its background check needs two Info.plist
+      # entries that the expo-background-task plugin in app.json adds, so this
+      # fails a build that has lost them.
+      - name: Check the app can still look for announcements in the background
+        if: ${{ matrix.builds }}
+        run: |
+          set -euo pipefail
+          APP_PATH="$(find "$RUNNER_TEMP/ios-simulator/Build/Products/Release-iphonesimulator" \
+            -maxdepth 1 -name '*.app' -print -quit)"
+          test -n "$APP_PATH" || {
+            echo 'The build did not produce a Simulator app.' >&2
+            exit 1
+          }
+          PLIST="$APP_PATH/Info.plist"
+          IDS="$(plutil -extract BGTaskSchedulerPermittedIdentifiers json -o - "$PLIST" 2>/dev/null || true)"
+          MODES="$(plutil -extract UIBackgroundModes json -o - "$PLIST" 2>/dev/null || true)"
+          case "$IDS" in
+            *'"com.expo.modules.backgroundtask.processing"'*) ;;
+            *)
+              echo "Info.plist doesn't permit the background task (BGTaskSchedulerPermittedIdentifiers: ${IDS:-none})." >&2
+              exit 1
+              ;;
+          esac
+          case "$MODES" in
+            *'"processing"'*) ;;
+            *)
+              echo "Info.plist doesn't allow background processing (UIBackgroundModes: ${MODES:-none})." >&2
+              exit 1
+              ;;
+          esac
+          echo 'Info.plist permits the background task and background processing.'
+
       - name: Zip the app to share
         if: ${{ matrix.builds }}
         run: |

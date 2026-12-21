@@ -49,6 +49,7 @@ on every push to `main`, is kept for browser testing and previews; see
     [on Android](#android-key-screens), and
     [one-off store sets](#one-off-store-sets) for a newer language
   - [Android audio test on release PRs](#android-audio-test-on-release-prs)
+  - [Android announcement notice test](#android-announcement-notice-test)
 - [Automatic store uploads](#automatic-store-uploads)
 - [Versions and maintenance](#versions-and-maintenance), including
   [Play Console recommendations](#play-console-recommendations)
@@ -1446,6 +1447,26 @@ runner it builds the debug APK with `npm run build:android:apk:debug:intel` and
 (API 36) emulator, and runs `scripts/e2e/android-bible-audio.sh`. The
 [admin runbook](admin-runbook.md#bible-audio-emulator-test) describes each scenario, what
 to do when it fails, and how to run the script on your own emulator.
+
+### Android announcement notice test
+
+**Android announcement notices** (`android-announcement-notifications.yml`) checks the
+Friday announcements notice ([#709](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/709)) on an Android emulator, which Jest can't reach
+([#929](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/929)). It runs on PRs into `release-candidate` or `main` that change the notice,
+its native module, the switch, the bulletin page, the made-up bulletin, `app.json` or
+the dependencies, and it can be started by hand. It reads no secrets. On an Ubuntu
+runner it builds the key-screens debug APK (`EXPO_PUBLIC_KEY_SCREENS=1`, so the bulletin
+is the made-up one), boots an Android 16 (API 36) `google_apis` emulator, and runs
+`scripts/e2e/android-announcement-notifications.cjs`. The
+[admin runbook](admin-runbook.md#announcement-notice-emulator-test) describes each case
+and what to do when it fails.
+
+iOS has no such run. The release PR's **iOS key screens** build instead checks that the
+app's `Info.plist` still permits the background task the notice's check uses
+(`BGTaskSchedulerPermittedIdentifiers` and the `processing` background mode, which the
+`expo-background-task` plugin in `app.json` adds), and
+`test/announcement-background-task-config.test.ts` keeps the plugin and that step in
+place.
 
 ## Automatic store uploads
 

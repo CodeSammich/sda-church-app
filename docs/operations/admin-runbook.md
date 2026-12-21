@@ -35,6 +35,7 @@ does and what still needs a person.
 - [Issue priorities](#issue-priorities)
 - [Updating pastors and elders](#updating-pastors-and-elders)
 - [Bible audio emulator test](#bible-audio-emulator-test)
+- [Announcement notice emulator test](#announcement-notice-emulator-test)
 - [Credentials that need attention](#credentials-that-need-attention)
 - [Actions event policy for `pull_request_target`](#actions-event-policy-for-pull_request_target)
 
@@ -1393,6 +1394,48 @@ When it fails on a release pull request:
 [Bible audio on an Android emulator](../README.md#bible-audio-on-an-android-emulator).
 The script turns off the device's animations while it runs and restores them when it
 exits.
+
+## Announcement notice emulator test
+
+**Workflow:** **Android announcement notices**. It runs on pull requests into
+`release-candidate` or `main` that change the Friday announcements notice ([#709](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/709)),
+its switch, the bulletin page, the made-up bulletin, `app.json` or the dependencies,
+and it can be run manually. It isn't a required check, since most pull requests don't
+run it.
+
+It builds the key-screens debug APK, whose bulletin is the made-up one
+(`services/KeyScreensFixtures.ts`), so no live sheet or member's name is involved.
+It boots an Android emulator and sets its clock to a Friday in New York, so nothing
+waits for a real Friday, and the app has no test hook. The cases, in
+`scripts/e2e/android-announcement-notifications.cjs`:
+
+- **Allowing notifications:** with notifications not yet allowed, the bulletin's
+  **Notify me** switch brings the phone's question. Allowing it posts the week's
+  notice at once, since it's after 9 am, and the switch shows on. Turning the switch
+  off takes the notice back out of the shade.
+- **Denying notifications:** nothing is posted, and the switch stays off.
+- **App closed:** the app is closed at 8:57 am, and the phone's own alarm posts the
+  notice at 9. Tapping it opens the bulletin, and no second notice follows.
+- **Each language:** the notice's title and text are in English, Traditional Chinese
+  and Simplified Chinese.
+- **No notice:** none for a week with no announcements (Brooklyn's made-up week), or
+  with the switch off.
+
+`test/announcement-notifications-e2e.test.ts` checks on every pull request that what
+the cases expect is the app's own text for the made-up bulletin, and that they save
+the member's choices under the keys the app reads. The notice's rules are tested in
+`test/announcement-notifications.test.ts`.
+
+The script needs `adb root`, so it runs on a `google_apis` emulator image, not a
+Google Play one, which most local emulators are.
+
+When it fails:
+
+1. Open the run. The log names the case that failed and why.
+2. Download the `android-announcement-notifications-*` artifact. It has each case's
+   screenshots, such as the phone's question and the shade, and on failure the
+   emulator log and logcat.
+3. A one-off emulator hiccup clears on a rerun.
 
 ## Credentials that need attention
 

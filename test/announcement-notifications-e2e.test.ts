@@ -1,8 +1,4 @@
-import {
-  ANNOUNCEMENT_NOTIFICATIONS_STORAGE_KEY,
-  ANNOUNCEMENT_OFFER_STORAGE_KEY,
-  getAnnouncementNoticeText,
-} from '@/services/AnnouncementNotifications';
+import { ANNOUNCEMENT_NOTIFICATIONS_STORAGE_KEY, getAnnouncementNoticeText } from '@/services/AnnouncementNotifications';
 import type { BulletinLocation } from '@/services/BulletinService';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -27,9 +23,12 @@ type Case = {
   on: boolean;
   time: string;
   closed?: boolean;
+  answer?: 'allow' | 'deny';
   expect: { title: string; body: string } | null;
 };
 const CASES: Case[] = e2e.CASES;
+const PROMPT_CASES: Case[] = e2e.PROMPT_CASES;
+const source = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 
 const keyScreensBulletin = async (sabbath: string) => {
   process.env.EXPO_PUBLIC_KEY_SCREENS = '1';
@@ -71,10 +70,8 @@ describe('the Android announcement notification scenarios (#929)', () => {
   });
 
   it('saves the member’s choices under the keys the app reads', () => {
-    const source = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
     const storage = e2e.storageFor(CASES[0]);
     expect(storage[ANNOUNCEMENT_NOTIFICATIONS_STORAGE_KEY]).toBe('on');
-    expect(storage[ANNOUNCEMENT_OFFER_STORAGE_KEY]).toBe('answered');
     expect(source('services/BulletinService.ts')).toContain(
       "export const BULLETIN_LOCATION_STORAGE_KEY = 'preferred-bulletin-location';",
     );
@@ -117,7 +114,40 @@ describe('the Android announcement notification scenarios (#929)', () => {
       '<hierarchy><node index="0" text="" bounds="[0,0][720,1600]">' +
       '<node index="1" text="報告事項 · 皇后區" resource-id="android:id/title" bounds="[100,300][500,340]"/>' +
       '</node></hierarchy>';
-    expect(e2e.findNode(xml, '報告事項 · 皇后區')).toEqual({ x: 300, y: 320 });
+    expect(e2e.findNode(xml, '報告事項 · 皇后區')).toEqual({ x: 300, y: 320, checked: false });
     expect(e2e.findNode(xml, 'Announcements · Queens')).toBeNull();
+  });
+
+  it('finds the switch by its words, and the phone’s buttons by their ids', () => {
+    const xml =
+      '<hierarchy><node index="0" text="" bounds="[0,0][720,1600]">' +
+      '<node index="1" text="" content-desc="Notify me, Friday 9 am only, switch" checkable="true" checked="true" bounds="[40,900][680,980]"/>' +
+      '<node index="2" text="Allow" resource-id="com.android.permissioncontroller:id/permission_allow_button" checked="false" bounds="[60,1200][660,1260]"/>' +
+      '</node></hierarchy>';
+    expect(e2e.findNode(xml, e2e.SWITCH_LABEL, 'content-desc', { startsWith: true })).toEqual({ x: 360, y: 940, checked: true });
+    expect(e2e.findNode(xml, e2e.SWITCH_LABEL, 'content-desc')).toBeNull();
+    expect(e2e.findNode(xml, 'com.android.permissioncontroller:id/permission_allow_button', 'resource-id')).toEqual({
+      x: 360,
+      y: 1230,
+      checked: false,
+    });
+  });
+
+  it('asks with the switch off, then allows it once and denies it once (#933)', async () => {
+    expect(PROMPT_CASES.map((each) => [each.answer, each.on, each.time > '09:00:00'])).toEqual([
+      ['allow', false, true],
+      ['deny', false, true],
+    ]);
+    // Allowing it posts the week's notice at once: the app's own text.
+    const bulletin = await keyScreensBulletin('2027-01-09');
+    const allow = PROMPT_CASES.find((each) => each.answer === 'allow')!;
+    expect(getAnnouncementNoticeText(bulletin, allow.location, allow.language)).toEqual(allow.expect);
+    expect(PROMPT_CASES.find((each) => each.answer === 'deny')!.expect).toBeNull();
+    // The switch's words are the bulletin's English labels.
+    const bulletinPage = source('app/(tabs)/home/bulletin.tsx');
+    const [label, note] = e2e.SWITCH_LABEL.split(', ');
+    expect(bulletinPage).toContain(`notifyMe: '${label}',`);
+    expect(bulletinPage).toContain(`notifyMeNote: '${note}',`);
+    expect(source('components/AnnouncementNoticeSwitch.tsx')).toContain("accessibilityLabel={[label, note].filter(Boolean).join(', ')}");
   });
 });
