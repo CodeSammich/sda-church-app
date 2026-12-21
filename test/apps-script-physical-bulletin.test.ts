@@ -1231,6 +1231,12 @@ describe('printed bulletin Apps Script helpers', () => {
     );
     expect(html).toContain('ⓘ 预览可能比打印稿长：Google 文档的中文行距较大。第 3 步的 .docx 会修正。</p><form id="bulletinForm">');
     expect(html).not.toContain('admin-reminder"');
+    // After the cards: an unexpected permission prompt may mean a hand edit.
+    expect(html).toContain(
+      '<p class="footer-note">ⓘ If a bulletin menu asks for Google permissions you didn\'t expect, stop and tell IT.<br>' +
+        'ⓘ 如果周刊菜单弹出意料之外的 Google 权限请求，请先停下，告诉 IT 同工。</p>',
+    );
+    expect(html.indexOf('class="footer-note"')).toBeGreaterThan(html.indexOf('id="wordCopySection"'));
     expect(html).toContain('>Preview / 预览</button>');
     expect(html).not.toContain('Create / 创建');
     expect(html).toContain('<h2>Preview ready / 预览已完成</h2>');

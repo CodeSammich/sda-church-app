@@ -661,6 +661,7 @@ function buildPrintedBulletinPromptHtml_(defaultDate) {
     '.submit{background:#1a73e8;color:#fff;}' +
     '.download-row{display:flex;justify-content:flex-end;margin-top:10px;}' +
     '.preview-note{color:#5f6368;font-size:13px;line-height:1.45;margin:-4px 0 0;}' +
+    '.footer-note{color:#5f6368;font-size:13px;line-height:1.45;margin:4px 2px 0;}' +
     '.announcement-entry{border:1px solid #dadce0;border-radius:8px;margin:10px 0;padding:12px;}' +
     '.announcement-header{align-items:center;display:flex;justify-content:space-between;gap:8px;}' +
     '.announcement-header strong{font-size:13px;}' +
@@ -742,6 +743,11 @@ function buildPrintedBulletinPromptHtml_(defaultDate) {
     '">LibreOffice</a> 打开。</div>' +
     '<div class="actions"><button type="button" class="submit" id="wordCopy">Make .docx / 制作 .docx</button></div>' +
     '<div id="wordCopyStatus" class="help" aria-live="polite"></div></div>' +
+    // Anyone who can edit the sheet can edit its script, so a permission prompt
+    // nobody expected may mean a hand edit (docs/operations/admin-runbook.md,
+    // Apps Script edited outside git). The one note outside the cards.
+    '<p class="footer-note">ⓘ If a bulletin menu asks for Google permissions you didn\'t expect, stop and tell IT.<br>' +
+    'ⓘ 如果周刊菜单弹出意料之外的 Google 权限请求，请先停下，告诉 IT 同工。</p>' +
     '<script>' +
     'var initialRequest=' +
     requestJson +
