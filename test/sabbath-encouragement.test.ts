@@ -82,11 +82,16 @@ describe('Sabbath Encouragement in the app (#936)', () => {
     };
     const paragraphs = SABBATH_ENCOURAGEMENT_PAGES.flatMap((page) => page.paragraphs);
     const containing = (chinese: string) => paragraphs.find(({ simplified }) => simplified.includes(chinese));
+    // Looked up by hand, from EGW Writings: these win over the matches.
+    const lookedUp = JSON.parse(
+      readFileSync(join(process.cwd(), 'scripts/data/sabbath-encouragement-looked-up.json'), 'utf8'),
+    ) as Record<string, { text: string; title: string; where: string; reference: string }>;
     // A match shows her words with her English page, unless the build sent
     // it back to the list (another book than the cited one) or another
     // quotation in its paragraph is still to be found.
     let shown = 0;
-    Object.entries(originals.matched).forEach(([chinese, original]) => {
+    Object.entries(originals.matched).forEach(([chinese, matched]) => {
+      const original = lookedUp[chinese] ?? matched;
       const paragraph = containing(chinese);
       expect(paragraph?.englishSource).toMatch(/^(original|pending)$/);
       if (paragraph?.englishSource !== 'original') return;
@@ -96,7 +101,23 @@ describe('Sabbath Encouragement in the app (#936)', () => {
     });
     expect(shown).toBeGreaterThan(60);
     originals.unmatched.forEach(({ chinese }) => {
-      expect(containing(chinese)?.englishSource).toBe('pending');
+      expect(containing(chinese)?.englishSource).toBe(lookedUp[chinese] ? 'original' : 'pending');
+    });
+    // A note on one still to find is shown with it, and never outlives it.
+    const notes = JSON.parse(
+      readFileSync(join(process.cwd(), 'scripts/data/sabbath-encouragement-lookup-notes.json'), 'utf8'),
+    ) as Record<string, string>;
+    const list = readFileSync(join(process.cwd(), 'docs/operations/sabbath-encouragement-lookup.md'), 'utf8');
+    Object.entries(notes).forEach(([chinese, note]) => {
+      expect(list).toContain(`${chinese}\n\`\`\``);
+      expect(list).toContain(`Note: ${note}`);
+      expect(lookedUp[chinese]).toBeUndefined();
+    });
+    // Each one looked up shows her words, with its page and paragraph.
+    Object.entries(lookedUp).forEach(([chinese, original]) => {
+      const paragraph = containing(chinese);
+      expect(paragraph?.english).toContain(`${original.text} — *${original.title}*, ${original.where}`);
+      expect(paragraph?.references).toContain(original.reference);
     });
     // Every paragraph the reader marks as machine translated is on the list
     // for a person to look up, and each one of hers names its source.

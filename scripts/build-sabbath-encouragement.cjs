@@ -37,6 +37,8 @@ const originalsPath = join(root, 'scripts/data/sabbath-encouragement-originals.j
 // "reference": "PP 47" } }. They win over the matches.
 const lookedUpPath = join(root, 'scripts/data/sabbath-encouragement-looked-up.json');
 const lookupListPath = join(root, 'docs/operations/sabbath-encouragement-lookup.md');
+// What a person found out about one still on the list, by its Chinese.
+const lookupNotesPath = join(root, 'scripts/data/sabbath-encouragement-lookup-notes.json');
 
 const argument = (name, fallback) => {
   const index = process.argv.indexOf(name);
@@ -272,13 +274,13 @@ const checkOriginals = (found, lookedUp) => {
 };
 
 /** The quotations still to look up, for a person, as Markdown. */
-const describeLookupList = (unmatched) =>
+const describeLookupList = (unmatched, notes = {}) =>
   [
     '# Sabbath Encouragement: quotations to look up',
     '',
     `These ${unmatched.length} Ellen G. White quotations in the Sabbath Encouragement readings (#936) weren't matched to her original English with confidence. Until they are, the app shows each one's machine translation and says it's one. This file is written by \`scripts/build-sabbath-encouragement.cjs\`; don't edit it.`,
     '',
-    'To add one, find her words in EGW Writings (the candidates below are the closest passages found), then add them to `scripts/data/sabbath-encouragement-looked-up.json`, keyed by the Chinese exactly as shown here, as `{ "text": "her words", "title": "Patriarchs and Prophets", "where": "p. 47", "reference": "PP 47" }`, and run `node scripts/build-sabbath-encouragement.cjs`. Where the Chinese leaves out sentences (……), put … between hers.',
+    'To add one, find her words in EGW Writings (the candidates below are the closest passages found), then add them to `scripts/data/sabbath-encouragement-looked-up.json`, keyed by the Chinese exactly as shown here, as `{ "text": "her words", "title": "Patriarchs and Prophets", "where": "p. 47", "reference": "PP 47.3" }`, with the page and paragraph EGW Writings gives, and run `node scripts/build-sabbath-encouragement.cjs`. Where the Chinese leaves out sentences (……), put … between hers.',
     '',
     ...unmatched.flatMap(({ page, chinese, cited, candidates }) => [
       `## Reading ${page}`,
@@ -289,6 +291,7 @@ const describeLookupList = (unmatched) =>
       '',
       `Cited: ${cited ? cited.replace(/^──\s*/, '') : 'no citation of its own'}`,
       '',
+      ...(notes[chinese] ? [`Note: ${notes[chinese]}`, ''] : []),
       ...(candidates.length
         ? candidates.map(({ reference, score, text }) => `- ${reference}${score ? ` (${score})` : ''}: “${text}…”`)
         : ['- No close passage found.']),
@@ -385,7 +388,11 @@ const main = async () => {
       .filter(({ englishSource, simplified }) => englishSource === 'pending' && ![...listed].some((chinese) => simplified.includes(chinese)))
       .map(({ simplified }) => ({ page, chinese: simplified, cited: (simplified.match(/──.*$/) || [null])[0], candidates: [] })),
   );
-  writeFileSync(lookupListPath, describeLookupList([...originals.unmatched, ...alsoPending].sort((a, b) => a.page - b.page)));
+  const notes = existsSync(lookupNotesPath) ? JSON.parse(readFileSync(lookupNotesPath, 'utf8')) : {};
+  writeFileSync(
+    lookupListPath,
+    describeLookupList([...originals.unmatched, ...alsoPending].sort((a, b) => a.page - b.page), notes),
+  );
   writeFileSync(outputPath, `${JSON.stringify(output, null, 1)}\n`);
   console.log(`Wrote ${output.length} readings to ${outputPath}`);
 };
