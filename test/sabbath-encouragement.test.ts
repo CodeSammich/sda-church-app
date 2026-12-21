@@ -187,9 +187,15 @@ describe('Sabbath Encouragement in the app (#936)', () => {
 });
 
 let mockParams: Record<string, string> = {};
+let mockScreenOptions: any = {};
 jest.mock('expo-router', () => ({
   router: { push: jest.fn() },
-  Stack: { Screen: () => null },
+  Stack: {
+    Screen: ({ options }: { options: unknown }) => {
+      mockScreenOptions = options;
+      return null;
+    },
+  },
   useLocalSearchParams: () => mockParams,
 }));
 jest.mock('react-native-safe-area-context', () =>
@@ -240,21 +246,22 @@ describe('the Sabbath Encouragement reader', () => {
     // Each paragraph hides and shows with a tap, both ways.
     await act(async () => fireEvent.press(view.getByText(paragraph)));
     expect(view.queryByText(paragraph)).toBeNull();
-    expect(view.getByText('全部显示')).toBeTruthy();
+    expect(mockScreenOptions.headerSearchButton.label).toBe('全部显示');
     const box = view.getByLabelText('点一下显示');
     expect(box.props.accessibilityState).toMatchObject({ expanded: false });
     await act(async () => fireEvent.press(box));
     expect(view.getByText(paragraph)).toBeTruthy();
     expect(view.queryByText('点一下显示')).toBeNull();
-    // Hide all, then one shown and hidden again, then Show all.
-    await act(async () => fireEvent.press(view.getByText('全部隐藏')));
+    // The header's Hide all, then one shown and hidden again, then Show all.
+    expect(mockScreenOptions.headerSearchButton).toMatchObject({ label: '全部隐藏', icon: 'eye-off-outline' });
+    await act(async () => mockScreenOptions.headerSearchButton.onPress());
     expect(view.getAllByText('点一下显示')).toHaveLength(count);
     await act(async () => fireEvent.press(view.getAllByText('点一下显示')[0]));
     expect(view.getByText(paragraph)).toBeTruthy();
     expect(view.getAllByText('点一下显示')).toHaveLength(count - 1);
     await act(async () => fireEvent.press(view.getByText(paragraph)));
     expect(view.getAllByText('点一下显示')).toHaveLength(count);
-    await act(async () => fireEvent.press(view.getByText('全部显示')));
+    await act(async () => mockScreenOptions.headerSearchButton.onPress());
     expect(view.queryByText('点一下显示')).toBeNull();
     expect(view.getByText(/隐藏文字，方便背诵/)).toBeTruthy();
   });

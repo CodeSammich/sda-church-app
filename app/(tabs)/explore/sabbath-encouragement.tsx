@@ -247,7 +247,20 @@ export default function SabbathEncouragementScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: labels.title, backTo } as any} />
+      <Stack.Screen
+        options={
+          {
+            title: labels.title,
+            backTo,
+            // Hide all / Show all, in the header's round button on the right.
+            headerSearchButton: {
+              label: hidden.size ? labels.showAll : labels.hideAll,
+              icon: hidden.size ? 'eye-outline' : 'eye-off-outline',
+              onPress: () => setHidden(hidden.size ? new Set() : new Set(paragraphs.map((_, index) => index))),
+            },
+          } as any
+        }
+      />
       <ScrollView ref={scrollRef} contentContainerStyle={[styles.scrollContent, { paddingTop: headerHeight + 8 }]}>
         <View style={[styles.content, contentColumnStyle(columnScale)]}>
           <Text variant="labelLarge" style={colors.muted}>
@@ -332,20 +345,12 @@ export default function SabbathEncouragementScreen() {
             ))}
           </View>
 
-          <View style={styles.hideAll}>
-            <Button
-              mode="outlined"
-              icon={hidden.size ? 'eye-outline' : 'eye-off-outline'}
-              onPress={() => setHidden(hidden.size ? new Set() : new Set(paragraphs.map((_, index) => index)))}
-            >
-              {hidden.size ? labels.showAll : labels.hideAll}
-            </Button>
-            <Text variant="bodySmall" style={colors.muted}>
-              {labels.hideHelp}
-            </Text>
-          </View>
           <Divider style={styles.divider} />
 
+          {/* What the header's Hide all button is for. */}
+          <Text variant="bodySmall" style={colors.muted}>
+            {labels.hideHelp}
+          </Text>
           {paragraphs.map(renderParagraph)}
 
           <Divider style={styles.divider} />
@@ -447,10 +452,6 @@ const styles = StyleSheet.create({
   },
   listLink: {
     alignSelf: 'flex-start',
-  },
-  hideAll: {
-    alignItems: 'flex-start',
-    gap: 6,
   },
   divider: {
     marginVertical: 4,

@@ -500,14 +500,14 @@
     {
       "name": "sabbath-encouragement",
       "group": "library",
-      "$comment": "The Sabbath Encouragement reader (#936), at the Sabbath of 2026-08-22: page 20, the one the printed Brooklyn bulletin counts its weeks from, so the reading never changes. The Library, the Brooklyn bulletin's Encouragement row, and the Flushing Fellowship's Thursday row open it. English readers start in English and Chinese readers in Chinese, under the Sabbath it's read on and its number, such as Reading 20 of 52 on a line of its own; the year shows only when the run is in another year. The reading's title is the Chinese heading, without the PDF's space after 、, or its English, numbered 20. The page starts below the floating header: when it didn't, the header's back button and title covered the Sabbath line, Reading 38 of 52 and the title, so the checks on Reading 20 of 52 and the title fail if they're covered again. That line also opens the list of all readings in a sheet (All readings ›). Nothing is hidden when it opens, so no paragraph shows Tap to reveal, and the Hide all button is there for memorizing.",
+      "$comment": "The Sabbath Encouragement reader (#936), at the Sabbath of 2026-08-22: page 20, the one the printed Brooklyn bulletin counts its weeks from, so the reading never changes. The Library, the Brooklyn bulletin's Encouragement row, and the Flushing Fellowship's Thursday row open it. English readers start in English and Chinese readers in Chinese, under the Sabbath it's read on and its number, such as Reading 20 of 52 on a line of its own; the year shows only when the run is in another year. The reading's title is the Chinese heading, without the PDF's space after 、, or its English, numbered 20. The page starts below the floating header: when it didn't, the header's back button and title covered the Sabbath line, Reading 38 of 52 and the title, so the checks on Reading 20 of 52 and the title fail if they're covered again. That line also opens the list of all readings in a sheet (All readings ›). Nothing is hidden when it opens, so no paragraph shows Tap to reveal, and the caption over the reading says what the header's Hide all button (an eye) is for.",
       "path": "home/sabbath-encouragement?date=2026-08-22",
       "variants": ["default", "zh"],
       "ipadVariants": ["landscape"],
       "mustNotShowLines": ["Tap to reveal", "點一下顯示"],
       "variantRules": {
-        "default": { "mustShowLines": ["^Sabbath Encouragement$", "^Reading 20 of 52\\W+All readings", "^20\\. ", "Hide all"] },
-        "zh": { "mustShowLines": ["^安息日勉勵$", "^第 ?20 ?篇[，,] ?共 ?52 ?篇\\W*全部讀本", "^二十、安息日時間的起止$", "全部隱藏"] }
+        "default": { "mustShowLines": ["^Sabbath Encouragement$", "^Reading 20 of 52\\W+All readings", "^20\\. ", "^Hide the text to memorize"] },
+        "zh": { "mustShowLines": ["^安息日勉勵$", "^第 ?20 ?篇[，,] ?共 ?52 ?篇\\W*全部讀本", "^二十、安息日時間的起止$", "^隱藏文字，方便背誦"] }
       }
     },
     {
