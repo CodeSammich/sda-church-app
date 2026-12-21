@@ -1401,7 +1401,9 @@ exits.
 `release-candidate` or `main` that change the Friday announcements notice ([#709](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/709)),
 its switch, the bulletin page, the made-up bulletin, `app.json` or the dependencies,
 and it can be run manually. It isn't a required check, since most pull requests don't
-run it.
+run it. It took 31 minutes on its first full run ([run](https://github.com/CodeSammich/sda-church-app/actions/runs/50723862353)), most of it the build and the
+closed-app case's wait for the phone's alarm: an inexact one, which Android can deliver
+minutes late.
 
 It builds the key-screens debug APK, whose bulletin is the made-up one
 (`services/KeyScreensFixtures.ts`), so no live sheet or member's name is involved.
