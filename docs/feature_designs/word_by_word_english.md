@@ -83,21 +83,23 @@ the same in both scripts, so the two editions share all their audio.
 
 ### Rules for each verse
 
-- **Split into words, not single characters.** 獨生子 is one unit with one English, "one and only Son"; as
-  single characters it would read "alone / born / son".
+- **Split descriptive compounds; keep whole words whole.**
+  - **Descriptive compounds are split** so each part teaches its own word: 世人 becomes 世 "world" + 人
+    "people", 永生 becomes 永 "eternal" + 生 "life", and 獨生子 becomes 獨生 "only" + 子 "son".
+  - **Words of their own stay whole,** with their English word: 鼻孔 "nostril" (not "nose hole"), 東西
+    "thing" (not "east west"), 滅亡 "perish", 起初 "beginning".
+  - **Never split a part that would lose its meaning:** 獨生 stays together, because 獨 "alone" + 生
+    "born" would mislead.
 - **Every character is covered.** The Chinese of a verse's units, joined, must equal the CUV verse
   without its punctuation.
 - **Literal first.** The English is what the Chinese word itself means in this verse, in dictionary form,
   because the point is to teach vocabulary. For example, 一切 is "all", not "everyone", and 得 is
   "receive", not "have".
-  - **Follow the Chinese word's parts when the English still makes sense:** 世人 "world people", 永生
-    "eternal life". Use the real English word when the parts would mislead: 鼻孔 "nostril", not "nose
-    hole"; 東西 "thing", not "east west".
   - The BSB is only a tie-breaker, when two English words mean the same.
   - The English verse at the end shows how a translator put the whole sentence.
 - **Names** are spelled as in the BSB. 耶和華 is "the LORD".
 - **Connecting words get the English that fits the verse.** English has words for these, and learners
-  need them: 甚至 "even", 反 "but", 因為 "because", 叫 (as "so that") "so that".
+  need them: 甚至 (here "so much that"), 反 "instead", 因為 "because", 叫 (as "so that") "so that".
 - **Pure grammar markers get no English:** 的, 了, 著, 之, and 將 or 把 when they only mark the object. Any
   English for these would be grammar ("-'s", "already") or wrong.
 - **The verse's meaning wins over today's.** Some 1919 words have shifted: here 叫 means "so that", not
@@ -108,9 +110,9 @@ the same in both scripts, so the two editions share all their audio.
 
 Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、叫一切信他的、不至滅亡、反得永生。):
 
-| 神 | 愛 | 世人 | 甚至 | 將 | 他的 | 獨生子 | 賜給 | 他們 | 叫 | 一切 | 信 | 他 | 的 | 不至 | 滅亡 | 反 | 得 | 永生 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| God | love | world people | so much that | – | his | only son | give | them | so that | all | believe | him | – | will not | perish | instead | receive | eternal life |
+| 神 | 愛 | 世 | 人 | 甚至 | 將 | 他的 | 獨生 | 子 | 賜給 | 他們 | 叫 | 一切 | 信 | 他 | 的 | 不至 | 滅亡 | 反 | 得 | 永 | 生 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| God | love | world | people | so much that | – | his | only | son | give | them | so that | all | believe | him | – | will not | perish | instead | receive | eternal | life |
 
 ### Format and the two scripts
 
@@ -118,7 +120,7 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
   grammar markers:
 
   ```json
-  { "3:16": [["神", "God"], ["愛", "love"], ["世人", "world"], ["甚至", "even"], ["將", null]] }
+  { "3:16": [["神", "God"], ["愛", "love"], ["世", "world"], ["人", "people"], ["甚至", "so much that"], ["將", null]] }
   ```
 
 - **Only the Traditional data is made.** The Simplified edition's Chinese comes from the app's converter
