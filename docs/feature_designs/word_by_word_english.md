@@ -151,7 +151,11 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
   - The same voices read everything, so the edition sounds consistent.
   - **Voices:** two of its built-in voices: Serena ("warm, gentle", Mandarin) for the Chinese, and Aiden
     (American English) for the English, since members are learning the English they hear in America.
-    Both are told to speak slowly and clearly.
+    Both are told to speak slowly and clearly, in a calm, even tone.
+  - **Pace and evenness:** in the first sample (2026-12-20) the English sounded good but sometimes a bit
+    fast, and some single words came out too emphatic. So after generation:
+    - English clips are slowed by about 10–15% without changing pitch;
+    - every clip is evened out to the same loudness.
   - **Fallbacks:** if the pilot finds it too slow or too poor, use its 0.6B version, then
     [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0).
   - **Mandarin pronunciation** comes from the app's pinyin of the whole verse, so characters with two
