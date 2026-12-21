@@ -85,13 +85,14 @@ describe('Sabbath Encouragement in the app (#936)', () => {
     // Looked up by hand, from EGW Writings: these win over the matches.
     const lookedUp = JSON.parse(
       readFileSync(join(process.cwd(), 'scripts/data/sabbath-encouragement-looked-up.json'), 'utf8'),
-    ) as Record<string, { text: string; title: string; where: string; reference: string }>;
+    ) as Record<string, { text: string; title: string; where: string; reference: string } | { bible: string }>;
     // A match shows her words with her English page, unless the build sent
     // it back to the list (another book than the cited one) or another
     // quotation in its paragraph is still to be found.
     let shown = 0;
     Object.entries(originals.matched).forEach(([chinese, matched]) => {
-      const original = lookedUp[chinese] ?? matched;
+      const entry = lookedUp[chinese];
+      const original = entry && !('bible' in entry) ? entry : matched;
       const paragraph = containing(chinese);
       expect(paragraph?.englishSource).toMatch(/^(original|pending)$/);
       if (paragraph?.englishSource !== 'original') return;
@@ -101,7 +102,13 @@ describe('Sabbath Encouragement in the app (#936)', () => {
     });
     expect(shown).toBeGreaterThan(60);
     originals.unmatched.forEach(({ chinese }) => {
-      expect(containing(chinese)?.englishSource).toBe(lookedUp[chinese] ? 'original' : 'pending');
+      const entry = lookedUp[chinese];
+      // Or part of a whole paragraph of hers looked up by hand.
+      const inParagraph = Object.entries(lookedUp).some(
+        ([key, found]) => key !== chinese && key.includes(chinese) && !('bible' in found),
+      );
+      const expected = entry && 'bible' in entry ? undefined : entry || inParagraph ? 'original' : 'pending';
+      expect(containing(chinese)?.englishSource).toBe(expected);
     });
     // A note on one still to find is shown with it, and never outlives it.
     const notes = JSON.parse(
@@ -113,9 +120,15 @@ describe('Sabbath Encouragement in the app (#936)', () => {
       expect(list).toContain(`Note: ${note}`);
       expect(lookedUp[chinese]).toBeUndefined();
     });
-    // Each one looked up shows her words, with its page and paragraph.
+    // Each one looked up shows her words, with its page and paragraph; a
+    // Bible verse taken for hers prints as BSB.
     Object.entries(lookedUp).forEach(([chinese, original]) => {
       const paragraph = containing(chinese);
+      if ('bible' in original) {
+        expect(paragraph?.englishSource).toBeUndefined();
+        expect(paragraph?.english).toMatch(/, BSB\)$/);
+        return;
+      }
       expect(paragraph?.english).toContain(`${original.text} — *${original.title}*, ${original.where}`);
       expect(paragraph?.references).toContain(original.reference);
     });
@@ -123,7 +136,8 @@ describe('Sabbath Encouragement in the app (#936)', () => {
     // for a person to look up, and each one of hers names its source.
     const lookupList = readFileSync(join(process.cwd(), 'docs/operations/sabbath-encouragement-lookup.md'), 'utf8');
     const listed = [...lookupList.matchAll(/```text\n([^]*?)\n```/g)].map(([, chinese]) => chinese);
-    expect(listed.length).toBeGreaterThan(0);
+    // Listed when, and only when, some paragraph still shows a machine translation.
+    expect(listed.length > 0).toBe(paragraphs.some(({ englishSource }) => englishSource === 'pending'));
     paragraphs.forEach(({ englishSource, references, simplified }) => {
       if (englishSource === 'pending') expect(listed.some((chinese) => simplified.includes(chinese))).toBe(true);
       if (englishSource === 'original') expect(references?.length).toBeGreaterThan(0);

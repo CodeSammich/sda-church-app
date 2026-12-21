@@ -246,7 +246,11 @@ const translateWithOllama = async (text) => {
 const checkOriginals = (found, lookedUp) => {
   const { CITATION, chineseNumber, citedBooks } = require('./match-sabbath-encouragement-originals.cjs');
   const matched = {};
-  const unmatched = found.unmatched.filter(({ chinese }) => !lookedUp[chinese]);
+  const hers = Object.fromEntries(Object.entries(lookedUp).filter(([, entry]) => !entry.bible));
+  // Looked up, or part of a whole paragraph of hers that was.
+  const covered = (chinese) =>
+    Boolean(lookedUp[chinese]) || Object.keys(hers).some((key) => key !== chinese && key.includes(chinese));
+  const unmatched = found.unmatched.filter(({ chinese }) => !covered(chinese));
   for (const [chinese, original] of Object.entries(found.matched)) {
     if (lookedUp[chinese]) continue;
     const citation = chinese.match(CITATION);
@@ -270,15 +274,34 @@ const checkOriginals = (found, lookedUp) => {
     };
   }
   unmatched.sort((a, b) => a.page - b.page);
-  return { matched: { ...matched, ...lookedUp }, unmatched };
+  return { matched: { ...matched, ...hers }, unmatched };
 };
+
+// A Bible verse the matcher took for hers, looked up as { "bible": "来 4:4" }:
+// given to the Apps Script as 「verse」(reference), so it prints the BSB text,
+// as for the readings' other Bible quotations. The Chinese shown is unchanged.
+const asBibleQuotations = (lookedUp) => (paragraph) =>
+  Object.entries(lookedUp)
+    .filter(([, entry]) => entry.bible)
+    .reduce((text, [chinese, { bible }]) => {
+      const verse = chinese
+        .replace(/^[“「]/, '')
+        .replace(/\s*[（(][^（）()]*[）)]\s*$/, '')
+        .replace(/[」”]$/, '');
+      return text.split(chinese).join(`「${verse}」(${bible})`);
+    }, paragraph);
+
+// Nothing to translate when the Apps Script leaves only BSB tokens.
+const onlyBibleTokens = (text) => !text.replace(/SABBATH_BSB_TOKEN_\d+/g, '').trim();
 
 /** The quotations still to look up, for a person, as Markdown. */
 const describeLookupList = (unmatched, notes = {}) =>
   [
     '# Sabbath Encouragement: quotations to look up',
     '',
-    `These ${unmatched.length} Ellen G. White quotations in the Sabbath Encouragement readings (#936) weren't matched to her original English with confidence. Until they are, the app shows each one's machine translation and says it's one. This file is written by \`scripts/build-sabbath-encouragement.cjs\`; don't edit it.`,
+    unmatched.length
+      ? `These ${unmatched.length} Ellen G. White quotations in the Sabbath Encouragement readings (#936) weren't matched to her original English with confidence. Until they are, the app shows each one's machine translation and says it's one. This file is written by \`scripts/build-sabbath-encouragement.cjs\`; don't edit it.`
+      : "None left: every Ellen G. White quotation in the Sabbath Encouragement readings (#936) shows her original English. If a new reading adds one that isn't matched, it's listed here. This file is written by `scripts/build-sabbath-encouragement.cjs`; don't edit it.",
     '',
     'To add one, find her words in EGW Writings (the candidates below are the closest passages found), then add them to `scripts/data/sabbath-encouragement-looked-up.json`, keyed by the Chinese exactly as shown here, as `{ "text": "her words", "title": "Patriarchs and Prophets", "where": "p. 47", "reference": "PP 47.3" }`, with the page and paragraph EGW Writings gives, and run `node scripts/build-sabbath-encouragement.cjs`. Where the Chinese leaves out sentences (……), put … between hers.',
     '',
@@ -308,16 +331,26 @@ const BOOK_TITLE = '安息日勉言';
 const main = async () => {
   const cache = cachePath && existsSync(cachePath) ? JSON.parse(readFileSync(cachePath, 'utf8')) : {};
 
+  const lookedUp = existsSync(lookedUpPath) ? JSON.parse(readFileSync(lookedUpPath, 'utf8')) : {};
+  const forTranslation = asBibleQuotations(lookedUp);
+  // A whole paragraph of hers looked up by hand is shown as it is: her
+  // quotations that end in a Bible reference would otherwise print only the
+  // BSB verse.
+  const wholeParagraph = (paragraph) => (lookedUp[paragraph] && !lookedUp[paragraph].bible ? lookedUp[paragraph] : null);
+
   // First pass: find the prose the Apps Script would send to LanguageApp.
   const prose = new Set();
   const collect = loadAppsScript((text) => {
-    prose.add(text);
+    if (!onlyBibleTokens(text)) prose.add(text);
     return text;
   });
   const pages = Array.from(collect.pages, (page) =>
     collect.normalize(page).split('\n\n').filter((paragraph) => paragraph !== BOOK_TITLE),
   );
-  pages.flat().forEach((paragraph) => collect.translateParagraph(paragraph));
+  pages
+    .flat()
+    .filter((paragraph) => !wholeParagraph(paragraph))
+    .forEach((paragraph) => collect.translateParagraph(forTranslation(paragraph)));
 
   const missing = [...prose].filter((text) => !cache[text]);
   console.log(`${prose.size} pieces of prose, ${missing.length} to translate with ${model}`);
@@ -333,7 +366,6 @@ const main = async () => {
   const found = existsSync(originalsPath)
     ? JSON.parse(readFileSync(originalsPath, 'utf8'))
     : { matched: {}, unmatched: [] };
-  const lookedUp = existsSync(lookedUpPath) ? JSON.parse(readFileSync(lookedUpPath, 'utf8')) : {};
   const originals = checkOriginals(found, lookedUp);
   const unmatched = new Set(originals.unmatched.map(({ chinese }) => chinese));
 
@@ -342,6 +374,8 @@ const main = async () => {
   // The Bible quotations' tokens become BSB text, as on the printed page.
   let sources = [];
   const script = loadAppsScript((text) => {
+    // Kept apart, as the translation would keep them.
+    if (onlyBibleTokens(text)) return text.replace(/(SABBATH_BSB_TOKEN_\d+)\s*(?=SABBATH_BSB_TOKEN_)/g, '$1 ').trim();
     if (!cache[text]) throw new Error(`No translation for: ${text}`);
     const chinesePieces = text.split(/SABBATH_BSB_TOKEN_\d+/).map((piece) => piece.trim());
     const tokens = text.match(/SABBATH_BSB_TOKEN_\d+/g) || [];
@@ -360,7 +394,11 @@ const main = async () => {
     page: index + 1,
     paragraphs: paragraphs.map((simplified) => {
       sources = [];
-      const english = script.translateParagraph(simplified).trim();
+      const whole = wholeParagraph(simplified);
+      if (whole) sources.push({ found: true, reference: whole.reference });
+      const english = whole
+        ? `${whole.text} — *${whole.title}*, ${whole.where}`
+        : script.translateParagraph(forTranslation(simplified)).trim();
       const references = sources.filter(({ found }) => found).map(({ reference }) => reference);
       return {
         ...(isHeading(simplified) ? { heading: true } : {}),
