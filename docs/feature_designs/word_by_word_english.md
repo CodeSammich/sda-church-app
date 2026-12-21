@@ -223,10 +223,18 @@ recorded, because one obvious mistake spoils the recording for learners. So befo
   - Every word it has to guess goes on a list to check.
   - So do words whose sound depends on meaning (live, read, lead, close, wind, tear, blessed). Pairs are
     dictionary forms, so they take the verb's sound ("live" as in "to live").
-- **Names and other words the dictionary lacks** get a hand-made pronunciation, checked by ear.
+- **Names and other words the dictionary lacks** get a hand-made pronunciation.
   - Without one, Kokoro falls back to [espeak](https://github.com/espeak-ng/espeak-ng)'s guess. In John,
     about 20 of the 35 words it lacked needed a fix, such as Pilate read as "PILL-ate".
   - Every word of the book is checked, so no name is missed. Hebrew "ch" is "k" (Elimelech, Malchus).
+- **Stress comes from American dictionaries, not from a rule.** No rule fits every name: Pilate and
+  Lazarus stress the first syllable, Judea and Capernaum the second.
+  - Every name of two or more syllables, including those Kokoro's dictionary knows, is compared with
+    [CMUdict](http://www.speech.cs.cmu.edu/cgi-bin/cmudict), an American English pronouncing dictionary.
+  - Where CMUdict lacks a name or differs, [Dictionary.com](https://www.dictionary.com) (Random House)
+    decides. CMUdict's names often follow modern given names, such as Nathanael.
+  - Names in neither dictionary are checked by ear.
+  - In John this moved the stress of Magdalene (MAG-duh-leen) and Siloam (sih-LOH-um).
 - **Chinese:**
   - Each character with more than one reading is read by two sources, the app's pinyin and
     [pypinyin](https://github.com/mozillazg/python-pinyin), and every disagreement is checked.
