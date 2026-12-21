@@ -90,6 +90,9 @@ the same in both scripts, so the two editions share all their audio.
 - **Literal first.** The English is what the Chinese word itself means in this verse, in dictionary form,
   because the point is to teach vocabulary. For example, 一切 is "all", not "everyone", and 得 is
   "receive", not "have".
+  - **Follow the Chinese word's parts when the English still makes sense:** 世人 "world people", 永生
+    "eternal life". Use the real English word when the parts would mislead: 鼻孔 "nostril", not "nose
+    hole"; 東西 "thing", not "east west".
   - The BSB is only a tie-breaker, when two English words mean the same.
   - The English verse at the end shows how a translator put the whole sentence.
 - **Names** are spelled as in the BSB. 耶和華 is "the LORD".
@@ -107,7 +110,7 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 
 | 神 | 愛 | 世人 | 甚至 | 將 | 他的 | 獨生子 | 賜給 | 他們 | 叫 | 一切 | 信 | 他 | 的 | 不至 | 滅亡 | 反 | 得 | 永生 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| God | love | people of the world | so much that | – | his | only son | give | them | so that | all | believe | him | – | will not | perish | instead | receive | eternal life |
+| God | love | world people | so much that | – | his | only son | give | them | so that | all | believe | him | – | will not | perish | instead | receive | eternal life |
 
 ### Format and the two scripts
 
