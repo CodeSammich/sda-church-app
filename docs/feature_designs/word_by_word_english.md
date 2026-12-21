@@ -45,7 +45,7 @@ There's a new section below the main list of translations:
 
 - **Words:** each CUV word shows its English underneath, wrapped in lines as the pinyin lines are
   (`getBiblePinyinLines` in `services/BiblePinyinService.ts`).
-- **Grammar words** (的, 了, 將, 就, …) show nothing underneath.
+- **Grammar markers** (的, 了, 著, and 將 when it only marks the object) show nothing underneath.
 - **Pinyin:** the pinyin toggle still works, which also helps English-speaking young people learn Chinese.
 - **Chapter note:** the top of each chapter carries one line:
   - Traditional: 電腦為每個詞配上英文，僅供學習英文，不是聖經譯本。
@@ -81,8 +81,13 @@ the same in both scripts, so the two editions share all their audio.
   English then comes from a human translation, and the English verse in the audio repeats it. Otherwise
   give a plain dictionary English word or short phrase.
 - **Names** are spelled as in the BSB. 耶和華 is "the LORD".
-- **Grammar words get no English:** particles and connectors such as 的, 了, 將 (as "take"), 就, 甚至, 叫
-  (as "so that").
+- **Connecting words get the English that fits the verse.** English has words for these, and learners
+  need them: 甚至 "even", 反 "but", 因為 "because", 叫 (as "so that") "so that".
+- **Pure grammar markers get no English:** 的, 了, 著, 之, and 將 or 把 when they only mark the object. Any
+  English for these would be grammar ("-'s", "already") or wrong.
+- **The verse's meaning wins over today's.** Some 1919 words have shifted: here 叫 means "so that", not
+  "call", and 將 marks the object rather than meaning "will". The pair gives the meaning in this verse, or
+  nothing.
 - **Key terms are fixed** by a reviewed list, about 100–250 entries: divine names and doctrinal words such
   as soul, spirit, Sabbath, law, grace and the Lord's day. They're checked in every verse.
 
@@ -90,15 +95,15 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 
 | 神 | 愛 | 世人 | 甚至 | 將 | 他的 | 獨生子 | 賜給 | 他們 | 叫 | 一切 | 信 | 他 | 的 | 不至 | 滅亡 | 反 | 得 | 永生 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| God | love | world | – | – | his | one and only Son | give | them | – | everyone | believe | him | – | not | perish | – | have | eternal life |
+| God | love | world | even | – | his | one and only Son | give | them | so that | everyone | believe | him | – | not | perish | but | have | eternal life |
 
 ### Format and the two scripts
 
 - **One JSON file per book.** Verse keys map to ordered `[chinese, english]` pairs, with `null` for
-  grammar words:
+  grammar markers:
 
   ```json
-  { "3:16": [["神", "God"], ["愛", "love"], ["世人", "world"], ["甚至", null]] }
+  { "3:16": [["神", "God"], ["愛", "love"], ["世人", "world"], ["甚至", "even"], ["將", null]] }
   ```
 
 - **Only the Traditional data is made.** The Simplified edition's Chinese comes from the app's converter
