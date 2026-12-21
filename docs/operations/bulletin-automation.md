@@ -1864,7 +1864,8 @@ Google asks each person to approve the script's permissions the first time they 
 it, and again only after an update starts using a new service
 ([Google's guide](https://developers.google.com/apps-script/guides/services/authorization)).
 Tell the people who make bulletins: **if a bulletin menu asks for Google permissions
-you didn't expect, stop and tell IT.**
+you didn't expect, stop and tell IT.** The **Create Word Doc…** dialog says so too, at
+its foot.
 
 **One-time setup, in one sitting.** Before approving the first deploy with both
 secrets set:

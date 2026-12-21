@@ -383,7 +383,8 @@ menu. So:
   ([Deploying the bulletin Apps Script](#deploying-the-bulletin-apps-script)). It
   writes `main`'s code back to both projects.
 - **Tell the people who make bulletins:** if a bulletin menu asks for Google
-  permissions they didn't expect, stop and tell IT. Google asks each person the first
+  permissions they didn't expect, stop and tell IT. The **Create Word Doc…** dialog
+  says so at its foot too. Google asks each person the first
   time they use the script, and again only after an update starts using a new service
   ([Google's guide](https://developers.google.com/apps-script/guides/services/authorization)).
 
