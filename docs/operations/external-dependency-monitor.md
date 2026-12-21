@@ -104,10 +104,24 @@ that page's language menu. Then update `getMissionSpotlightUrl` in
 `constants/ExternalLinks.ts` and the two Mission Spotlight entries in
 `test/integration/external-dependencies.mjs`.
 
+EGW Writings' text pages, which open Ellen G. White's English and Spanish
+editions, sit behind Cloudflare's bot protection. Since 2026-12-17 it has
+answered the monitor with a challenge page (HTTP 403 with
+`cf-mitigated: challenge`), though people in a browser get through
+([#965](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/965)).
+A challenge shows only that the site answered, so the monitor then checks the
+book's cover on EGW's API (`a.egwwritings.org`), which it lets through: a book
+that's gone fails there. Anything other than a challenge still fails, such as a
+plain 403, a 404, a 5xx, or a timeout. When EGW lets the monitor through
+again, it reads the pages and their reader controls as before. Each check's
+detail in the report says which way it went. While the challenge lasts, it
+can't tell that a link to a book that's still there has stopped opening.
+
 ## Failures and warnings
 
 A request that times out, can't connect, or gets a temporary error status such as
-403, 429, or 5xx is retried up to twice. A check that still fails is run once more
+403, 429, or 5xx is retried up to twice. EGW Writings' Cloudflare challenge isn't
+retried, since a script can't pass it. A check that still fails is run once more
 a minute later, so only failures that last raise the alarm.
 
 A check can also pass with a warning. Warnings show in the run's summary and the
