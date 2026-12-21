@@ -178,10 +178,11 @@ is left alone; it's harmless, since nothing uses it.
   column B is read`. When columns are also missing, these lines follow the missing ones
   in the same alert.
 
-`takeNewBulletinRenames_` keeps the lines already shown in the document property
-`bulletin.renamesShown`, replaced on each open with the current list. A change undone
-and later made again is shown again. Where document properties can't be read, every
-open shows the lines.
+`takeNewBulletinRenames_` keeps the lines already shown in the Script Property
+`bulletin.renamesShown`, replaced on each open with the current list. (It was a document
+property until #784; one saved there still counts until it's replaced.) A change undone
+and later made again is shown again. Where the properties can't be read, every open shows
+the lines.
 
 ## Edge cases
 

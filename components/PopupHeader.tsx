@@ -2,7 +2,15 @@ import { scaleTypographyMetric, type TextScale } from '@/constants/AppPreference
 import { useTextSize } from '@/constants/TextSizeContext';
 import { useAppTheme } from '@/constants/Themes';
 import { type ReactNode, useState } from 'react';
-import { type LayoutChangeEvent, Platform, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import {
+  type LayoutChangeEvent,
+  Platform,
+  type StyleProp,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type ViewStyle,
+} from 'react-native';
 import { IconButton, Text } from 'react-native-paper';
 
 type PopupHeaderProps = Readonly<{
@@ -64,6 +72,7 @@ export function PopupHeader({
 }: PopupHeaderProps) {
   const theme = useAppTheme();
   const { textScale: appTextScale } = useTextSize();
+  const { fontScale } = useWindowDimensions();
   const iconSize = scaleTypographyMetric(24, textScale ?? appTextScale);
   // Paper pads the icon by 8 on each side; never under a 48-point target.
   const buttonSize = Math.max(48, iconSize + 16);
@@ -72,16 +81,24 @@ export function PopupHeader({
   const spacer = <View style={{ width: buttonSize }} />;
   // Beside actions the title has less room, so it's fitted (#870): hidden
   // copies measure it on one line and its widest word, and the title row's
-  // own width is its room.
+  // own width is its room. Without actions, a title whose widest word won't
+  // fit beside the X goes below it, across the whole row (#933).
   const [titleRoom, setTitleRoom] = useState(0);
   const [titleWidth, setTitleWidth] = useState(0);
   const [widestWord, setWidestWord] = useState(0);
+  const [rowWidth, setRowWidth] = useState(0);
   const measured = (set: (width: number) => void) => (event: LayoutChangeEvent) =>
     set(event.nativeEvent.layout.width);
   const font = theme.fonts[variant];
+  const stacked =
+    !actions && isPopupTitleStacked(widestWord, rowWidth - buttonSize * (centeredTitle ? 2 : 1));
+  // Below the X, no smaller than the title at the app's and the phone's
+  // default sizes: iOS's larger text multiplies the app's own.
   const titleScale = actions
     ? fitPopupTitleScale(titleWidth, widestWord, titleRoom, Math.min(POPUP_TITLE_MIN_SCALE, 1 / appTextScale))
-    : 1;
+    : stacked
+      ? fitStackedPopupTitleScale(widestWord, rowWidth, Math.min(1, 1 / (appTextScale * (fontScale || 1))))
+      : 1;
   const close = (
     <IconButton
       icon="close"
@@ -95,55 +112,77 @@ export function PopupHeader({
     />
   );
 
-  // iOS: the X, the title centred, then the actions. Android and the web: the
-  // title, the actions, then the X, apart from them.
-  return (
-    <View style={[styles.header, actions ? styles.raised : null, style]}>
-      {leading ? close : centeredTitle && spacer}
-      <Text
-        accessibilityRole="header"
-        onLayout={actions ? measured(setTitleRoom) : undefined}
-        variant={variant}
-        style={[
-          styles.title,
-          centeredTitle && styles.centeredTitle,
-          { color: theme.colors.onSurface },
-          actions ? styles.fittedTitle : null,
-          titleScale < 1 && typeof font.fontSize === 'number' && typeof font.lineHeight === 'number'
-            ? { fontSize: font.fontSize * titleScale, lineHeight: font.lineHeight * titleScale }
-            : null,
-        ]}
-      >
-        {title}
-      </Text>
-      {actions ? (
-        <View
-          accessibilityElementsHidden
-          aria-hidden
-          importantForAccessibility="no-hide-descendants"
-          pointerEvents="none"
-          style={styles.measureClip}
-        >
-          <View style={styles.measure}>
-            <Text onLayout={measured(setTitleWidth)} testID="popup-title-measure" variant={variant}>
-              {title}
+  const titleText = (
+    <Text
+      accessibilityRole="header"
+      onLayout={actions ? measured(setTitleRoom) : undefined}
+      variant={variant}
+      style={[
+        !stacked && styles.title,
+        centeredTitle && styles.centeredTitle,
+        { color: theme.colors.onSurface },
+        actions ? styles.fittedTitle : null,
+        titleScale < 1 && typeof font.fontSize === 'number' && typeof font.lineHeight === 'number'
+          ? { fontSize: font.fontSize * titleScale, lineHeight: font.lineHeight * titleScale }
+          : null,
+      ]}
+    >
+      {title}
+    </Text>
+  );
+  const measures = (
+    <View
+      accessibilityElementsHidden
+      aria-hidden
+      importantForAccessibility="no-hide-descendants"
+      pointerEvents="none"
+      style={styles.measureClip}
+    >
+      <View style={styles.measure}>
+        {actions ? (
+          <Text onLayout={measured(setTitleWidth)} testID="popup-title-measure" variant={variant}>
+            {title}
+          </Text>
+        ) : null}
+        <View onLayout={measured(setWidestWord)} testID="popup-title-words-measure">
+          {getPopupTitleWords(title).map((word, index) => (
+            <Text key={index} variant={variant}>
+              {word}
             </Text>
-            <View onLayout={measured(setWidestWord)} testID="popup-title-words-measure">
-              {getPopupTitleWords(title).map((word, index) => (
-                <Text key={index} variant={variant}>
-                  {word}
-                </Text>
-              ))}
+          ))}
+        </View>
+      </View>
+    </View>
+  );
+
+  // The row inside the caller's margins and padding, so its width is the
+  // title's whole room.
+  return (
+    <View style={[actions ? styles.raised : null, style]}>
+      {stacked ? (
+        // A word too wide to fit beside the X: the X on a row of its own, at
+        // its edge, and the title below it across the whole row, so it wraps
+        // only between words (#933).
+        <View onLayout={measured(setRowWidth)} style={styles.stacked} testID="popup-title-row">
+          <View style={[styles.stackedClose, leading ? null : styles.stackedCloseTrailing]}>{close}</View>
+          {titleText}
+          {measures}
+        </View>
+      ) : (
+        // iOS: the X, the title centred, then the actions. Android and the
+        // web: the title, the actions, then the X, apart from them.
+        <View onLayout={measured(setRowWidth)} style={styles.header} testID="popup-title-row">
+          {leading ? close : centeredTitle && spacer}
+          {titleText}
+          {measures}
+          {actions ? (
+            <View style={[styles.actions, leading ? null : { marginRight: POPUP_HEADER_CLOSE_GAP }]}>
+              {actions}
             </View>
-          </View>
+          ) : null}
+          {leading ? !actions && spacer : close}
         </View>
-      ) : null}
-      {actions ? (
-        <View style={[styles.actions, leading ? null : { marginRight: POPUP_HEADER_CLOSE_GAP }]}>
-          {actions}
-        </View>
-      ) : null}
-      {leading ? !actions && spacer : close}
+      )}
     </View>
   );
 }
@@ -198,6 +237,27 @@ export const fitPopupTitleScale = (titleWidth: number, widestWord: number, room:
   return Math.max(floor, space / widestWord);
 };
 
+/**
+ * Whether a title without actions goes below its X (#933): when its widest
+ * word, at full size, is wider than its room beside the X, in points, so it
+ * would break inside the word. At 320% iOS's Spanish "Anuncios semanales"
+ * broke as "Anuncio / s / semanal / es" between the X and the space that
+ * balances it. Before anything is measured, no.
+ */
+export const isPopupTitleStacked = (widestWord: number, room: number) =>
+  widestWord > 0 && room > 0 && widestWord > room - TITLE_SPARE;
+
+/**
+ * The scale a title below its X is drawn at (#933): full size where its
+ * widest word fits the row, otherwise the largest at which it fits whole, as
+ * the Home cards' titles are, down to `floor`.
+ */
+export const fitStackedPopupTitleScale = (widestWord: number, rowWidth: number, floor: number) => {
+  const space = rowWidth - TITLE_SPARE;
+  if (!(widestWord > 0) || !(space > 0) || widestWord <= space) return 1;
+  return Math.max(floor, space / widestWord);
+};
+
 /** Which edge of a popup's title row its X sits at, by platform (see PopupHeader). */
 export const getPopupClosePlacement = (os: string = Platform.OS) =>
   os === 'ios' ? ('leading' as const) : ('trailing' as const);
@@ -241,6 +301,16 @@ const styles = StyleSheet.create({
   // Above what follows, so an action's tooltip shows over the sheet's content.
   raised: {
     zIndex: 1,
+  },
+  stacked: {
+    alignItems: 'stretch',
+    flexDirection: 'column',
+  },
+  stackedClose: {
+    alignItems: 'flex-start',
+  },
+  stackedCloseTrailing: {
+    alignItems: 'flex-end',
   },
   title: {
     flex: 1,

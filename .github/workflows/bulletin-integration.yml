@@ -7,7 +7,12 @@ on:
   pull_request:
     branches:
       - main
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Address to check, such as the staff project's web app (blank = the app's)
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -31,14 +36,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     env:
-      BULLETIN_API_URL: https://script.google.com/macros/s/AKfycbzBDlptzh5JpDyAiucJBXO4pQXe2hy2X3DL_1t6NixK-2tV3md_WbyhdDAtCGvGCwzX/exec
+      # The app's address (constants/ExternalLinks.ts): the staff project's web
+      # app (#784).
+      BULLETIN_API_URL: https://script.google.com/macros/s/AKfycbxN9zD_y3s3KcdXlT0RTbtRQPRlsVPcQJYPCuKXlArqrBEmrwKikAgkZjqKmtwrHnJR_Q/exec
+      # The old address, which apps from before the switch call until it's
+      # retired. Remove it then.
+      OLD_BULLETIN_API_URL: https://script.google.com/macros/s/AKfycbzBDlptzh5JpDyAiucJBXO4pQXe2hy2X3DL_1t6NixK-2tV3md_WbyhdDAtCGvGCwzX/exec
+      REQUESTED_URL: ${{ inputs.url }}
     steps:
       - name: Check out pull request
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
+      # The release that switches addresses is checked before its deploy has
+      # set up the new one, so until the old address is retired, a new
+      # address that doesn't pass yet falls back to the old one, with a
+      # warning. A run by hand with an address checks only that address.
       - name: Verify production bulletin contract
-        run: npm run test:integration:bulletin
+        run: |
+          set -euo pipefail
+          if [ -n "${REQUESTED_URL:-}" ]; then
+            BULLETIN_API_URL="$REQUESTED_URL" npm run test:integration:bulletin
+          elif ! npm run test:integration:bulletin; then
+            test -n "${OLD_BULLETIN_API_URL:-}" || exit 1
+            echo "::warning title=New bulletin API address not live::The app's address didn't pass, so this checked the old address. Expected only before the staff project's first deploy (#784); otherwise check the staff project's web app."
+            BULLETIN_API_URL="$OLD_BULLETIN_API_URL" npm run test:integration:bulletin
+          fi

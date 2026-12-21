@@ -31,10 +31,9 @@ var BULLETIN_SCHEDULE_MAINTENANCE_CONFIG = Object.freeze({
   // During a quarter's final days, one more quarter is appended.
   populateLeadDays: 21,
   previousWeekDays: 7,
-  // Weekly Data gets a row per location for this coming Sabbath and the two
-  // after. The app shows the first two; the third is there because the pastor
-  // usually knows a sermon about two weeks ahead.
-  weeklyDataSabbaths: 3,
+  // Weekly Data gets a row per location for every Sabbath from this coming one
+  // through the Sabbath Calendar's last quarter above, so the rows never run
+  // out between opens (#696). The app shows the first two.
   weeklyDataLocations: Object.freeze(['Queens', 'Brooklyn']),
 });
 
@@ -168,8 +167,9 @@ function showSabbathCalendarEnglishValidationNotice_() {
     // to a toast so the edit is still explained without failing the guard.
   }
 
-  if (SpreadsheetApp.getActiveSpreadsheet) {
-    SpreadsheetApp.getActiveSpreadsheet().toast(
+  var active = SpreadsheetApp.getActiveSpreadsheet && SpreadsheetApp.getActiveSpreadsheet();
+  if (active) {
+    active.toast(
       getSabbathCalendarEnglishValidationToastText_(),
       'Invalid input / 输入无效',
       8,
@@ -183,7 +183,8 @@ function maintainBulletinScheduleOnOpen_() {
 
 // `now` defaults to the current time; tests pass a fixed date.
 function runBulletinScheduleMaintenance_(now) {
-  var lock = LockService.getDocumentLock();
+  // The staff project's open trigger (#784) has no document, so no document lock.
+  var lock = LockService.getDocumentLock() || LockService.getScriptLock();
   if (!lock.tryLock(5000)) {
     return { skipped: true, reason: 'another maintenance run is active' };
   }
@@ -234,7 +235,7 @@ function runBulletinScheduleMaintenance_(now) {
     // when a step above stops the upkeep, such as on a Sabbath Calendar
     // without its Date column, so the other tabs and columns keep their tags.
     try {
-      tagBulletinTabsAndColumnsSafely_(SpreadsheetApp.getActiveSpreadsheet());
+      tagBulletinTabsAndColumnsSafely_(getBulletinSpreadsheet_());
       timed('tags');
     } finally {
       lock.releaseLock();
@@ -247,7 +248,7 @@ function runBulletinScheduleMaintenance_(now) {
 // and the open-time check stopped the bulletin when one changed. Columns are
 // now read by name, so the leftover rules are removed.
 function ensureBulletinHeaderProtections_() {
-  var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  var spreadsheet = getBulletinSpreadsheet_();
   Object.keys(BULLETIN_SHEET_COLUMNS).forEach(function (sheetName) {
     var sheet = getBulletinSheet_(spreadsheet, sheetName);
     if (!sheet) {
@@ -500,7 +501,7 @@ function applySabbathCalendarEnglishValidation_(sheet) {
 
 function getBulletinScheduleMaintenanceSheet_() {
   var sheet = getBulletinSheet_(
-    SpreadsheetApp.getActiveSpreadsheet(),
+    getBulletinSpreadsheet_(),
     BULLETIN_SCHEDULE_MAINTENANCE_CONFIG.scheduleSheetName,
   );
   if (!sheet) {
@@ -523,15 +524,7 @@ function populateUpcomingBulletinQuarters_(sheet, now) {
   var columns = getBulletinScheduleMaintenanceColumns_(sheet);
   var today = getBulletinMaintenanceDateOnly_(now || new Date());
   var currentQuarterStart = getBulletinQuarterStart_(today);
-  // Round rather than floor: a daylight-saving change between the two
-  // midnights makes the difference an hour off a whole number of days.
-  var daysUntilQuarterEnd = Math.round(
-    (getBulletinQuarterEnd_(today).getTime() - today.getTime()) / 86400000,
-  );
-  var quarterCount = BULLETIN_SCHEDULE_MAINTENANCE_CONFIG.quartersAhead;
-  if (daysUntilQuarterEnd <= BULLETIN_SCHEDULE_MAINTENANCE_CONFIG.populateLeadDays) {
-    quarterCount += 1;
-  }
+  var quarterCount = getBulletinQuartersAhead_(today);
 
   var existingDates = getBulletinScheduleDateKeys_(sheet, columns.dateColumn);
   var width = Math.max(sheet.getLastColumn(), columns.dateColumn, columns.quarterColumn);
@@ -821,8 +814,9 @@ function showWeeklyDataNotice_(spreadsheet, message) {
 }
 
 // Like the Sabbath Calendar's quarters, Weekly Data gets ready-to-fill rows on
-// open: a Queens and a Brooklyn row for each of the next Sabbaths, with the
-// date filled in (#558). A row is added only when that date and location has
+// open: a Queens and a Brooklyn row for each Sabbath from this coming one
+// through the Sabbath Calendar's last quarter, with the date filled in (#558,
+// #696). A row is added only when that date and location has
 // none, so a row staff added themselves is never repeated, and nothing is ever
 // removed or reordered. New rows go at the bottom.
 function populateUpcomingWeeklyDataRows_(spreadsheet, now) {
@@ -859,12 +853,20 @@ function populateUpcomingWeeklyDataRows_(spreadsheet, now) {
     });
   }
 
-  // This coming Sabbath, which is today on a Saturday, and the ones after.
-  var sabbath = getBulletinMaintenanceDateOnly_(now || new Date());
-  sabbath.setDate(sabbath.getDate() + ((6 - sabbath.getDay() + 7) % 7));
+  // This coming Sabbath, which is today on a Saturday, through the last one
+  // of the Sabbath Calendar's last quarter. A quarter ends on its last day,
+  // so a Saturday on that day counts.
+  var today = getBulletinMaintenanceDateOnly_(now || new Date());
+  var quarterStart = getBulletinQuarterStart_(today);
+  var lastDay = getBulletinQuarterEnd_(
+    new Date(
+      quarterStart.getFullYear(),
+      quarterStart.getMonth() + 3 * getBulletinQuartersAhead_(today),
+      1,
+    ),
+  );
   var rows = [];
-  for (var week = 0; week < BULLETIN_SCHEDULE_MAINTENANCE_CONFIG.weeklyDataSabbaths; week += 1) {
-    var date = new Date(sabbath.getFullYear(), sabbath.getMonth(), sabbath.getDate() + week * 7);
+  getBulletinQuarterSaturdays_(today, lastDay).forEach(function (date) {
     BULLETIN_SCHEDULE_MAINTENANCE_CONFIG.weeklyDataLocations.forEach(function (location) {
       if (existing[formatBulletinMaintenanceDateKey_(date) + '|' + normalizeLocationKey_(location)]) {
         return;
@@ -874,7 +876,7 @@ function populateUpcomingWeeklyDataRows_(spreadsheet, now) {
       row[locationColumn - 1] = location;
       rows.push(row);
     });
-  }
+  });
   if (rows.length) {
     var firstNewRow = lastRow + 1;
     var missingGridRows = firstNewRow + rows.length - 1 - sheet.getMaxRows();
@@ -931,7 +933,7 @@ function applyWeeklyDataRules_(sheet, dateColumn, locationColumn) {
  * HYMN_BANK_OPEN_BUDGET_MS of its 30 seconds: the first open after the 1.6.1
  * deploy ran out of time rewriting this tab, before it built the menu (#639).
  *
- * Most runs read nothing but one Document Property: the fingerprint of the
+ * Most runs read nothing but one Script Property: the fingerprint of the
  * rows last checked or written. Only a deploy that changed the hymnals, an
  * edit in the tab (onEdit clears the fingerprint), or a missing tab leads to
  * the read and compare below.
@@ -942,10 +944,9 @@ function ensureHymnBankTab_(spreadsheet) {
     return 'no data';
   }
   var name = HYMN_BANK_TAB_NAME;
-  var properties = PropertiesService.getDocumentProperties();
   var fingerprint = getHymnBankFingerprint_(rows);
   var sheet = getBulletinSheet_(spreadsheet, name);
-  if (sheet && properties.getProperty(HYMN_BANK_FINGERPRINT_PROPERTY) === fingerprint) {
+  if (sheet && getBulletinMarker_(HYMN_BANK_FINGERPRINT_PROPERTY) === fingerprint) {
     return 'unchanged';
   }
   var created = !sheet;
@@ -954,7 +955,7 @@ function ensureHymnBankTab_(spreadsheet) {
   } else {
     var current = sheet.getLastRow() ? sheet.getDataRange().getDisplayValues() : [];
     if (isSameHymnBank_(current, rows)) {
-      properties.setProperty(HYMN_BANK_FINGERPRINT_PROPERTY, fingerprint);
+      setBulletinMarker_(HYMN_BANK_FINGERPRINT_PROPERTY, fingerprint);
       return 'unchanged';
     }
     sheet.clearContents();
@@ -968,7 +969,7 @@ function ensureHymnBankTab_(spreadsheet) {
   if (sheet.getFrozenRows() !== 1) {
     sheet.setFrozenRows(1);
   }
-  properties.setProperty(HYMN_BANK_FINGERPRINT_PROPERTY, fingerprint);
+  setBulletinMarker_(HYMN_BANK_FINGERPRINT_PROPERTY, fingerprint);
   return created ? 'created' : 'rewritten';
 }
 
@@ -976,7 +977,7 @@ var HYMN_BANK_TAB_NAME = 'Hymn Bank';
 // An open that has used more than this skips the check, which the next open
 // does instead.
 var HYMN_BANK_OPEN_BUDGET_MS = 20000;
-// A Document Property, so it stays off the Script Properties page.
+// A marker (getBulletinMarker_).
 var HYMN_BANK_FINGERPRINT_PROPERTY = 'bulletin.hymnBank.fingerprint';
 
 // A short fingerprint of the rows: their count and a 32-bit hash of their text.
@@ -992,7 +993,7 @@ function getHymnBankFingerprint_(rows) {
 // An edit in the Hymn Bank tab means it may differ now, so the next check reads it.
 function forgetHymnBankFingerprint_() {
   try {
-    PropertiesService.getDocumentProperties().deleteProperty(HYMN_BANK_FINGERPRINT_PROPERTY);
+    deleteBulletinMarker_(HYMN_BANK_FINGERPRINT_PROPERTY);
   } catch (error) {
     // The next check after a deploy still compares the tab.
   }
@@ -1016,7 +1017,7 @@ function isSameHymnBank_(current, rows) {
 // not stop the rest of the upkeep.
 function ensureHymnBankTabSafely_() {
   try {
-    return ensureHymnBankTab_(SpreadsheetApp.getActiveSpreadsheet());
+    return ensureHymnBankTab_(getBulletinSpreadsheet_());
   } catch (error) {
     if (typeof Logger !== 'undefined') {
       Logger.log('Could not refresh the Hymn Bank tab: ' + error);
@@ -1028,7 +1029,7 @@ function ensureHymnBankTabSafely_() {
 // A Weekly Data problem must not stop the Sabbath Calendar's upkeep.
 function populateUpcomingWeeklyDataRowsSafely_(now) {
   try {
-    return populateUpcomingWeeklyDataRows_(SpreadsheetApp.getActiveSpreadsheet(), now);
+    return populateUpcomingWeeklyDataRows_(getBulletinSpreadsheet_(), now);
   } catch (error) {
     if (typeof Logger !== 'undefined') {
       Logger.log('Could not add Weekly Data rows: ' + error);
@@ -1206,6 +1207,22 @@ function getBulletinScheduleDateKeys_(sheet, dateColumn) {
     }
   });
   return keys;
+}
+
+// How many quarters after today's have rows, in the Sabbath Calendar and
+// Weekly Data alike: `quartersAhead`, plus one more during the current
+// quarter's final `populateLeadDays` days.
+function getBulletinQuartersAhead_(today) {
+  // Round rather than floor: a daylight-saving change between the two
+  // midnights makes the difference an hour off a whole number of days.
+  var daysUntilQuarterEnd = Math.round(
+    (getBulletinQuarterEnd_(today).getTime() - today.getTime()) / 86400000,
+  );
+  var quarterCount = BULLETIN_SCHEDULE_MAINTENANCE_CONFIG.quartersAhead;
+  if (daysUntilQuarterEnd <= BULLETIN_SCHEDULE_MAINTENANCE_CONFIG.populateLeadDays) {
+    quarterCount += 1;
+  }
+  return quarterCount;
 }
 
 function getBulletinQuarterStart_(date) {

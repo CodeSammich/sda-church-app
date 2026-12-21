@@ -45,7 +45,7 @@ export const CHURCH_LONGITUDE = -73.88914;
  * https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/blob/main/docs/operations/bulletin-automation.md
  */
 export const BULLETIN_API_BASE_URL =
-  'https://script.google.com/macros/s/AKfycbzBDlptzh5JpDyAiucJBXO4pQXe2hy2X3DL_1t6NixK-2tV3md_WbyhdDAtCGvGCwzX/exec';
+  'https://script.google.com/macros/s/AKfycbxN9zD_y3s3KcdXlT0RTbtRQPRlsVPcQJYPCuKXlArqrBEmrwKikAgkZjqKmtwrHnJR_Q/exec';
 
 // The app's version tells the API which response shapes it understands, such
 // as a bulletin whose schedule isn't set (#580).

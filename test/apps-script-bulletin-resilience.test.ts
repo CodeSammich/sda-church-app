@@ -690,8 +690,7 @@ describe('bulletin tab and column tags', () => {
   });
 
   it('announces each rename once', () => {
-    const properties = new Map<string, string>();
-    const context = load(createChurchWorkbook(), properties);
+    const context = load(createChurchWorkbook(), undefined, new Map<string, string>());
     // The lines go in through the context, so no code is built from them.
     const take = (lines: string[]) =>
       run<string[]>(Object.assign(context, { testLines: lines }), 'takeNewBulletinRenames_(testLines)');
@@ -704,11 +703,56 @@ describe('bulletin tab and column tags', () => {
     expect(take(['A', 'B'])).toEqual(['A']);
   });
 
-  it('announces renames on every open where document properties are unavailable', () => {
+  it('announces renames on every open where the properties are unavailable', () => {
     const context = load(createChurchWorkbook());
 
     expect(run(context, `takeNewBulletinRenames_(['A'])`)).toEqual(['A']);
     expect(run(context, `takeNewBulletinRenames_(['A'])`)).toEqual(['A']);
+  });
+});
+
+describe('the code, wherever it runs (#784)', () => {
+  it('opens the sheet named in BULLETIN_SPREADSHEET_ID where none is open', () => {
+    const workbook = createChurchWorkbook();
+    const scriptProperties = new Map<string, string>();
+    const context = load(workbook, undefined, scriptProperties);
+    const opened: string[] = [];
+    runInContext('SpreadsheetApp.getActiveSpreadsheet = function () { return null; }', context);
+    Object.assign(context, { testOpen: (id: string) => (opened.push(id), workbook) });
+    runInContext('SpreadsheetApp.openById = testOpen', context);
+
+    expect(() => runInContext('getBulletinSpreadsheet_()', context)).toThrow(/BULLETIN_SPREADSHEET_ID/);
+    scriptProperties.set('BULLETIN_SPREADSHEET_ID', ' made-up-sheet-id ');
+    expect(runInContext('getBulletinSpreadsheet_() === workbook', context)).toBe(true);
+    // Once a run.
+    expect(runInContext('getBulletinSpreadsheet_() === workbook', context)).toBe(true);
+    expect(opened).toEqual(['made-up-sheet-id']);
+  });
+
+  it('keeps its markers in Script Properties, still reading one saved as a Document Property', () => {
+    const documentProperties = new Map([['bulletin.hymnBank.fingerprint', '916:old']]);
+    const scriptProperties = new Map<string, string>();
+    const context = load(createChurchWorkbook(), documentProperties, scriptProperties);
+    const deleting = (store: Map<string, string>) => ({ deleteProperty: (key: string) => store.delete(key) });
+    Object.assign(context, { testDeleting: deleting });
+    runInContext(
+      `(function () {
+        var getDocument = PropertiesService.getDocumentProperties;
+        var getScript = PropertiesService.getScriptProperties;
+        PropertiesService.getDocumentProperties = function () { return Object.assign(getDocument(), testDeleting(testDocumentStore)); };
+        PropertiesService.getScriptProperties = function () { return Object.assign(getScript(), testDeleting(testScriptStore)); };
+      })()`,
+      Object.assign(context, { testDocumentStore: documentProperties, testScriptStore: scriptProperties }),
+    );
+
+    expect(run(context, `getBulletinMarker_('bulletin.hymnBank.fingerprint')`)).toBe('916:old');
+    runInContext(`setBulletinMarker_('bulletin.hymnBank.fingerprint', '916:new')`, context);
+    expect(scriptProperties.get('bulletin.hymnBank.fingerprint')).toBe('916:new');
+    expect(run(context, `getBulletinMarker_('bulletin.hymnBank.fingerprint')`)).toBe('916:new');
+    // An edit in the tab forgets both, so the old one can't come back.
+    runInContext('forgetHymnBankFingerprint_()', context);
+    expect([scriptProperties.size, documentProperties.size]).toEqual([0, 0]);
+    expect(run(context, `getBulletinMarker_('bulletin.hymnBank.fingerprint')`)).toBe(null);
   });
 });
 
@@ -1172,7 +1216,8 @@ describe('announcements (#562)', () => {
       })()`,
     );
     expect(sent).toEqual([[{ english: 'A', chinese: '' }], null]);
-    expect(runInContext('createPrintedBulletinUnlocked_.toString()', context)).toContain(
+    expect(runInContext('createPrintedBulletinUnlocked_.toString()', context)).toContain('printAnnouncements,');
+    expect(runInContext('preparePrintedBulletinToRender_.toString()', context)).toContain(
       'completePrintedAnnouncements_(printAnnouncements, location)',
     );
   });

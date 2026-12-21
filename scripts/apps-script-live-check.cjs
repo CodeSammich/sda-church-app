@@ -31,7 +31,7 @@ const normalize = (name, source) => {
 };
 
 /**
- * @param {{ live: Record<string, string>, previous: Record<string, string>, next: Record<string, string> }} files
+ * @param {{ live: Record<string, string>, previous: Record<string, string> | Record<string, string>[], next: Record<string, string> }} files
  *   Each maps a file name such as `BulletinApi.gs` to its source.
  * @returns {{ name: string, reason: 'changed' | 'added' }[]}
  */
@@ -40,7 +40,10 @@ const findLiveEdits = ({ live, previous, next }) =>
     .sort()
     .flatMap((name) => {
       const source = normalize(name, live[name]);
-      const known = [previous[name], next[name]].filter((value) => value !== undefined);
+      // `previous` may be a list: where the last release kept this project's files.
+      const known = [...[].concat(previous).map((files) => files[name]), next[name]].filter(
+        (value) => value !== undefined,
+      );
       if (!known.length) {
         return [{ name, reason: 'added' }];
       }

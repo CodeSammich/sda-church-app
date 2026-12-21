@@ -358,11 +358,11 @@ updates in their own pull requests.
 
 ### Apps Script edited outside git
 
-The Apps Script project is bound to the bulletin spreadsheet, so Google lets everyone
-who can edit the spreadsheet open **Extensions → Apps Script** and change its code.
-Google has no setting that keeps a spreadsheet editor out of its bound script, and
-the project can't move out of the spreadsheet: the **Printed Bulletin** menu and the
-name checks need it there, and every installed app calls this project's web-app URL.
+The bulletin's code lives in the staff project, which only the technology group edits.
+The bulletin spreadsheet's own script holds only the menus, which call the staff
+project ([The staff project and the sheet's own script](bulletin-automation.md#the-staff-project-and-the-sheets-own-script-784)).
+Google lets everyone who can edit the spreadsheet open **Extensions → Apps Script**
+and change that script, and has no setting that keeps a spreadsheet editor out of it.
 So:
 
 - **Keep the editor list short.** Give edit access to the spreadsheet only to the
@@ -372,7 +372,7 @@ So:
 - **Change code only through a pull request.** A hand edit in the Apps Script editor
   lasts only until the next deploy, which replaces the whole project with `main`.
 - **Read the deploy's warning.** Before it pushes, the deploy compares every live file
-  with the last release and with this one. A file that matches neither, or one that
+  in both projects with the last release and with this one. A file that matches neither, or one that
   `main` doesn't have, appears as an **Apps Script edited outside git** warning in the
   run's summary. The deploy still goes ahead, which puts `main`'s code back. A warning
   also appears when an earlier deploy was rejected, since the live code is then
@@ -693,8 +693,8 @@ Background, signing setup, and recovery are in [Native mobile binary builds](nat
 - **Automatic:** every merge to `main` starts **Native Android build** and **Native
   iOS build**. Approve both `production` deployments.
 - **Manual:** Actions → **Native Android build** → **Run workflow** on `main`. It
-  builds both the AAB and the APK whichever boxes you tick; ticking **AAB** also
-  uploads it to Google Play internal testing. Actions → **Native iOS build** → **Run
+  builds the AAB and/or APK selected by the boxes; ticking **AAB** also uploads
+  it to Google Play internal testing. Actions → **Native iOS build** → **Run
   workflow** on `main`. Both refuse to sign from any other branch.
 
 There are no build numbers to raise. Both stores' build numbers are computed from the

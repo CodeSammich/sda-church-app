@@ -14,7 +14,7 @@
 const alerts = require('./monitor-alert-issue.cjs');
 
 const BULLETIN_API_URL =
-  'https://script.google.com/macros/s/AKfycbzBDlptzh5JpDyAiucJBXO4pQXe2hy2X3DL_1t6NixK-2tV3md_WbyhdDAtCGvGCwzX/exec';
+  'https://script.google.com/macros/s/AKfycbxN9zD_y3s3KcdXlT0RTbtRQPRlsVPcQJYPCuKXlArqrBEmrwKikAgkZjqKmtwrHnJR_Q/exec';
 
 const DESIGN_DOC = 'docs/feature_designs/bulletin_spreadsheet_tags.md#changeovers';
 

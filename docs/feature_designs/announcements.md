@@ -139,8 +139,9 @@ stays language-neutral, so it doesn't close the door on the next language:
 An **Announcements** banner at the top of each location's card, where the
 **Special Remark** banner was (#709). It shows the Sabbath Calendar's Special Remark
 first, if there is one, then the location's announcements. A location with neither
-has no banner. The offer of the Friday notice comes below them, and the notice
-carries the announcements only. The section used to come after **Worship Service**,
+has none, except on a phone, where the box is always there for the switch of the
+Friday notice (#933): below the announcements, or in a week with none, a line of its
+own. The notice carries the announcements only. The section used to come after **Worship Service**,
 as the printout has it beside the schedule, so that the program came first. The
 maintainer moved it to the top on 2026-12-02, in place of the Special Remark,
 where members see it first.
@@ -268,9 +269,17 @@ from the sheet was weighed and turned down: it needs every phone's token stored
 somewhere, a Firebase or Expo push account with Apple and Google keys, and store and
 privacy-policy changes, against [tenets](../project-tenets.md) 1 to 3.
 
-- **Off until the member turns it on.** Below the bulletin's announcements, the app offers
-  it, with **Not now** and **Turn on**, until the member answers, and You →
-  **Announcement notifications** turns it on or off. It's never asked at launch.
+- **Off until the member turns it on.** A switch in the bulletin's **Announcements** box
+  (`components/AnnouncementNoticeSwitch.tsx`, #933) and You → **Announcement
+  notifications** are the same setting, so the two always agree. The box is always there on
+  a phone: **Notify me**, with "Friday 9 am only", under the announcements; in a week with
+  none, or before the bulletin has loaded or when it couldn't, the line "Don't miss future
+  announcements, once every Friday 9 am". Turned on, the phone's question comes; where
+  the phone won't ask again, or the channel is off, its notification settings for the app
+  open instead (`getAnnouncementNotificationsNeedSettings`), and a line under the switch
+  says so. It's never asked at launch. (2.0.1 first tried a sheet that opened by itself
+  once, then this switch in its place: the sheet never showed on the maintainer's Android
+  phone.)
 - **The week's announcements,** for the member's location, the bulletin tab they last
   chose, in the app's language, as "Announcements · Queens" with each announcement on its
   own line (#862 may make it two). A tap

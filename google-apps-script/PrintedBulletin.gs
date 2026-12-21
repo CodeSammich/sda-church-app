@@ -152,6 +152,9 @@ var PRINTED_BULLETIN_CONFIG = Object.freeze({
   // Bulletins were also exported as PDFs before #558. A remembered PDF is
   // trashed when its Doc is made again, so it can't be mistaken for the edited Doc.
   pdfPropertyPrefix: 'PHYSICAL_BULLETIN_PDF_ID_',
+  // The automatic drafts' record for each Sabbath (#855), one JSON value: see
+  // PrintedBulletinAutomaticDrafts.gs.
+  automaticDraftPropertyPrefix: 'PHYSICAL_BULLETIN_AUTO_',
   pageWidth: 792,
   pageHeight: 612,
   pageMargin: 28,
@@ -450,18 +453,8 @@ function onOpen() {
   }
   // After the upkeep, which puts back what it can of Weekly Data and tags
   // what it finds.
-  var missingColumns = [];
-  var renamed = [];
-  try {
-    var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
-    missingColumns = getMissingBulletinColumns_(spreadsheet);
-    renamed = takeNewBulletinRenames_(getRenamedBulletinTabsAndColumns_(spreadsheet));
-  } catch (error) {
-    if (typeof Logger !== 'undefined') {
-      Logger.log('Bulletin column check failed: ' + error);
-    }
-  }
-  // Last, and only with time to spare: it's usually one Document Property
+  var changes = findBulletinColumnChanges_();
+  // Last, and only with time to spare: it's usually one Script Property
   // read, but a rewrite after a deploy takes seconds (#639).
   var used = new Date().getTime() - openedAt;
   if (used < HYMN_BANK_OPEN_BUDGET_MS) {
@@ -469,6 +462,33 @@ function onOpen() {
   } else if (typeof Logger !== 'undefined') {
     Logger.log('Skipped the Hymn Bank check: this open has used ' + used + ' ms.');
   }
+  alertBulletinColumnChanges_(ui, changes);
+}
+
+// The sheet's own script calls this after building its menus, once the code
+// is in the staff project (#784). The staff project's open trigger does the
+// upkeep and the Hymn Bank check, as it can't show an alert.
+function showBulletinOpenNotices() {
+  alertBulletinColumnChanges_(SpreadsheetApp.getUi(), findBulletinColumnChanges_());
+}
+
+function findBulletinColumnChanges_() {
+  var changes = { missingColumns: [], renamed: [] };
+  try {
+    var spreadsheet = getBulletinSpreadsheet_();
+    changes.missingColumns = getMissingBulletinColumns_(spreadsheet);
+    changes.renamed = takeNewBulletinRenames_(getRenamedBulletinTabsAndColumns_(spreadsheet));
+  } catch (error) {
+    if (typeof Logger !== 'undefined') {
+      Logger.log('Bulletin column check failed: ' + error);
+    }
+  }
+  return changes;
+}
+
+function alertBulletinColumnChanges_(ui, changes) {
+  var missingColumns = changes.missingColumns;
+  var renamed = changes.renamed;
   if (!ui.alert || !ui.ButtonSet || !ui.ButtonSet.OK) {
     return;
   }
@@ -508,15 +528,13 @@ function getRenamedBulletinMessage_(renamed) {
 // Each rename is announced once, on the next open by anyone: the ones shown
 // are kept in the document's properties. A rename that's undone and made
 // again is announced again. Where the properties can't be read, every open
-// announces them.
+// announces them. The list is a marker (getBulletinMarker_).
 var BULLETIN_RENAMES_SHOWN_PROPERTY = 'bulletin.renamesShown';
 
 function takeNewBulletinRenames_(renamed) {
-  var properties;
   var shown = [];
   try {
-    properties = PropertiesService.getDocumentProperties();
-    shown = JSON.parse(properties.getProperty(BULLETIN_RENAMES_SHOWN_PROPERTY) || '[]');
+    shown = JSON.parse(getBulletinMarker_(BULLETIN_RENAMES_SHOWN_PROPERTY) || '[]');
   } catch (error) {
     return renamed;
   }
@@ -528,7 +546,7 @@ function takeNewBulletinRenames_(renamed) {
   });
   if (fresh.length || shown.length !== renamed.length) {
     try {
-      properties.setProperty(BULLETIN_RENAMES_SHOWN_PROPERTY, JSON.stringify(renamed));
+      setBulletinMarker_(BULLETIN_RENAMES_SHOWN_PROPERTY, JSON.stringify(renamed));
     } catch (error) {
       return renamed;
     }
@@ -544,6 +562,13 @@ function createPrintedBulletinFromPrompt() {
   // Menu clicks run with full authorization, unlike onOpen, so this is where
   // the unknown-name dialog trigger can install itself.
   ensureScheduleNameCheckTrigger_();
+  return openPrintedBulletinDialog();
+}
+
+// The Create Word Doc dialog. The sheet's menu calls this directly once the
+// code is in the staff project (#784), where the name check runs from the
+// sheet's onEdit instead of a trigger of its own.
+function openPrintedBulletinDialog() {
   var defaultDate = getDefaultPrintedBulletinDate_();
   var output = HtmlService.createHtmlOutput(
     buildPrintedBulletinPromptHtml_(defaultDate),
@@ -556,7 +581,7 @@ function createPrintedBulletinFromPrompt() {
   );
   // While the dialog shows, as onOpen has no time for it (#639).
   try {
-    ensureWeeklyDataAnnouncementsHelp_(SpreadsheetApp.getActiveSpreadsheet());
+    ensureWeeklyDataAnnouncementsHelp_(getBulletinSpreadsheet_());
   } catch (error) {
     Logger.log('Could not add the Announcements help: ' + error);
   }
@@ -1217,7 +1242,10 @@ function isExpiredPrintedBulletinProperty_(key, cutoff) {
   if (prefix === config.printedAnnouncementsPropertyPrefix) {
     return !hasLocation;
   }
-  var weekly = prefix === config.documentPropertyPrefix || prefix === config.pdfPropertyPrefix;
+  var weekly =
+    prefix === config.documentPropertyPrefix ||
+    prefix === config.pdfPropertyPrefix ||
+    (prefix === config.automaticDraftPropertyPrefix && !hasLocation);
   return weekly && match[3] < cutoff;
 }
 
@@ -1238,7 +1266,7 @@ function getPhysicalUtf8ByteLength_(value) {
 // A link straight to the Weekly Data tab, or else to the spreadsheet.
 function getBulletinIntakeSheetUrl_() {
   try {
-    var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+    var spreadsheet = getBulletinSpreadsheet_();
     var sheet = spreadsheet && getBulletinSheet_(spreadsheet, CONFIG.intakeSheetName);
     if (sheet) {
       return spreadsheet.getUrl() + '#gid=' + sheet.getSheetId();
@@ -1368,27 +1396,20 @@ function createPrintedBulletinUnlocked_(
   }
 
   var location = normalizePrintedBulletinLocation_(requestedLocation);
-  var bibleTranslations = normalizePhysicalBibleTranslations_(requestedBibleTranslations);
-  var nameDictionary = buildPhysicalNameDictionary_();
-  // Without this Sabbath's schedule the roster prints as TBD, and the dialog
-  // says why (#580).
-  var bulletin = buildBulletin_(date, { includeFullNames: true, allowMissingSchedule: true });
-  var scheduleNotSet = Boolean(bulletin.scheduleNotSet);
-  var verseProblem = getPrintedBibleVerseProblem_(bulletin[location] && bulletin[location].bibleVerses);
-  if (verseProblem) {
-    throw new Error(verseProblem);
+  var prepared = preparePrintedBulletinToRender_(
+    date,
+    requestedFormat,
+    location,
+    requestedBibleTranslations,
+    printAnnouncements,
+  );
+  if (prepared.verseProblem) {
+    throw new Error(prepared.verseProblem);
   }
-  if (printAnnouncements && bulletin[location]) {
-    bulletin[location].announcements = completePrintedAnnouncements_(printAnnouncements, location);
-  }
-  bulletin = preparePrintedBulletinForPrint_(bulletin, nameDictionary);
-  bulletin.physicalBibleTranslations = bibleTranslations;
-  hydratePhysicalBibleVerses_(bulletin, bibleTranslations);
-  var format = resolvePrintedBulletinFormat_(requestedFormat, bulletin);
-  validatePrintedBulletinCombination_(location, format);
-  var nextBulletin = tryBuildPrivateBulletin_(getNextSabbathDate_(date), nameDictionary);
-  hydratePhysicalSunsetTimes_(bulletin, nextBulletin);
-  bulletin.sabbathSchoolLesson = getPhysicalSabbathSchoolLesson_(date);
+  var bulletin = prepared.bulletin;
+  var nextBulletin = prepared.nextBulletin;
+  var format = prepared.format;
+  var scheduleNotSet = prepared.scheduleNotSet;
   var title = getPrintedBulletinTitle_(location, date, format);
   var documentPropertyKey = getPrintedBulletinPropertyKey_(
     PRINTED_BULLETIN_CONFIG.documentPropertyPrefix,
@@ -1431,6 +1452,7 @@ function createPrintedBulletinUnlocked_(
     properties.deleteProperty(legacyDocumentPropertyKey);
   }
   trashPrintedBulletinPdf_(properties, location, date);
+  trashAutomaticDraftWordCopy_(properties, location, date);
 
   return {
     id: document.getId(),
@@ -1440,6 +1462,48 @@ function createPrintedBulletinUnlocked_(
     url: document.getUrl(),
     scheduleNotSet: scheduleNotSet,
     bibleTextNote: describePrintedBibleTextFit_(bulletin[location] && bulletin[location].bibleTextFit),
+  };
+}
+
+/**
+ * Reads one Sabbath and location's data and readies it for the renderer, as
+ * both Create and the automatic draft (#855) print it. A verse that can't be
+ * printed comes back as verseProblem, with nothing else read.
+ */
+function preparePrintedBulletinToRender_(
+  date,
+  requestedFormat,
+  location,
+  requestedBibleTranslations,
+  printAnnouncements,
+) {
+  var bibleTranslations = normalizePhysicalBibleTranslations_(requestedBibleTranslations);
+  var nameDictionary = buildPhysicalNameDictionary_();
+  // Without this Sabbath's schedule the roster prints as TBD, and the dialog
+  // says why (#580).
+  var bulletin = buildBulletin_(date, { includeFullNames: true, allowMissingSchedule: true });
+  var scheduleNotSet = Boolean(bulletin.scheduleNotSet);
+  var verseProblem = getPrintedBibleVerseProblem_(bulletin[location] && bulletin[location].bibleVerses);
+  if (verseProblem) {
+    return { verseProblem: verseProblem, scheduleNotSet: scheduleNotSet };
+  }
+  if (printAnnouncements && bulletin[location]) {
+    bulletin[location].announcements = completePrintedAnnouncements_(printAnnouncements, location);
+  }
+  bulletin = preparePrintedBulletinForPrint_(bulletin, nameDictionary);
+  bulletin.physicalBibleTranslations = bibleTranslations;
+  hydratePhysicalBibleVerses_(bulletin, bibleTranslations);
+  var format = resolvePrintedBulletinFormat_(requestedFormat, bulletin);
+  validatePrintedBulletinCombination_(location, format);
+  var nextBulletin = tryBuildPrivateBulletin_(getNextSabbathDate_(date), nameDictionary);
+  hydratePhysicalSunsetTimes_(bulletin, nextBulletin);
+  bulletin.sabbathSchoolLesson = getPhysicalSabbathSchoolLesson_(date);
+  return {
+    bulletin: bulletin,
+    nextBulletin: nextBulletin,
+    format: format,
+    scheduleNotSet: scheduleNotSet,
+    verseProblem: '',
   };
 }
 
@@ -1455,6 +1519,28 @@ function createPrintedBulletinWordCopy(request) {
   }
   var location = normalizePrintedBulletinLocation_(request && request.location);
   var properties = PropertiesService.getScriptProperties();
+  var file = findPrintedBulletinDocFile_(properties, location, date);
+  if (!file) {
+    throw new Error(
+      'There is no Google Doc for this Sabbath and location yet. Create it first, then make the Word copy.\n' +
+        '这个安息日和地点还没有 Google 文档。请先创建，再制作 Word 副本。',
+    );
+  }
+  var copy = makePrintedBulletinWordCopyFile_(file, properties);
+  return {
+    name: copy.name,
+    url: copy.file.getUrl(),
+    downloadUrl: getPrintedBulletinDownloadUrl_(copy.file),
+  };
+}
+
+function getPrintedBulletinDownloadUrl_(file) {
+  return 'https://drive.google.com/uc?export=download&id=' + file.getId();
+}
+
+// The Doc Create made for this Sabbath and location, or null when there's
+// none, or it's in the trash or out of reach.
+function findPrintedBulletinDocFile_(properties, location, date) {
   var documentId =
     properties.getProperty(
       getPrintedBulletinPropertyKey_(PRINTED_BULLETIN_CONFIG.documentPropertyPrefix, location, date),
@@ -1466,13 +1552,17 @@ function createPrintedBulletinWordCopy(request) {
   } catch (error) {
     file = null;
   }
-  if (!file || file.isTrashed()) {
-    throw new Error(
-      'There is no Google Doc for this Sabbath and location yet. Create it first, then make the Word copy.\n' +
-        '这个安息日和地点还没有 Google 文档。请先创建，再制作 Word 副本。',
-    );
-  }
+  return file && !file.isTrashed() ? file : null;
+}
 
+/**
+ * Makes the Word copy of a bulletin Doc in the Doc's own folder, named after
+ * the Doc, and trashes the copy made before under that name. The dialog's
+ * Word copy and the automatic draft's (#855) both come from here. Returns
+ * { file, name }.
+ */
+function makePrintedBulletinWordCopyFile_(file, properties) {
+  var documentId = file.getId();
   var response = UrlFetchApp.fetch(
     'https://www.googleapis.com/drive/v3/files/' +
       encodeURIComponent(documentId) +
@@ -1528,12 +1618,7 @@ function createPrintedBulletinWordCopy(request) {
   while (previous.hasNext()) {
     previous.next().setTrashed(true);
   }
-  var copy = folder.createFile(docx);
-  return {
-    name: name,
-    url: copy.getUrl(),
-    downloadUrl: 'https://drive.google.com/uc?export=download&id=' + copy.getId(),
-  };
+  return { file: folder.createFile(docx), name: name };
 }
 
 // styles.xml's default font size, in points, and line spacing multiple, which a
@@ -2484,7 +2569,7 @@ var PHYSICAL_NAME_TITLES = Object.freeze([
 ]);
 
 function buildPhysicalNameDictionary_() {
-  var sheet = getBulletinSheet_(SpreadsheetApp.getActiveSpreadsheet(), 'Name Dictionary');
+  var sheet = getBulletinSheet_(getBulletinSpreadsheet_(), 'Name Dictionary');
   var dictionary = {
     englishToChinese: {},
     chineseToEnglish: {},
@@ -2549,7 +2634,7 @@ function readPhysicalLeadershipTitles_(dictionary) {
     dictionary.titledNames[title.key] = [];
   });
   var sheet = getBulletinSheet_(
-    SpreadsheetApp.getActiveSpreadsheet(),
+    getBulletinSpreadsheet_(),
     PHYSICAL_LEADERSHIP_SHEET_NAME,
   );
   if (!sheet) {
@@ -2849,6 +2934,35 @@ function trashPrintedBulletinPdf_(properties, location, date) {
     }
     properties.deleteProperty(key);
   });
+}
+
+/**
+ * Making the hand copy moves that Sabbath and location's automatic draft
+ * Word copy (#855) to the trash, as with the old PDFs above, so the week has
+ * one .docx to print. The draft's Doc stays, with its history. Create runs
+ * this inside the script lock, which the automatic run also takes to record
+ * its files.
+ */
+function trashAutomaticDraftWordCopy_(properties, location, date) {
+  var key = PRINTED_BULLETIN_CONFIG.automaticDraftPropertyPrefix + date;
+  var record = null;
+  try {
+    record = JSON.parse(properties.getProperty(key) || 'null');
+  } catch (error) {
+    record = null;
+  }
+  var draft = record && record.locations && record.locations[location];
+  if (!draft || !draft.docx) {
+    return;
+  }
+  try {
+    DriveApp.getFileById(draft.docx).setTrashed(true);
+  } catch (error) {
+    // One that's already gone, or that this account can't reach, is fine.
+  }
+  draft.docx = '';
+  draft.replacedByHand = true;
+  properties.setProperty(key, JSON.stringify(record));
 }
 
 function appendBookletPage_(body, leftRenderer, rightRenderer, isFirstPage, footerRenderer, footerOptions) {
@@ -3156,7 +3270,11 @@ function appendPrintedAnnouncementsTable_(cell, entries) {
       tableCell.setPaddingLeft(1);
       tableCell.setPaddingRight(1);
       tableCell.setVerticalAlignment(DocumentApp.VerticalAlignment.TOP);
-      appendPrintedAnnouncementTableCell_(tableCell, numberedText);
+      appendPrintedAnnouncementTableCell_(
+        tableCell,
+        numberedText,
+        entries.length > 1 && numberedText ? String(rowIndex + 1).length + 1 : 0,
+      );
     });
   });
 }
@@ -3166,7 +3284,9 @@ function formatPrintedAnnouncementNumberedText_(value, rowIndex) {
   return text ? String(Number(rowIndex) + 1) + '. ' + text : '';
 }
 
-function appendPrintedAnnouncementTableCell_(cell, value) {
+// The announcement prints in regular weight (#932); only its number, when
+// there are two or more, is bold.
+function appendPrintedAnnouncementTableCell_(cell, value, boldNumberLength) {
   var text = protectPrintedChinesePunctuation_(String(value || '').trim());
   if (!text) {
     return;
@@ -3185,9 +3305,8 @@ function appendPrintedAnnouncementTableCell_(cell, value) {
   paragraph.setSpacingAfter(0);
   var rendered = paragraph.editAsText();
   styleText_(rendered, PRINTED_BULLETIN_TYPE.bodySize, false);
-  var firstSentenceLength = getFirstPrintedAnnouncementSentenceLength_(text);
-  if (firstSentenceLength > 0) {
-    setPrintedLatinBold_(rendered, 0, firstSentenceLength - 1);
+  if (boldNumberLength > 0) {
+    setPrintedLatinBold_(rendered, 0, boldNumberLength - 1);
   }
 }
 
@@ -3271,15 +3390,6 @@ function completePrintedAnnouncements_(entries, location) {
     });
   });
   return announcements;
-}
-
-function getFirstPrintedAnnouncementSentenceLength_(text) {
-  var value = String(text || '');
-  if (!value) {
-    return 0;
-  }
-  var match = value.match(/^[\s\S]*?[.!?。！？](?:["'’”」』）)]*)/);
-  return match ? match[0].length : value.length;
 }
 
 function appendTitheOfferingText_(cell, options) {

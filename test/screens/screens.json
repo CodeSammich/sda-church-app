@@ -730,32 +730,32 @@
     {
       "name": "bulletin-load-failed",
       "group": "home",
-      "$comment": "A bulletin that couldn't load (#456): in a key-screens build, state=load-failed makes the made-up Bulletin API answer as the real one does when it can't build the bulletin, with its unavailableMessage (BulletinApi.gs), and the page says so, with that message and Try Again. A key-screens build keeps no stored copy of the bulletin, so the bulletin shots before it can't leave one to show instead.",
+      "$comment": "A bulletin that couldn't load (#456): in a key-screens build, state=load-failed makes the made-up Bulletin API answer as the real one does when it can't build the bulletin, with its unavailableMessage (BulletinApi.gs), and the page says so, with that message and Try Again. Below it is the Announcements box in its form for a week with no announcements (#933): the line Don't miss future announcements, once every Friday 9 am, beside the switch for the Friday notice. The made-up bulletin's Queens has announcements, so this is the one shot of that form. OCR may read the apostrophe as anything, or nothing. A key-screens build keeps no stored copy of the bulletin, so the bulletin shots before it can't leave one to show instead.",
       "path": "home/bulletin?state=load-failed",
       "variants": ["default"],
       "ipadVariants": ["landscape"],
-      "mustShowLines": ["^This bulletin could not be loaded\\.$", "^The bulletin is unavailable right now\\.", "^Try Again$"],
+      "mustShowLines": ["^This bulletin could not be loaded\\.$", "^The bulletin is unavailable right now\\.", "^Try Again$", "^Don.?t miss future\\b"],
       "mustNotShowLines": ["^Sabbath School$", "^Anna-Katharina\\b", "^Loading bulletin"],
       "changesDaily": true
     },
     {
       "name": "bulletin-announcements",
       "group": "home",
-      "$comment": "The made-up bulletin's Announcements banner, scrolled into view by section=announcements in a key-screens build (#562, #709, #862): the Special Remark comes first, followed by both Weekly Data announcements and the Friday-morning notification offer. The English and Chinese shots check the translated announcements and offer. Vision reads the bell before Turn on, so that label is not anchored at the start. The opening prayer is checked here on all devices because the banner pushes it below the fold in the unscrolled shot; Android checks the chair here too. RapidOCR can read 會 as 会. The date changes every week.",
+      "$comment": "The made-up bulletin's Announcements banner, scrolled into view by section=announcements in a key-screens build (#562, #709, #862): the Special Remark comes first, followed by both Weekly Data announcements and the switch for the Friday notice (#933), Notify me with Friday 9 am only under it, the same setting as You's Announcement notifications. The English and Chinese shots check the translated announcements and the switch's words. The opening prayer is checked here on all devices because the banner pushes it below the fold in the unscrolled shot; Android checks the chair here too. RapidOCR can read 會 as 会. The date changes every week.",
       "path": "home/bulletin?section=announcements",
       "variants": ["default", "zh"],
       "ipadVariants": ["landscape"],
       "mustNotShowLines": ["^TBD$", { "line": "^R\\.$", "platforms": ["android"] }, { "line": "^Mary C\\.$", "platforms": ["android"] }, { "line": "^Grace L\\.$", "platforms": ["android"] }],
       "variantRules": {
         "default": {
-          "mustShowLines": ["^Announcements$", "^Thanksgiving Sabbath\\b", "^Fellowship lunch after the service\\.$", "^Prayer meeting on Wednesday", "^Get the announcements for", "Turn on$", { "line": "^Sabbath School$", "platforms": ["android"] }, { "line": "^Anna-Katharina R\\.$", "platforms": ["android"] }, "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
+          "mustShowLines": ["^Announcements$", "^Thanksgiving Sabbath\\b", "^Fellowship lunch after the service\\.$", "^Prayer meeting on Wednesday", "^Notify me$", "^Friday 9 am only$", { "line": "^Sabbath School$", "platforms": ["android"] }, { "line": "^Anna-Katharina R\\.$", "platforms": ["android"] }, "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
         },
         "zh": {
-          "mustShowLines": ["^報告事項$", "^感恩安息日", "^崇拜後有愛筵。?$", "禱告[會会]", "^每週五早上", "開啟$", { "line": "^Anna-Katharina R\\.$", "platforms": ["android"] }, "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"],
+          "mustShowLines": ["^報告事項$", "^感恩安息日", "^崇拜後有愛筵。?$", "禱告[會会]", "^通知我$", "^只在週五上午9時$", { "line": "^Anna-Katharina R\\.$", "platforms": ["android"] }, "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"],
           "mustNotShowLines": ["^Fellowship lunch"]
         },
         "landscape": {
-          "mustShowLines": ["^Announcements$", "^Thanksgiving Sabbath\\b", "^Fellowship lunch after the service\\.$", "^Prayer meeting on Wednesday", "^Get the announcements for", "Turn on$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
+          "mustShowLines": ["^Announcements$", "^Thanksgiving Sabbath\\b", "^Fellowship lunch after the service\\.$", "^Prayer meeting on Wednesday", "^Notify me$", "^Friday 9 am only$", "^Grace L\\. ?/ ?Peter ?W\\. ?/ ?Mary C\\.$"]
         }
       },
       "changesDaily": true

@@ -1,4 +1,5 @@
 import { BulletinHymnSheet } from '@/components/BulletinHymnSheet';
+import { AnnouncementNoticeSwitch } from '@/components/AnnouncementNoticeSwitch';
 import { TappableRow } from '@/components/TappableRow';
 import { WrappingButton as Button } from '@/components/WrappingButton';
 import { usePhoneOffline } from '@/hooks/usePhoneOffline';
@@ -53,10 +54,10 @@ import {
   setRefreshAvailableAt as persistRefreshAvailableAt,
 } from '@/services/BulletinService';
 import {
-  declineAnnouncementNotifications,
+  getAnnouncementNotificationsNeedSettings,
   getAnnouncementNotificationsOn,
+  hasAnnouncementNotifications,
   setAnnouncementNotificationsEnabled,
-  shouldOfferAnnouncementNotifications,
   subscribeAnnouncementNotifications,
 } from '@/services/AnnouncementNotifications';
 import { getScreenshotPopup, getScreenshotState } from '@/services/ScreenshotRoute';
@@ -110,9 +111,10 @@ const LABELS = {
     worshipProgram: 'Worship Service',
     serviceRoster: 'Service Roster',
     announcements: 'Announcements',
-    announcementOffer: 'Get the announcements for {location} as a notification on Friday mornings?',
-    announcementOfferNotNow: 'Not now',
-    announcementOfferTurnOn: 'Turn on',
+    notifyMe: 'Notify me',
+    notifyMeNote: 'Friday 9 am only',
+    notifyMeAlone: 'Don’t miss future announcements, once every Friday 9 am',
+    notifyMeSettings: 'Turning it on opens your phone’s settings.',
     queens: 'Queens',
     brooklyn: 'Brooklyn',
     possibleJointService: 'Brooklyn service details are not listed for this Sabbath.',
@@ -207,9 +209,10 @@ const LABELS = {
     worshipProgram: '崇拜聚會',
     serviceRoster: '服事安排',
     announcements: '報告事項',
-    announcementOffer: '每週五早上以通知告訴您{location}的報告事項？',
-    announcementOfferNotNow: '以後再說',
-    announcementOfferTurnOn: '開啟',
+    notifyMe: '通知我',
+    notifyMeNote: '只在週五上午9時',
+    notifyMeAlone: '不錯過以後的報告事項，每週五上午9時一次',
+    notifyMeSettings: '開啟時會打開手機的設定。',
     queens: '皇后區',
     brooklyn: '布魯克林',
     possibleJointService: '本安息日尚未列出布魯克林的聚會資料。',
@@ -303,9 +306,10 @@ const LABELS = {
     worshipProgram: '崇拜聚会',
     serviceRoster: '服事安排',
     announcements: '报告事项',
-    announcementOffer: '每周五早上以通知告诉您{location}的报告事项？',
-    announcementOfferNotNow: '以后再说',
-    announcementOfferTurnOn: '开启',
+    notifyMe: '通知我',
+    notifyMeNote: '只在周五上午9点',
+    notifyMeAlone: '不错过以后的报告事项，每周五上午9点一次',
+    notifyMeSettings: '开启时会打开手机的设置。',
     queens: '皇后区',
     brooklyn: '布鲁克林',
     possibleJointService: '本安息日尚未列出布鲁克林的聚会资料。',
@@ -396,9 +400,10 @@ const LABELS = {
     worshipProgram: 'Culto de Adoración',
     serviceRoster: 'Asignaciones de Servicio',
     announcements: 'Anuncios',
-    announcementOffer: '¿Recibir los anuncios de {location} en una notificación los viernes por la mañana?',
-    announcementOfferNotNow: 'Ahora no',
-    announcementOfferTurnOn: 'Activar',
+    notifyMe: 'Notificarme',
+    notifyMeNote: 'Solo los viernes a las 9 a. m.',
+    notifyMeAlone: 'No se pierda los próximos anuncios: una vez cada viernes a las 9 a. m.',
+    notifyMeSettings: 'Al activarlo se abren los ajustes del teléfono.',
     queens: 'Queens',
     brooklyn: 'Brooklyn',
     possibleJointService: 'No hay detalles del servicio de Brooklyn para este sábado.',
@@ -716,28 +721,16 @@ export default function WeeklyBulletinScreen() {
     };
   }, []);
 
-  // The offer of a notice of the announcements (#709), on phones that can
-  // show one, until the member answers it.
+  // The switch for the notice of the announcements (#709, #933), the same
+  // setting as You → Announcement notifications, so the two always agree.
   const announcementNoticesOn = useSyncExternalStore(
     subscribeAnnouncementNotifications,
     getAnnouncementNotificationsOn,
   );
-  const [offerAnnouncementNotices, setOfferAnnouncementNotices] = useState(false);
-  useEffect(() => {
-    let active = true;
-    void shouldOfferAnnouncementNotifications().then((offer) => {
-      if (active) setOfferAnnouncementNotices(offer);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-  const answerAnnouncementOffer = (turnOn: boolean) => {
-    setOfferAnnouncementNotices(false);
-    void (turnOn ? setAnnouncementNotificationsEnabled(true) : declineAnnouncementNotifications()).catch(
-      () => undefined,
-    );
-  };
+  const announcementNoticesNeedSettings = useSyncExternalStore(
+    subscribeAnnouncementNotifications,
+    getAnnouncementNotificationsNeedSettings,
+  );
 
   const selectLocation = (location: BulletinLocationTab) => {
     setSelectedLocation(location);
@@ -1347,18 +1340,21 @@ export default function WeeklyBulletinScreen() {
     );
   };
 
-  // The week's announcements, in a banner at the top of each location's card,
+  // The week's announcements, in a box at the top of each location's card,
   // where the Special Remark was (#709): the Sabbath Calendar's Special Remark
   // first, if there is one, then the location's announcements from Weekly
-  // Data (#562), the same ones the printed bulletin has. Neither, no banner.
-  // Below them, once, the offer of the Friday notice, which carries the
-  // announcements, until the member answers it; You → Announcement
-  // notifications turns it on or off after.
-  const renderAnnouncements = (location: BulletinLocation, isQueens: boolean, specialRemark: string) => {
-    const announcements = getBulletinAnnouncements(location, language);
+  // Data (#562), the same ones the printed bulletin has. On a phone that can
+  // show the notice, the box is always there, with its switch (#933), the
+  // same setting as You → Announcement notifications: "Notify me" under the
+  // announcements, or, in a week with none, a line of its own. Before the
+  // bulletin has loaded, or when it couldn't, the box comes below the page's
+  // own message (`location` null). On the web, the box only with
+  // announcements, and no switch.
+  const renderAnnouncements = (location: BulletinLocation | null, specialRemark: string) => {
+    const announcements = location ? getBulletinAnnouncements(location, language) : [];
     const lines = hasBulletinValue(specialRemark) ? [specialRemark, ...announcements] : announcements;
-    if (!lines.length) return null;
-    const offer = announcements.length > 0 && offerAnnouncementNotices && !announcementNoticesOn;
+    const notices = hasAnnouncementNotifications();
+    if (!lines.length && !notices) return null;
     const color = theme.colors.onBulletinRemarkSurface;
     return (
       <View
@@ -1366,27 +1362,28 @@ export default function WeeklyBulletinScreen() {
         onLayout={scrollToScreenshotSection}
         style={[styles.remarkBanner, { backgroundColor: theme.colors.bulletinRemarkSurface }]}
       >
-        <Text variant="labelLarge" style={{ color }}>
-          {labels.announcements}
-        </Text>
+        {lines.length > 0 && (
+          <Text variant="labelLarge" style={{ color }}>
+            {labels.announcements}
+          </Text>
+        )}
         {lines.map((line, index) => (
           <Text key={`${index}:${line}`} variant="titleMedium" style={{ color }}>
             {line}
           </Text>
         ))}
-        {offer && (
-          <View testID="announcement-notice-offer" style={styles.announcementOffer}>
-            <Text variant="bodyMedium" style={{ color }}>
-              {labels.announcementOffer.replace('{location}', isQueens ? labels.queens : labels.brooklyn)}
-            </Text>
-            <View style={styles.announcementOfferActions}>
-              <Button mode="text" onPress={() => answerAnnouncementOffer(false)}>
-                {labels.announcementOfferNotNow}
-              </Button>
-              <Button mode="contained" icon="bell-outline" onPress={() => answerAnnouncementOffer(true)}>
-                {labels.announcementOfferTurnOn}
-              </Button>
-            </View>
+        {notices && (
+          <View style={lines.length > 0 ? styles.notifyMeBelow : null}>
+            <AnnouncementNoticeSwitch
+              label={lines.length > 0 ? labels.notifyMe : labels.notifyMeAlone}
+              note={lines.length > 0 ? labels.notifyMeNote : undefined}
+              settingsNote={
+                !announcementNoticesOn && announcementNoticesNeedSettings ? labels.notifyMeSettings : undefined
+              }
+              on={announcementNoticesOn}
+              onToggle={() => void setAnnouncementNotificationsEnabled(!announcementNoticesOn).catch(() => undefined)}
+              color={color}
+            />
           </View>
         )}
       </View>
@@ -1444,7 +1441,7 @@ export default function WeeklyBulletinScreen() {
       style={[styles.card, { backgroundColor: theme.colors.bulletinSurface }]}
     >
       <Card.Content>
-        {renderAnnouncements(location, isQueens, specialRemark)}
+        {renderAnnouncements(location, specialRemark)}
 
         {scheduleNotSet && (
           <View
@@ -1795,6 +1792,8 @@ export default function WeeklyBulletinScreen() {
                   </Card>
                 )}
 
+                {!week.bulletin && renderAnnouncements(null, '')}
+
                 {week.bulletin && renderBulletin(week.bulletin)}
               </View>
             );
@@ -1945,15 +1944,8 @@ const styles = StyleSheet.create({
   rowNote: {
     marginTop: 2,
   },
-  announcementOffer: {
-    gap: 10,
+  notifyMeBelow: {
     marginTop: 8,
-  },
-  announcementOfferActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    justifyContent: 'flex-end',
   },
   hymnListItem: {
     marginTop: 10,

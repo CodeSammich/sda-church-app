@@ -22,9 +22,10 @@ import { Linking } from 'react-native';
  *   has them: what staff typed in the sheet's Announcements cell. No one
  *   presses anything to send it, and an edit before Friday morning changes
  *   what goes out. An empty cell sends nothing.
- * - Off until the member turns it on: the bulletin offers it below the
- *   announcements, once, and You → Announcement notifications turns it on or
- *   off. Never asked at launch.
+ * - Off until the member turns it on, since phones ask first: a switch in
+ *   the bulletin's Announcements box (#933) and You → Announcement
+ *   notifications, the same setting, turn it on or off. Never asked at
+ *   launch.
  * - At most one a Sabbath, for the member's bulletin location (the tab they
  *   last chose), in the app's language, at 9 am on the Friday before it. A
  *   phone that only hears of it later that day posts it then, until sunset or
@@ -38,8 +39,6 @@ import { Linking } from 'react-native';
  */
 
 export const ANNOUNCEMENT_NOTIFICATIONS_STORAGE_KEY = 'announcementNotifications';
-// The bulletin's offer: shown until the member answers it, then never.
-export const ANNOUNCEMENT_OFFER_STORAGE_KEY = 'announcementNotificationsOffer';
 // The app's language, as the root layout saves it.
 const LANGUAGE_STORAGE_KEY = 'user-language';
 
@@ -214,6 +213,7 @@ export const checkAnnouncementNotice = async (now = Date.now()) => {
 
 let enabled = false;
 let granted = false;
+let canAsk = true;
 let channelOn = true;
 let language: SupportedLanguage = 'en';
 const listeners = new Set<() => void>();
@@ -224,6 +224,13 @@ export const hasAnnouncementNotifications = () => !!system()?.available;
 
 /** What the switch shows: on only if the member wants them and the phone allows them. */
 export const getAnnouncementNotificationsOn = () => enabled && granted && channelOn;
+
+/**
+ * Whether turning them on opens the phone's settings, not its question: the
+ * phone won't ask again, or the member turned the Announcements channel off
+ * in Android's settings.
+ */
+export const getAnnouncementNotificationsNeedSettings = () => (granted ? !channelOn : !canAsk);
 
 export const subscribeAnnouncementNotifications = (listener: () => void) => {
   listeners.add(listener);
@@ -237,6 +244,7 @@ export const refreshAnnouncementNotificationPermission = async () => {
   const notices = system();
   const permission = await notices?.getPermission().catch(() => null);
   granted = !!permission?.granted;
+  canAsk = permission?.canAskAgain ?? true;
   channelOn = (await notices?.isChannelOn().catch(() => true)) ?? true;
   notify();
 };
@@ -260,9 +268,10 @@ export const loadAnnouncementNotifications = async (appLanguage: SupportedLangua
 };
 
 /**
- * The switch in the You tab, and the bulletin's offer. Turned on, the phone's
- * question comes at once, or, where the phone won't ask again or the member
- * turned the channel off, its settings open, where the member can allow them.
+ * The switch in the You tab, and the one in the bulletin's Announcements box
+ * (#933). Turned on, the phone's question comes at once, or, where the phone
+ * won't ask again or the member turned the channel off, its settings open,
+ * where the member can allow them.
  */
 export const setAnnouncementNotificationsEnabled = async (value: boolean) => {
   const notices = system();
@@ -270,7 +279,6 @@ export const setAnnouncementNotificationsEnabled = async (value: boolean) => {
   enabled = value;
   notify();
   await AsyncStorage.setItem(ANNOUNCEMENT_NOTIFICATIONS_STORAGE_KEY, value ? 'on' : 'off');
-  await AsyncStorage.setItem(ANNOUNCEMENT_OFFER_STORAGE_KEY, 'answered');
   if (!value) {
     await notices.cancel();
     await task().stopAnnouncementCheck().catch(() => undefined);
@@ -289,20 +297,10 @@ export const setAnnouncementNotificationsEnabled = async (value: boolean) => {
   await checkAnnouncementNotice().catch(() => undefined);
 };
 
-/** Whether the bulletin still offers them: until the member answers, and while they're off. */
-export const shouldOfferAnnouncementNotifications = async () =>
-  hasAnnouncementNotifications() &&
-  !getAnnouncementNotificationsOn() &&
-  (await AsyncStorage.getItem(ANNOUNCEMENT_OFFER_STORAGE_KEY).catch(() => 'answered')) === null;
-
-/** Not now, on the bulletin's offer: it doesn't come back; the You tab's switch stays. */
-export const declineAnnouncementNotifications = async () => {
-  await AsyncStorage.setItem(ANNOUNCEMENT_OFFER_STORAGE_KEY, 'answered');
-};
-
 export const resetAnnouncementNotificationsForTests = () => {
   enabled = false;
   granted = false;
+  canAsk = true;
   channelOn = true;
   language = 'en';
   listeners.clear();

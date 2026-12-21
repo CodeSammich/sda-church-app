@@ -1,7 +1,7 @@
 # Bulletin Automation Operations
 
 This is the operator runbook for the church bulletin system: the master Google
-Spreadsheet, the bound Apps Script project, the public mobile-app API, and the
+Spreadsheet, the Apps Script code, the public mobile-app API, and the
 printed Google Doc workflow. It records the behavior to preserve when
 editing the workbook or changing a bulletin layout.
 
@@ -53,9 +53,10 @@ Master spreadsheet
         └── Printed*.gs ── authorized full-name render ──> Google Doc
 ```
 
-There is one bound Apps Script project. `BulletinApi.gs`, the printed renderers,
-the schedule-maintenance script, and the generated `PinyinPro.gs` and
-`HymnalData.gs` are deployed together. The public web-app endpoint is read-only; users enter or correct
+`BulletinApi.gs`, the printed renderers, the schedule-maintenance script, and the
+generated `PinyinPro.gs` and `HymnalData.gs` are deployed together, to the staff
+project once it's set up, with the sheet's own script holding only the menus
+([The staff project](#the-staff-project-and-the-sheets-own-script-784)). The public web-app endpoint is read-only; users enter or correct
 content in the spreadsheet, not through the mobile app.
 
 ### Why this architecture
@@ -86,6 +87,7 @@ the church's Workspace terms during annual maintenance.
 | `google-apps-script/PrintedCommunionBulletin.gs` | Communion service content both locations print: fixed Communion/Foot Washing readings, response hymn, and ceremony panels |
 | `google-apps-script/PrintedQueensBulletin.gs` | Queens Regular and Queens Communion page layouts |
 | `google-apps-script/PrintedBrooklynBulletin.gs` | Brooklyn cover, Zoom, Sabbath School, worship, and Communion layouts, and placing the Sabbath Encouragement spread |
+| `google-apps-script/PrintedBulletinAutomaticDrafts.gs` | The [weekly automatic draft](#weekly-automatic-draft): the time triggers, the schedule and skip settings, and the draft and its Word copy (#855) |
 | `google-apps-script/PrintedHymnLookup.gs` | Fills in a printed hymn's missing language, number and title, from `HymnalData.gs` |
 | `google-apps-script/SabbathEncouragement.gs` | 52-page Brooklyn encouragement rotation containing Ellen White quotations plus Bible/editorial/other source material, machine translation, direct Bible replacement, and the bilingual printed spread |
 | `google-apps-script/appsscript.json` | Apps Script runtime and web-app manifest |
@@ -99,6 +101,7 @@ the church's Workspace terms during annual maintenance.
 | `test/apps-script-bulletin-resilience.test.ts` | Renamed and moved tabs and columns found by their tags, bulletins without their schedule, and changeovers kept for older apps |
 | `test/apps-script-printed-type.test.ts` | The printed bulletin's type rules (#603) and the font Script Properties (#624, #887) |
 | `test/apps-script-word-copy.test.ts` | The Word copy for printing on a Mac (#627) |
+| `test/apps-script-automatic-drafts.test.ts` | The weekly automatic draft's trigger, schedule, skip, no-duplicate, retry and time-limit rules, its log lines, and that no script sends mail (#855) |
 | `test/apps-script-hymnal-data.test.ts` | The generated `HymnalData.gs` and the printed hymn lookup (#619) |
 | `test/apps-script-announcements.test.ts`, `test/apps-script-dialog-announcements.test.ts` | `Weekly Data`'s announcements, and the **Create Word Doc…** dialog's (#562) |
 | `tools/printed-bulletin-preview/`, `test/printed-bulletin-preview.test.ts` | The [printed bulletin preview](#printed-bulletin-preview): a fake Google Docs, made-up weeks, and the page images and fit checks of the **Printed Bulletin Preview** workflow (#844) |
@@ -220,11 +223,12 @@ English and a Chinese column for each hymn of praise and response, and no
 Sabbath School or special music columns. #558 replaced it with this tab.
 
 Opening the spreadsheet adds the rows to fill in: a `Queens` and a `Brooklyn`
-row, with the date, for this coming Sabbath and the two after (see [Automatic
-quarter and visibility
+row, with the date, for every Sabbath from this coming one through the same
+last quarter as the `Sabbath Calendar`, three or four quarters ahead (see
+[Automatic quarter and visibility
 maintenance](#automatic-quarter-and-visibility-maintenance)). The app shows the
-first two. The third is there because the pastor usually knows a sermon about
-two weeks ahead.
+first two. The rows reach that far so the coming Sabbaths always have rows,
+across the new year too (#696).
 
 Rows 2 and 3 are worked examples, one for each location, with `Example` in
 `Date`. Nothing reads a row whose `Date` isn't a date, so they never reach a
@@ -314,11 +318,19 @@ Rules:
   `奇異恩典 (Piano)`, would be read as the title: 合唱 prints where the Chinese
   title goes, which is easy to spot and fix in the cell. The Sabbath School cells
   aren't split this way.
-- Left blank, `Hymn of Praise` is `AH 1 Praise to the Lord` and `Hymn of
-  Response` is `AH 348 The Church Has One Foundation` (`DEFAULT_SERVICE_HYMNS` in
-  `BulletinApi.gs`). The default is read as if typed. The printed bulletin shows
-  its Chinese title too (第5首 讚美上主, 第413首 教會基礎), and the app in Chinese
-  shows hymns 5 and 413 of the Chinese hymnal.
+- Left blank, `Hymn of Praise` is the week's pick from a short list of 22
+  well-known praise hymns that are in both the English and the Chinese hymnal,
+  such as `AH 73 Holy, Holy, Holy` (#948, `WEEKLY_HYMN_OF_PRAISE_NUMBERS` and
+  `getWeeklyHymnOfPraise_` in `BulletinApi.gs`). Nothing seasonal or for one
+  occasion is on it. The pick follows the Sabbath's date, so the app, the printed
+  bulletin and the Word doc show the same hymn on every rebuild, and it moves one
+  step each week through the list in a fixed shuffled order, so each hymn comes
+  back about every five months. To change the list, edit its numbers: a test
+  fails if one has no Chinese twin. Left blank, `Hymn of Response` is
+  `AH 348 The Church Has One Foundation` (`DEFAULT_SERVICE_HYMNS`).
+  Either is read as if typed: the printed bulletin shows its Chinese title too
+  (such as 第413首 教會基礎), and the app in Chinese shows its Chinese hymnal
+  number. To choose the hymn, type it in the cell.
   - **To show TBD instead,** type `TBD`. The API sends it out blank, so the app
     shows its own "Not set yet" (尚未確定) in the reader's language, with no
     YouTube search, and the printed bulletin prints its bilingual TBD.
@@ -444,7 +456,7 @@ Chinese Hymnal 505 中文赞美诗 | SDA Hymnal 1985 英文诗歌本
 `scripts/export-hymn-bank.cjs`). At the end of each open, `ensureHymnBankTab_`
 checks the tab, if the open has used less than 20 seconds
 (`HYMN_BANK_OPEN_BUDGET_MS`); otherwise it logs that it skipped, and the next
-open tries again. Usually that's one Document Property, `bulletin.hymnBank.fingerprint`: the
+open tries again. Usually that's one Script Property, `bulletin.hymnBank.fingerprint`: the
 fingerprint of the rows it last checked or wrote. Only when that differs (after a
 deploy that changed the hymnals), after an edit in the tab (`onEdit` clears the
 fingerprint), or when the tab is missing does it read the tab in one call and
@@ -497,7 +509,8 @@ On open, the script:
    the fourth quarter ahead when the current quarter is in its final 21 days,
    and then sets the English-only rule again to cover them;
 6. puts back a deleted `Weekly Data` tab or its missing columns, adds its rows
-   for the next three Sabbaths, and sets its `Date` and `Location` rules;
+   for every Sabbath through the same last quarter as step 5, and sets its
+   `Date` and `Location` rules;
 7. hides old schedule rows without deleting them;
 8. repaints the conflict highlights described below across every schedule row;
 9. tags the tabs and columns it finds by name, so a later rename doesn't lose
@@ -612,10 +625,16 @@ opening the sheet repeatedly does not create duplicates. If rows already exist
 for a future quarter, the script does not delete or rewrite them.
 
 The same run gives `Weekly Data` a `Queens` and a `Brooklyn` row, with the date
-filled in, for this coming Sabbath (today, on a Saturday) and the two after
-(`weeklyDataSabbaths` in `BULLETIN_SCHEDULE_MAINTENANCE_CONFIG`). It adds a row
-only where that date and location has none, however the date is written, so a
-row staff added themselves is never repeated. New rows go at the bottom, and
+filled in, for every Sabbath from this coming one (today, on a Saturday)
+through the `Sabbath Calendar`'s last quarter: the next three quarters, plus
+the fourth during the current quarter's final 21 days. Both tabs use the same
+`quartersAhead` and `populateLeadDays` in
+`BULLETIN_SCHEDULE_MAINTENANCE_CONFIG`, so they reach the same date. On
+2026-11-15, for example, that is November 21 to 2027-09-25; on 2026-12-20 it is
+December 26 to 2027-12-25. The rows are added only when someone opens the
+spreadsheet, and all of a run's rows go in one write. It adds a row only where
+that date and location has none, however the date is written, so a row staff
+added themselves is never repeated. New rows go at the bottom, and
 nothing is removed, reordered, or hidden. Every run also sets the `Date` column's
 `yyyy-mm-dd` format and its Saturday rule, described under
 [`Weekly Data`](#3-weekly-data). A problem here is logged and doesn't stop the
@@ -692,7 +711,9 @@ Create Word Doc…**, because that click runs with full authorization.
 It installs an `onEdit` trigger for `onScheduleNameCheckEdit`, owned by that
 admin, and sets the `SCHEDULE_NAME_CHECK_TRIGGER` script property. After that,
 the plain alert stops, so an edit never shows two popups, and no other admin
-installs a duplicate.
+installs a duplicate. Once the code is in the
+[staff project](#the-staff-project-and-the-sheets-own-script-784), the sheet's own
+script has no trigger, so the name check is always the plain alert.
 
 `PHYSICAL_BULLETIN_ADMIN_EMAILS` is set by hand, in **Extensions → Apps Script →
 Project Settings → Script properties**, to the bulletin admins' Google account
@@ -744,7 +765,9 @@ can ignore it: **Create Word Doc…** checks again when the bulletin is made.
   saved, so it can't print for hours after the service is back.
 
 It runs at the end of the `onScheduleNameCheckEdit` trigger, after the name
-check, and catches its own errors, so it can't affect that check. A simple
+check, and catches its own errors, so it can't affect that check. With the
+[staff project](#the-staff-project-and-the-sheets-own-script-784), the staff
+project's own edit trigger runs it instead (`noticeWeeklyDataVersesOnEdit`). A simple
 `onEdit` trigger can't fetch Bible text. Without the
 [installed trigger](#name-not-in-the-name-dictionary-popup), there's no
 message, and the dialog still checks. It needs no new permission: the script
@@ -1109,8 +1132,10 @@ manage only 50 properties by hand, so after each Doc is made the generator
 deletes these, and the PDF IDs from before #558, for Sabbaths more than four
 weeks past (#622). Until #562 the dialog saved each week's announcements there
 too (`PRINTED_ANNOUNCEMENTS_<date>`); the next Doc deletes any left, whatever
-their week. A reprint of an older week makes a new Doc. The Docs and PDFs
-themselves stay in Drive, and no other Script Property is touched.
+their week. The [weekly automatic draft](#weekly-automatic-draft)'s record of
+each week (`PHYSICAL_BULLETIN_AUTO_<date>`) goes after four weeks too. A reprint
+of an older week makes a new Doc. The Docs and PDFs themselves stay in Drive,
+and no other Script Property is touched.
 
 ### Page and fold order
 
@@ -1362,6 +1387,89 @@ it already has, and changes only `word/document.xml` and `word/styles.xml`:
 If the copy runs onto an extra page, lower `PRINTED_BULLETIN_WORD_LINE_HEIGHT`
 a little, such as to 1.1. If tall characters look clipped, raise it, such as to
 1.2. The next **Make .docx** uses it.
+
+## Weekly automatic draft
+
+Each week, at a set time, the script makes the Sabbath's bulletin by itself
+for each location, as a draft beside the usual one, and leaves it in Drive
+(#855). It sends no email or other notice. People still check it and print
+it. **Create Word Doc…** works as before, for any change.
+
+- **When:** Saturday around 9:30 am New York time, for that same day's
+  bulletin. The data is sometimes final only that morning, and printing
+  happens between 9 and 10 am. A weekly trigger runs it, and Apps Script runs
+  a weekly trigger within about 15 minutes either side of its time. The time
+  is a Script Property, so it can change without a deploy. A time on another
+  day makes the coming Sabbath's.
+- **What:** each location's Google Doc and Word copy, named as a hand copy is,
+  with ` (automatic draft)` after the title, such as
+  `2026-12-26 Bulletin - Regular Worship (automatic draft)`. They go in an
+  `Automatic drafts` folder inside the location's folder, which the script makes
+  the first time. Queens is Regular or Holy Communion as Create's automatic
+  choice picks it, from `Special Remark` ("communion" or "foot washing").
+  Brooklyn is Regular, as it has no Communion layout yet. The draft uses the
+  same data and layouts as Create, so the
+  [printed bulletin preview](#printed-bulletin-preview) shows its pages too.
+- **No duplicates:**
+  - Where someone already made that Sabbath's hand copy, no draft is made.
+  - Making the hand copy moves that week's automatic Word copy to the trash, as
+    Create does with old PDFs, so each week has one .docx to print. The draft's
+    Doc stays.
+  - A draft someone has edited is never made again: the script compares the
+    Doc's last-updated time with the one it recorded.
+  - Each week runs once: later runs see it's done, and a run by hand away from
+    the set time makes nothing.
+- **Failures:** a location that fails is tried again 5 minutes later, 3 times
+  in all. A location with no readable verse in `Weekly Data` isn't made. If
+  the drafts aren't in their folders by about 10 am, make the bulletin by hand
+  as usual, and tell IT.
+- **The log:** each run writes one line per location to its log (Apps Script →
+  **Executions**): made and its layout, skipped, left to the hand copy, left
+  as someone edited it, not made and why, or failed with the error. A setting
+  it can't read is logged there too.
+
+Nothing here runs when the sheet opens: `onOpen` stays menus and their upkeep
+([onOpen's 30 seconds](#header-protection-and-validation-automation)). Each
+location starts only in a run's first 2.5 minutes, so it can finish within Apps
+Script's 6-minute limit; any location left goes on in a one-off
+`runAutomaticBulletinDraftsSoon` run a minute later. A run counts from 20
+minutes before the set time to 3 hours after, for the trigger's early runs and
+the retries.
+
+### Settings
+
+Script Properties (Apps Script → Project Settings → Script properties):
+
+| Property | Value |
+| --- | --- |
+| `PRINTED_BULLETIN_AUTO_SCHEDULE` | The day and time, New York time, such as `SAT 09:30` (the default when blank). The weekly trigger is set from it, so run `installAutomaticBulletinDrafts` again after changing it; until then, runs keep the installed time and log the difference. Install refuses a setting it can't read. |
+| `PRINTED_BULLETIN_AUTO_SKIP` | Sabbaths to skip, for holidays and special services: `2026-12-26, 2027-01-02 brooklyn` skips both locations on the first and Brooklyn on the second. `off` stops every week until it's removed. No install needed. An entry it can't read, such as a date that isn't a Saturday, skips nothing, and the log lists it. |
+| `PRINTED_BULLETIN_AUTO_INSTALLED` | Set by `installAutomaticBulletinDrafts`: the time the trigger was installed for. Leave it alone. |
+
+### One-time setup
+
+The drafts run in the staff script project (#784), never in the sheet's own
+script, so that the technology account owns the triggers. Set them up there
+once, as the technology account, after #784's setup step that runs
+`setUpStaffTriggers`:
+
+1. Leave `PRINTED_BULLETIN_AUTO_SCHEDULE` blank in the staff project's Script
+   Properties for Saturday around 9:30 am.
+2. Check that the account is in `PHYSICAL_BULLETIN_ADMIN_EMAILS` there.
+3. `setUpStaffTriggers` installs the drafts' trigger with
+   `installAutomaticBulletinDrafts`. To install it alone, run that in the staff
+   project's editor. It's safe to run again: it replaces its own triggers.
+   Allow what Google asks for there, before the first run, including running
+   while the account is away. The drafts come from this account.
+4. Under **Triggers**, check there's one weekly `runAutomaticBulletinDrafts`
+   on Saturday, 9 to 10 am, and set its failure notices to **Notify me
+   immediately**.
+5. On the first Saturday, check both drafts in their `Automatic drafts`
+   folders, against the hand copies if made, and the run's log in
+   **Executions**. Each location should take well under 3 minutes.
+
+To stop the drafts for good, run `uninstallAutomaticBulletinDrafts` in the
+staff project. To pause them, set `PRINTED_BULLETIN_AUTO_SKIP` to `off`.
 
 ## Printed edge cases and content rules
 
@@ -1684,15 +1792,130 @@ The deployment helper:
 
 The current workflow is manual: use the printed-bulletin dialog after the reviewed
 sheet rows are ready. Remove any obsolete spreadsheet installable triggers left by
-the former append-only workflow; the current source does not install an automatic
-content-submission trigger. Keep the `onScheduleNameCheckEdit` trigger: it shows the unknown-name dialog
-described under
-[Name not in the Name Dictionary](#name-not-in-the-name-dictionary-popup) and
-the [long passage message](#long-passage-message).
+the former append-only workflow. Until the code is in the staff project (below),
+keep the [weekly automatic draft](#weekly-automatic-draft)'s
+`runAutomaticBulletinDrafts` trigger, any one-off `runAutomaticBulletinDraftsSoon`
+it has set, and the `onScheduleNameCheckEdit` trigger, which shows the unknown-name
+dialog described under
+[Name not in the Name Dictionary](#name-not-in-the-name-dictionary-popup) and the
+[long passage message](#long-passage-message). Once the code is in the staff
+project, the sheet's own script has no triggers at all: those all run from the
+staff project's own.
+
+### The staff project and the sheet's own script (#784)
+
+The code lives in the **staff project**, a standalone Apps Script project in a
+shared drive that only the technology group edits. One home for the staff tools,
+and a sheet that opens faster: the sheet's own `onOpen` only builds the menu and
+shows the column alerts, and the upkeep runs from a trigger with six minutes
+instead of the 30 seconds an open has (#639).
+
+| What | Where it runs | As whom |
+| --- | --- | --- |
+| The bulletin API (`doGet`) | The staff project's web app | The account that deploys it |
+| The **Printed Bulletin** menu, its dialog, the column alerts, the English-only guard, the name check's alert | The sheet's own script ([`sheet/BulletinMenus.gs`](../../google-apps-script/sheet/BulletinMenus.gs)), which passes each to the staff project as the library `Staff` | The person at the sheet |
+| The upkeep and the Hymn Bank check when the sheet opens, the [long passage message](#long-passage-message), #855's automatic drafts | The staff project's triggers, made by `setUpStaffTriggers` for the sheet by its ID | The account that ran `setUpStaffTriggers` |
+
+Only a script bound to the sheet can show an alert or a dialog, so everything that
+shows one runs through the library. The name check shows its plain alert: its
+dialog needs an installable trigger in the sheet's own script
+([Name not in the Name Dictionary](#name-not-in-the-name-dictionary-popup)), which
+the sheet's script no longer has. The staff project reads its own
+Script Properties; the sheet's script reads none. The staff project opens the sheet
+by the ID in its `BULLETIN_SPREADSHEET_ID` Script Property.
+
+**How the deploy chooses.** With both `APPS_SCRIPT_STAFF_PROJECT_ID` and
+`APPS_SCRIPT_STAFF_DEPLOYMENT_ID` set in the `production` environment, each deploy
+(`scripts/deploy-apps-script.mjs`, in the order `planStaffDeploy` in
+`scripts/apps-script-staff.cjs` gives):
+
+1. checks both live projects against the last release;
+2. pushes the code to the staff project, saves a version, and moves the staff web
+   app to it. If any of this fails, the deploy stops, and the sheet's script keeps
+   what it had;
+3. while `APPS_SCRIPT_DEPLOYMENT_ID` is set, pushes the full code to the sheet's
+   script and moves the **old** web app deployment to a new version of it, so app
+   versions from before the switch keep the latest API;
+4. replaces the sheet's script with `sheet/`, with a manifest that pins the library
+   to the version from step 2. The library's script ID comes from the secret and is
+   never in the repository.
+
+With either staff secret missing, the deploy works as before: the full code in the
+sheet's script, and its web app redeployed.
+
+The sheet's manifest ([`sheet/appsscript.json`](../../google-apps-script/sheet/appsscript.json))
+lists its permissions, so operators approve only what the menus and edits use.
+`test/apps-script-staff-project.test.ts` fails when the code starts using a service
+that isn't accounted for there.
+
+**One-time setup, in one sitting.** Before approving the first deploy with both
+secrets set:
+
+1. In the staff project's **Project Settings → Script Properties**, add every
+   Script Property the sheet's script has except the weekly records (names ending in
+   a date, such as `PHYSICAL_BULLETIN_DOC_ID_…`, `PHYSICAL_BULLETIN_PDF_ID_…` and
+   `PHYSICAL_BULLETIN_AUTO_…`), the dialog's old `PRINTED_ANNOUNCEMENTS_…` and
+   `PRINTED_BIBLE_VERSE_…` entries, and `SCHEDULE_NAME_CHECK_TRIGGER`. Copy the
+   names exactly, and never paste the values anywhere else. The settings are
+   `PRINTED_BULLETIN_LATIN_FONT`, `PRINTED_BULLETIN_CJK_FONT`,
+   `PRINTED_BULLETIN_CJK_FALLBACK_FONT`, `PRINTED_BULLETIN_WORD_LINE_HEIGHT`,
+   `PHYSICAL_BULLETIN_FOLDER_ID`, `PHYSICAL_BULLETIN_QUEENS_FOLDER_ID`,
+   `PHYSICAL_BULLETIN_BROOKLYN_FOLDER_ID`, `PHYSICAL_BULLETIN_ADMIN_EMAILS`,
+   `CHURCH_SKETCH_IMAGE_FILE_ID`, `LAST_SUPPER_IMAGE_FILE_ID`, `SDA_LOGO_IMAGE_FILE_ID`,
+   `ZELLE_QR_IMAGE_FILE_ID`, `MOBILE_APP_QR_IMAGE_FILE_ID`,
+   `PRINTED_BULLETIN_QR_FOLDER_ID`, `BROOKLYN_BULLETIN_COVER_IMAGE_FILE_ID` if set, and
+   any #855 automatic-draft setting the sheet's script has, but not
+   `PRINTED_BULLETIN_AUTO_INSTALLED`, which the install sets. Then add
+   `BULLETIN_SPREADSHEET_ID`: the ID in the bulletin sheet's address.
+2. Make sure everyone who edits the bulletin sheet can at least view the staff
+   project, as the shared drive's Viewers or through a Viewer share of the file. A
+   sheet editor who can't read the library loses the menus and the edit checks.
+3. Make sure the account in `CLASPRC_JSON` can edit the staff project.
+
+Then approve the deploy. Right after it, as the account that created the staff web
+app deployment:
+
+1. In the staff project's editor, run `authorizeStaffProject` and approve the
+   permissions. It names the sheet it found and any setting not yet copied. **Until
+   then, the new web app answers "authorization required".** Apps that still use
+   the old address aren't affected.
+2. Run `setUpStaffTriggers`. It needs that account on
+   `PHYSICAL_BULLETIN_ADMIN_EMAILS`, and it installs #855's automatic drafts too.
+   **Until then, nothing runs the upkeep or the Hymn Bank check when the sheet
+   opens, there's no long passage message, and no automatic drafts.**
+3. In the sheet's script (**Extensions → Apps Script → Triggers**), delete the old
+   `onScheduleNameCheckEdit` trigger. **Until then, it fails on every edit**, since
+   the sheet's script no longer has that function, and Google may email its owner
+   about it.
+4. Check: run **Bulletin API Integration** against the new address (its `url`
+   input), reload the sheet and see the **Printed Bulletin** menu, make one Word
+   Doc, and type a name that isn't in the Name Dictionary into the
+   `Sabbath Calendar`.
+5. In the status repository, `sda-church-app-status`, change the Bulletin API check
+   in `.upptimerc.yml` to the new address, as the table in
+   [Status page](status-page.md) shows.
+
+Don't send the app release that switches to the new address to the stores until
+step 1 has run and step 4's check passes. Until then, that release would get no
+new bulletin, only the last copy it saved.
+
+The first deploy reports the staff project's starter `Code.gs` as **Apps Script
+edited outside git**. That's expected once; the push removes it.
+
+**Retiring the old address,** eight weeks after the app release that switched to the
+new one: in the sheet's script, **Deploy → Manage deployments**, archive the old web
+app, then delete the `APPS_SCRIPT_DEPLOYMENT_ID` secret. After that, the sheet's
+script no longer needs its own Script Properties.
+
+**Going back** to the code in the sheet: delete `APPS_SCRIPT_STAFF_DEPLOYMENT_ID` and
+run the deploy from `main`. Then delete the staff project's triggers (its editor,
+**Triggers**), and have an admin use the **Printed Bulletin** menu once, which
+reinstalls the name-check trigger.
 
 From GitHub, **Deploy Bulletin Apps Script** runs the same deploy with the
-`production` environment's `APPS_SCRIPT_PROJECT_ID`, `APPS_SCRIPT_DEPLOYMENT_ID`, and
-`CLASPRC_JSON` secrets. Every merge into `main` starts it, and it waits for
+`production` environment's `APPS_SCRIPT_PROJECT_ID`, `APPS_SCRIPT_DEPLOYMENT_ID`,
+`APPS_SCRIPT_STAFF_PROJECT_ID`, `APPS_SCRIPT_STAFF_DEPLOYMENT_ID`, and `CLASPRC_JSON`
+secrets. Every merge into `main` starts it, and it waits for
 `production` approval; a pull request never deploys. How to approve it, or run it by
 hand from `main`, is in the Admin Runbook's
 [Deploying the bulletin Apps Script](admin-runbook.md#deploying-the-bulletin-apps-script).
