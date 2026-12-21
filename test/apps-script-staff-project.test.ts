@@ -336,13 +336,32 @@ describe('the staff project\'s setup (#784)', () => {
     expect(inSheet.created).toEqual([]);
   });
 
-  it('names the settings still to copy when authorizing, never their values', () => {
-    const lines = runInContext('authorizeStaffProject()', load().context) as string[];
+  it('checks every optional setting by its Script Property name', () => {
+    const names = JSON.parse(runInContext('JSON.stringify(getStaffOptionalSettingNames_())', load().context) as string);
 
-    expect(lines[0]).toBe('Authorized. The bulletin sheet is "Made-up Bulletin".');
-    expect(lines[1]).toContain('PHYSICAL_BULLETIN_ADMIN_EMAILS');
-    expect(lines[1]).not.toContain('PHYSICAL_BULLETIN_FOLDER_ID');
-    expect(lines.join('\n')).not.toContain('made-up-folder');
+    expect(names).toHaveLength(13);
+    for (const name of names) {
+      // Each is a Script Property's name, not a missing config key (#784).
+      expect(name).toMatch(/^[A-Z][A-Z0-9_]+$/);
+    }
+    expect(new Set(names).size).toBe(names.length);
+    expect(names).not.toContain('PHYSICAL_BULLETIN_ADMIN_EMAILS');
+  });
+
+  it('reports the sheet, whether this account can set up the triggers, and the defaults in use, never values', () => {
+    const admin = runInContext('authorizeStaffProject()', load().context) as string[];
+
+    expect(admin).toEqual([
+      'Authorized. The bulletin sheet is "Made-up Bulletin".',
+      'This account can run setUpStaffTriggers.',
+      'Optional settings that are set: PHYSICAL_BULLETIN_FOLDER_ID.',
+      expect.stringMatching(/^Using the built-in default: PRINTED_BULLETIN_LATIN_FONT, PRINTED_BULLETIN_CJK_FONT, .*PRINTED_BULLETIN_QR_FOLDER_ID\.$/),
+    ]);
+    expect(admin.join('\n')).not.toContain('made-up-folder');
+    const notAdmin = runInContext('authorizeStaffProject()', load({ admin: false }).context) as string[];
+    expect(notAdmin[1]).toBe(
+      "Before running setUpStaffTriggers, add this account's address to the Script Property PHYSICAL_BULLETIN_ADMIN_EMAILS.",
+    );
   });
 
   it('passes an edit to the simple checks once, so the name check shows one alert', () => {

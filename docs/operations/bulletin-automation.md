@@ -1851,22 +1851,26 @@ that isn't accounted for there.
 **One-time setup, in one sitting.** Before approving the first deploy with both
 secrets set:
 
-1. In the staff project's **Project Settings → Script Properties**, add every
-   Script Property the sheet's script has except the weekly records (names ending in
-   a date, such as `PHYSICAL_BULLETIN_DOC_ID_…`, `PHYSICAL_BULLETIN_PDF_ID_…` and
-   `PHYSICAL_BULLETIN_AUTO_…`), the dialog's old `PRINTED_ANNOUNCEMENTS_…` and
-   `PRINTED_BIBLE_VERSE_…` entries, and `SCHEDULE_NAME_CHECK_TRIGGER`. Copy the
-   names exactly, and never paste the values anywhere else. The settings are
-   `PRINTED_BULLETIN_LATIN_FONT`, `PRINTED_BULLETIN_CJK_FONT`,
-   `PRINTED_BULLETIN_CJK_FALLBACK_FONT`, `PRINTED_BULLETIN_WORD_LINE_HEIGHT`,
-   `PHYSICAL_BULLETIN_FOLDER_ID`, `PHYSICAL_BULLETIN_QUEENS_FOLDER_ID`,
-   `PHYSICAL_BULLETIN_BROOKLYN_FOLDER_ID`, `PHYSICAL_BULLETIN_ADMIN_EMAILS`,
+1. In the staff project's **Project Settings → Script Properties**, add the two
+   settings it needs:
+   - `BULLETIN_SPREADSHEET_ID`: the ID in the bulletin sheet's address. Without it,
+     nothing in the staff project can find the sheet.
+   - `PHYSICAL_BULLETIN_ADMIN_EMAILS`: the address of the account that will run
+     `setUpStaffTriggers`, and of any other bulletin admin, separated by commas. It
+     only decides who may run the setup functions; the menus don't use it.
+
+   Everything else is optional. Each of these overrides a built-in default, so copy
+   one only if the sheet's script has it set: `PRINTED_BULLETIN_LATIN_FONT`,
+   `PRINTED_BULLETIN_CJK_FONT`, `PRINTED_BULLETIN_CJK_FALLBACK_FONT`,
+   `PRINTED_BULLETIN_WORD_LINE_HEIGHT`, `PHYSICAL_BULLETIN_FOLDER_ID`,
+   `PHYSICAL_BULLETIN_QUEENS_FOLDER_ID`, `PHYSICAL_BULLETIN_BROOKLYN_FOLDER_ID`,
    `CHURCH_SKETCH_IMAGE_FILE_ID`, `LAST_SUPPER_IMAGE_FILE_ID`, `SDA_LOGO_IMAGE_FILE_ID`,
    `ZELLE_QR_IMAGE_FILE_ID`, `MOBILE_APP_QR_IMAGE_FILE_ID`,
-   `PRINTED_BULLETIN_QR_FOLDER_ID`, `BROOKLYN_BULLETIN_COVER_IMAGE_FILE_ID` if set, and
-   any #855 automatic-draft setting the sheet's script has, but not
-   `PRINTED_BULLETIN_AUTO_INSTALLED`, which the install sets. Then add
-   `BULLETIN_SPREADSHEET_ID`: the ID in the bulletin sheet's address.
+   `PRINTED_BULLETIN_QR_FOLDER_ID`, `BROOKLYN_BULLETIN_COVER_IMAGE_FILE_ID`, and #855's
+   automatic-draft settings. Don't copy the weekly records (names ending in a date),
+   the dialog's old `PRINTED_ANNOUNCEMENTS_…` and `PRINTED_BIBLE_VERSE_…` entries,
+   `SCHEDULE_NAME_CHECK_TRIGGER`, or `PRINTED_BULLETIN_AUTO_INSTALLED`. Copy names
+   exactly, and never paste the values anywhere else.
 2. Make sure everyone who edits the bulletin sheet can at least view the staff
    project, as the shared drive's Viewers or through a Viewer share of the file. A
    sheet editor who can't read the library loses the menus and the edit checks.
@@ -1876,7 +1880,9 @@ Then approve the deploy. Right after it, as the account that created the staff w
 app deployment:
 
 1. In the staff project's editor, run `authorizeStaffProject` and approve the
-   permissions. It names the sheet it found and any setting not yet copied. **Until
+   permissions. It names the sheet it found, says whether this account can run
+   `setUpStaffTriggers`, and lists the optional settings that are set and those
+   using the built-in default. **Until
    then, the new web app answers "authorization required".** Apps that still use
    the old address aren't affected.
 2. Run `setUpStaffTriggers`. It needs that account on
