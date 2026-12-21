@@ -45,7 +45,13 @@ There's a new section below the main list of translations:
 
 - **Words:** each CUV word shows its English underneath, wrapped in lines as the pinyin lines are
   (`getBiblePinyinLines` in `services/BiblePinyinService.ts`).
-- **Grammar markers** (的, 了, 著, and 將 when it only marks the object) show nothing underneath.
+- **Grammar markers** (的, 了, 著, and 將 when it only marks the object) show a faint dot underneath, so the
+  line doesn't look broken. Tapping one opens a one-line note in the app's language, for example:
+  - 的: "A Chinese grammar word with no English word of its own. It links words, like 's or 'of'."
+  - 了: "A Chinese grammar word. It shows something has happened; English changes the verb instead."
+
+  The notes come from a fixed list of about 10–15 markers, written once and approved by the maintainer.
+  They appear only when tapped, never in the audio.
 - **Pinyin:** the pinyin toggle still works, which also helps English-speaking young people learn Chinese.
 - **Chapter note:** the top of each chapter carries one line:
   - Traditional: 電腦為每個詞配上英文，僅供學習英文，不是聖經譯本。
@@ -62,7 +68,8 @@ Each verse plays in three parts:
    times in `assets/bible/audio-timings/cuv-mandarin`.
 2. **Word pairs:** each Chinese word that has English, said once, then its English, said once (起初 …
    "in the beginning"). A pair already heard earlier in the same chapter is skipped, so 神 — God isn't
-   repeated in every verse.
+   repeated in every verse. Grammar markers are skipped too. There's no pause where they stand: the pairs
+   go straight from one word with English to the next, so the audio stays all vocabulary.
 3. **The same verse in English,** from the app's existing BSB narration (timings in
    `assets/bible/audio-timings/`). It isn't a grammar lesson: it lets the listener hear the new words in a
    real sentence.
