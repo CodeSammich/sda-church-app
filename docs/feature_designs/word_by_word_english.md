@@ -1,0 +1,194 @@
+# Word-by-Word English (逐字英文): Design
+
+Last reviewed: 2026-12-20
+
+Status: **Proposed; not built.** Tracks #935. The next step is a pilot on John 3, with no app code;
+see [Plan](#plan).
+
+## Purpose
+
+Some Chinese-speaking members want to learn English, and many of them read the Bible every day. These
+editions turn that habit into vocabulary practice. Under each word of the Chinese Union Version (CUV) the
+reader sees its English, and they can listen to each verse as Chinese–English word pairs.
+
+- **Vocabulary only, not grammar.** The aim is words that help members get by in daily life. There are no
+  grammar notes, no tenses and no plural endings: verbs and nouns appear in dictionary form ("love", not
+  "loved").
+- **Not a Bible translation.** The Bible text is the CUV, a human translation. The English under each word
+  is machine-made study help. The editions sit in their own section of the Bible picker, and every chapter
+  says so (see [What readers see](#what-readers-see)). This answers the issue's question about whether
+  this is acceptable.
+- **An honest limit.** Bible English gives a solid core of everyday words (go, eat, bread, water, house,
+  work, money, buy) and church words. It doesn't teach daily-life words such as rent or bus. The labels
+  promise "learning English", not a full course.
+
+## What readers see
+
+### Bible picker
+
+There's a new section below the main list of translations:
+
+| | Traditional UI | Simplified UI | English UI | Spanish UI |
+|---|---|---|---|---|
+| Section heading | 機器翻譯（僅供學習英文） | 机器翻译（仅供学习英文） | Machine translated (for learning English only) | Traducción automática (solo para aprender inglés) |
+| Traditional edition | CUV (繁體・逐字英文) | CUV (繁体・逐字英文) | CUV (English word by word) | CUV (inglés palabra por palabra) |
+| Simplified edition | CUVS (簡體・逐字英文) | CUVS (简体・逐字英文) | CUVS (English word by word) | CUVS (inglés palabra por palabra) |
+
+- **The heading** says how the text is made and what it's for. The word "only" keeps it from being read
+  as a Bible.
+- **The entries** follow the picker's existing `NAME (description)` labels (`getTranslationLabel` in
+  `app/(tabs)/bible/index.tsx`). They name the script in words, 繁體/簡體, because older members know those
+  better than the codes.
+- **Later editions** for other language pairs go under the same heading, named `<code> (<script>・逐字<language>)`.
+
+### Reader
+
+- **Words:** each CUV word shows its English underneath, wrapped in lines as the pinyin lines are
+  (`getBiblePinyinLines` in `services/BiblePinyinService.ts`).
+- **Grammar words** (的, 了, 將, 就, …) show nothing underneath.
+- **Pinyin:** the pinyin toggle still works, which also helps English-speaking young people learn Chinese.
+- **Chapter note:** the top of each chapter carries one line:
+  - Traditional: 電腦為每個詞配上英文，僅供學習英文，不是聖經譯本。
+  - Simplified: 电脑为每个词配上英文，仅供学习英文，不是圣经译本。
+  - English: "The computer adds English to each word. For learning English only; not a Bible translation."
+- **Large text:** the layout must still work at 150% text (`npm run check:text-scale`). Word blocks wrap
+  as pinyin does.
+
+### Listening
+
+Each verse plays in three parts:
+
+1. **The CUV verse in Mandarin,** played from the recording the app already streams, between that verse's
+   times in `assets/bible/audio-timings/cuv-mandarin`.
+2. **Word pairs,** "中文 — English", for each word that has English. A pair already heard earlier in the
+   same chapter is skipped, so 神 — God isn't repeated in every verse.
+3. **The same verse in English,** from the app's existing BSB narration (timings in
+   `assets/bible/audio-timings/`). It isn't a grammar lesson: it lets the listener hear the new words in a
+   real sentence.
+
+Controls are play/pause, previous verse, next verse and repeat verse, with no settings. Spoken Chinese is
+the same in both scripts, so the two editions share all their audio.
+
+## Data
+
+### Rules for each verse
+
+- **Split into words, not single characters.** 獨生子 is one unit with one English, "one and only Son"; as
+  single characters it would read "alone / born / son".
+- **Every character is covered.** The Chinese of a verse's units, joined, must equal the CUV verse
+  without its punctuation.
+- **Prefer the BSB's word.** If the BSB verse has a word for the unit, use it, in dictionary form. Most
+  English then comes from a human translation, and the English verse in the audio repeats it. Otherwise
+  give a plain dictionary English word or short phrase.
+- **Names** are spelled as in the BSB. 耶和華 is "the LORD".
+- **Grammar words get no English:** particles and connectors such as 的, 了, 將 (as "take"), 就, 甚至, 叫
+  (as "so that").
+- **Key terms are fixed** by a reviewed list, about 100–250 entries: divine names and doctrinal words such
+  as soul, spirit, Sabbath, law, grace and the Lord's day. They're checked in every verse.
+
+Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、叫一切信他的、不至滅亡、反得永生。):
+
+| 神 | 愛 | 世人 | 甚至 | 將 | 他的 | 獨生子 | 賜給 | 他們 | 叫 | 一切 | 信 | 他 | 的 | 不至 | 滅亡 | 反 | 得 | 永生 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| God | love | world | – | – | his | one and only Son | give | them | – | everyone | believe | him | – | not | perish | – | have | eternal life |
+
+### Format and the two scripts
+
+- **One JSON file per book.** Verse keys map to ordered `[chinese, english]` pairs, with `null` for
+  grammar words:
+
+  ```json
+  { "3:16": [["神", "God"], ["愛", "love"], ["世人", "world"], ["甚至", null]] }
+  ```
+
+- **Only the Traditional data is made.** The Simplified edition's Chinese comes from the app's converter
+  (`traditionalToSimplified` and `BibleSimplifiedFixes.json`), the same way CUVS is made. Word
+  boundaries and English stay identical.
+- **Size:** the text data is a few MB for the whole Bible (estimate; the pilot measures it). Bundle it or
+  download it by book; the pilot decides.
+
+### How it's made
+
+- **Claude makes the pairs** chapter by chapter, from the CUV verse, the BSB verse and the key-term list.
+  A test on 2026-12-20 with a 9B local model (`qwen3.5:9b`) handled Genesis 1:1 but failed John 3:16: it
+  split words into single characters, skipped words and dropped characters.
+- **A word splitter** such as [jieba](https://github.com/fxsjy/jieba) (MIT) may split the verse first, so
+  a smaller model only has to translate given words. The pilot can test this.
+- **Simplified** is generated from the Traditional data, as above.
+
+## Audio
+
+- **Word-pair clips are generated** by a text-to-speech model on the maintainer's GPU. There is one clip
+  per unique pair, reused across the Bible.
+  - Mandarin pronunciation comes from the app's pinyin of the whole verse, so characters with two readings
+    (長, 行, 重) are read correctly.
+  - English words whose sound depends on meaning (read, live, lead, close, present) store a pronunciation
+    hint.
+- **The model's licence must allow distributing its audio,** and its voices must not imitate a real
+  person.
+- **Size:** the clips are about 100–200 MB for the whole Bible (estimate). They download by book with
+  progress and a cache, like the offline Bible audio (`components/OfflineBibleAudio.tsx`), using the
+  shared `services/FileDownloads.ts`.
+- **Verse audio** for both languages is already in the app, so only the pairs are new. Before release,
+  confirm that the Mandarin recording's terms allow playing single verses in this mode.
+
+## Sources and licences
+
+| Use | Source | Terms |
+|---|---|---|
+| Chinese text | CUV 1919, already in the app | Public domain; see [LEGAL.md](../LEGAL.md#chinese-union-version-text-1919) |
+| English the pairs prefer, and the spoken English verse | BSB, already in the app | Public domain; ["All uses are freely permitted"](https://berean.bible/terms.htm) |
+| Candidate senses and checks while building | [ECDICT](https://github.com/skywind3000/ECDICT) English–Chinese dictionary | MIT; a notice is needed only if it ships |
+| Independent check of each pair while building | [MACULA Greek](https://github.com/Clear-Bible/macula-greek/blob/main/LICENSE.md) and [MACULA Hebrew](https://github.com/Clear-Bible/macula-hebrew/blob/main/LICENSE.md) Mandarin glosses, linked to the BSB by its translation tables | CC BY 4.0; credit and a change note only if any of it ships |
+| The pairs themselves | This project | The repository's licence |
+
+[LEGAL.md](../LEGAL.md) gets entries for anything that ships: the data, and the TTS model's terms.
+
+## Checks and review
+
+**Automatic, on every verse:**
+
+1. Coverage (as above), Chinese characters only on the Chinese side, and no Chinese on the English side.
+2. The key-term list holds everywhere.
+3. Names match the BSB.
+4. Consistency: each Chinese word's English is listed across the book, and rare outliers go to review.
+5. The English agrees with MACULA's independent Mandarin gloss for the same original word. Disagreements
+   go to a review queue; many are harmless.
+
+**People:**
+
+- **A bilingual member** reviews a random sample of verses plus the review queue. With no errors in 300
+  random verses, the true error rate is under about 1% at 95% confidence (the rule of three, 3/300).
+- **The pastor** approves only the faith wording: the chapter note and the key-term list.
+- **The maintainer** approves the picker labels and other UI wording.
+
+## Plan
+
+1. **Pilot, John 3, with no app code:**
+   - the pairs, the checks and the draft key-term list;
+   - the Simplified data;
+   - word-pair clips for John 3 and one assembled verse to listen to;
+   - a review sheet for the bilingual reader.
+   - **Exit:** the maintainer has listened to it, the pastor has approved the note and the key terms, and
+     the reviewer's error rate is acceptable.
+2. **John in the app, for testers:**
+   - the picker section, the reader layout, the player and downloads;
+   - key-screen shots and text checks.
+   - **Exit:** testers use it, and the release PR's checks pass.
+3. **The rest of the Bible,** book by book. Pairs and audio are made in batches, and each book passes the
+   checks before it ships.
+
+## Out of scope
+
+- **Grammar teaching.**
+- **An edition built on the English text** (BSB with Chinese under it). It was considered on 2026-12-20,
+  but the CUV base keeps the Bible text human-made.
+- **The Greek and Hebrew interlinear** (#859).
+- **Other language pairs:** later, under the same heading. The code takes the language pair as a
+  parameter, so a Korean or Spanish edition needs only data and labels.
+
+## Open questions
+
+- Which TTS model, after a licence and quality check in the pilot?
+- Is the text data bundled or downloaded?
+- Is each English word in a pair said once or twice?
