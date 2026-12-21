@@ -223,14 +223,19 @@ recorded, because one obvious mistake spoils the recording for learners. So befo
   - Every word it has to guess goes on a list to check.
   - So do words whose sound depends on meaning (live, read, lead, close, wind, tear, blessed). Pairs are
     dictionary forms, so they take the verb's sound ("live" as in "to live").
-- **Names:** a hand-made pronunciation table, seeded from open lists where they exist
-  ([CMUdict](http://www.speech.cs.cmu.edu/cgi-bin/cmudict)). It is checked against a complete list of
-  Bible names ([STEPBible's TIPNR](https://github.com/STEPBible/STEPBible-Data)), so none is missed.
-  Hebrew "ch" is "k" (Elimelech).
+- **Names and other words the dictionary lacks** get a hand-made pronunciation, checked by ear.
+  - Without one, Kokoro falls back to [espeak](https://github.com/espeak-ng/espeak-ng)'s guess. In John,
+    about 20 of the 35 words it lacked needed a fix, such as Pilate read as "PILL-ate".
+  - Every word of the book is checked, so no name is missed. Hebrew "ch" is "k" (Elimelech, Malchus).
 - **Chinese:**
   - Each character with more than one reading is read by two sources, the app's pinyin and
     [pypinyin](https://github.com/mozillazg/python-pinyin), and every disagreement is checked.
-  - Names and places, and old 1919 words, are checked by hand.
+  - Names and places, and old 1919 words, are checked by hand. The 1919 text often writes 那 for 哪, so
+    那里 can mean "where?" (nǎlǐ), and both sources read today's nàlǐ. In John that's 37 places, judged
+    verse by verse.
+  - In John the check fixed 213 readings where the app's pinyin is wrong for this text, such as 甚麼
+    (shén), 找着 (zháo), 只是 (zhǐ) and 倒 (dào). The app's pinyin display has the same errors; that is a
+    separate fix.
 - **After recording:** each Chinese verse goes through speech recognition, and its pinyin is compared
   with the app's.
 - Everything flagged goes on the review list (see [Checks and review](#checks-and-review)). Its fixes go
