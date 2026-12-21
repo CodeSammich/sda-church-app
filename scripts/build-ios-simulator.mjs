@@ -52,7 +52,7 @@ if (!existsSync(iosRoot) || forcePrebuild) {
     'expo',
     'prebuild',
     '--template',
-    'expo-template-bare-minimum@58.0.36',
+    'expo-template-bare-minimum@58.0.40',
     '--platform',
     'ios',
     '--clean',
