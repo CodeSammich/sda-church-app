@@ -824,21 +824,17 @@ A missing schedule is different: the `Sabbath Calendar` tab, its `Date` column,
 or the Sabbath's row is gone, so there's no schedule record at all (#580).
 Then:
 
-- **App 1.6.0 and later** send their version with each request
-  (`appVersion=1.6.0`), and get the bulletin with every schedule field blank,
-  `Weekly Data`'s content, and `scheduleNotSet: true`. The app shows "This
-  Sabbath's schedule isn't set yet" above the rest, which shows "Not assigned
-  yet". It
+- **The app** gets the bulletin with every schedule field blank, `Weekly
+  Data`'s content, and `scheduleNotSet: true`. It shows "This Sabbath's
+  schedule isn't set yet" above the rest, which shows "Not assigned yet". It
   doesn't store that bulletin, so a copy it stored earlier, with a schedule,
-  is shown instead, and the next look asks again.
-- **Older apps, and the API checks** (`verify-bulletin-api` and the external
-  dependency monitor), get the error as before: `Schedule sheet not found: …`,
-  `Schedule sheet is missing a Date column`, or `No schedule found for …`. An
-  older app keeps showing the last copy it stored, rather than a blank one it
-  can't explain. `SCHEDULE_NOT_SET_APP_VERSION` in `BulletinApi.gs` sets the
-  first version that gets the bulletin instead. This is a
-  [changeover](../feature_designs/bulletin_spreadsheet_tags.md#changeovers):
-  a cleanup issue opens once no older app has asked for 14 days.
+  is shown instead, and the next look asks again. Apps before 1.6.0 got an
+  error instead, until that
+  [changeover](../feature_designs/bulletin_spreadsheet_tags.md#changeovers)
+  was retired in #963.
+- **The API checks** (`verify-bulletin-api` and the external dependency
+  monitor) get the same bulletin, and fail on `scheduleNotSet`, so a broken
+  `Sabbath Calendar` still raises the alarm.
 - **The printed bulletin** is still made, with its roster as `TBD`, and the
   dialog says the Sabbath Calendar has no schedule for that Sabbath yet.
 
@@ -995,9 +991,7 @@ The app's side is in [`services/BulletinService.ts`](../../services/BulletinServ
 `refreshWeek`, `REFRESH_COOLDOWN_MS`, `MIDNIGHT_RELOAD_SPREAD_MS`); the API's is
 `cacheSeconds` in [`BulletinApi.gs`](../../google-apps-script/BulletinApi.gs).
 
-- The API caches privacy-filtered responses for 120 seconds. A response for an
-  app from 1.6.0, which may come without its schedule, is cached apart from one
-  for older apps and the API checks.
+- The API caches privacy-filtered responses for 120 seconds.
 - The app stores each successful bulletin response per Sabbath date on the
   device, with when it downloaded it and the app's version, except one without
   its schedule (`scheduleNotSet`), which never replaces a stored copy.
@@ -1957,7 +1951,7 @@ changes the URL and requires a coordinated mobile-app update.
 | App shows "Not set yet" for worship content | No matching intake value | Add or correct the row in `Weekly Data`. The API caches for 120 seconds, and a phone keeps its copy for up to 30 minutes, checking only when the bulletin opens, the app comes back to the front, or the week is switched. **Refresh** gets the new copy once the API's cache has expired (see [Caching and refresh](#caching-and-refresh)) |
 | **Create Word Doc…** says Weekly Data has no Bible Verses, or can't read them | The Sabbath's `Weekly Data → Bible Verses` cell for that location is blank, `TBD`, or has a passage the parser can't read | Close the dialog, write each passage as `Book chapter:verse`, in English or Chinese, with `;` between them, then open the dialog again. The app shows the same verse |
 | A dialog says **PERMISSION DENIED** (or `PERMISSION_DENIED`), often on a phone | The browser is signed in to more than one Google account, and Google ran the dialog's request as its first account, not the one with the sheet open. The dialog puts this explanation above the error (#751) | Open the sheet in an incognito (private) window signed in only to the church account. Or sign out of every account and sign in to the church account first |
-| API returns `No schedule found for …`, or the app says the schedule isn't set | Missing `Sabbath Calendar` date row (a deleted tab returns `Schedule sheet not found` instead; a renamed one is still found by its tag, unless it was renamed before the spreadsheet was opened after the deploy). Apps from 1.6.0 get the bulletin without its schedule instead of the error | Restore the tab and a matching Date row |
+| The app says the schedule isn't set, the **Create Word Doc…** dialog says the Sabbath Calendar has no schedule, or the API checks fail with `has no schedule` | No `Sabbath Calendar` tab, no `Date` column, or no row for that Sabbath. A renamed tab is still found by its tag, unless it was renamed before the spreadsheet was opened after the deploy | Restore the tab and a matching Date row |
 | The spreadsheet opens with **Bulletin columns not found** | A column or tab it lists was deleted, or renamed before it was ever tagged, so that field is blank | Give a column that exact name again, in any position |
 | The spreadsheet opens with **Bulletin tabs or columns changed** | Someone renamed a tab or column the scripts read, or gave a second column an expected column's name | Nothing: the renamed one is still read by its tag, the notice says which of two same-named columns is read, and it shows once. Rename the extra column, or delete an empty one an open added, if it was a mistake. See [Columns are read by name](#columns-are-read-by-name) |
 | A renamed column stopped being read | A column with its old name was added, which the scripts read instead | Delete the new column, or move its data into it and delete the renamed one |
@@ -2028,8 +2022,7 @@ renamed field or an answer they'd show wrongly:
 
 - **Keep the old answer for older apps** beside the new one. Since 1.6.0 the
   app sends its version (`appVersion`) with each request, and
-  `isAppVersionAtLeast_` tells them apart, as `SCHEDULE_NOT_SET_APP_VERSION`
-  does.
+  `isAppVersionAtLeast_` tells them apart.
 - **Mark it as a changeover** in `BULLETIN_CHANGEOVERS` in `BulletinApi.gs`:
   an `id`, the app version that makes the old answer unneeded (`retiresWith`),
   and what to remove (`cleanup`).

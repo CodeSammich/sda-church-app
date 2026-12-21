@@ -678,12 +678,7 @@ function doGet(event) {
     var requestedDate = getRequestedDate_(event);
     checkPublicDateWindow_(requestedDate);
     noteOlderAppCall_(parameter);
-    var bulletin = getBulletin_(requestedDate, {
-      allowMissingSchedule: isAppVersionAtLeast_(
-        event && event.parameter ? event.parameter.appVersion : '',
-        SCHEDULE_NOT_SET_APP_VERSION,
-      ),
-    });
+    var bulletin = getBulletin_(requestedDate);
 
     return jsonResponse_({ ok: true, bulletin: bulletin });
   } catch (error) {
@@ -725,11 +720,6 @@ function checkPublicDateWindow_(requestedDate) {
   }
 }
 
-// The first app version that shows a bulletin whose schedule isn't set
-// (#580). Older apps, and the API checks, still get an error, so an older
-// app keeps showing the last copy it had rather than a blank one.
-var SCHEDULE_NOT_SET_APP_VERSION = '1.6.0';
-
 // Whether an app version such as 1.6.2 is this one or later. Anything that
 // isn't a version, such as a request without one, is not.
 function isAppVersionAtLeast_(version, minimum) {
@@ -753,18 +743,9 @@ function isAppVersionAtLeast_(version, minimum) {
 // be retired once no older app has asked for a bulletin for
 // CHANGEOVER_QUIET_DAYS days. The daily external dependency monitor reads
 // ?changeovers=1 and opens a cleanup issue for each one that's ready
-// (scripts/bulletin-changeovers.cjs).
-var BULLETIN_CHANGEOVERS = Object.freeze([
-  Object.freeze({
-    id: 'schedule-not-set',
-    retiresWith: SCHEDULE_NOT_SET_APP_VERSION,
-    cleanup:
-      'Give every request the bulletin without its schedule: remove ' +
-      'SCHEDULE_NOT_SET_APP_VERSION and the error for a missing schedule in ' +
-      'buildBulletin_, and make verify-bulletin-api and the external dependency ' +
-      'monitor fail on scheduleNotSet instead.',
-  }),
-]);
+// (scripts/bulletin-changeovers.cjs). None is open: the first,
+// schedule-not-set, was retired in #963.
+var BULLETIN_CHANGEOVERS = Object.freeze([]);
 
 var CHANGEOVER_QUIET_DAYS = 14;
 
@@ -782,6 +763,9 @@ function getChangeoverPropertyKey_(changeover, name) {
 // that isn't one isn't from the app. Only that day is kept, nothing about
 // who asked, and a failure here never stops the bulletin.
 function noteOlderAppCall_(parameter) {
+  if (!BULLETIN_CHANGEOVERS.length) {
+    return;
+  }
   try {
     var today = getPrintedBulletinToday_();
     var version = String(parameter.appVersion || '').trim();
@@ -845,21 +829,17 @@ function getDaysBetweenIsoDates_(from, to) {
   return Math.round((toTime(to) - toTime(from)) / 86400000);
 }
 
-function getBulletin_(requestedDate, options) {
+// The public bulletin, cached. Never with full names: those are only for print.
+function getBulletin_(requestedDate) {
   var cache = CacheService.getScriptCache();
-  var cacheKey =
-    'bulletin:' +
-    CONFIG.cacheVersion +
-    ':' +
-    (options && options.allowMissingSchedule ? 'schedule-optional:' : '') +
-    requestedDate;
+  var cacheKey = 'bulletin:' + CONFIG.cacheVersion + ':' + requestedDate;
 
   var cachedJson = cache.get(cacheKey);
   if (cachedJson) {
     return JSON.parse(cachedJson);
   }
 
-  var bulletin = buildBulletin_(requestedDate, options);
+  var bulletin = buildBulletin_(requestedDate);
   cache.put(cacheKey, JSON.stringify(bulletin), CONFIG.cacheSeconds);
   return bulletin;
 }
@@ -931,9 +911,6 @@ function buildBulletin_(requestedDate, options) {
     getScheduleSheetName_(requestedDate),
     requestedDate,
   );
-  if (schedule.error && !(options && options.allowMissingSchedule)) {
-    throw publicError_(schedule.error);
-  }
   // Without the tab, its Date column, or this Sabbath's row (#580), every
   // schedule field is blank and the bulletin says the schedule isn't set.
   // Weekly Data's sermon and hymns still come.

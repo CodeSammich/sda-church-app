@@ -408,12 +408,12 @@ describe('bulletin tab and column tags', () => {
     expect(run(context, `isBulletinTab_(workbook.getSheetByName('Weekly Data'), 'Sabbath Calendar')`)).toBe(false);
   });
 
-  it('cannot find a tab renamed before it was ever tagged', () => {
+  it("cannot find a tab renamed before it was ever tagged, so the schedule isn't set", () => {
     const workbook = createChurchWorkbook();
     const context = load(workbook);
     workbook.sheet('Sabbath Calendar').setName('Calendar 2026');
 
-    expect(() => buildBulletin(context)).toThrow('Schedule sheet not found: Sabbath Calendar');
+    expect(buildBulletin(context)).toMatchObject({ scheduleNotSet: true, quarter: '' });
   });
 
   it('reads renamed and moved columns as before, and says which were renamed', () => {
@@ -770,27 +770,17 @@ describe('a bulletin without its schedule', () => {
   const softBulletin = (context: object) =>
     run<Bulletin & { scheduleNotSet?: boolean }>(
       context,
-      `buildBulletin_('${SABBATH}', { includeFullNames: true, allowMissingSchedule: true })`,
+      `buildBulletin_('${SABBATH}', { includeFullNames: true })`,
     );
 
-  // Each way the Sabbath Calendar can lose the bulletin's schedule, and the
-  // error older apps still get.
-  const breakages: Array<[string, (workbook: FakeWorkbook) => void, string]> = [
+  // Each way the Sabbath Calendar can lose the bulletin's schedule.
+  const breakages: Array<[string, (workbook: FakeWorkbook) => void]> = [
     [
       'the tab is deleted',
       (workbook) => workbook.sheets.splice(workbook.sheets.indexOf(workbook.sheet('Sabbath Calendar')), 1),
-      'Schedule sheet not found: Sabbath Calendar',
     ],
-    [
-      'its Date column is deleted',
-      (workbook) => workbook.sheet('Sabbath Calendar').deleteColumn(0),
-      'Schedule sheet is missing a Date column',
-    ],
-    [
-      "this Sabbath's row is missing",
-      (workbook) => workbook.sheet('Sabbath Calendar').grid.splice(1, 1),
-      `No schedule found for ${SABBATH}`,
-    ],
+    ['its Date column is deleted', (workbook) => workbook.sheet('Sabbath Calendar').deleteColumn(0)],
+    ["this Sabbath's row is missing", (workbook) => workbook.sheet('Sabbath Calendar').grid.splice(1, 1)],
   ];
 
   it.each(breakages)('still gives the week when %s, saying the schedule is not set', (_, breakIt) => {
@@ -810,15 +800,25 @@ describe('a bulletin without its schedule', () => {
     expect(bulletin.queens.sermonTitle).toEqual({ english: 'The Good Shepherd', chinese: '好牧人' });
   });
 
-  it.each(breakages)('gives older apps the same error as before when %s', (_, breakIt, error) => {
+  // Older apps got an error until the schedule-not-set changeover retired (#963).
+  it.each(breakages)('gives every app the bulletin without its schedule when %s', (_, breakIt) => {
     const workbook = createChurchWorkbook();
     breakIt(workbook);
     const context = load(workbook);
 
-    expect(() => buildBulletin(context)).toThrow(error);
-    expect(request(context)).toEqual({ ok: false, error });
-    expect(request(context, '1.5.0')).toEqual({ ok: false, error });
+    expect(request(context)).toMatchObject({ ok: true, bulletin: { scheduleNotSet: true } });
+    expect(request(context, '1.5.0')).toMatchObject({ ok: true, bulletin: { scheduleNotSet: true } });
     expect(request(context, '1.6.0')).toMatchObject({ ok: true, bulletin: { scheduleNotSet: true } });
+  });
+
+  it("prints no next week when next week's schedule isn't set", () => {
+    const context = load(createChurchWorkbook());
+    const nextSabbath = run<string>(context, `getNextSabbathDate_('${SABBATH}')`);
+    const dictionary =
+      '{ englishToChinese: {}, chineseToEnglish: {}, pinyinToChinese: {}, pinyinToEnglish: {}, titles: {}, titledNames: {} }';
+
+    expect(run(context, `tryBuildPrivateBulletin_('${nextSabbath}', ${dictionary})`)).toBeNull();
+    expect(run(context, `tryBuildPrivateBulletin_('${SABBATH}', ${dictionary})`)).not.toBeNull();
   });
 
   it('leaves scheduleNotSet out while the schedule is there', () => {
@@ -829,15 +829,6 @@ describe('a bulletin without its schedule', () => {
     expect(response.ok).toBe(true);
     expect(response.bulletin).not.toHaveProperty('scheduleNotSet');
     expect(response.bulletin?.quarter).toBe('Q4');
-  });
-
-  it("doesn't hand an older app a bulletin cached for a newer one", () => {
-    const workbook = createChurchWorkbook();
-    workbook.sheet('Sabbath Calendar').grid.splice(1, 1);
-    const context = load(workbook);
-
-    expect(request(context, '1.6.0').ok).toBe(true);
-    expect(request(context, '1.5.0').ok).toBe(false);
   });
 
   it.each([
@@ -851,12 +842,12 @@ describe('a bulletin without its schedule', () => {
     ['', false],
     ['1.6.0-beta', false],
     ['latest', false],
-  ])('counts app version %p as showing it: %p', (version, expected) => {
+  ])('counts app version %p as 1.6.0 or later: %p', (version, expected) => {
     const context = load(createChurchWorkbook());
 
-    expect(
-      run(Object.assign(context, { testVersion: version }), 'isAppVersionAtLeast_(testVersion, SCHEDULE_NOT_SET_APP_VERSION)'),
-    ).toBe(expected);
+    expect(run(Object.assign(context, { testVersion: version }), "isAppVersionAtLeast_(testVersion, '1.6.0')")).toBe(
+      expected,
+    );
   });
 });
 
@@ -870,8 +861,11 @@ describe('changeovers kept for older apps', () => {
     ready: boolean;
   };
 
-  const LAST_CALLED = 'bulletin.changeover.schedule-not-set.olderAppLastCalled';
-  const WATCHED_SINCE = 'bulletin.changeover.schedule-not-set.watchedSince';
+  // None is open now (#963), so these run against a made-up one, as a future
+  // changeover would be marked.
+  const EXAMPLE = "{ id: 'example', retiresWith: '1.6.0', cleanup: 'Remove the example answer for older apps.' }";
+  const LAST_CALLED = 'bulletin.changeover.example.olderAppLastCalled';
+  const WATCHED_SINCE = 'bulletin.changeover.example.watchedSince';
 
   // The script's day is set by the test, and every property write is counted.
   const setUp = (today = '2026-11-20') => {
@@ -883,6 +877,7 @@ describe('changeovers kept for older apps', () => {
       return set(key, value);
     };
     const context = load(createChurchWorkbook(), undefined, scriptProperties);
+    runInContext(`BULLETIN_CHANGEOVERS = [${EXAMPLE}]`, context);
     const setToday = (day: string) =>
       runInContext(
         'getPrintedBulletinToday_ = function () { return testToday; }',
@@ -945,6 +940,7 @@ describe('changeovers kept for older apps', () => {
     ["the day can't be read", "getPrintedBulletinToday_ = function () { throw new Error('no clock'); };"],
   ])("still gives the bulletin when %s", (_, breakIt) => {
     const context = load(createChurchWorkbook());
+    runInContext(`BULLETIN_CHANGEOVERS = [${EXAMPLE}]`, context);
     runInContext(breakIt, context);
 
     const response = JSON.parse(
@@ -960,7 +956,7 @@ describe('changeovers kept for older apps', () => {
 
     expect(status()).toEqual([
       expect.objectContaining({
-        id: 'schedule-not-set',
+        id: 'example',
         retiresWith: '1.6.0',
         watchedSince: '2026-11-20',
         olderAppLastCalled: '',
@@ -994,12 +990,20 @@ describe('changeovers kept for older apps', () => {
     expect(status()[0].ready).toBe(true);
   });
 
+  it('lists none, and notes nothing, while no changeover is open', () => {
+    const { scriptProperties, context, ask } = setUp();
+    runInContext('BULLETIN_CHANGEOVERS = []', context);
+
+    expect(ask({ changeovers: '1' })).toEqual({ ok: true, changeovers: [] });
+    expect(ask({ date: SABBATH }).ok).toBe(true);
+    expect(scriptProperties.size).toBe(0);
+  });
+
   it('marks each changeover with an app version and what to remove', () => {
     const context = load(createChurchWorkbook());
 
     const list = run<{ id: string; retiresWith: string; cleanup: string }[]>(context, 'BULLETIN_CHANGEOVERS');
 
-    expect(list.length).toBeGreaterThan(0);
     list.forEach((changeover) => {
       expect(changeover.id).toMatch(/^[a-z0-9-]+$/);
       expect(run(Object.assign(context, { testVersion: changeover.retiresWith }), "isAppVersionAtLeast_(testVersion, '0')")).toBe(true);

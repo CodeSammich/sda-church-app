@@ -1016,6 +1016,9 @@ await record('public bulletin JSON contract', 'Bulletin API', async () => {
   if (data?.ok !== true || data.bulletin?.date !== date || !data.bulletin?.queens || !data.bulletin?.brooklyn) {
     throw new Error('bulletin response fields are missing');
   }
+  // A bulletin without its schedule comes back ok (#963): fail on it here, so
+  // a broken Sabbath Calendar still raises the alarm.
+  if (data.bulletin.scheduleNotSet) throw new Error(`the Sabbath Calendar has no schedule for ${date}`);
   if (/(email|timestamp)/i.test(JSON.stringify(data))) throw new Error('private field name appears in the public response');
   return `bulletin ${date}`;
 });

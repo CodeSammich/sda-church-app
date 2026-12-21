@@ -1114,7 +1114,7 @@ function getPrintedBulletinPromptData(requestedDate, requestedLocation) {
   var readError = '';
   if (date) {
     try {
-      bulletin = buildBulletin_(date, { allowMissingSchedule: true });
+      bulletin = buildBulletin_(date);
     } catch (error) {
       Logger.log('Could not load schedule data for the printed bulletin prompt: ' + error);
       readError = String((error && error.message) || error);
@@ -1481,7 +1481,7 @@ function preparePrintedBulletinToRender_(
   var nameDictionary = buildPhysicalNameDictionary_();
   // Without this Sabbath's schedule the roster prints as TBD, and the dialog
   // says why (#580).
-  var bulletin = buildBulletin_(date, { includeFullNames: true, allowMissingSchedule: true });
+  var bulletin = buildBulletin_(date, { includeFullNames: true });
   var scheduleNotSet = Boolean(bulletin.scheduleNotSet);
   var verseProblem = getPrintedBibleVerseProblem_(bulletin[location] && bulletin[location].bibleVerses);
   if (verseProblem) {
@@ -1978,12 +1978,15 @@ function getNextSabbathDate_(requestedDate) {
   return [next.getUTCFullYear(), pad2_(next.getUTCMonth() + 1), pad2_(next.getUTCDate())].join('-');
 }
 
+// Next week's roster for the printed bulletin, or null when there's none to
+// print, such as when its schedule isn't set yet.
 function tryBuildPrivateBulletin_(requestedDate, nameDictionary) {
   try {
-    return preparePrintedBulletinForPrint_(
-      buildBulletin_(requestedDate, { includeFullNames: true }),
-      nameDictionary || buildPhysicalNameDictionary_(),
-    );
+    var bulletin = buildBulletin_(requestedDate, { includeFullNames: true });
+    if (bulletin.scheduleNotSet) {
+      return null;
+    }
+    return preparePrintedBulletinForPrint_(bulletin, nameDictionary || buildPhysicalNameDictionary_());
   } catch (error) {
     return null;
   }

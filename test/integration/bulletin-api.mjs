@@ -100,6 +100,9 @@ assert(contentType.includes('application/json'), 'Bulletin API must return JSON'
 const payload = await response.json();
 assert(payload?.ok === true, `Bulletin API error: ${payload?.error || 'unknown error'}`);
 assert(payload.bulletin?.date === TEST_DATE, 'Bulletin date does not match the request');
+// The API gives the bulletin without its schedule rather than an error (#963),
+// so a broken Sabbath Calendar still fails this check.
+assert(!payload.bulletin.scheduleNotSet, `The Sabbath Calendar has no schedule for ${TEST_DATE}`);
 
 for (const field of ['quarter', 'specialRemark', 'tithePurpose', 'pastorTravel']) {
   assertString(payload.bulletin[field], `bulletin.${field}`);

@@ -209,7 +209,7 @@ What people can do, what happens, and the test that holds it.
 | Has a hymn's English and Chinese columns | Both are read as before; not a tie | doesn't count a hymn's English and Chinese columns as the same name |
 | Renames a tagged column to another expected column's name, after deleting that column | Read as the column it's now named for; the one it was is missing | doesn't read a tagged column that now has another expected column's name |
 | The same, while that column is still there | The original keeps its name's role, and the renamed column keeps its old role, by its tag. The next open names both | keeps reading a renamed column in its old role when the name it took is still in use; keeps reading a column renamed to a prayer column on its side in its old role |
-| Deletes the `Sabbath Calendar` or its `Date` column, or the Sabbath has no row | A 1.6.0 app gets the bulletin with "schedule isn't set"; older apps get the old error ([below](#the-missing-schedule-fallback)) | still gives the week when …, saying the schedule is not set; gives older apps the same error as before when … |
+| Deletes the `Sabbath Calendar` or its `Date` column, or the Sabbath has no row | Every app gets the bulletin with "schedule isn't set"; the API checks fail ([below](#the-missing-schedule-fallback)) | still gives the week when …, saying the schedule is not set; gives every app the bulletin without its schedule when … |
 | Undoes a change | The sheet is as before, and the next open's notices follow it | announces each rename once |
 
 Not yet seen in use, and so not designed for: cutting a column's cells and pasting them
@@ -222,12 +222,12 @@ Without the `Sabbath Calendar` tab, its `Date` column, or the Sabbath's row, the
 can still return the week's fixed content and `Weekly Data`, with the schedule blank
 and `scheduleNotSet: true`. What the API, the app, and print do then is in
 [Data precedence and fallback behavior](../operations/bulletin-automation.md#data-precedence-and-fallback-behavior).
-The design choice is the version gate: only an app whose `appVersion` is at least
-`SCHEDULE_NOT_SET_APP_VERSION` (`1.6.0`) gets it, since a blank bulletin with a note is
-only better than an error for an app that can show the note. `isAppVersionAtLeast_`
-accepts only numeric versions such as `1.6` or `1.6.0`. Older apps send no version, so
-they, and the API's checks, get the error as before: an older app keeps its last copy,
-and the checks still catch a broken sheet. The two kinds of response are cached apart.
+Every request gets it. A blank bulletin with a note is only better than an error for
+an app that can show the note, so at first only apps from 1.6.0 got it, and older apps
+got the error and kept their last copy. That was the first
+[changeover](#changeovers), retired in #963 once no older app had asked for 14 days.
+The API's checks now get the bulletin too, so they fail on `scheduleNotSet` to still
+catch a broken sheet.
 
 ## Decisions
 
@@ -302,8 +302,9 @@ The edge cases depend on people, so this design will change as they use the shee
 
 A changeover is an older way of answering that the API keeps, beside the new one, for
 apps too old to handle the new one (#580 item 2). It's retired once no such app is
-left. The first one is [the missing-schedule fallback](#the-missing-schedule-fallback):
-apps before 1.6.0 still get an error for a missing schedule.
+left. The first one gave apps before 1.6.0 an error for a missing schedule
+([the missing-schedule fallback](#the-missing-schedule-fallback)), and was retired in
+#963. None is open now.
 
 - **Marked in the code.** `BULLETIN_CHANGEOVERS` in `BulletinApi.gs` lists each one:
   an `id`, the app version that makes the old way unneeded (`retiresWith`), and what
@@ -331,6 +332,7 @@ apps before 1.6.0 still get an error for a missing schedule.
 
 | What happens | Result | Test |
 | --- | --- | --- |
+| No changeover is open | Nothing is noted, and the status lists none | lists none, and notes nothing, while no changeover is open |
 | An app before 1.6.0, or one older than the mark, asks for a bulletin | The day is noted | notes the day an older app asks for a bulletin: … |
 | Many older apps ask in one day | The day is written once while the cache remembers it, so at most once every 6 hours | writes the day once while the cache remembers it, however many older apps ask |
 | A newer app, an API check, a version that isn't one, or a request without a valid date | Not noted | doesn't take … for an older app |
