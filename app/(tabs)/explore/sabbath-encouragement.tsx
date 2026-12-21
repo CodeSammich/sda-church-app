@@ -29,7 +29,7 @@ import { useGlobalHeaderHeight } from '@/hooks/useGlobalHeaderHeight';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, useContext, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
-import { Divider, List, Text } from 'react-native-paper';
+import { Divider, IconButton, List, Text } from 'react-native-paper';
 
 // The Chinese PDF the readings come from, which the Library opened before
 // it had this reader.
@@ -40,8 +40,8 @@ const allLabels = {
     title: 'Sabbath Encouragement',
     forSabbath: 'For the Sabbath of {date}',
     readingOf: 'Reading {page} of {count}',
-    previous: 'Previous',
-    next: 'Next',
+    previous: 'Previous reading',
+    next: 'Next reading',
     thisWeek: 'This week',
     chinese: '中文',
     english: 'English',
@@ -113,8 +113,8 @@ const allLabels = {
     title: 'Ánimo sabático',
     forSabbath: 'Para el sábado {date}',
     readingOf: 'Lectura {page} de {count}',
-    previous: 'Anterior',
-    next: 'Siguiente',
+    previous: 'Lectura anterior',
+    next: 'Lectura siguiente',
     thisWeek: 'Esta semana',
     chinese: '中文',
     english: 'English',
@@ -298,38 +298,32 @@ export default function SabbathEncouragementScreen() {
             )}
           </View>
 
-          {/* Previous at the left and Next at the right, each with half the row, so neither
-              breaks mid-word at large text; This week has a centred row of its own below, so
-              Next never moves when it appears. */}
+          {/* As the Bible reader steps chapters: chevrons at the outer edges, with
+              their names for screen readers, so no label can break mid-word and Next
+              never moves; This week is a pill between them when it shows. */}
           <View style={styles.navRow}>
-            <View style={styles.navSlot}>
-              <Button
-                compact
-                icon="chevron-left"
-                mode="outlined"
-                onPress={() => goTo(addSabbathWeeks(sabbath, -1))}
-                style={[styles.navButton, styles.navStart]}
-              >
-                {labels.previous}
-              </Button>
+            <IconButton
+              icon="chevron-left"
+              mode="outlined"
+              size={Math.round(26 * columnScale)}
+              accessibilityLabel={labels.previous}
+              onPress={() => goTo(addSabbathWeeks(sabbath, -1))}
+            />
+            <View style={styles.navMiddle}>
+              {sabbath !== comingSabbath && (
+                <Button compact mode="outlined" onPress={() => goTo(comingSabbath)}>
+                  {labels.thisWeek}
+                </Button>
+              )}
             </View>
-            <View style={styles.navSlot}>
-              <Button
-                compact
-                icon="chevron-right"
-                mode="outlined"
-                onPress={() => goTo(addSabbathWeeks(sabbath, 1))}
-                style={[styles.navButton, styles.navEnd]}
-              >
-                {labels.next}
-              </Button>
-            </View>
+            <IconButton
+              icon="chevron-right"
+              mode="outlined"
+              size={Math.round(26 * columnScale)}
+              accessibilityLabel={labels.next}
+              onPress={() => goTo(addSabbathWeeks(sabbath, 1))}
+            />
           </View>
-          {sabbath !== comingSabbath && (
-            <Button compact mode="outlined" onPress={() => goTo(comingSabbath)} style={styles.navMiddle}>
-              {labels.thisWeek}
-            </Button>
-          )}
 
           <View style={[styles.buttonRow, styles.centred]}>
             {(['chinese', 'english', 'both'] as const).map((option) => (
@@ -430,25 +424,13 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   navRow: {
+    alignItems: 'center',
     flexDirection: 'row',
-    gap: 8,
-  },
-  navSlot: {
-    flex: 1,
-    minWidth: 0,
-  },
-  // The button pins itself to the start, so each slot's button says where it sits.
-  navStart: {
-    alignSelf: 'flex-start',
   },
   navMiddle: {
-    alignSelf: 'center',
-  },
-  navEnd: {
-    alignSelf: 'flex-end',
-  },
-  navButton: {
-    maxWidth: '100%',
+    alignItems: 'center',
+    flex: 1,
+    minWidth: 0,
   },
   listLink: {
     alignSelf: 'flex-start',

@@ -225,7 +225,9 @@ describe('the Sabbath Encouragement reader', () => {
     const view = await renderReader('en');
     expect(view.getByText(/Reading 20 of 52/)).toBeTruthy();
     expect(view.getByText(page20.paragraphs[0].english)).toBeTruthy();
-    await act(async () => fireEvent.press(view.getByText('Next')));
+    await act(async () => fireEvent.press(view.getByLabelText('Next reading')));
+    expect(view.getByText('This week')).toBeTruthy();
+    expect(view.queryByText('Next')).toBeNull();
     expect(view.getByText(/Reading 21 of 52/)).toBeTruthy();
     expect(view.getByText(getSabbathEncouragementPage(21).paragraphs[0].english)).toBeTruthy();
   });
