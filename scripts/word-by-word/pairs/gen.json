@@ -1581,7 +1581,7 @@
   "41:43": [{"i": 9, "char": "喝", "pinyin": "he4", "why": "喝道 = shout (clear the way)"}],
   "42:7": [{"i": 33, "char": "那", "pinyin": "na3", "why": "1919 那 = 哪 (那裡 \"where\"); added from the pair's English"}],
   "42:15": [{"i": 2, "char": "著", "pinyin": "zhe0", "why": "指著 = pointing, aspect marker"}],
-  "42:24": [{"i": 9, "char": "場", "pinyin": "chang3", "why": "一場 = a spell (measure word)"}],
+  "42:24": [{"i": 9, "char": "場", "pinyin": "chang2", "why": "一場 = a spell (measure word)"}],
   "43:30": [{"i": 27, "char": "場", "pinyin": "chang2", "why": "一場 = a spell"}],
   "43:33": [{"i": 17, "char": "長", "pinyin": "zhang3", "why": "長幼 = elder and young"}],
   "45:21": [{"i": 14, "char": "著", "pinyin": "zhe5", "why": "照著 = according to"}],

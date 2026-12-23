@@ -116,12 +116,12 @@
   "6:21": [["已經", "already"], ["有人", "someone"], ["自稱", "claim"], ["有", "have"], ["這", "this"], ["學問", "knowledge"], ["就", "then"], ["偏離", "stray from"], ["了", null], ["真", "true"], ["道", "way"], ["願", "may"], ["恩惠", "grace"], ["常", "always"], ["與", "with"], ["你們", "you"], ["同在", "be with"]]
  },
  "readings": {
-  "1:18": [{"i": 5, "char": "阿", "pinyin": "a1", "why": "vocative particle"}],
+  "1:18": [{"i": 5, "char": "阿", "pinyin": "a0", "why": "vocative particle"}],
   "2:5": [{"i": 23, "char": "為", "pinyin": "wei2", "why": "為人 = be a human"}],
   "5:12": [{"i": 9, "char": "了", "pinyin": "le0", "why": "廢棄了 = completed aspect"}, {"i": 10, "char": "當", "pinyin": "dang1", "why": "當初 = at first"}],
   "5:13": [{"i": 23, "char": "好", "pinyin": "hao4", "why": "好管閒事 = meddle (like to)"}, {"i": 30, "char": "當", "pinyin": "dang1", "why": "不當說 = should not say"}],
   "5:17": [{"i": 12, "char": "為", "pinyin": "wei2", "why": "以為 = consider"}],
   "6:1": [{"i": 8, "char": "當", "pinyin": "dang1", "why": "當以 = should"}],
-  "6:20": [{"i": 3, "char": "阿", "pinyin": "a1", "why": "vocative 提摩太阿"}]
+  "6:20": [{"i": 3, "char": "阿", "pinyin": "a0", "why": "vocative 提摩太阿"}]
  }
 }

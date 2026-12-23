@@ -1303,7 +1303,7 @@
   "9:2": [{"i": 4, "char": "行", "pinyin": "xing2", "why": "行走 = walk"}],
   "9:3": [{"i": 22, "char": "好", "pinyin": "hao3", "why": "好像 = like"}],
   "9:6": [{"i": 30, "char": "為", "pinyin": "wei2", "why": "稱為 = be called"}],
-  "10:33": [{"i": 12, "char": "削", "pinyin": "xue1", "why": "削去 = pare off"}, {"i": 16, "char": "長", "pinyin": "zhang3", "why": "長高 = grow tall"}],
+  "10:33": [{"i": 12, "char": "削", "pinyin": "xiao1", "why": "削去 = pare off"}, {"i": 16, "char": "長", "pinyin": "zhang3", "why": "長高 = grow tall"}],
   "12:4": [{"i": 18, "char": "將", "pinyin": "jiang1", "why": "object marker (將他所行的)"}],
   "15:6": [{"i": 7, "char": "為", "pinyin": "wei2", "why": "成為 = become"}],
   "16:8": [{"i": 37, "char": "長", "pinyin": "zhang3", "why": "這枝子長到 = the branch grew to"}],
