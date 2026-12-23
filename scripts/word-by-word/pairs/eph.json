@@ -161,6 +161,7 @@
   "2:2": [{"i": 7, "char": "行", "pinyin": "xing2", "why": "行事為人 = conduct oneself"}, {"i": 9, "char": "為", "pinyin": "wei2", "why": "為人 = conduct, wei2"}],
   "3:18": [{"i": 17, "char": "長", "pinyin": "chang2", "why": "長 = length"}],
   "4:1": [{"i": 15, "char": "為", "pinyin": "wei2", "why": "為人 = conduct, wei2"}],
+  "4:28": [{"i": 23, "char": "分", "pinyin": "fen1", "why": "分 here is the verb: share out"}],
   "5:8": [{"i": 21, "char": "為", "pinyin": "wei2", "why": "行事為人 = conduct"}],
   "5:14": [{"i": 7, "char": "著", "pinyin": "zhao2", "why": "睡著 = asleep"}],
   "5:22": [{"i": 6, "char": "當", "pinyin": "dang1", "why": "should"}],

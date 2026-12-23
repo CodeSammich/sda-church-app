@@ -927,6 +927,7 @@
   "14:11": [{"i": 8, "char": "倒", "pinyin": "dao3", "why": "傾倒 = collapse"}],
   "15:3": [{"i": 7, "char": "處", "pinyin": "chu4", "why": "無處 = no place"}],
   "16:10": [{"i": 16, "char": "差", "pinyin": "cha1", "why": "差錯 = err"}],
+  "17:2": [{"i": 19, "char": "分", "pinyin": "fen1", "why": "分 here is the verb: share out"}],
   "17:15": [{"i": 3, "char": "為", "pinyin": "wei2", "why": "定…為 = declare as"}],
   "17:17": [{"i": 9, "char": "為", "pinyin": "wei4", "why": "為患難 = for adversity"}, {"i": 11, "char": "難", "pinyin": "nan4", "why": "患難 = adversity"}],
   "17:23": [{"i": 10, "char": "倒", "pinyin": "dao3", "why": "顛倒 = pervert"}],

@@ -436,6 +436,7 @@
   "16:27": [["願", "may"], ["榮耀", "glory"], ["因", "through"], ["耶穌", "Jesus"], ["基督", "Christ"], ["歸與", "go to"], ["獨一", "only"], ["全智", "all wise"], ["的", null], ["神", "God"], ["直到", "until"], ["永遠", "forever"], ["阿們", "amen"]]
  },
  "readings": {
+  "1:11": [{"i": 18, "char": "分", "pinyin": "fen1", "why": "分 here is the verb: share out"}],
   "1:22": [{"i": 2, "char": "為", "pinyin": "wei2", "why": "自稱為 = claim to be"}],
   "3:27": [{"i": 4, "char": "那", "pinyin": "na3", "why": "1919 那 = 哪 (那裡 \"where\"); added from the pair's English"}],
   "4:6": [{"i": 7, "char": "行", "pinyin": "xing2", "why": "行為 = works"}, {"i": 8, "char": "為", "pinyin": "wei2", "why": "行為 = works"}],
