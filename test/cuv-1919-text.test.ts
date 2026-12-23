@@ -103,6 +103,22 @@ describe('1919 Chinese Union Version text', () => {
     expect(notesOf(partsOf('hant', 'pro 31:8'))).toEqual(['或作不能自辯的']);
     expect(verse('hant', 'job 39:19')).toContain('挓挲的騌');
     expect(verse('hant', 'exo 20:20').endsWith('不至犯罪。')).toBe(true);
+    // Copying mistakes that Wikisource shares, found against the modern editions.
+    for (const [ref, right, simplified] of [
+      ['gen 41:10', '護衛長府內的監裡', '护卫长府内的监里'],
+      ['gen 43:19', '挨近約瑟的家宰', '挨近约瑟的家宰'],
+      ['gen 45:6', '還有五年不能耕種', '还有五年不能耕种'],
+      ['gen 45:10', '你和你的兒子', '你和你的儿子'],
+      ['1sa 30:14', '迦勒地的南方', '迦勒地的南方'],
+      ['jer 4:22', '我的百姓愚頑', '我的百姓愚顽'],
+      ['ezk 32:20', '仆倒', '仆倒'],
+      ['mat 13:39', '收割的時候、就是世界的末了．收割的人、就是天使。', '收割的时候、就是世界的末了．收割的人、就是天使。'],
+      ['1co 3:12', '禾秸', '禾秸'],
+      ['2co 11:20', '侮慢你們', '侮慢你们'],
+    ]) {
+      expect(verse('hant', ref)).toContain(right);
+      expect(verse('hans', ref)).toContain(simplified);
+    }
     // WordProject wrote 撒都該 (Sadducees) into Old Testament names 220 times.
     for (const { ref, book, parts } of ALL.hant) {
       if (OLD_TESTAMENT.includes(book)) expect([ref, textOf(parts).includes('撒都該')]).toEqual([ref, false]);

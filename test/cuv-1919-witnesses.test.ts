@@ -100,6 +100,17 @@ const dividedDifferently = (ref: string) =>
     return book === position(from).book && at >= position(from).at && at <= position(to).at;
   });
 
+// Mistakes the copies share, corrected here as every modern edition of the CUV
+// does (docs/rights-records/cuv-1919-2026-10-27/README.md, step 9). The value is
+// what the copies have and what the app has instead.
+const CORRECTED_PAST_THE_COPIES: Record<string, [wrong: string, right: string]> = {
+  'gen 40:7': ['他們今日為甚麼', '你們今日為甚麼'],
+  'gen 47:19': ['買我們的我們的地', '買我們和我們的地'],
+  'num 4:9': ['燈臺和燈臺、上所用的', '燈臺和燈臺上所用的'],
+  '2ch 1:17': ['價銀七百', '價銀六百'],
+  'jhn 20:27': ['摸（摸原文作看）我的手', '摸我的手'],
+};
+
 const matchesACopy = ({ ref, text }: Verse) =>
   Object.values(COPIES).some((copy) => foldTraditional(copy[ref] ?? '') === foldTraditional(text));
 
@@ -110,7 +121,7 @@ const besideMergedVerse = (index: number) =>
 describe('the 1919 Chinese Union Version against other copies of the 1919 text', () => {
   it('has every verse in the wording of Wikisource or open-bibles', () => {
     const differences = TRADITIONAL.flatMap((verse, index) => {
-      if (matchesACopy(verse) || dividedDifferently(verse.ref)) return [];
+      if (matchesACopy(verse) || dividedDifferently(verse.ref) || verse.ref in CORRECTED_PAST_THE_COPIES) return [];
       // Where 1919 translates two verses as one, the copies put the words in
       // the first verse or the second, so compare the pair.
       for (const [from, to] of [
@@ -142,7 +153,7 @@ describe('the 1919 Chinese Union Version against other copies of the 1919 text',
   it('agrees with both copies wherever the two agree with each other', () => {
     const outvoted = TRADITIONAL.flatMap((verse, index) => {
       const [a, b] = Object.values(COPIES).map((copy) => copy[verse.ref]);
-      if (a === undefined || b === undefined || dividedDifferently(verse.ref)) return [];
+      if (a === undefined || b === undefined || dividedDifferently(verse.ref) || verse.ref in CORRECTED_PAST_THE_COPIES) return [];
       const agreed = foldTraditional(a);
       return agreed === foldTraditional(b) && agreed !== foldTraditional(verse.text) && !besideMergedVerse(index)
         ? [verse.ref]
@@ -150,6 +161,15 @@ describe('the 1919 Chinese Union Version against other copies of the 1919 text',
     });
     // Apart from merged verses, where the app puts the words in the other verse.
     expect(outvoted).toEqual([]);
+  });
+
+  it.each(Object.entries(CORRECTED_PAST_THE_COPIES))('changes only the mistake in %s', (ref, [wrong, right]) => {
+    const text = TRADITIONAL.find((verse) => verse.ref === ref)?.text ?? '';
+    expect(text.split(right)).toHaveLength(2);
+    // Put back, the mistake gives Wikisource's verse again: its words and its punctuation.
+    const before = text.replace(right, wrong);
+    expect(foldTraditional(before)).toBe(foldTraditional(COPIES.Wikisource[ref]));
+    expect(punctuation(before)).toBe(punctuation(COPIES.Wikisource[ref]));
   });
 });
 
@@ -161,6 +181,7 @@ describe('the 1919 punctuation', () => {
   it("matches Wikisource's in every verse", () => {
     const differences = TRADITIONAL.flatMap((verse, index) => {
       if (punctuation(wikisource[verse.ref] ?? '') === punctuation(verse.text)) return [];
+      if (verse.ref in CORRECTED_PAST_THE_COPIES) return [];
       // Merged verses and the places the copies divide verses differently, as
       // for the wording.
       const range = DIVIDED_DIFFERENTLY.find(([from, to]) => {
