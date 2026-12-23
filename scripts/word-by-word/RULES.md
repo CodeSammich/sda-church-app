@@ -141,9 +141,11 @@ in the pull request.
 
 ## Characters with two readings
 
-The recordings follow the app's pinyin, corrected by [sounds/zh-readings.json](sounds/zh-readings.json). Where only the
-meaning settles the reading, the verse has an entry under `readings` in its book's file: `i` is the character's place
-among the verse's Chinese characters, counting from 0. The common ones:
+The recordings follow the app's pinyin, corrected by [sounds/zh-readings.json](sounds/zh-readings.json). The pair often
+settles the reading: 為 is wéi when its English is "as" and wèi when it's "for" (`by_meaning`), and a word such as 行為
+has one reading everywhere (`by_word`). [readings.py](readings.py) lists the steps, in order. Where the table can't
+tell, the verse has an entry under `readings` in its book's file: `i` is the character's place among the verse's Chinese
+characters, counting from 0. The common ones:
 
 | Character | First reading | Second reading |
 |---|---|---|

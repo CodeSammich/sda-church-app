@@ -15,7 +15,7 @@ The recordings are about 9 GB, so they aren't in this repository.
 | `sounds/en-names.json`, `en-words.json` | How to say Bible names and other words the English voice gets wrong. `en-words.json` wins |
 | `sounds/en-pair-words.json` | English words with two sounds, such as "record", settled by their Chinese word |
 | `sounds/zh-readings.json` | Mandarin readings that correct the app's pinyin |
-| `voices.py`, `make_book.py`, `make_bible.py` | Make the recordings |
+| `readings.py`, `voices.py`, `make_book.py`, `make_bible.py` | Make the recordings: how each character is read, the two voices, a chapter, the whole Bible |
 | `check_audio.py`, `make_zips.py` | Check the recordings, and pack them for sharing |
 | [`RULES.md`](RULES.md), `key-terms.json`, `bsb-peoples.txt` | The rules the pairs follow |
 
@@ -32,6 +32,7 @@ python3.12 -m venv ~/venvs/word-by-word
 source ~/venvs/word-by-word/bin/activate
 cd scripts/word-by-word
 pip install -r requirements.txt
+pip uninstall -y spacy-curated-transformers curated-transformers curated-tokenizers  # misaki adds them; they break this PyTorch
 python -m spacy download en_core_web_sm-3.8.0 --direct
 
 python make_book.py jhn 3                 # one chapter, about a minute
@@ -53,8 +54,8 @@ python make_zips.py                       # the zip files for sharing
    - a wrong English word, or a word split in the wrong place: `pairs/`, following [RULES.md](RULES.md);
    - a wrong English sound: `sounds/en-words.json`, in
      [Kokoro's phonemes](https://github.com/hexgrad/misaki/blob/main/EN_PHONES.md);
-   - a wrong Mandarin reading: `sounds/zh-readings.json` when it's wrong everywhere, or the verse's `readings` in
-     `pairs/` when only that verse is;
+   - a wrong Mandarin reading: `sounds/zh-readings.json` when the word or its meaning settles it (`readings.py` explains
+     the parts), or the verse's `readings` in `pairs/` when only that verse is wrong;
    - a typo in the Chinese: `scripts/cuv-1919-corrections.json`, then rebuild the text with
      `scripts/build-cuv-1919.mjs`, and change the pairs to match.
 2. Run `npx jest test/word-by-word-pairs.test.ts`. It fails if the pairs and the app's text differ.

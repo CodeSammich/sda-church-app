@@ -10,6 +10,9 @@ imageio-ffmpeg==0.8.2
 jieba==0.42.1
 pypinyin==0.56.0
 pypinyin-dict==0.9.0
+cn2an==0.5.24
+ordered-set==4.1.0
+loguru==0.8.0
 spacy==3.8.21
 phonemizer-fork==3.3.2
 espeakng-loader==0.2.4

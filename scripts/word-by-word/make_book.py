@@ -29,11 +29,12 @@ import numpy as np
 import soundfile as sf
 
 import voices
-from voices import SR, finish, is_han, trim
+from readings import REPO, app_pinyin, is_han, verse_readings
+from voices import SR, finish, trim
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BIBLE = os.path.join(voices.REPO, "assets", "bible")
-OUT_DIR = os.environ.get("OUT_DIR", os.path.join(voices.REPO, "build", "word-by-word"))
+BIBLE = os.path.join(REPO, "assets", "bible")
+OUT_DIR = os.environ.get("OUT_DIR", os.path.join(REPO, "build", "word-by-word"))
 BITRATE = "48k"  # 48, 64 and 96 sounded the same
 GAP = dict(after_zh_verse=1.0, zh_en=0.5, after_pair=0.9, before_en_verse=0.4, between_verses=1.6)  # seconds
 MIN_CLIP = 0.3  # a word cut shorter than this sounds clipped, so it's read by itself
@@ -86,9 +87,9 @@ def chapter_verses(book, c, chapter, hant, hans, en):
             k += len(z)
         verses.append({"ref": f"{c}:{v}", "text": hans[c][v], "han": han_s, "han_t": han_t, "zh": simplified,
                        "zh_t": [z for z, _ in pairs], "en": [e for _, e in pairs], "bsb": en.get(c, {}).get(v)})
-    for x, r in zip(verses, voices.readings(book, [(x["ref"], x["text"], x["han"], x["han_t"]) for x in verses],
-                                            chapter["readings"])):
-        x["pinyin"] = r
+    for x, app in zip(verses, app_pinyin([x["text"] for x in verses])):
+        x["pinyin"] = verse_readings(book, x["ref"], x["text"], list(zip(x["zh_t"], x["en"])), app,
+                                     chapter["readings"].get(x["ref"], ()))
     return verses
 
 
@@ -201,8 +202,7 @@ def main():
     for c in want or sorted(pairs):
         name = f"{book}-{c:02d}"
         verses = chapter_verses(book, c, pairs[c], hant, hans, en)
-        sounds = voices.used_sounds(book, c, "\n".join(x["han"] + "\n" + x["han_t"] for x in verses),
-                                    " ".join([x["bsb"] or "" for x in verses] + [e for x in verses for e in x["en"] if e]),
+        sounds = voices.used_sounds(" ".join([x["bsb"] or "" for x in verses] + [e for x in verses for e in x["en"] if e]),
                                     [p for x in verses for p in zip(x["zh_t"], x["en"])])
         inputs = sha(*code, json.dumps(verses, ensure_ascii=False, sort_keys=True), sounds)
         outputs = [os.path.join(out_dir, name + end) for end in (".mp3", ".timings.json")]

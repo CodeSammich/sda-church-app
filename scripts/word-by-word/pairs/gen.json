@@ -1544,7 +1544,7 @@
   "8:11": [{"i": 18, "char": "擰", "pinyin": "ning3", "why": "擰下來 = pluck off"}],
   "10:21": [{"i": 8, "char": "伯", "pinyin": "bo2", "why": "希伯 = Eber (Hebrew), as in 希伯來"}],
   "14:3": [{"i": 3, "char": "都", "pinyin": "dou1", "why": "都 = all (五王都)"}],
-  "14:12": [{"i": 19, "char": "了", "pinyin": "dang1", "why": "當時 = at that time"}, {"i": 20, "char": "當", "pinyin": "dang1", "why": "當時 = at that time"}],
+  "14:12": [{"i": 20, "char": "當", "pinyin": "dang1", "why": "當時 = at that time"}, {"i": 20, "char": "當", "pinyin": "dang1", "why": "當時 = at that time"}],
   "15:4": [{"i": 14, "char": "為", "pinyin": "wei2", "why": "成為 = become"}],
   "16:8": [{"i": 12, "char": "那", "pinyin": "na3", "why": "1919 那 = 哪 (那裡 \"where\"); added from the pair's English"}, {"i": 17, "char": "那", "pinyin": "na3", "why": "1919 那 = 哪 (那裡 \"where\"); added from the pair's English"}],
   "16:12": [{"i": 1, "char": "為", "pinyin": "wei2", "why": "為人 = one's character/conduct"}],

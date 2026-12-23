@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { pinyin as pinyinOf } from 'pinyin-pro';
+
 // The word pairs of the word-by-word edition (#935) belong to the app's Chinese
 // Union Version text, so a correction to the text has to reach the pairs too.
 // How to do that is in scripts/word-by-word/README.md.
@@ -14,6 +16,12 @@ const TEXT = join(process.cwd(), 'assets/bible/cuv1919/hant');
 const readJson = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
 
 const BOOKS: string[] = readJson(join(TEXT, 'books.biblejson')).map((book: { id: string }) => book.id.toLowerCase());
+// Readings the app's pinyin library doesn't list for the character.
+const UNLISTED = ['煖 nuan3', '著 zhao2', '齦 ken3'];
+
+// Every reading of a character, without tones: a verse's own reading must be one of them.
+const soundsOf = (char: string) =>
+  pinyinOf(char, { multiple: true, toneType: 'none', type: 'array' }).map((sound) => sound.toLowerCase());
 const chineseOnly = (text: string) => text.replace(/[^\u3400-\u4dbf\u4e00-\u9fff]/g, '');
 
 // {"3:16": the verse's Chinese characters}, without its notes and headings.
@@ -49,6 +57,8 @@ describe('word-by-word pairs', () => {
       for (const { i, char, pinyin } of chosen) {
         if ([...(text[ref] ?? '')][i] !== char || !/^[a-zü]+[0-5]$/.test(pinyin)) {
           problems.push(`${ref}: the reading of ${char} (${i})`);
+        } else if (!soundsOf(char).includes(pinyin.slice(0, -1)) && !UNLISTED.includes(`${char} ${pinyin}`)) {
+          problems.push(`${ref}: ${char} is not read ${pinyin}`);
         }
       }
     }

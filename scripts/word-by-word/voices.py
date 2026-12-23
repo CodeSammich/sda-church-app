@@ -1,7 +1,7 @@
 """The two Kokoro voices behind the word-by-word edition (#935), and how each word is pronounced.
 
-make_book.py uses this module; it has no command of its own. The sound tables are in sounds/:
-- zh-readings.json: Mandarin readings that correct pinyin-pro's (the app's pinyin library);
+make_book.py uses this module; it has no command of its own. The Mandarin readings come from readings.py. The English
+sound tables are in sounds/:
 - en-names.json: Bible names Kokoro's dictionary lacks;
 - en-words.json: names and words fixed by hand, which win over en-names.json;
 - en-pair-words.json: an English word whose sound depends on the Chinese it stands for (tear, live, record).
@@ -9,7 +9,6 @@ make_book.py uses this module; it has no command of its own. The sound tables ar
 import json
 import os
 import re
-import subprocess
 
 import numpy as np
 import torch
@@ -18,8 +17,9 @@ from misaki.zh import ZHG2P
 from misaki.zh_frontend import ZH_MAP
 from pypinyin.contrib.tone_convert import to_finals_tone3, to_initials
 
+from readings import is_han
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(os.path.dirname(HERE))
 SR = 24000
 FRAME = 600  # samples in one of Kokoro's duration frames (25 ms)
 
@@ -45,81 +45,12 @@ def _table(name):
     return json.load(open(os.path.join(HERE, "sounds", name), encoding="utf-8"))
 
 
-ZH = _table("zh-readings.json")
 EN_SOUNDS = {w: v[0] for f in ("en-names.json", "en-words.json") for w, v in _table(f)["words"].items()}
 PAIR_WORDS = {"live": "lˈɪv", "use": "jˈuz"}  # pairs are dictionary-form verbs: to live, to use
 PAIR_SOUNDS = _table("en-pair-words.json")["pairs"]
 
 
-def is_han(c):
-    return "\u4e00" <= c <= "\u9fff" or "\u3400" <= c <= "\u4dbf"  # Extension A too: 䍁
-
-
-# ---------------------------------------------------------------- Mandarin readings
-
-
-def app_pinyin(texts):
-    """The app's pinyin (pinyin-pro, from this repository's node_modules), a syllable per Han character."""
-    js = ("const {pinyin}=require('pinyin-pro');let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{"
-          "const t=JSON.parse(d);console.log(JSON.stringify(t.map(x=>pinyin(x,{toneType:'num',type:'array'}))))})")
-    out = subprocess.run(["node", "-e", js], input=json.dumps(texts), capture_output=True, text=True, cwd=REPO,
-                         check=True).stdout
-    return [[e for e in verse if re.fullmatch(r"[a-zü]+[0-5]", e)] for verse in json.loads(out)]
-
-
-def _apply_words(han, pinyin):
-    out, i, by_word = list(pinyin), 0, set()
-    words = sorted(ZH["words"], key=len, reverse=True)
-    while i < len(han):
-        for w in words:
-            if han.startswith(w, i):
-                out[i:i + len(w)] = ZH["words"][w].split()
-                by_word.update(range(i, i + len(w)))
-                i += len(w)
-                break
-        else:
-            i += 1
-    suffix = ZH["neutral_suffix"]
-    for i in range(1, len(han)):  # 金子 jīnzi: the noun ending is neutral
-        if (han[i] == suffix["char"] and han[i - 1] in suffix["after"] and i not in by_word
-                and (i + 1 >= len(han) or han[i + 1] not in suffix["not_before"])):
-            out[i] = out[i][:-1] + "0"
-    return out
-
-
-def _apply_traditional(han_t, pinyin):
-    """The Traditional character settles what Simplified merges (隻/只); a neutral tone already chosen stays."""
-    out = list(pinyin)
-    for i, ch in enumerate(han_t):
-        r = ZH["by_traditional"].get(ch)
-        if r and not (out[i][:-1] == r[:-1] and out[i][-1] in "05"):
-            out[i] = r
-    return out
-
-
-def _apply_places(book, ref, han, pinyin):
-    out = list(pinyin)
-    for where, word, nth, reading in ZH["places"].get(book, []):
-        if where == ref:
-            i = -1
-            for _ in range(nth):
-                i = han.find(word, i + 1)
-            assert i >= 0, (book, ref, word, nth)
-            out[i:i + len(word)] = reading.split()
-    return out
-
-
-def readings(book, verses, chosen):
-    """Each verse's syllables. verses: [(ref, Simplified text, Simplified Han, Traditional Han)]; chosen: the
-    chapter's own decisions on characters with two readings, {ref: [{"i", "pinyin", …}]}."""
-    out = []
-    for (ref, _, han_s, han_t), r in zip(verses, app_pinyin([v[1].replace("䍁", "繸") for v in verses])):
-        assert len(r) == len(han_s), (book, ref, len(r), len(han_s))  # pinyin-pro doesn't know 䍁, Simplified 繸
-        r = _apply_places(book, ref, han_s, _apply_traditional(han_t, _apply_words(han_s, r)))
-        for c in chosen.get(ref, []):
-            r[c["i"]] = re.sub("5$", "0", c["pinyin"])  # the neutral tone is 0 here
-        out.append(r)
-    return out
+# ---------------------------------------------------------------- Mandarin sounds
 
 
 def _syllable(p):
@@ -390,13 +321,10 @@ class Reader:
         return self.said[key]
 
 
-def used_sounds(book, chapter, zh_text, en_text, pairs):
+def used_sounds(en_text, pairs):
     """The entries of the sound tables a chapter uses, so correcting one name remakes only its chapters."""
     words = set(re.findall(r"[^\W\d_]+(?:['’-][^\W\d_]+)*", en_text))
     words |= {part for w in words for part in re.split(r"['’-]", w)}
     return json.dumps([{w: s for w, s in EN_SOUNDS.items() if w in words or w in en_text},
-                       {k: PAIR_SOUNDS[k] for k in {f"{z}|{e}" for z, e in pairs} if k in PAIR_SOUNDS},
-                       {k: v for k, v in ZH["words"].items() if k in zh_text},
-                       {k: v for k, v in ZH["by_traditional"].items() if k in zh_text},
-                       [p for p in ZH["places"].get(book, []) if p[0].split(":")[0] == str(chapter)],
-                       ZH["neutral_suffix"]], ensure_ascii=False, sort_keys=True)
+                       {k: PAIR_SOUNDS[k] for k in {f"{z}|{e}" for z, e in pairs} if k in PAIR_SOUNDS}],
+                      ensure_ascii=False, sort_keys=True)
