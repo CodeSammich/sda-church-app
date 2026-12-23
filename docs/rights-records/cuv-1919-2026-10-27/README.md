@@ -81,14 +81,37 @@ so it isn't used. The Simplified text is the Traditional text converted with
    for the pinyin, which had the same mistake with the 1988 text. Everything else
    that differs is open-bibles keeping older forms (毘, 邱, 彀, 窰), and five verses
    where it writes 着 for the 著 of 著名 and 著書.
+9. **The modern editions, compared whole (December 23, 2026).** Making the word-by-word
+   edition (#935) turned up mistakes that WordProject and Wikisource share, so every verse
+   was also compared with two modern CUV texts on HelloAO, the 1988 New Punctuation
+   (`cmn_cuv`) and the Modern Punctuation (`cmn_cuvmpt`). They were used only to find
+   suspects. None of their text was copied beyond the words below.
+   - **Ten verses follow open-bibles instead,** which has the same words as both modern
+     editions or the 1988 one: 府內的監 for 府佈的監 (Gen 41:10), 挨近 for 挨進 (Gen 43:19),
+     還有五年 for 還在五年 (Gen 45:6), 你的兒子 for 你我兒子 (Gen 45:10), 迦勒地的 for
+     迦勒的的 (1 Sam 30:14, which Wikisource also has right; the comparison counts 地 and
+     的 as one, so it was missed), 百姓 for 百性 (Jer 4:22), 仆倒 for 仆到 (Ezek 32:20),
+     禾秸 for 禾楷 (1 Cor 3:12), 侮慢 for 悔慢 (2 Cor 11:20), and 就是 with its pause mark
+     back in front of it (Matt 13:39).
+   - **Four verses correct a mistake every 1919 copy has,** or a mark only Wikisource can
+     vouch for: 你們 for 他們 (Gen 40:7, Joseph speaking to the two officials), 買我們和我們的地
+     for 買我們的我們的地 (Gen 47:19), 六百 for 七百 (2 Chr 1:17, as in 1 Kings 10:29 and the
+     Hebrew), and a misplaced pause mark in Numbers 4:9. The maintainer chose the corrected
+     words over the 1919 ones.
+   - **The translators' note in John 20:27** (摸原文作看), printed in the middle of the verse,
+     was removed on the maintainer's decision.
 
-After all this, of the 31,104 verses, 30,171 match both copies word for word, 720
-match Wikisource alone (mostly where open-bibles modernizes a spelling), and 180 match
+   Places where the modern editions differ but the 1919 words make sense stay as they are,
+   such as 通報的 in Jeremiah 51:31 (modern 跑報的) and 慈悲的婦人 in Lamentations 4:10 (慈心的).
+
+After all this, of the 31,104 verses, 30,168 match both copies word for word, 711
+match Wikisource alone (mostly where open-bibles modernizes a spelling), and 188 match
 open-bibles alone (mostly where Wikisource has a slip of its own, such as 但 for 僅 in
-Joshua 17:14 or an extra 所 in John 8:5). The other 33 are merged verses and the verse
-divisions above, whose words match a copy across the verses involved.
+Joshua 17:14 or an extra 所 in John 8:5). The other 37 are the four
+corrected past both copies in step 9, and 33 merged verses and verse divisions above, whose
+words match a copy across the verses involved.
 
-All 502 fixes are in `scripts/cuv-1919-corrections.json`, each with its reason
+All 517 fixes are in `scripts/cuv-1919-corrections.json`, each with its reason
 (`wording`, `punctuation`, `rare-character`, `title`, or `verse-division`) and the exact
 WordProject text it replaces. The build fails if WordProject's copy changes under one.
 
@@ -103,7 +126,8 @@ in `scripts/cuv-1919-fold.cjs`: Han characters, with older and newer forms of a 
 counted as one, and the merged-verse notes 見上節 and 併於上節 counted as the same. It
 checks that:
 
-- every verse has the wording of Wikisource or open-bibles. A copying error in the app's
+- every verse has the wording of Wikisource or open-bibles, apart from the few corrected
+  past both in step 9, which the test lists. A copying error in the app's
   text would have to be the same error, in the same verse, in a copy made separately;
 - wherever the two copies agree with each other, the app agrees too, apart from merged
   verses and the places they divide verses differently;
