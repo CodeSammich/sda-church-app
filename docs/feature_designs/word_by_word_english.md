@@ -1,9 +1,10 @@
 # Word-by-Word English (逐字英文): Design
 
-Last reviewed: 2026-12-21
+Last reviewed: 2026-12-23
 
-Status: **Approved; not built.** Tracks #935. The maintainer approved the design on 2026-12-21 after
-listening to a 13-verse test set. The next step is a pilot on the Gospel of John, with no app code; see
+Status: **Approved; the word pairs and recordings are made, and the app part isn't built.** Tracks #935. The
+pairs for all 66 books, and the scripts that record them, are in
+[`scripts/word-by-word/`](../../scripts/word-by-word/README.md). Next come the bilingual review and the app; see
 [Plan](#plan).
 
 ## Purpose
@@ -105,8 +106,9 @@ scripts, so the two editions share all their audio.
   "receive", not "have".
   - The BSB is only a tie-breaker, when two English words mean the same.
   - The English verse at the end shows how a translator put the whole sentence.
-  - **One word, one English:** pronouns take their basic form wherever they stand: 我 "I", 他 "he", 他們
-    "they" (not "me" or "them").
+  - **Pronouns fit their place in the sentence:** 他們 is "they" when they act and "them" after a verb or a
+    preposition (賜給他們 is "give" + "them"). The same goes for 我 "I"/"me", 他 "he"/"him" and 我們
+    "we"/"us".
   - **One exception the maintainer chose:** 生 in the genealogies (亞伯拉罕生以撒) is "fathered".
 - **Names** are spelled as in the BSB. God's names are literal: 耶和華 is "Jehovah", and 主 is "Lord".
 - **Connecting words get the English that fits the verse.** English has words for these, and learners
@@ -128,11 +130,11 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 
 | 神 | 愛 | 世 | 人 | 甚至 | 將 | 他的 | 獨生 | 子 | 賜給 | 他們 | 叫 | 一切 | 信 | 他 | 的 | 不至 | 滅亡 | 反 | 得 | 永 | 生 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| God | love | world | people | so much that | – | his | only | son | give | they | so that | all | believe | he | – | will not | perish | instead | receive | eternal | life |
+| God | love | world | people | so much that | – | his | only | son | give | them | so that | all | believe | him | – | will not | perish | instead | receive | eternal | life |
 
 ### Format and the two scripts
 
-- **One JSON file per book.** Verse keys map to ordered `[chinese, english]` pairs, with `null` for
+- **One JSON file per book,** in [`scripts/word-by-word/pairs/`](../../scripts/word-by-word/pairs/). Verse keys map to ordered `[chinese, english]` pairs, with `null` for
   grammar markers:
 
   ```json
@@ -143,7 +145,7 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
   (`traditionalToSimplified` and `BibleSimplifiedFixes.json`), the same way CUVS is made. Word
   boundaries and English stay identical.
 - **Bundled with the app,** like the Bible texts, so the words work offline from the start. The text
-  data is a few MB for the whole Bible (estimate; the pilot measures it). Only the audio downloads.
+  data is 13 MB for the whole Bible before compression. Only the audio downloads.
 
 ### How it's made
 
@@ -163,8 +165,10 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
   - **Chinese:** [Kokoro-82M-v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh), voice
     `zf_003`, at speed 0.65: slow and gentle.
   - **English:** [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), voice `af_bella` (American
-    English, the English members hear around them), at speed 0.75. Clear English matters most, because
-    members are learning it.
+    English, the English members hear around them), at speed 0.75 for the pairs and 0.70 for the whole
+    verse. Clear English matters most, because members are learning it.
+  - **Little words get full stress when they stand alone.** Read as they are inside a sentence, "they" and
+    "I" lasted under 0.2 seconds and sounded cut off.
   - The maintainer chose both by ear on 2026-12-21, over Qwen3-TTS's Serena and Aiden voices. Serena's
     English had an accent, and Qwen3-TTS's Chinese words sounded odd read one at a time.
   - **Slowed inside the model,** never stretched afterwards: stretched or padded audio sounded bad. Kokoro
@@ -260,7 +264,9 @@ recorded, because one obvious mistake spoils the recording for learners. So befo
 - **nyccsda.org as the church's copy:** the first host until HelloAO says yes, and the fallback after.
   - The maintainer uploads the files.
   - Each batch is prepared in the maintainer's research folder, one folder per book.
-  - The files never go in this repository; only their timings do.
+  - The files never go in this repository; only their timings do. The pairs, the pronunciation tables and
+    the scripts that make the files are in [`scripts/word-by-word/`](../../scripts/word-by-word/README.md),
+    so they can be made again.
 - **The app downloads by book,** with progress and a cache, like the offline Bible audio
   (`components/OfflineBibleAudio.tsx`), using the shared `services/FileDownloads.ts`.
 
@@ -362,3 +368,10 @@ of asking.
   - direction words after a verb get English when English has a word for them;
   - every word's pronunciation is checked in both languages before recording;
   - the pilot is all of John, and the rest of the Bible waits for its review.
+- **2026-12-23, after listening to the first recording of the whole Bible (maintainer):**
+  - the English verse is a little slower, at 0.70; the pairs stay at 0.75;
+  - pronouns after a verb or preposition are "me", "him", "her", "us" and "them", replacing the basic-form
+    rule of 2026-12-21;
+  - Joab is said "JOE-AB", with both parts strong;
+  - copying mistakes found in the CUV text are corrected in the app too (#979), and the translators' note in
+    John 20:27 is removed.

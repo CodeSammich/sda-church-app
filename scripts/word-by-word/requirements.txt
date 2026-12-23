@@ -1,0 +1,16 @@
+# What the recording scripts ran with on Python 3.12, 2026-12-23. The same versions give the same sound.
+kokoro==0.9.4
+misaki==0.9.4
+torch==2.16.0
+transformers==4.57.3
+huggingface_hub==0.36.2
+numpy==2.5.5
+soundfile==0.14.0
+imageio-ffmpeg==0.8.2
+jieba==0.42.1
+pypinyin==0.56.0
+pypinyin-dict==0.9.0
+spacy==3.8.21
+phonemizer-fork==3.3.2
+espeakng-loader==0.2.4
+num2words==0.5.14

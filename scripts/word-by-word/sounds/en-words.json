@@ -1,5 +1,5 @@
 {
- "about": "#935: hand-made English pronunciations (Kokoro/misaki phonemes) for words its dictionary lacks or gets wrong. Stress checked against American dictionaries (CMUdict, then Dictionary.com) by check_words.py; names in neither are checked by ear (checks/<book>-names.mp3). 'espeak ok' = espeak's guess kept as is.",
+ "about": "Names and words set by hand, in Kokoro's phonemes, because its dictionary lacks them or gets them wrong. Stress was checked against American dictionaries (CMUdict, then Dictionary.com), and names in neither by ear.",
  "words": {
   "breathed": [
    "bɹˈiðd",

@@ -1,5 +1,5 @@
 {
- "_about": "Pair words read alone take Kokoro's noun reading of a verb/noun heteronym; these pin the sound by Chinese word + English (misaki phonemes). Found by samples/pair_sounds.py.",
+ "_about": "English words with two sounds (record, tear, live), settled by the Chinese word they stand for: \"Chinese|English\": phonemes. Read alone, they would get Kokoro's usual reading.",
  "pairs": {
   "衰微|decrease": "dəkɹˈis",
   "興旺|increase": "ɪnkɹˈis",

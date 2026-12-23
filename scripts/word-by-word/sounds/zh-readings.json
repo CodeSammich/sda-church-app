@@ -1,5 +1,5 @@
 {
- "about": "#935: Chinese readings that override the app's pinyin (pinyin-pro) wherever the characters appear (longest match first). Drafted by Claude 2026-12-21 from the John two-source check (checks/jhn-chinese.md); review by ear. Neutral tone = 0.",
+ "about": "Mandarin readings that correct the app's pinyin (pinyin-pro), the longest match first. 0 is the neutral tone. by_traditional: characters Simplified merges; places: one verse only [verse, word, which one, reading].",
  "words": {
   "甚么": "shen2 me0",
   "甚麼": "shen2 me0",
@@ -195,7 +195,7 @@
   "all": [
    "耶 ye1 ye2: 耶路撒冷 Yēlùsālěng, 耶稣, names",
    "勒 le4 lei1: names (迦勒底, 舍客勒) lè",
-   "谁 shei2 shui2: shéi by the user's pick (2026-12-22)",
+   "谁 shei2 shui2: shéi by the maintainer's pick (2026-12-22)",
    "只 zhi1 zhi3: left after the Traditional 隻/只 split are measure words, zhī",
    "只 zhi3 zhi1: Traditional 只 = only",
    "尽 jin4 jin3: 盡 = all, used up: jìn",
@@ -212,7 +212,7 @@
    "着 zhao2 zhe5: 得着 = obtain, dézháo",
    "量 liang2 liang4: 量 = to measure, liáng",
    "切 qie4 qie1: 切切 = earnestly, qièqiè",
-   "血 xue4 xie3: xuè everywhere (user, 2026-12-22)",
+   "血 xue4 xie3: xuè everywhere (maintainer, 2026-12-22)",
    "调 tiao2 diao4: 调油 = mixed with oil, tiáo",
    "杠 gang4 gang1: carrying pole, gàng",
    "仆 pu2 pu1: Traditional 僕 = servant, pú",
@@ -259,8 +259,8 @@
    "曾 ceng2 zeng1: 何曾 = when ever, céng",
    "行 xing2 heng2: 道 + 行 = walk, xíng",
    "更 geng1 geng4: 一更 = a night watch, gēng",
-   "擘 bo4 bai1: 擘饼, 擘开 bò, the church reading (user, 2026-12-22)",
-   "荫 yin1 yin4: shade, yīn (user, 2026-12-22)"
+   "擘 bo4 bai1: 擘饼, 擘开 bò, the church reading (maintainer, 2026-12-22)",
+   "荫 yin1 yin4: shade, yīn (maintainer, 2026-12-22)"
   ]
  },
  "places": {

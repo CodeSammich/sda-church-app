@@ -1,0 +1,63 @@
+# Word-by-word edition: pairs and recordings
+
+This folder holds everything needed to make the word-by-word (逐字) recordings again (#935). Each chapter reads a verse
+of the Chinese Union Version (CUV), then its words one at a time with their English, then the verse in English from the
+Berean Standard Bible (BSB). The design is in
+[docs/feature_designs/word_by_word_english.md](../../docs/feature_designs/word_by_word_english.md).
+
+The recordings are about 9 GB, so they aren't in this repository.
+
+## What's here
+
+| File | What it is |
+|---|---|
+| `pairs/<book>.json` | Every verse as `[Chinese word, English]` pairs, in the app's Traditional text. `null` marks a grammar word with no English. `readings` settles characters with two readings, such as 長 |
+| `sounds/en-names.json`, `en-words.json` | How to say Bible names and other words the English voice gets wrong. `en-words.json` wins |
+| `sounds/en-pair-words.json` | English words with two sounds, such as "record", settled by their Chinese word |
+| `sounds/zh-readings.json` | Mandarin readings that correct the app's pinyin |
+| `voices.py`, `make_book.py`, `make_bible.py` | Make the recordings |
+| `check_audio.py`, `make_zips.py` | Check the recordings, and pack them for sharing |
+| [`RULES.md`](RULES.md), `key-terms.json`, `bsb-peoples.txt` | The rules the pairs follow |
+
+The verses themselves come from the app's own files in `assets/bible`.
+
+## Make the recordings again
+
+You need Python 3.12, Node.js 22 (22.13 or later), and an NVIDIA graphics card. It also runs without a graphics card, but much
+more slowly.
+
+```sh
+npm ci                                    # the pinyin library
+python3.12 -m venv ~/venvs/word-by-word
+source ~/venvs/word-by-word/bin/activate
+cd scripts/word-by-word
+pip install -r requirements.txt
+python -m spacy download en_core_web_sm-3.8.0 --direct
+
+python make_book.py jhn 3                 # one chapter, about a minute
+python make_bible.py                      # the whole Bible, 7 to 10 hours
+python check_audio.py                     # should say "No problems."
+python make_zips.py                       # the zip files for sharing
+```
+
+- **The voices** download the first time, about 650 MB, from fixed versions on Hugging Face (`voices.py`). If those ever
+  disappear, any other copy of the same two Kokoro models will do.
+- **The files** go to `build/word-by-word`, or to `OUT_DIR` if you set it.
+- **You can stop and start again.** Chapters already made are skipped.
+- **With an 8 GB card,** `WORKERS=2` makes two books at once and is about 1.5 times as fast. Three fill the card and crawl.
+- **Remade audio sounds the same,** but the files aren't guaranteed to be identical byte for byte.
+
+## Correct a mistake
+
+1. Fix it where it lives:
+   - a wrong English word, or a word split in the wrong place: `pairs/`, following [RULES.md](RULES.md);
+   - a wrong English sound: `sounds/en-words.json`, in
+     [Kokoro's phonemes](https://github.com/hexgrad/misaki/blob/main/EN_PHONES.md);
+   - a wrong Mandarin reading: `sounds/zh-readings.json` when it's wrong everywhere, or the verse's `readings` in
+     `pairs/` when only that verse is;
+   - a typo in the Chinese: `scripts/cuv-1919-corrections.json`, then rebuild the text with
+     `scripts/build-cuv-1919.mjs`, and change the pairs to match.
+2. Run `npx jest test/word-by-word-pairs.test.ts`. It fails if the pairs and the app's text differ.
+3. Run `make_bible.py` again, with the old recordings still in place. It remakes only the chapters the fix touches.
+   Changing `make_book.py` or `voices.py` remakes every chapter.
+4. Run `check_audio.py`, listen to the change, and replace the changed files wherever the recordings are hosted.

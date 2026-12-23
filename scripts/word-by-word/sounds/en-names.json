@@ -1,9 +1,9 @@
 {
- "about": "Bible names Kokoro's dictionary lacks, made by five Claude Sonnet agents from Ford's and Oxford's pronouncing lists and American use (2026-12-22), with names/rules.json applied by names_merge.py. [phonemes, rough respelling, sure, note]. en-pronunciations.json overrides these.",
+ "about": "Bible names that Kokoro's dictionary lacks: [phonemes, rough respelling, sure, note]. Made on 2026-12-22 from Ford's and Oxford's pronouncing lists and American use. en-words.json wins over this file.",
  "rules": {
   "final_i": "I",
   "aiah": "ˈAə",
-  "about": "User's picks 2026-12-22: names ending in -i end in 'eye' (like Levi, Eli, Naphtali); -aiah is 'AY-uh' like Isaiah."
+  "about": "Maintainer's picks 2026-12-22: names ending in -i end in 'eye' (like Levi, Eli, Naphtali); -aiah is 'AY-uh' like Isaiah."
  },
  "words": {
   "Abagtha": [
