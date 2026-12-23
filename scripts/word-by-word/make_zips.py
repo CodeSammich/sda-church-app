@@ -86,7 +86,7 @@ def main():
         size += book_size
     os.makedirs(ZIP_DIR, exist_ok=True)
     jobs = [("cuv-word-by-word-audio.zip", mp3s, zipfile.ZIP_STORED)]
-    jobs += [(f"cuv-word-by-word-audio-{i}-{p[0][:3]}-to-{p[-1][:3]}.zip", p, zipfile.ZIP_STORED)
+    jobs += [(f"cuv-word-by-word-audio-{i}-{'-to-'.join(dict.fromkeys([p[0][:3], p[-1][:3]]))}.zip", p, zipfile.ZIP_STORED)
              for i, p in enumerate(parts, 1)]
     jobs += [("cuv-word-by-word-timings.zip", [f[:-4] + ".timings.json" for f in mp3s], zipfile.ZIP_DEFLATED)]
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
