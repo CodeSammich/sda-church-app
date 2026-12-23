@@ -1,0 +1,405 @@
+{
+ "about": "#935: hand-made English pronunciations (Kokoro/misaki phonemes) for words its dictionary lacks or gets wrong. Stress checked against American dictionaries (CMUdict, then Dictionary.com) by check_words.py; names in neither are checked by ear (checks/<book>-names.mp3). 'espeak ok' = espeak's guess kept as is.",
+ "words": {
+  "breathed": [
+   "bɹˈiðd",
+   "breathe + d, not breath + ed"
+  ],
+  "Pharaoh": [
+   "fˈɛɹˌO",
+   "FAIR-oh"
+  ],
+  "Elimelech": [
+   "ᵻlˈɪməlɛk",
+   "Hebrew ch = k"
+  ],
+  "Chilion": [
+   "kˈɪliən",
+   "Hebrew ch = k"
+  ],
+  "Pilate": [
+   "pˈIlət",
+   "PIE-lut"
+  ],
+  "Caiaphas": [
+   "kˈAəfəs",
+   "KAY-uh-fus"
+  ],
+  "Judea": [
+   "ʤudˈiə",
+   "joo-DEE-uh"
+  ],
+  "Judean": [
+   "ʤudˈiən",
+   "joo-DEE-un"
+  ],
+  "Nathanael": [
+   "nəθˈænjəl",
+   "nuh-THAN-yul"
+  ],
+  "Capernaum": [
+   "kəpˈɜɹniəm",
+   "kuh-PUR-nee-um"
+  ],
+  "Arimathea": [
+   "ˌæɹəməθˈAə",
+   "air-uh-muh-THAY-uh (Dictionary.com ˌær ə məˈθeɪ ə)"
+  ],
+  "Cephas": [
+   "sˈifəs",
+   "SEE-fus"
+  ],
+  "Ephraim": [
+   "ˈifɹiəm",
+   "EE-free-um"
+  ],
+  "Malchus": [
+   "mˈælkəs",
+   "MAL-kus"
+  ],
+  "Sychar": [
+   "sˈIkɑɹ",
+   "SIGH-kar"
+  ],
+  "Barabbas": [
+   "bəɹˈæbəs",
+   "buh-RAB-us"
+  ],
+  "Lazarus": [
+   "lˈæzəɹəs",
+   "LAZ-uh-rus"
+  ],
+  "Tiberias": [
+   "tIbˈɪɹiəs",
+   "tie-BEER-ee-us"
+  ],
+  "Salim": [
+   "sˈAlɪm",
+   "SAY-lim"
+  ],
+  "Aenon": [
+   "ˈAnɑn",
+   "AY-non (in no American dictionary; maintainer's ear, 2026-12-21; EE-nun is the older classical reading)"
+  ],
+  "Rabboni": [
+   "ɹæbˈɑni",
+   "ra-BON-nee (in no American dictionary; maintainer's ear, 2026-12-21)"
+  ],
+  "Bethsaida": [
+   "bɛθsˈAədə",
+   "beth-SAY-uh-duh"
+  ],
+  "Gabbatha": [
+   "ɡˈæbəθə",
+   "GAB-uh-thuh"
+  ],
+  "Clopas": [
+   "klˈOpəs",
+   "KLOH-pus"
+  ],
+  "Zebedee": [
+   "zˈɛbədi",
+   "ZEB-uh-dee"
+  ],
+  "Simon": [
+   "sˈImən",
+   "espeak ok"
+  ],
+  "Martha": [
+   "mˈɑɹθə",
+   "espeak ok"
+  ],
+  "Iscariot": [
+   "ɪskˈæɹiət",
+   "espeak ok"
+  ],
+  "Nicodemus": [
+   "nˌɪkədˈiməs",
+   "espeak ok"
+  ],
+  "Praetorium": [
+   "pɹitˈɔɹiəm",
+   "espeak ok"
+  ],
+  "Kidron": [
+   "kˈɪdɹən",
+   "espeak ok"
+  ],
+  "testified": [
+   "tˈɛstᵻfˌId",
+   "espeak ok"
+  ],
+  "crucified": [
+   "kɹˈusᵻfˌId",
+   "espeak ok"
+  ],
+  "denied": [
+   "dᵻnˈId",
+   "espeak ok"
+  ],
+  "sanctified": [
+   "sˈæŋktᵻfˌId",
+   "espeak ok"
+  ],
+  "hometown": [
+   "hˈOmtWn",
+   "espeak ok"
+  ],
+  "withdrew": [
+   "wɪθdɹˈu",
+   "espeak ok"
+  ],
+  "underway": [
+   "ˌʌndəɹwˈA",
+   "espeak ok"
+  ],
+  "withheld": [
+   "wɪθhˈɛld",
+   "espeak said wɪð-; th as in with"
+  ],
+  "Magdalene": [
+   "mˈæɡdəlˌin",
+   "MAG-duh-leen (Dictionary.com ˈmæg dəˌlin; CMUdict)"
+  ],
+  "Siloam": [
+   "sIlˈOəm",
+   "sigh-LOH-um (Dictionary.com sɪˈloʊ əm, saɪ-: the second variant, maintainer's choice)"
+  ],
+  "Jehoshaphat": [
+   "ʤəhˈɑʃəfˌæt",
+   "juh-HOSH-uh-fat (Kokoro's dictionary says -HOSS-)"
+  ],
+  "showbread": [
+   "ʃˈObɹˌɛd",
+   "SHOW-bred"
+  ],
+  "lifespan": [
+   "lˈIfspˌæn",
+   "LIFE-span"
+  ],
+  "daric": [
+   "dˈæɹɪk",
+   "DAIR-ik"
+  ],
+  "eave": [
+   "ˈiv",
+   "EEV"
+  ],
+  "handbreadth": [
+   "hˈændbɹˌɛdθ",
+   "HAND-bredth"
+  ],
+  "mina": [
+   "mˈInə",
+   "MY-nuh"
+  ],
+  "seah": [
+   "sˈiə",
+   "SEE-uh"
+  ],
+  "bronzeworker": [
+   "bɹˈɑnzwˌɜɹkəɹ",
+   "BRONZ-wur-ker"
+  ],
+  "menservant": [
+   "mˈænsˌɜɹvənt",
+   "MAN-sur-vunt"
+  ],
+  "winepress": [
+   "wˈInpɹˌɛs",
+   "WINE-press"
+  ],
+  "fishhook": [
+   "fˈɪʃhˌʊk",
+   "FISH-hook"
+  ],
+  "freewill": [
+   "fɹˈiwˌɪl",
+   "FREE-will"
+  ],
+  "facedown": [
+   "fˌAsdˈWn",
+   "face-DOWN"
+  ],
+  "sparrowhawk": [
+   "spˈæɹOhˌɔk",
+   "SPAIR-oh-hawk"
+  ],
+  "firstfruit": [
+   "fˈɜɹstfɹˌut",
+   "FURST-froot"
+  ],
+  "firstfruits": [
+   "fˈɜɹstfɹˌuts",
+   "FURST-froots"
+  ],
+  "multicolor": [
+   "mˈʌltikˌʌləɹ",
+   "MUL-tee-kul-er"
+  ],
+  "entrail": [
+   "ˈɛntɹˌAl",
+   "EN-trail"
+  ],
+  "gerah": [
+   "ɡˈiɹə",
+   "GEER-uh"
+  ],
+  "onycha": [
+   "ˈɑnɪkə",
+   "ON-ih-kuh"
+  ],
+  "beka": [
+   "bˈɛkə",
+   "BEK-uh"
+  ],
+  "boxwood": [
+   "bˈɑkswˌʊd",
+   "BOX-wood"
+  ],
+  "brier": [
+   "bɹˈIəɹ",
+   "BRY-er"
+  ],
+  "brokenhearted": [
+   "bɹˌOkənhˈɑɹtᵻd",
+   "broh-ken-HAR-ted"
+  ],
+  "metalsmith": [
+   "mˈɛtᵊlsmˌɪθ",
+   "MET-ul-smith"
+  ],
+  "koum": [
+   "kˈum",
+   "KOOM"
+  ],
+  "Bath-shua": [
+   "bˌæθʃˈuə",
+   "bath-SHOO-uh"
+  ],
+  "Beth-millo": [
+   "bˌɛθmˈɪlO",
+   "beth-MIL-oh"
+  ],
+  "El-berith": [
+   "ˌɛlbˈɛɹɪθ",
+   "el-BEHR-ith"
+  ],
+  "Gibeath-haaraloth": [
+   "ɡˌɪbiəθhəˈɑɹəlˌɑθ",
+   "GIB-ee-uth-huh-AR-uh-loth"
+  ],
+  "Harosheth-hagoyim": [
+   "həɹˌOʃɛθhəɡˈYɪm",
+   "huh-ROH-sheth-huh-GOY-im"
+  ],
+  "Huram-abi": [
+   "hjˌuɹəmˈɑbI",
+   "HYOOR-um-AH-by"
+  ],
+  "Meribah-kadesh": [
+   "mˌɛɹɪbəkˈAdɛʃ",
+   "MEHR-ih-buh-KAY-desh"
+  ],
+  "Metheg-ammah": [
+   "mˌiθɛɡˈæmə",
+   "MEE-theg-AM-uh"
+  ],
+  "Naphath-dor": [
+   "nˌAfəθdˈɔɹ",
+   "NAY-futh-DOR"
+  ],
+  "Naphoth-dor": [
+   "nˌAfɑθdˈɔɹ",
+   "NAY-foth-DOR"
+  ],
+  "Nebo-sarsekim": [
+   "nˌibOsˈɑɹsəkɪm",
+   "NEE-boh-SAR-suh-kim"
+  ],
+  "Ramoth-gilead": [
+   "ɹˌAmɑθɡˈɪliəd",
+   "RAY-moth-GIL-ee-ud"
+  ],
+  "Atroth-shophan": [
+   "ˌætɹɑθʃˈOfæn",
+   "AT-roth-SHOH-fan"
+  ],
+  "Pahath-Moab": [
+   "pˌAhæθmˈOæb",
+   "PAY-hath-MOH-ab"
+  ],
+  "lema": [
+   "lˈɑmə",
+   "LAH-muh"
+  ],
+  "sabachthani": [
+   "səbˌɑktˈɑni",
+   "suh-bahk-TAH-nee"
+  ],
+  "Sabachthani": [
+   "səbˌɑktˈɑni",
+   "suh-bahk-TAH-nee"
+  ],
+  "gerahs": [
+   "ɡˈiɹəz",
+   "GEER-uhz"
+  ],
+  "seahs": [
+   "sˈiəz",
+   "SEE-uhz"
+  ],
+  "minas": [
+   "mˈInəz",
+   "MY-nuhz"
+  ],
+  "multiplied": [
+   "mˈʌltəplˌId",
+   "MUL-tuh-plyd"
+  ],
+  "copied": [
+   "kˈɑpid",
+   "KOP-eed"
+  ],
+  "muddied": [
+   "mˈʌdid",
+   "MUD-eed"
+  ],
+  "overfed": [
+   "ˌOvəɹfˈɛd",
+   "oh-ver-FED"
+  ],
+  "yokefellow": [
+   "jˈOkfˌɛlO",
+   "YOKE-fel-oh"
+  ],
+  "almug": [
+   "ˈælmʌɡ",
+   "AL-mug"
+  ],
+  "simplehearted": [
+   "sˈɪmpəlhˌɑɹtᵻd",
+   "SIM-pul-har-ted"
+  ],
+  "lethech": [
+   "lˈɛθɛk",
+   "LETH-ek"
+  ],
+  "conjury": [
+   "kˈʌnʤəɹi",
+   "KUN-jer-ee"
+  ],
+  "conjurers": [
+   "kˈʌnʤəɹəɹz",
+   "KUN-jer-erz"
+  ],
+  "Joab": [
+   "ʤˈO ˈæb",
+   "JOE-AB, both strong, \"ab\" as in abdomen (maintainer, 2026-12-23)"
+  ],
+  "Atroth-beth-joab": [
+   "ˌætɹɑθbˌɛθʤˈO ˈæb",
+   "as Joab"
+  ]
+ }
+}
