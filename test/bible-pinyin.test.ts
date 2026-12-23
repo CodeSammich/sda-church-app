@@ -19,7 +19,7 @@ describe('Bible pinyin generation', () => {
   });
 
   it('corrects the characters pinyin-pro misreads, by the words around them (#935)', () => {
-    // From 1 Samuel 4:18, where it takes 的士 for a taxi (dí shì), Psalm 17:4,
+    // From 1 Samuel 4:18, where it takes 的士 for a taxi (dī shì), Psalm 17:4,
     // Luke 14:25, 1 Corinthians 1:26 and Leviticus 21:10.
     expect(reading('以利作以色列的士師四十年')).toContain('yǐ sè liè de shì shī sì shí nián');
     expect(reading('論到人的行為、我藉著')).toContain('rén de xíng wéi');
