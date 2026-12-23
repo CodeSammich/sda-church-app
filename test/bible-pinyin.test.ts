@@ -1,19 +1,33 @@
 import {
-  getBibleVersePinyin,
   getBiblePinyinLines,
   isChineseBibleTranslation,
 } from '@/services/BiblePinyinService';
 import { normalizeFetchBibleText } from '@/services/BibleService';
 
 describe('Bible pinyin generation', () => {
+  const reading = (text: string) =>
+    getBiblePinyinLines(text)
+      .map((line) => line.map((token) => token.pinyin ?? token.text).join(' '))
+      .join('\n');
+
   it('generates tone-marked pinyin for simplified Chinese', () => {
-    expect(getBibleVersePinyin('神爱世人。')).toBe('shén ài shì rén。');
+    expect(reading('神爱世人。')).toBe('shén ài shì rén');
   });
 
   it('normalizes traditional text before resolving contextual readings', () => {
-    expect(getBibleVersePinyin('我們的長子跟隨參孫。')).toBe(
-      'wǒ men de zhǎng zǐ gēn suí shēn sūn。',
-    );
+    expect(reading('我們的長子跟隨參孫。')).toBe('wǒ men de zhǎng zǐ gēn suí shēn sūn');
+  });
+
+  it('corrects the characters pinyin-pro misreads, by the words around them (#935)', () => {
+    // From 1 Samuel 4:18, where it takes 的士 for a taxi (dí shì), Psalm 17:4,
+    // Luke 14:25, 1 Corinthians 1:26 and Leviticus 21:10.
+    expect(reading('以利作以色列的士師四十年')).toContain('yǐ sè liè de shì shī sì shí nián');
+    expect(reading('論到人的行為、我藉著')).toContain('rén de xíng wéi');
+    expect(reading('有極多的人和耶穌同行．')).toContain('yē sū tóng xíng');
+    expect(reading('弟兄們哪、')).toBe('dì xiong men na');
+    expect(reading('頭上倒了膏油')).toBe('tóu shàng dào le gāo yóu');
+    // The same in both scripts.
+    expect(reading('论到人的行为、我借着')).toBe(reading('論到人的行為、我藉著'));
   });
 
   it('only enables pinyin for Chinese primary translations', () => {

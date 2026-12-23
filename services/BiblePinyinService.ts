@@ -1,6 +1,7 @@
 import OpenCC from 'opencc-js/t2cn';
 import { customPinyin, pinyin } from 'pinyin-pro';
 
+import pinyinFixes from './BiblePinyinFixes.json';
 import { SUPPORTED_TRANSLATIONS } from './BibleService';
 import simplifiedFixes from './BibleSimplifiedFixes.json';
 
@@ -13,8 +14,6 @@ export const traditionalToSimplified = (text: string) =>
     (converted, [from, to]) => converted.split(from).join(to),
     opencc(text),
   );
-const pinyinCache = new Map<string, string>();
-const PINYIN_CACHE_LIMIT = 1_000;
 
 export interface BiblePinyinToken {
   text: string;
@@ -48,22 +47,37 @@ export const isChineseBibleTranslation = (translationId: string) =>
       translation.id === translationId && translation.lang.startsWith('zh'),
   );
 
-/** Generate compact, tone-marked Mandarin locally without a network request. */
-export const getBibleVersePinyin = (text: string) => {
-  const cached = pinyinCache.get(text);
-  if (cached !== undefined) return cached;
+// pinyin-pro works from the text alone, so it misreads some characters with two
+// readings, such as 為 (wéi in 行為, wèi in 因為). For each of them this holds the
+// contexts that settle its reading in the Chinese Union Version, as "行_" for the
+// character after 行. scripts/word-by-word/make_app_pinyin.py makes the list from
+// the word-by-word recordings, so the app shows what they say.
+const CONTEXT_REACH = 5;
+const fixesByCharacter = new Map(
+  Object.entries(pinyinFixes.characters as Record<string, Record<string, string>>).map(
+    ([character, readings]) => [
+      character,
+      new Map(
+        Object.entries(readings).flatMap(([reading, contexts]) =>
+          contexts.split(' ').map((context) => [context, reading] as const),
+        ),
+      ),
+    ],
+  ),
+);
 
-  const result = pinyin(traditionalToSimplified(text), {
-    toneType: 'symbol',
-    nonZh: 'consecutive',
-  })
-    .replace(/\s+([，。！？；：、,.!?;:）】”’])/g, '$1')
-    .replace(/([（【“‘])\s+/g, '$1')
-    .trim();
-
-  if (pinyinCache.size >= PINYIN_CACHE_LIMIT) pinyinCache.clear();
-  pinyinCache.set(text, result);
-  return result;
+/** The corrected reading of a character, in a line of Han characters and "|"s. */
+const fixedReading = (line: string[], at: number) => {
+  const contexts = fixesByCharacter.get(line[at]);
+  if (!contexts) return undefined;
+  for (let before = 0; before <= Math.min(CONTEXT_REACH, at); before += 1) {
+    for (let after = before ? 0 : 1; after <= Math.min(CONTEXT_REACH, line.length - at - 1); after += 1) {
+      const context = `${line.slice(at - before, at).join('')}_${line.slice(at + 1, at + after + 1).join('')}`;
+      const reading = contexts.get(context);
+      if (reading) return reading;
+    }
+  }
+  return contexts.get('_');
 };
 
 /**
@@ -82,6 +96,16 @@ export const getBiblePinyinLines = (text: string): BiblePinyinToken[][] =>
       nonZh: 'spaced',
       type: 'all',
     });
+
+    // The line as the contexts see it: the simplified characters, with "|" for
+    // each run of punctuation and for both ends.
+    const contextLine = ['|'];
+    const places = pronunciationData.map(({ origin, isZh }) => {
+      if (isZh) return contextLine.push(origin) - 1;
+      if (/\p{P}/u.test(origin) && contextLine[contextLine.length - 1] !== '|') contextLine.push('|');
+      return -1;
+    });
+    if (contextLine[contextLine.length - 1] !== '|') contextLine.push('|');
 
     const tokens: BiblePinyinToken[] = [];
     let pendingPrefix = '';
@@ -104,7 +128,9 @@ export const getBiblePinyinLines = (text: string): BiblePinyinToken[][] =>
 
       tokens.push({
         text: character,
-        pinyin: pronunciation?.isZh ? pronunciation.result : undefined,
+        pinyin: pronunciation?.isZh
+          ? (fixedReading(contextLine, places[index]) ?? pronunciation.result)
+          : undefined,
         ...(pendingPrefix ? { prefix: pendingPrefix } : {}),
       });
       pendingPrefix = '';

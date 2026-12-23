@@ -17,6 +17,7 @@ The recordings are about 9 GB, so they aren't in this repository.
 | `sounds/zh-readings.json` | Mandarin readings that correct the app's pinyin |
 | `readings.py`, `voices.py`, `make_book.py`, `make_bible.py` | Make the recordings: how each character is read, the two voices, a chapter, the whole Bible |
 | `check_audio.py`, `make_zips.py` | Check the recordings, and pack them for sharing |
+| `make_app_pinyin.py` | Gives the app's pinyin the same Mandarin readings (`services/BiblePinyinFixes.json`) |
 | [`RULES.md`](RULES.md), `key-terms.json`, `bsb-peoples.txt` | The rules the pairs follow |
 
 The verses themselves come from the app's own files in `assets/bible`.
@@ -58,7 +59,8 @@ python make_zips.py                       # the zip files for sharing
      the parts), or the verse's `readings` in `pairs/` when only that verse is wrong;
    - a typo in the Chinese: `scripts/cuv-1919-corrections.json`, then rebuild the text with
      `scripts/build-cuv-1919.mjs`, and change the pairs to match.
-2. Run `npx jest test/word-by-word-pairs.test.ts`. It fails if the pairs and the app's text differ.
+2. Run `npx jest test/word-by-word-pairs.test.ts`. It fails if the pairs and the app's text differ. For a Mandarin
+   reading or the Chinese text, also run `python3 make_app_pinyin.py` (about a minute), so the app's pinyin says the same.
 3. Run `make_bible.py` again, with the old recordings still in place. It remakes only the chapters the fix touches.
    Changing `make_book.py` or `voices.py` remakes every chapter.
 4. Run `check_audio.py`, listen to the change, and replace the changed files wherever the recordings are hosted.

@@ -246,8 +246,11 @@ recorded, because one obvious mistake spoils the recording for learners. So befo
     那里 can mean "where?" (nǎlǐ), and both sources read today's nàlǐ. In John that's 37 places, judged
     verse by verse.
   - In John the check fixed 213 readings where the app's pinyin is wrong for this text, such as 甚麼
-    (shén), 找着 (zháo), 只是 (zhǐ) and 倒 (dào). The app's pinyin display has the same errors; that is a
-    separate fix.
+    (shén), 找着 (zháo), 只是 (zhǐ) and 倒 (dào).
+  - The app's pinyin display had the same errors, about 1.5% of the Bible's characters. It now shows the
+    recordings' readings: `scripts/word-by-word/make_app_pinyin.py` finds the words around a character that
+    settle its reading and writes them to `services/BiblePinyinFixes.json`, and
+    `test/cuv-1919-text.test.ts` checks every verse in both scripts.
 - **After recording:** each Chinese verse goes through speech recognition, and its pinyin is compared
   with the app's.
 - Everything flagged goes on the review list (see [Checks and review](#checks-and-review)). Its fixes go
