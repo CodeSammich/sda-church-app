@@ -23,7 +23,8 @@ That covers the compilation itself: its selection, arrangement, and headings. Th
 quotations in it are Chinese translations of her books, and the rights to those translations may
 belong to their publishers rather than to the compilers. The church's use of those excerpts is
 non-commercial ministry use, weighed under the fair use factors below. If a rights holder objects,
-remove `public/library/sabbath_encouragement.pdf` and its library entry.
+remove `public/library/sabbath_encouragement.pdf`, the English PDF beside it
+(`sabbath_encouragement_english.pdf`), and the library entry.
 
 **What this means for an English translation.** A direct English translation would add only the
 translation itself. Its quotations would come from Ellen G. White's original English and from the
@@ -165,10 +166,18 @@ A quotation that isn't matched with confidence isn't filled in quietly. The read
 machine translation and marks it as one. The quotation goes on
 [the lookup list](sabbath-encouragement-lookup.md), with its Chinese and the closest passages
 found, for a person to look up. Words found by hand go in
-`scripts/data/sabbath-encouragement-looked-up.json`, and they win over the matches.
+`scripts/data/sabbath-encouragement-looked-up.json`, and they win over the matches. A quotation
+of hers with a Bible verse inside it, or at its end, goes there whole, with the verse as she
+quoted it; otherwise the build would put the BSB verse in its place.
 
 Bible quotations follow the printed column's rule, with the BSB text bundled in the app. The compiler's headings, which aren't her words, are machine
 translated.
+
+Under each reading, the page links the original Chinese PDF and an English PDF,
+[`sabbath_encouragement_english.pdf`](../../public/library/sabbath_encouragement_english.pdf). The
+English PDF is the app's own English, one reading to a page, numbered as in the Chinese PDF.
+`scripts/build-sabbath-encouragement-pdf.cjs` builds it, and
+`test/sabbath-encouragement.test.ts` fails when the app's English changes without it.
 
 On 2026-12-20 the church decided to treat this use as cleared for its own ministry
 ([#936](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/936#issuecomment-7900448723)).
@@ -176,8 +185,8 @@ The pastor is confident that the Ellen White publishers won't object to the chur
 compilation in the app, with her original English beside it. In the church's experience, the Ellen G. White
 Estate acts against misuse: misquoting her, or using her writings to attack her. A church's proper
 use of her writings for instruction is generally accepted. Written confirmation is still being
-sought, which is step 4 below. If a rights holder objects, remove the reader's text, its screen, and the
-Library entry.
+sought, which is step 4 below. If a rights holder objects, remove the reader's text, its screen, both PDFs, and
+the Library entry.
 
 ## Fair-use analysis for this project
 
