@@ -4,7 +4,8 @@
 
 It runs make_book.py for John, then the rest of the New Testament, then the Old, and skips the chapters already made.
 When a chapter fails, it goes on with the next and lists the failure in OUT_DIR/failed.txt; ten failures stop it.
-WORKERS=2 makes two books at once (each takes about 3.5 GB of the graphics card).
+WORKERS=2 makes two books at once, for an 8 GB graphics card. Each is held to its share of the card's memory: when they
+overfill it, everything slows to a crawl.
 """
 import concurrent.futures
 import os
@@ -45,7 +46,11 @@ def run(book):
 
 if __name__ == "__main__":
     os.makedirs(OUT_DIR, exist_ok=True)
-    with concurrent.futures.ThreadPoolExecutor(int(os.environ.get("WORKERS", 1))) as pool:
+    workers = int(os.environ.get("WORKERS", 1))
+    if workers > 1:
+        os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF",
+                              f"per_process_memory_fraction:{0.66 / workers:.2f},garbage_collection_threshold:0.8")
+    with concurrent.futures.ThreadPoolExecutor(workers) as pool:
         list(pool.map(run, ["jhn"] + [b for b in NT if b != "jhn"] + OT))
     with open(os.path.join(OUT_DIR, "failed.txt"), "w") as f:
         f.writelines(name + "\n" for name in failed)

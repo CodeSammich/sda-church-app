@@ -1,8 +1,8 @@
 # Rules for the word pairs
 
 The rules the pairs in [pairs/](pairs/) were made by (#935). Follow them when you correct a pair, so the same Chinese
-word keeps the same English across the Bible. Fixed English for faith terms, and the list of grammar markers, is in
-[key-terms.json](key-terms.json). "The BSB" is the Berean Standard Bible, the edition's English verse. "Review entry" marks a choice worth a second opinion: when you change a pair by hand, say so
+word keeps the same English across the Bible. Fixed English for faith terms, and the list of grammar words, is in
+[key-terms.json](key-terms.json). `null` in these rules marks a grammar word, which rule 7 then joins or translates. "The BSB" is the Berean Standard Bible, the edition's English verse. "Review entry" marks a choice worth a second opinion: when you change a pair by hand, say so
 in the pull request.
 
 1. **Vocabulary, literal first.** The English is what the Chinese word itself means in this verse, in **dictionary
@@ -30,9 +30,23 @@ in the pull request.
    叫 (as "so that") "so that", 就 "then", 也 "also", 卻 "but", 並 "and", 都 "all".
    並 before a negative (並不, 並沒有, 並無) is emphasis: "at all".
 6. **Direction words after a verb get English when English has a word for them:** 出 "out", 進 "in", 上 "up",
-   下 "down", 回 "back" (走出 → 走 "walk" + 出 "out"). 來/去 that only show direction toward or away are null;
-   來/去 before a verb for purpose are "come"/"go" (去/go 打仗/fight).
-7. **Grammar markers get null** (no English): see `grammar_markers` in key-terms.json. Nothing else is null.
+   下 "down", 回 "back" (走出 → 走 "walk" + 出 "out"). 來 is "come" and 去 is "go".
+7. **Grammar words** (`grammar_words` in key-terms.json) are joined to the word before them when English has one word
+   for both, and get their closest English when it doesn't (maintainer, 2026-12-23). Nothing is left without English.
+   - 的 and 之 after a noun or a name: 's (神的 "God's", 列國的 "nations'"). After a pronoun, rule 13. After an adjective or a
+     number, the same English (聖潔的 "holy", 一切的 "all"). After a verb or a place word, a word of their own: "that" before a
+     noun (賜糧食的神 → 的 "that"), "one" when no noun follows (信他的 → 的 "one").
+   - 之 before a place word joins that word: 之下 "under", 之前 "before".
+   - 了 makes the verb past: 殺了 "killed", 去了 "went". The verb stays as it is after "will", "must", "can" or "not"
+     (必死了 → 死了 "die"). After an adjective nothing changes (滿了 "full"). After a noun it is "now".
+   - 著 makes the verb "-ing": 站著 "standing"; but 寫著 "written", 拴著 "tied" for a state left behind.
+   - 過 makes the verb "seen", "eaten": 見過 "seen".
+   - 地, and 的 used like it, change nothing: 暗暗地 "secretly".
+   - 得 is "able" before a result (站立得住) and "so" before anything else.
+   - The rest have a word of their own: 所 "which", 把 and 將 "take", 來 "come", 去 "go", 阿 and 哪 "oh", 罷 and 啦 "now",
+     麼 and 嗎 "is it?", 呢 "then?".
+   - A joined word keeps the separate words as a third item: `["神的", "God's", [["神", "God"], ["的", null]]]`. The pinyin
+     and the reading of the whole verse go by those.
 8. **Names** are spelled as in the BSB and kept as one unit: 彼得 "Peter", 拿撒勒 "Nazareth", 亞伯拉罕 "Abraham".
    - When the BSB spells a person or place differently, or the CUV and the BSB list names in a different order,
      match the names by meaning and position.

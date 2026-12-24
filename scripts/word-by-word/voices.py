@@ -26,14 +26,20 @@ FRAME = 600  # samples in one of Kokoro's duration frames (25 ms)
 # The voices and speeds the maintainer chose by ear (docs/feature_designs/word_by_word_english.md, Decisions).
 ZH_MODEL, ZH_REVISION = "hexgrad/Kokoro-82M-v1.1-zh", "01e7505bd6a7a2ac4975463114c3a7650a9f7218"
 EN_MODEL, EN_REVISION = "hexgrad/Kokoro-82M", "f3ff3571791e39611d31c381e3a41a3af07b4987"
-ZH_VOICE, ZH_SPEED = "zf_003", 0.65
+ZH_VOICE, ZH_VERSE_SPEED, ZH_WORD_SPEED = "zm_098", 0.67, 0.55
 EN_VOICE, EN_VERSE_SPEED, EN_PAIR_SPEED = "af_bella", 0.70, 0.75
 EN_WORD_GAP = 0.12  # seconds between the words of a phrase in a pair ("so that")
 
-TRIM_PAD, TRIM_LEVEL, FADE, TARGET_RMS = 0.12, 0.005, 0.015, 0.08
+TRIM_PAD, TRIM_LEVEL, FADE = 0.12, 0.005, 0.015
+# Every clip is this loud (LUFS, ITU-R BS.1770), like the app's other Chinese recording: seven chapters of HelloAO's
+# "mandarin" measured -22.5 to -24.0. A whole chapter measures about 1 lower than its clips.
+LOUDNESS, PEAK = -22.5, 0.9
 # A word's sound starts this much before Kokoro's boundary for it (the median against a speech aligner).
 KOKORO_LEAD = 0.06
 MAX_PHONEMES = 480  # Kokoro refuses more than 510 at once; longer verses are split at punctuation
+# A list of words read one by one: its length, the speed of its commas (slow, so the pauses are long enough to cut), and
+# the speed of a little word like 的 or 了, which would last a fifth of a second.
+LIST_PHONEMES, ZH_COMMA_SPEED, ZH_LITTLE_SPEED = 300, 0.25, 0.38
 
 # "Blessed is/are …" is said bless-id; every other "blessed" is blest.
 BLESS_ID, BLEST = "blˈɛsᵻd", "blˈɛst"
@@ -79,6 +85,31 @@ def trim(wav):
     return wav[a:b].astype(np.float32).copy(), a
 
 
+def _hearing(n):
+    """BS.1770's two filters, a high shelf and a high pass, for the frequencies of an n-sample sound."""
+    z = np.exp(-2j * np.pi * np.arange(n // 2 + 1) / n)
+    k, q = np.tan(np.pi * 1681.974450955533 / SR), 0.7071752369554196
+    high = 10 ** (3.999843853973347 / 20)
+    mid = high ** 0.4996667741545416
+    shelf = ((high + mid * k / q + k * k) + 2 * (k * k - high) * z + (high - mid * k / q + k * k) * z ** 2) / (
+        (1 + k / q + k * k) + 2 * (k * k - 1) * z + (1 - k / q + k * k) * z ** 2)
+    k, q = np.tan(np.pi * 38.13547087602444 / SR), 0.5003270373238773
+    return shelf * (1 - z) ** 2 / (1 + (2 * (k * k - 1) * z + (1 - k / q + k * k) * z ** 2) / (1 + k / q + k * k))
+
+
+def loudness(wav):
+    """How loud a sound seems, in LUFS: its 0.4 s stretches, without the silent and the much quieter ones."""
+    block = int(0.4 * SR)
+    wav = np.pad(np.asarray(wav, np.float64), (0, max(0, block - len(wav))))
+    n = len(wav) + SR  # room for the filters to die away
+    heard = np.fft.irfft(np.fft.rfft(wav, n) * _hearing(n), n)[:len(wav)]
+    total, at = np.concatenate([[0], np.cumsum(heard ** 2)]), np.arange(0, len(wav) - block + 1, block // 4)
+    power = (total[at + block] - total[at]) / block
+    lufs = lambda p: -0.691 + 10 * np.log10(np.maximum(p, 1e-12))
+    power = power[lufs(power) > -70]
+    return float(lufs(power[lufs(power) > lufs(power.mean()) - 10].mean())) if len(power) else None
+
+
 def finish(wav):
     """Soft edges and even loudness."""
     wav = np.asarray(wav, np.float32).copy()
@@ -87,23 +118,16 @@ def finish(wav):
         r = np.linspace(0, 1, n, dtype=np.float32)
         wav[:n] *= r
         wav[-n:] *= r[::-1]
-    rms = float(np.sqrt(np.mean(wav ** 2))) or 1.0
-    return np.clip(wav * (TARGET_RMS / rms), -0.98, 0.98).astype(np.float32)
+    now = loudness(wav)
+    if now is None:
+        return wav
+    gain = min(10 ** ((LOUDNESS - now) / 20), PEAK / float(np.max(np.abs(wav))))
+    return (wav * gain).astype(np.float32)
 
 
-def cut_words(wav, times, words):
-    """Cut each word, given as (its first character's place in the verse, the word), out of the verse's sound,
-    halfway between it and its neighbours."""
-    chars = [c for c, _, _ in times]
-    clips = []
-    for j, word in words:
-        n = len(word)
-        assert "".join(chars[j:j + n]) == word, (j, word, "".join(chars))
-        start, end = times[j][1], times[j + n - 1][2]
-        a = (times[j - 1][2] + start) / 2 if j > 0 else max(0.0, start - 0.15)
-        b = (end + times[j + n][1]) / 2 if j + n < len(times) else min(len(wav) / SR, end + 0.25)
-        clips.append(np.asarray(wav[int(a * SR):int(b * SR)], np.float32).copy())
-    return clips
+def own_tones(word, pinyin):
+    """A word's pinyin when it's said by itself: 一 yī and 不 bù at its end, not the tone the next word gives them."""
+    return [*pinyin[:-1], {"一": "yi1", "不": "bu4"}.get(word[-1], pinyin[-1])]
 
 
 def _keep_pads(model):
@@ -214,7 +238,7 @@ class Reader:
             start = end
         return pieces + [(start, len(ps))]
 
-    def chinese(self, text, words, pinyin):
+    def chinese(self, text, words, pinyin, speed):
         """Read a verse: (sound, [(character, start, end)] in seconds)."""
         ps, spans, cuts = self._verse_phonemes(text, words, pinyin)
         wavs, times, offset = [], [], 0
@@ -222,7 +246,7 @@ class Reader:
             piece = ps[a:b]
             lead = len(piece) - len(piece.lstrip())
             piece = piece.strip()
-            (res,) = self.zh.generate_from_tokens(piece, voice=self.zh_voice, speed=ZH_SPEED)
+            (res,) = self.zh.generate_from_tokens(piece, voice=self.zh_voice, speed=speed)
             wav = np.asarray(res.audio, np.float32)
             frames = res.pred_dur.tolist()
             assert abs(sum(frames) * FRAME - len(wav)) < FRAME, (sum(frames), len(wav))
@@ -243,15 +267,50 @@ class Reader:
         return wav, [(c, max(0.0, (s - a0) / SR - KOKORO_LEAD), max(0.0, (e - a0) / SR - KOKORO_LEAD))
                      for c, s, e in times]
 
-    def chinese_word(self, word, pinyin):
-        """Read one word by itself, in dictionary tones (一 yī, 不 bù)."""
-        pinyin = tuple("yi1" if c == "一" else "bu4" if c == "不" else p for c, p in zip(word, pinyin))
-        if (word, pinyin) not in self.said:
-            ps = self._word(word, pinyin)[0] + "."
-            self.said[word, pinyin] = trim(np.concatenate(
-                [np.asarray(r.audio, np.float32)
-                 for r in self.zh.generate_from_tokens(ps, voice=self.zh_voice, speed=ZH_SPEED)]))[0]
-        return self.said[word, pinyin]
+    def chinese_words(self, items):
+        """Read [(word, pinyin)] as a list with a comma after each word, and cut the words out: [sound]. Kokoro reads
+        a word by itself with a falling pitch, whatever its tone, and a word cut from a sentence is slurred. After
+        a full stop, one word in four ran into the next; after a slowed comma, almost none does."""
+        units = [(self._word(word, own_tones(word, pinyin))[0],
+                  ZH_LITTLE_SPEED if len(word) == 1 and pinyin[0][-1] in "05" else ZH_WORD_SPEED) for word, pinyin in items]
+        clips = []
+        while len(clips) < len(units):
+            # The first and last words of a list sound like a sentence's, so a spare word goes at each end. Every list
+            # is about as long, since Kokoro's style depends on the length; spare words fill up a short one.
+            i = len(clips)
+            group, end = [units[i - 1]], i
+            while sum(len(u) + 2 for u, _ in group) < LIST_PHONEMES:
+                group.append(units[end % len(units)])
+                end += 1
+            clips += self._listed(group)[1:min(end, len(units) + 1) - i]
+        return clips
+
+    def _listed(self, group):
+        ps, spans, speeds = "", [], []
+        for unit, speed in group:
+            spans.append((len(ps), len(ps) + len(unit) - 1))
+            ps += unit + ", "
+            speeds += [speed] * sum(ch in self.vocab for ch in unit) + [ZH_COMMA_SPEED, ZH_WORD_SPEED]
+        ps = ps.rstrip()
+        speeds = torch.tensor([[1.0, *speeds[:-1], 1.0]], device=self.zh.model.device)
+        (res,) = self.zh.generate_from_tokens(ps, voice=self.zh_voice, speed=speeds)
+        wav, frames = np.asarray(res.audio, np.float32), res.pred_dur.tolist()
+        token, n = [], 1
+        for ch in ps:
+            token.append(n)
+            n += ch in self.vocab
+        assert len(frames) == n + 1, (len(frames), n + 1)
+        at = np.concatenate([[0], np.cumsum(frames)]) * FRAME / SR - KOKORO_LEAD
+        times = [(at[token[a]], at[token[b] + 1]) for a, b in spans]
+        # Cut in the middle of the quietest stretch around the pause between two words.
+        power = np.convolve(wav.astype(np.float64) ** 2, np.ones(480) / 480, "same")
+        loud, edges = np.percentile(power, 95), [0]
+        for (_, end), (start, _) in zip(times, times[1:]):
+            a = int((end - 0.04) * SR)
+            pause = power[a:int((start + 0.04) * SR)]
+            quiet = np.where(pause <= max(pause.min() * 1.5, loud * 0.0004))[0]
+            edges.append(a + int(quiet[len(quiet) // 2]))
+        return [trim(wav[a:b])[0] for a, b in zip(edges, [*edges[1:], len(wav)])]
 
     # ------------------------------------------------------------ English
 
@@ -306,7 +365,8 @@ class Reader:
             assert len(words) == len(sounds), (text, pinned)
             said = " ".join(f"[{w}](/{p}/)" for w, p in zip(words, sounds)) + "."
         else:
-            said = re.sub(r"\b([Bb]lessed)\b", rf"[\1](/{BLESS_ID if bless_id else BLEST}/)", text + ".")
+            said = text.rstrip("'") + ("" if text.endswith("?") else ".")  # Moses' sounds like Moses
+            said = re.sub(r"\b([Bb]lessed)\b", rf"[\1](/{BLESS_ID if bless_id else BLEST}/)", said)
             said = self._pin(said, PAIR_FINDER)
             if said == text + "." and re.fullmatch(r"[A-Za-z]+", text):
                 said = self._strong(text)

@@ -49,7 +49,7 @@ def check(chapter, recorded, pairs, text):
         ref, want = v["ref"], pairs.get(v["ref"], [])
         if not v.get("see_above") and "".join(c for c, _, _ in v["chars"]) != text.get(ref):
             bad.append(f"{ref}: the characters read aren't the app's text")
-        if [p["en"] for p in v["pairs"]] != [e for _, e in want if e is not None or v.get("see_above")]:
+        if [p["en"] for p in v["pairs"]] != [e for _, e, *_ in want]:
             bad.append(f"{ref}: the English isn't the pairs' English")
         times = [t for _, a, b in v.get("chars", []) for t in (a, b)]
         spoken = [p[k] for p in v["pairs"] for k in ("zh_start", "en_start") if k in p]

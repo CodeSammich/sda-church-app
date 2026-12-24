@@ -7,7 +7,10 @@ import { pinyin as pinyinOf } from 'pinyin-pro';
 // Union Version text, so a correction to the text has to reach the pairs too.
 // How to do that is in scripts/word-by-word/README.md.
 
-type Pair = [chinese: string, english: string | null];
+type Word = [chinese: string, english: string | null];
+// A word joined with the grammar word after it also has the two apart:
+// ["神的", "God's", [["神", "God"], ["的", null]]].
+type Pair = [chinese: string, english: string, apart?: Word[]];
 type Reading = { i: number; char: string; pinyin: string };
 type Pairs = { book: string; verses: Record<string, Pair[]>; readings: Record<string, Reading[]> };
 
@@ -41,7 +44,7 @@ describe('word-by-word pairs', () => {
     expect(readdirSync(PAIRS).sort()).toEqual(BOOKS.map((book) => `${book}.json`).sort());
   });
 
-  it.each(BOOKS)('%s: the pairs cover the text exactly, with usable English', (book) => {
+  it.each(BOOKS)('%s: the pairs cover the text exactly, and every word has usable English', (book) => {
     const { verses, readings } = readJson(join(PAIRS, `${book}.json`)) as Pairs;
     const text = versesOf(book);
     const problems: string[] = [];
@@ -49,8 +52,11 @@ describe('word-by-word pairs', () => {
     for (const [ref, pairs] of Object.entries(verses)) {
       const chinese = pairs.map(([zh]) => zh).join('');
       if (chinese !== text[ref]) problems.push(`${ref}: the pairs say ${chinese}, the text ${text[ref]}`);
-      for (const [zh, en] of pairs) {
-        if (!zh || (en !== null && !/^[A-Za-z][A-Za-z’', -]*$/.test(en))) problems.push(`${ref}: ${zh} ${en}`);
+      for (const [zh, en, apart] of pairs) {
+        if (!zh || !/^[A-Za-z][A-Za-z’', -]*\??$/.test(en ?? '')) problems.push(`${ref}: ${zh} ${en}`);
+        if (apart && (apart.length < 2 || apart.map(([part]) => part).join('') !== zh)) {
+          problems.push(`${ref}: ${zh} isn't ${JSON.stringify(apart)}`);
+        }
       }
     }
     for (const [ref, chosen] of Object.entries(readings)) {

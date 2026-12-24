@@ -47,13 +47,8 @@ There's a new section below the main list of translations:
 
 - **Words:** each CUV word shows its English underneath, wrapped in lines as the pinyin lines are
   (`getBiblePinyinLines` in `services/BiblePinyinService.ts`).
-- **Grammar markers** (的, 了, 著, and 將 when it only marks the object) show a faint dot underneath, so the
-  line doesn't look broken. Tapping one opens a one-line note in the app's language, for example:
-  - 的: "A Chinese grammar word with no English word of its own. It links words, like 's or 'of'."
-  - 了: "A Chinese grammar word. It shows something has happened; English changes the verb instead."
-
-  The notes come from a fixed list of about 10–15 markers, written once and approved by the maintainer.
-  They appear only when tapped, never in the audio.
+- **Grammar words** (的, 了, 著) are shown joined to the word before them when English has one word for both
+  (神的 "God's", 殺了 "killed"), and with their own English when it doesn't. So every character has English.
 - **Pinyin:** the pinyin toggle still works, which also helps English-speaking young people learn Chinese.
 - **Chapter note:** the top of each chapter carries one line:
   - Traditional: 電腦為每個詞配上英文，僅供學習英文，不是聖經譯本。
@@ -67,14 +62,10 @@ There's a new section below the main list of translations:
 Each chapter is **one audio file**, like the app's other recordings, and each verse in it has three parts:
 
 1. **The CUV verse in Mandarin,** read by the Chinese voice.
-2. **Word pairs:** each Chinese word that has English, said once, then its English, said once (起初 …
-   "in the beginning").
-   - The Chinese word is cut out of the verse reading itself, so it sounds just as it did in the
-     sentence.
-   - A pair already heard earlier in the same chapter is skipped, so 神 — God isn't repeated in every
-     verse.
-   - Grammar markers are skipped too. There's no pause where they stand: the pairs go straight from one
-     word with English to the next, so the audio stays all vocabulary.
+2. **Word pairs:** every Chinese word of the verse, then its English (起初 … "beginning").
+   - The Chinese word is spoken by itself, a little slower than in the verse, with its own tone.
+   - Every verse says all its words, even those heard a verse earlier, so each verse can be studied by
+     itself.
 3. **The same verse in English (BSB),** read by the English voice. It isn't a grammar lesson: it lets the
    listener hear many of the new words in a real sentence. It's read slowly by the same English voice. The
    pilot tries John 3:16 with and without this sentence on one or two members who are learning English,
@@ -113,14 +104,16 @@ scripts, so the two editions share all their audio.
 - **Names** are spelled as in the BSB. God's names are literal: 耶和華 is "Jehovah", and 主 is "Lord".
 - **Connecting words get the English that fits the verse.** English has words for these, and learners
   need them: 甚至 (here "so much that"), 反 "instead", 因為 "because", 叫 (as "so that") "so that".
-- **Pure grammar markers get no English:** 的, 了, 著, 之, and 將 or 把 when they only mark the object. Any
-  English for these would be grammar ("-'s", "already") or wrong.
+- **Grammar words join the word before them** where English has one word for both. Where it doesn't, they get
+  their closest English. [Rule 7](../../scripts/word-by-word/RULES.md) has every case; these are the main ones:
+  - 的 and 之 after a noun are 's (神的 "God's"). After an adjective they add nothing (聖潔的 "holy"). After a
+    verb they are "that" before a noun and "one" when none follows (信他的 "believe him one").
+  - 了, 著 and 過 change the verb: 殺了 "killed", 站著 "standing", 見過 "seen".
+  - The rest have a word of their own: 麼 "is it?", 呢 "then?", 阿 "oh", 罷 "now", 把 "take", 所 "which".
 - **Direction words after a verb get English when English has a word for them:** 出 "out", 進 "in", 上
-  "up", 回 "back" (walk out, go in). 來 and 去 that only show direction, toward or away, are grammar
-  markers.
+  "up", 回 "back" (walk out, go in). 來 is "come" and 去 is "go".
 - **The verse's meaning wins over today's.** Some 1919 words have shifted: here 叫 means "so that", not
-  "call", and 將 marks the object rather than meaning "will". The pair gives the meaning in this verse, or
-  nothing.
+  "call", and 將 is "take", not "will". The pair gives the meaning in this verse.
   - The 1919 text writes 他 for "she" and "it" too (the app's copy has 她 once and 它 never), so 他 is
     "she" or "it" where that is what it means.
 - **Key terms are fixed** by a reviewed list, about 100–250 entries: divine names and doctrinal words such
@@ -130,15 +123,16 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 
 | 神 | 愛 | 世 | 人 | 甚至 | 將 | 他的 | 獨生 | 子 | 賜給 | 他們 | 叫 | 一切 | 信 | 他 | 的 | 不至 | 滅亡 | 反 | 得 | 永 | 生 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| God | love | world | people | so much that | – | his | only | son | give | them | so that | all | believe | him | – | will not | perish | instead | receive | eternal | life |
+| God | love | world | people | so much that | take | his | only | Son | give | them | so that | all | believe | him | one | will not | perish | instead | receive | eternal | life |
 
 ### Format and the two scripts
 
-- **One JSON file per book,** in [`scripts/word-by-word/pairs/`](../../scripts/word-by-word/pairs/). Verse keys map to ordered `[chinese, english]` pairs, with `null` for
-  grammar markers:
+- **One JSON file per book,** in [`scripts/word-by-word/pairs/`](../../scripts/word-by-word/pairs/). Verse keys map to ordered `[chinese, english]` pairs. A word
+  joined with a grammar word also keeps the two apart, because the pinyin and the verse reading go by the
+  separate words:
 
   ```json
-  { "3:16": [["神", "God"], ["愛", "love"], ["世", "world"], ["人", "people"], ["甚至", "so much that"], ["將", null]] }
+  { "1:29": [["看哪", "look"], ["神的", "God's", [["神", "God"], ["的", null]]], ["羔羊", "lamb"]] }
   ```
 
 - **Only the Traditional data is made.** The Simplified edition's Chinese comes from the app's converter
@@ -163,13 +157,16 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 - **All of it is machine-spoken,** both verses and the pairs, on the maintainer's GPU by Kokoro
   (Apache-2.0). So every second of audio is this project's, and it needs no one's permission.
   - **Chinese:** [Kokoro-82M-v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh), voice
-    `zf_003`, at speed 0.65: slow and gentle.
+    `zm_098`, a man's, at speed 0.67 for the whole verse and 0.55 for the words. A man's voice for the
+    Chinese and a woman's for the English tell the listener at once which language is being spoken. The verse
+    then takes about 0.38 seconds a character, close to the 0.37 of the app's other Mandarin recording.
   - **English:** [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), voice `af_bella` (American
     English, the English members hear around them), at speed 0.75 for the pairs and 0.70 for the whole
     verse. Clear English matters most, because members are learning it.
   - **Little words get full stress when they stand alone.** Read as they are inside a sentence, "they" and
     "I" lasted under 0.2 seconds and sounded cut off.
-  - The maintainer chose both by ear on 2026-12-21, over Qwen3-TTS's Serena and Aiden voices. Serena's
+  - The maintainer chose the English voice by ear on 2026-12-21 and the Chinese one on 2026-12-23 (a woman's,
+    `zf_003`, before that), over Qwen3-TTS's Serena and Aiden voices. Serena's
     English had an accent, and Qwen3-TTS's Chinese words sounded odd read one at a time.
   - **Slowed inside the model,** never stretched afterwards: stretched or padded audio sounded bad. Kokoro
     slows every sound, including the silent markers at the start and end of a reading. Slowed, the start
@@ -178,11 +175,19 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 - **A verse is read in one go,** with the pairs' words deciding how Kokoro groups the characters, so the
   reading pauses where the pairs split the verse. On the test set this sounded better than Kokoro's own
   word splitting.
-- **The Chinese words in the pairs are cut out of the verse reading,** so each one sounds as it did in
-  the sentence. A word read alone by the model sounded odd.
-  - A cut word shorter than about 0.3 seconds sounds clipped. Some single characters (他, 在, 有) are
-    that short. Kokoro reads those words alone instead, in their dictionary tone (一 yī, 不 bù). In the
-    test set that was 23 of 153 words.
+- **The Chinese words in the pairs are read as a list,** one long list for all the chapter's different words, with
+  a pause after each. The generator then cuts the list apart in the pauses. Three simpler ways failed:
+  - **Cut from the verse,** a word is slurred into its neighbors, and some last under 0.2 seconds.
+  - **Read alone,** a word falls in pitch like the end of a sentence, whatever its tone, and at a slow speed
+    one syllable lasted 1.5 seconds.
+  - **Listed with full stops,** one word in four ran into the next. Commas, slowed further than the words,
+    give a pause to cut in.
+  - Checked by program on 325 words of Romans 8 and Psalm 23, 93% of single syllables moved in pitch as
+    their tone should, every syllable read by itself lasted 0.24 to 0.55 seconds, and 1% of the words had
+    sound right up to a cut.
+  - 一 and 不 at the end of a word get their dictionary tone (yī, bù).
+  - A word that comes back later in the chapter is the same clip again.
+  - Little words such as 的 and 了 are read slower still, at 0.38, or they last only 0.2 seconds.
 - **English pairs are read word by word,** with a short pause between the words of a phrase ("so much
   that"), as a reader would.
 - **The English verse** is the BSB, read as printed, except that LORD is said "Lord" rather than spelled
@@ -195,7 +200,10 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
     such as 甚麼 "shénme" and the place name 本都 "Běndū".
 - **Each chapter is assembled** from its verses, pairs and English verses into one file, with set gaps:
   1 s after the Chinese verse, 0.5 s inside a pair, 0.9 s after a pair, 0.4 s before the English verse,
-  and 1.6 s between verses. Every clip is brought to the same loudness, and the file has no metadata tags.
+  and 1.6 s between verses. The file has no metadata tags.
+- **Every clip is equally loud,** in both languages: -22.5 LUFS, the broadcast measure of how loud a sound
+  seems ([ITU-R BS.1770](https://www.itu.int/rec/R-REC-BS.1770)). A whole chapter then measures about -23.5,
+  like the app's other Mandarin recording: seven chapters of HelloAO's measured -22.5 to -24.0.
 - **Timings are written while assembling,** so they're exact and need no aligner.
   - Verse start times use the same format as `assets/bible/audio-timings/`: one file per book, with each
     verse's start time in seconds.
@@ -307,7 +315,7 @@ of asking.
   - whether to split a compound or keep it whole;
   - two plausible English words;
   - a 1919 meaning against today's;
-  - whether a word is a connector or a grammar marker;
+  - whether a word is a connector or a grammar word;
   - the first use of each key term;
   - names;
   - any word flagged by the [pronunciation checks](#pronunciation-checks);
@@ -372,6 +380,16 @@ of asking.
   - every word's pronunciation is checked in both languages before recording;
   - the pilot is all of John, and the rest of the Bible waits for its review.
 - **2026-12-23, after listening to the first recording of the whole Bible (maintainer):**
+  - a man's voice reads the Chinese: `zm_098`. The English keeps its voice. The first choice, `zm_080`,
+    sounded whispery;
+  - the Chinese verse is read faster than the single words, 0.67 and 0.55. At one slow speed the verse
+    dragged;
+  - the words are read as a list. Cut from the verse, as decided on 2026-12-21, they sounded drunk;
+  - every clip is as loud as the app's other Mandarin recording;
+  - every verse says all its words. The recordings before this said each pair once a chapter, a misreading of
+    the 2026-12-21 decision, which was only that a pair isn't said twice in a row;
+  - grammar words get English too, joined to the word before them where they can be (神的 "God's", 殺了
+    "killed"). A Chinese grammar parser sorted out which 的 is 's and which is "that";
   - the English verse is a little slower, at 0.70; the pairs stay at 0.75;
   - pronouns after a verb or preposition are "me", "him", "her", "us" and "them", replacing the basic-form
     rule of 2026-12-21;

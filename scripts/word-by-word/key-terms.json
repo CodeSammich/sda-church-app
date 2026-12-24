@@ -215,8 +215,8 @@
   "憐憫": "mercy (noun) / have mercy (verb)",
   "憐恤": "mercy (noun) / pity"
  },
- "grammar_markers": {
-  "about": "Pure grammar: no English (null). Everything else that has an English word gets one.",
+ "grammar_words": {
+  "about": "Pure grammar: joined to the word before, or given the English in RULES.md, rule 7.",
   "always": [
    "的",
    "了",
