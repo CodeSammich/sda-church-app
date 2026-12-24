@@ -188,6 +188,33 @@ use of her writings for instruction is generally accepted. Written confirmation 
 sought, which is step 4 below. If a rights holder objects, remove the reader's text, its screen, both PDFs, and
 the Library entry.
 
+### Which of the English is in the public domain
+
+Checked on December 24, 2026, by comparing the app's 169 Ellen G. White passages with the Estate's
+EPUB downloads. In the US, 166 of them are in the public domain, because the words were published
+before 1931 (this is a source review, not legal advice):
+
+| Passages | Where they come from | US status |
+| --- | --- | --- |
+| 151 | Books and periodicals published before 1931 (see the table above) | Public domain |
+| 15 | *Testimony Treasures* (1949), which reprints older text: 10 from *Testimonies for the Church*, and 5 from *Historical Sketches of the Foreign Missions of the Seventh-day Adventists* (1886), as *Testimony Treasures* itself notes | Public domain: a later reprint doesn't renew the copyright in the words |
+| 2 | *Child Guidance* (1954), CG 529 and CG 532.4 | Unclear: the book doesn't say where these two first appeared |
+| 1 | Manuscript 34, 1897, par. 15 | Depends on when it was first published. Under [17 U.S.C. §303](https://www.law.cornell.edu/uscode/text/17/303), its copyright ended after 2002 if it was still unpublished then, and lasts through 2047 if it was first published from 1978 through 2002 |
+
+The three unclear passages are a few sentences in all, used with attribution under the fair use
+factors below. They could also be replaced with older ones.
+
+**The Chinese is separate.** A translation has its own copyright, whatever the status of her
+English. The compilation doesn't name the translators or publishers of the Chinese it quotes, so
+who holds those rights isn't known.
+
+**Request to the Estate.** On December 24, 2026, the church emailed the Ellen G. White Estate's main
+office, after an earlier message through its website went unanswered. The email asks for permission to
+use the passages in English and Chinese, in the app and the printed bulletin. It also asks who holds
+the Chinese rights, whether any passage needs separate permission, whether the bulletin's labeled
+machine translation is acceptable, and how to credit the sources. Record the reply here, and keep a
+copy of the email and the reply in the church's IT Admin shared drive.
+
 ## Fair-use analysis for this project
 
 US fair use is a case-specific analysis under 17 U.S.C. §107. The four factors are:
