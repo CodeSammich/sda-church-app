@@ -65,7 +65,9 @@ def recorded(verses):
     for (book, ref, _), text, app in zip(verses, texts, app_pinyin(texts)):
         if book not in pairs:
             pairs[book] = json.load(open(os.path.join(HERE, "pairs", f"{book}.json"), encoding="utf-8"))
-        out.append([tone_marks(s) for s in verse_readings(book, ref, text, pairs[book]["verses"][ref], app,
+        # A joined word (神的) is read as its separate words (神, 的).
+        words = [w for pair in pairs[book]["verses"][ref] for w in (pair[2] if len(pair) > 2 else [pair])]
+        out.append([tone_marks(s) for s in verse_readings(book, ref, text, words, app,
                                                           pairs[book]["readings"].get(ref, ()))])
     return out
 
