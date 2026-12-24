@@ -37,7 +37,9 @@ LOUDNESS, PEAK = -22.5, 0.9
 # A word's sound starts this much before Kokoro's boundary for it (the median against a speech aligner).
 KOKORO_LEAD = 0.06
 MAX_PHONEMES = 480  # Kokoro refuses more than 510 at once; longer verses are split at punctuation
-LIST_PHONEMES, ZH_COMMA_SPEED = 300, 0.25  # a list of words read one by one: its length, and the speed of its commas
+# A list of words read one by one: its length, the speed of its commas (slow, so the pauses are long enough to cut), and
+# the speed of a little word like 的 or 了, which would last a fifth of a second.
+LIST_PHONEMES, ZH_COMMA_SPEED, ZH_LITTLE_SPEED = 300, 0.25, 0.38
 
 # "Blessed is/are …" is said bless-id; every other "blessed" is blest.
 BLESS_ID, BLEST = "blˈɛsᵻd", "blˈɛst"
@@ -123,21 +125,22 @@ def finish(wav):
     return (wav * gain).astype(np.float32)
 
 
+def own_tones(word, pinyin):
+    """A word's pinyin when it's said by itself: 一 yī and 不 bù at its end, not the tone the next word gives them."""
+    return [*pinyin[:-1], {"一": "yi1", "不": "bu4"}.get(word[-1], pinyin[-1])]
+
+
 def _keep_pads(model):
-    """Slow every sound except Kokoro's silent start and end markers (slowed, they become a stray sound). While
-    model.comma_speed is set, commas get that speed, so the pauses in a list of words are long enough to cut."""
+    """Slow every sound except Kokoro's silent start and end markers (slowed, they become a stray sound)."""
     orig = model.forward_with_tokens
 
     def patched(input_ids, ref_s, speed=1):
         if isinstance(speed, (int, float)) and speed != 1:
             speeds = torch.full(input_ids.shape, float(speed), device=input_ids.device)
             speeds[:, 0] = speeds[:, -1] = 1.0
-            if model.comma_speed:
-                speeds[input_ids == model.vocab[","]] = model.comma_speed
             speed = speeds
         return orig(input_ids, ref_s, speed)
 
-    model.comma_speed = None
     model.forward_with_tokens = patched
 
 
@@ -268,31 +271,29 @@ class Reader:
         """Read [(word, pinyin)] as a list with a comma after each word, and cut the words out: [sound]. Kokoro reads
         a word by itself with a falling pitch, whatever its tone, and a word cut from a sentence is slurred. After
         a full stop, one word in four ran into the next; after a slowed comma, almost none does."""
-        units = []
-        for word, pinyin in items:
-            last = {"一": "yi1", "不": "bu4"}.get(word[-1], pinyin[-1])  # its own tone, not the one the next word gives it
-            units.append(self._word(word, [*pinyin[:-1], last])[0])
+        units = [(self._word(word, own_tones(word, pinyin))[0],
+                  ZH_LITTLE_SPEED if len(word) == 1 and pinyin[0][-1] in "05" else ZH_WORD_SPEED) for word, pinyin in items]
         clips = []
         while len(clips) < len(units):
             # The first and last words of a list sound like a sentence's, so a spare word goes at each end. Every list
             # is about as long, since Kokoro's style depends on the length; spare words fill up a short one.
             i = len(clips)
             group, end = [units[i - 1]], i
-            while sum(len(u) + 2 for u in group) < LIST_PHONEMES:
+            while sum(len(u) + 2 for u, _ in group) < LIST_PHONEMES:
                 group.append(units[end % len(units)])
                 end += 1
             clips += self._listed(group)[1:min(end, len(units) + 1) - i]
         return clips
 
     def _listed(self, group):
-        ps, spans = "", []
-        for unit in group:
+        ps, spans, speeds = "", [], []
+        for unit, speed in group:
             spans.append((len(ps), len(ps) + len(unit) - 1))
             ps += unit + ", "
+            speeds += [speed] * sum(ch in self.vocab for ch in unit) + [ZH_COMMA_SPEED, ZH_WORD_SPEED]
         ps = ps.rstrip()
-        self.zh.model.comma_speed = ZH_COMMA_SPEED
-        (res,) = self.zh.generate_from_tokens(ps, voice=self.zh_voice, speed=ZH_WORD_SPEED)
-        self.zh.model.comma_speed = None
+        speeds = torch.tensor([[1.0, *speeds[:-1], 1.0]], device=self.zh.model.device)
+        (res,) = self.zh.generate_from_tokens(ps, voice=self.zh_voice, speed=speeds)
         wav, frames = np.asarray(res.audio, np.float32), res.pred_dur.tolist()
         token, n = [], 1
         for ch in ps:
@@ -364,7 +365,8 @@ class Reader:
             assert len(words) == len(sounds), (text, pinned)
             said = " ".join(f"[{w}](/{p}/)" for w, p in zip(words, sounds)) + "."
         else:
-            said = re.sub(r"\b([Bb]lessed)\b", rf"[\1](/{BLESS_ID if bless_id else BLEST}/)", text + ".")
+            said = text.rstrip("'") + ("" if text.endswith("?") else ".")  # Moses' sounds like Moses
+            said = re.sub(r"\b([Bb]lessed)\b", rf"[\1](/{BLESS_ID if bless_id else BLEST}/)", said)
             said = self._pin(said, PAIR_FINDER)
             if said == text + "." and re.fullmatch(r"[A-Za-z]+", text):
                 said = self._strong(text)

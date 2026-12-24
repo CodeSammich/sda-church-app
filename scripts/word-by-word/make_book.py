@@ -4,8 +4,8 @@
     python make_book.py jhn 3 4        # just these chapters
     FORCE=1 python make_book.py jhn 3  # remake even if nothing changed
 
-Each verse is the CUV verse, then every word pair the chapter hasn't said yet (the Chinese word, then its English),
-then the BSB verse. The chapter's Chinese words are read as one list and cut apart.
+Each verse is the CUV verse, then every word of it (the Chinese, then its English), then the BSB verse. The
+chapter's Chinese words are read as one list and cut apart.
 
 It reads pairs/<book>.json, sounds/ and the app's Bible texts, and writes to OUT_DIR (build/word-by-word unless set):
 - <book>/<book>-NN.mp3, 48 kbps mono;
@@ -16,6 +16,7 @@ It reads pairs/<book>.json, sounds/ and the app's Bible texts, and writes to OUT
 """
 import fcntl
 import hashlib
+import itertools
 import json
 import os
 import re
@@ -61,7 +62,8 @@ def bsb(book):
 
 
 def load_pairs(book):
-    """{chapter: {"verses": {verse: [[Chinese, English or None]]}, "readings": {ref: […]}}}"""
+    """{chapter: {"verses": {verse: [[Chinese, English]]}, "readings": {ref: […]}}}. A word joined with the grammar word
+    after it also has the two apart: ["神的", "God's", [["神", "God"], ["的", None]]]."""
     data, out = json.load(open(os.path.join(HERE, "pairs", f"{book}.json"), encoding="utf-8")), {}
     for ref, pairs in data["verses"].items():
         c, v = map(int, ref.split(":"))
@@ -78,23 +80,24 @@ def chapter_verses(book, c, chapter, hant, hans, en):
     verses = []
     for v, pairs in sorted(chapter["verses"].items()):
         han_t, han_s = ("".join(ch for ch in text[c][v] if is_han(ch)) for text in (hant, hans))
-        assert "".join(z for z, _ in pairs) == han_t, f"{book} {c}:{v}: the pairs don't cover the verse"
+        assert "".join(z for z, *_ in pairs) == han_t, f"{book} {c}:{v}: the pairs don't cover the verse"
         assert len(han_t) == len(han_s), f"{book} {c}:{v}: Traditional and Simplified differ in length"
-        simplified, k = [], 0
-        for z, _ in pairs:
-            simplified.append(han_s[k:k + len(z)])
-            k += len(z)
+        apart = [part for pair in pairs for part in (pair[2] if len(pair) > 2 else [pair])]
+        assert "".join(z for z, _ in apart) == han_t, f"{book} {c}:{v}: a joined word isn't the sum of its parts"
+        ends = lambda words: [0, *itertools.accumulate(len(w[0]) for w in words)]
+        simplified, split = ([han_s[a:b] for a, b in itertools.pairwise(ends(words))] for words in (pairs, apart))
         verses.append({"ref": f"{c}:{v}", "text": hans[c][v], "han": han_s, "han_t": han_t, "zh": simplified,
-                       "zh_t": [z for z, _ in pairs], "en": [e for _, e in pairs], "bsb": en.get(c, {}).get(v)})
+                       "zh_t": [z for z, *_ in pairs], "en": [e for _, e, *_ in pairs], "split": split, "apart": apart,
+                       "bsb": en.get(c, {}).get(v)})
     for x, app in zip(verses, app_pinyin([x["text"] for x in verses])):
-        x["pinyin"] = verse_readings(book, x["ref"], x["text"], list(zip(x["zh_t"], x["en"])), app,
+        x["pinyin"] = verse_readings(book, x["ref"], x["text"], x.pop("apart"), app,
                                      chapter["readings"].get(x["ref"], ()))
     return verses
 
 
 def make_chapter(reader, name, verses, out_dir):
     started = time.time()
-    parts, timings, said, report = [], [], set(), []
+    parts, timings, report = [], [], []
     length = 0
 
     def put(wav):
@@ -113,19 +116,20 @@ def make_chapter(reader, name, verses, out_dir):
         entry["en_start"] = round(at, 2)
         entry["en_words"] = [[w, round(at + a, 2), round(at + b, 2)] for w, a, b in words]
 
-    # The pairs each verse says, the first time they come in the chapter: {place among the pairs: (Chinese, pinyin)}.
-    new = []
+    # Every word the chapter says, with its pinyin. A word that comes back is read once and heard again.
+    words = {}
     for x in verses:
-        k, words = 0, {}
+        k, x["said"] = 0, {}
         for i, (z, e) in enumerate(zip(x["zh"], x["en"])):
-            if e is not None and x["han"] != MERGED and (z, e) not in said:
-                said.add((z, e))
-                words[i] = (z, x["pinyin"][k:k + len(z)])
+            if x["han"] != MERGED:
+                x["said"][i] = words.setdefault((z, *voices.own_tones(z, x["pinyin"][k:k + len(z)])), len(words))
             k += len(z)
-        new.append(words)
-    clips = iter(reader.chinese_words([w for words in new for w in words.values()]))
+    clips = [finish(clip) for clip in reader.chinese_words([(z, pinyin) for z, *pinyin in words])]
+    for (z, *_), clip in zip(words, clips):
+        if not 0.25 < len(clip) / SR < 0.35 + 0.6 * len(z):  # with its silent ends
+            report.append(f"- word length to check: {z} {len(clip) / SR:.2f}s")
 
-    for x, words in zip(verses, new):
+    for x in verses:
         if x["han"] == MERGED:
             entry = {"ref": x["ref"], "start": round(length / SR, 2), "see_above": True,
                      "pairs": [{"zh": z, "en": e, "said": False} for z, e in zip(x["zh"], x["en"])]}
@@ -133,21 +137,13 @@ def make_chapter(reader, name, verses, out_dir):
                 english_verse(x, entry)
             report.append(f"- {x['ref']}: 見上節 (merged into the verse before): English only")
         else:
-            wav, times = reader.chinese(x["text"], x["zh"], x["pinyin"], voices.ZH_VERSE_SPEED)
+            wav, times = reader.chinese(x["text"], x["split"], x["pinyin"], voices.ZH_VERSE_SPEED)
             start = put(finish(wav))
             silence(GAP["after_zh_verse"])
             blessed_is = bool(x["bsb"] and re.search(r"\bblessed (?:is|are)\b", x["bsb"], re.I))
             pairs = []
             for i, (z, zt, e) in enumerate(zip(x["zh"], x["zh_t"], x["en"])):
-                if e is None:
-                    continue
-                if i not in words:  # each pair is said once a chapter
-                    pairs.append({"zh": z, "en": e, "said": False})
-                    continue
-                clip = next(clips)
-                if not 0.25 < len(clip) / SR < 0.35 + 0.6 * len(z):  # with its silent ends
-                    report.append(f"- {x['ref']}: word length to check: {z} {len(clip) / SR:.2f}s")
-                zh_start = put(finish(clip))
+                zh_start = put(clips[x["said"][i]])
                 silence(GAP["zh_en"])
                 en_start = put(finish(reader.english_word(e, zt, blessed_is and not e.startswith("be "))))
                 silence(GAP["after_pair"])
@@ -166,7 +162,6 @@ def make_chapter(reader, name, verses, out_dir):
         silence(GAP["between_verses"])
         timings.append(entry)
 
-    assert next(clips, None) is None, f"{name}: more words were read than said"
     audio = np.concatenate(parts)
     base = os.path.join(out_dir, name)
     with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
@@ -175,10 +170,10 @@ def make_chapter(reader, name, verses, out_dir):
                         "-b:a", BITRATE, "-map_metadata", "-1", base + ".mp3"], check=True)
     with open(base + ".timings.json", "w", encoding="utf-8") as f:
         json.dump({"chapter": name, "verses": timings}, f, ensure_ascii=False, separators=(",", ":"))
-    total = sum(len(t["pairs"]) for t in timings)
+    total = sum("zh_start" in p for t in timings for p in t["pairs"])
     with open(base + ".report.md", "w", encoding="utf-8") as f:
-        f.write(f"# {name}\n\n{len(verses)} verses, {length / SR / 60:.1f} min, {len(said)} of {total} pairs said (the rest "
-                f"already said earlier in the chapter); made in {time.time() - started:.0f}s.\n\n"
+        f.write(f"# {name}\n\n{len(verses)} verses, {length / SR / 60:.1f} min, {total} words said, {len(words)} of them "
+                f"different; made in {time.time() - started:.0f}s.\n\n"
                 + ("\n".join(report) or "Nothing to note.") + "\n")
     return length / SR
 
@@ -205,7 +200,7 @@ def main():
     for c in want or sorted(pairs):
         name = f"{book}-{c:02d}"
         verses = chapter_verses(book, c, pairs[c], hant, hans, en)
-        sounds = voices.used_sounds(" ".join([x["bsb"] or "" for x in verses] + [e for x in verses for e in x["en"] if e]),
+        sounds = voices.used_sounds(" ".join([x["bsb"] or "" for x in verses] + [e for x in verses for e in x["en"]]),
                                     [p for x in verses for p in zip(x["zh_t"], x["en"])])
         inputs = sha(*code, json.dumps(verses, ensure_ascii=False, sort_keys=True), sounds)
         outputs = [os.path.join(out_dir, name + end) for end in (".mp3", ".timings.json")]
