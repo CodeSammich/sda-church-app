@@ -13,6 +13,7 @@ The recordings are about 9 GB, so they aren't in this repository.
 |---|---|
 | `pairs/<book>.json` | Every verse as `[Chinese word, English]` pairs, in the app's Traditional text. A word joined with a grammar word, such as 神的 "God's", has the two apart as a third item. `readings` settles characters with two readings, such as 長 |
 | `sounds/en-names.json`, `en-words.json` | How to say Bible names and other words the English voice gets wrong. `en-words.json` wins |
+| `sounds/en-alone.json` | The clearest sound for a word said by itself, such as "be", picked with speech recognition |
 | `sounds/en-pair-words.json` | English words with two sounds, such as "record", settled by their Chinese word |
 | `sounds/zh-readings.json` | Mandarin readings that correct the app's pinyin |
 | `readings.py`, `voices.py`, `make_book.py`, `make_bible.py` | Make the recordings: how each character is read, the two voices, a chapter, the whole Bible |

@@ -4,6 +4,7 @@ make_book.py uses this module; it has no command of its own. The Mandarin readin
 sound tables are in sounds/:
 - en-names.json: Bible names Kokoro's dictionary lacks;
 - en-words.json: names and words fixed by hand, which win over en-names.json;
+- en-alone.json: the clearest sound for a word said by itself, found by testing;
 - en-pair-words.json: an English word whose sound depends on the Chinese it stands for (tear, live, record).
 """
 import json
@@ -43,8 +44,6 @@ LIST_PHONEMES, ZH_COMMA_SPEED, ZH_LITTLE_SPEED = 300, 0.25, 0.38
 
 # "Blessed is/are …" is said bless-id; every other "blessed" is blest.
 BLESS_ID, BLEST = "blˈɛsᵻd", "blˈɛst"
-# Weak words whose dictionary sound can't simply be stressed when they stand alone.
-STRONG = {"than": "ðˈæn", "a": "ˈA", "the": "ðˈi"}
 
 
 def _table(name):
@@ -54,6 +53,7 @@ def _table(name):
 EN_SOUNDS = {w: v[0] for f in ("en-names.json", "en-words.json") for w, v in _table(f)["words"].items()}
 PAIR_WORDS = {"live": "lˈɪv", "use": "jˈuz"}  # pairs are dictionary-form verbs: to live, to use
 PAIR_SOUNDS = _table("en-pair-words.json")["pairs"]
+ALONE = _table("en-alone.json")["words"]  # {word: [phonemes, speed]}
 
 
 # ---------------------------------------------------------------- Mandarin sounds
@@ -348,7 +348,7 @@ class Reader:
 
     def _strong(self, word):
         """A little word standing alone gets full stress. Read as it is inside a sentence, "they" lasts a blink."""
-        ps = STRONG.get(word) or self.en.g2p(word)[0]
+        ps = self.en.g2p(word)[0]
         if "ˈ" not in ps:
             ps = ps.replace("ˌ", "ˈ", 1) if "ˌ" in ps else re.sub(r"(?=[AIOWYaiuæɑɔəɛɜɪʊʌᵊᵻ])", "ˈ", ps, count=1)
         return f"[{word}](/{ps}/)" + (" ." if len(word) == 1 else ".")
@@ -360,6 +360,11 @@ class Reader:
         if key in self.said:
             return self.said[key]
         pinned = PAIR_SOUNDS.get(f"{zh}|{text}")
+        if text in ALONE and not pinned:
+            sounds, speed = ALONE[text]
+            (res,) = self.en.generate_from_tokens(sounds, voice=self.en_voice, speed=speed)
+            self.said[key] = trim(np.asarray(res.audio, np.float32))[0]
+            return self.said[key]
         if pinned:  # word by word, so a phrase keeps the times of its words
             words, sounds = text.split(), pinned.split()
             assert len(words) == len(sounds), (text, pinned)
@@ -386,5 +391,6 @@ def used_sounds(en_text, pairs):
     words = set(re.findall(r"[^\W\d_]+(?:['’-][^\W\d_]+)*", en_text))
     words |= {part for w in words for part in re.split(r"['’-]", w)}
     return json.dumps([{w: s for w, s in EN_SOUNDS.items() if w in words or w in en_text},
-                       {k: PAIR_SOUNDS[k] for k in {f"{z}|{e}" for z, e in pairs} if k in PAIR_SOUNDS}],
+                       {k: PAIR_SOUNDS[k] for k in {f"{z}|{e}" for z, e in pairs} if k in PAIR_SOUNDS},
+                       {e: ALONE[e] for _, e in pairs if e in ALONE}],
                       ensure_ascii=False, sort_keys=True)

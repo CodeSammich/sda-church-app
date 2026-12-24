@@ -165,6 +165,11 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
     verse. Clear English matters most, because members are learning it.
   - **Little words get full stress when they stand alone.** Read as they are inside a sentence, "they" and
     "I" lasted under 0.2 seconds and sounded cut off.
+  - **Words that sounded like another word** when said alone have their own sound in
+    [`en-alone.json`](../../scripts/word-by-word/sounds/en-alone.json). Speech recognition heard "be" as "bay", "we"
+    as "way" and "judge" as "job". Holding one sound a little longer fixed most of them. Each new sound was
+    picked by testing the word among other words. The 300 commonest words, by how often they're said, went
+    from 93% heard right to 99%.
   - The maintainer chose the English voice by ear on 2026-12-21 and the Chinese one on 2026-12-23 (a woman's,
     `zf_003`, before that), over Qwen3-TTS's Serena and Aiden voices. Serena's
     English had an accent, and Qwen3-TTS's Chinese words sounded odd read one at a time.

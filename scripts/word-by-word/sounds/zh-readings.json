@@ -88,7 +88,7 @@
   "了": {"le0": [null, "now"]},
   "中": {"zhong4": ["hit", "fall into"], "zhong1": ["inside", "among"]},
   "都": {"dou1": ["all"]},
-  "得": {"de0": [null, "able", "so", "gain"], "de2": ["receive", "get"], "dei3": ["must"]},
+  "得": {"de0": [null, "able", "so"], "de2": ["receive", "get"], "dei3": ["must"]},
   "行": {"xing2": ["do", "walk", "travel", "sail", "carry out"], "hang2": ["row"]},
   "同行": {"- hang2": ["fellow"]},
   "將": {"jiang1": [null, "take"], "jiang4": ["officer"]},
