@@ -163,13 +163,16 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 - **All of it is machine-spoken,** both verses and the pairs, on the maintainer's GPU by Kokoro
   (Apache-2.0). So every second of audio is this project's, and it needs no one's permission.
   - **Chinese:** [Kokoro-82M-v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh), voice
-    `zf_003`, at speed 0.65: slow and gentle.
+    `zm_080`, a man's, at speed 0.65. A man's voice for the Chinese and a woman's for the English tell the
+    listener at once which language is being spoken. Of the 45 men's voices, this one's single words came out
+    longest and among the clearest to a speech recognizer.
   - **English:** [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), voice `af_bella` (American
     English, the English members hear around them), at speed 0.75 for the pairs and 0.70 for the whole
     verse. Clear English matters most, because members are learning it.
   - **Little words get full stress when they stand alone.** Read as they are inside a sentence, "they" and
     "I" lasted under 0.2 seconds and sounded cut off.
-  - The maintainer chose both by ear on 2026-12-21, over Qwen3-TTS's Serena and Aiden voices. Serena's
+  - The maintainer chose the English voice by ear on 2026-12-21 and the Chinese one on 2026-12-23 (a woman's,
+    `zf_003`, before that), over Qwen3-TTS's Serena and Aiden voices. Serena's
     English had an accent, and Qwen3-TTS's Chinese words sounded odd read one at a time.
   - **Slowed inside the model,** never stretched afterwards: stretched or padded audio sounded bad. Kokoro
     slows every sound, including the silent markers at the start and end of a reading. Slowed, the start
@@ -195,7 +198,10 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
     such as 甚麼 "shénme" and the place name 本都 "Běndū".
 - **Each chapter is assembled** from its verses, pairs and English verses into one file, with set gaps:
   1 s after the Chinese verse, 0.5 s inside a pair, 0.9 s after a pair, 0.4 s before the English verse,
-  and 1.6 s between verses. Every clip is brought to the same loudness, and the file has no metadata tags.
+  and 1.6 s between verses. The file has no metadata tags.
+- **Every clip is equally loud,** in both languages: -22.5 LUFS, the broadcast measure of how loud a sound
+  seems ([ITU-R BS.1770](https://www.itu.int/rec/R-REC-BS.1770)). A whole chapter then measures about -23.5,
+  like the app's other Mandarin recording: seven chapters of HelloAO's measured -22.5 to -24.0.
 - **Timings are written while assembling,** so they're exact and need no aligner.
   - Verse start times use the same format as `assets/bible/audio-timings/`: one file per book, with each
     verse's start time in seconds.
@@ -369,6 +375,8 @@ of asking.
   - every word's pronunciation is checked in both languages before recording;
   - the pilot is all of John, and the rest of the Bible waits for its review.
 - **2026-12-23, after listening to the first recording of the whole Bible (maintainer):**
+  - a man's voice reads the Chinese: `zm_080`, still at 0.65. The English keeps its voice;
+  - every clip is as loud as the app's other Mandarin recording;
   - the English verse is a little slower, at 0.70; the pairs stay at 0.75;
   - pronouns after a verb or preposition are "me", "him", "her", "us" and "them", replacing the basic-form
     rule of 2026-12-21;

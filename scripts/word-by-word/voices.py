@@ -26,11 +26,14 @@ FRAME = 600  # samples in one of Kokoro's duration frames (25 ms)
 # The voices and speeds the maintainer chose by ear (docs/feature_designs/word_by_word_english.md, Decisions).
 ZH_MODEL, ZH_REVISION = "hexgrad/Kokoro-82M-v1.1-zh", "01e7505bd6a7a2ac4975463114c3a7650a9f7218"
 EN_MODEL, EN_REVISION = "hexgrad/Kokoro-82M", "f3ff3571791e39611d31c381e3a41a3af07b4987"
-ZH_VOICE, ZH_SPEED = "zf_003", 0.65
+ZH_VOICE, ZH_SPEED = "zm_080", 0.65
 EN_VOICE, EN_VERSE_SPEED, EN_PAIR_SPEED = "af_bella", 0.70, 0.75
 EN_WORD_GAP = 0.12  # seconds between the words of a phrase in a pair ("so that")
 
-TRIM_PAD, TRIM_LEVEL, FADE, TARGET_RMS = 0.12, 0.005, 0.015, 0.08
+TRIM_PAD, TRIM_LEVEL, FADE = 0.12, 0.005, 0.015
+# Every clip is this loud (LUFS, ITU-R BS.1770), like the app's other Chinese recording: seven chapters of HelloAO's
+# "mandarin" measured -22.5 to -24.0. A whole chapter measures about 1 lower than its clips.
+LOUDNESS, PEAK = -22.5, 0.9
 # A word's sound starts this much before Kokoro's boundary for it (the median against a speech aligner).
 KOKORO_LEAD = 0.06
 MAX_PHONEMES = 480  # Kokoro refuses more than 510 at once; longer verses are split at punctuation
@@ -79,6 +82,31 @@ def trim(wav):
     return wav[a:b].astype(np.float32).copy(), a
 
 
+def _hearing(n):
+    """BS.1770's two filters, a high shelf and a high pass, for the frequencies of an n-sample sound."""
+    z = np.exp(-2j * np.pi * np.arange(n // 2 + 1) / n)
+    k, q = np.tan(np.pi * 1681.974450955533 / SR), 0.7071752369554196
+    high = 10 ** (3.999843853973347 / 20)
+    mid = high ** 0.4996667741545416
+    shelf = ((high + mid * k / q + k * k) + 2 * (k * k - high) * z + (high - mid * k / q + k * k) * z ** 2) / (
+        (1 + k / q + k * k) + 2 * (k * k - 1) * z + (1 - k / q + k * k) * z ** 2)
+    k, q = np.tan(np.pi * 38.13547087602444 / SR), 0.5003270373238773
+    return shelf * (1 - z) ** 2 / (1 + (2 * (k * k - 1) * z + (1 - k / q + k * k) * z ** 2) / (1 + k / q + k * k))
+
+
+def loudness(wav):
+    """How loud a sound seems, in LUFS: its 0.4 s stretches, without the silent and the much quieter ones."""
+    block = int(0.4 * SR)
+    wav = np.pad(np.asarray(wav, np.float64), (0, max(0, block - len(wav))))
+    n = len(wav) + SR  # room for the filters to die away
+    heard = np.fft.irfft(np.fft.rfft(wav, n) * _hearing(n), n)[:len(wav)]
+    total, at = np.concatenate([[0], np.cumsum(heard ** 2)]), np.arange(0, len(wav) - block + 1, block // 4)
+    power = (total[at + block] - total[at]) / block
+    lufs = lambda p: -0.691 + 10 * np.log10(np.maximum(p, 1e-12))
+    power = power[lufs(power) > -70]
+    return float(lufs(power[lufs(power) > lufs(power.mean()) - 10].mean())) if len(power) else None
+
+
 def finish(wav):
     """Soft edges and even loudness."""
     wav = np.asarray(wav, np.float32).copy()
@@ -87,8 +115,11 @@ def finish(wav):
         r = np.linspace(0, 1, n, dtype=np.float32)
         wav[:n] *= r
         wav[-n:] *= r[::-1]
-    rms = float(np.sqrt(np.mean(wav ** 2))) or 1.0
-    return np.clip(wav * (TARGET_RMS / rms), -0.98, 0.98).astype(np.float32)
+    now = loudness(wav)
+    if now is None:
+        return wav
+    gain = min(10 ** ((LOUDNESS - now) / 20), PEAK / float(np.max(np.abs(wav))))
+    return (wav * gain).astype(np.float32)
 
 
 def cut_words(wav, times, words):

@@ -164,7 +164,6 @@ def make_chapter(reader, name, verses, out_dir):
         timings.append(entry)
 
     audio = np.concatenate(parts)
-    audio = (audio / (np.max(np.abs(audio)) or 1) * 0.9).astype(np.float32)
     base = os.path.join(out_dir, name)
     with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
         sf.write(tmp.name, audio, SR)
