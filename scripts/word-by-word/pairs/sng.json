@@ -122,6 +122,7 @@
  "readings": {
   "1:7": [{"i": 41, "char": "著", "pinyin": "zhe0", "why": "蒙著臉 = covering the face (aspect marker)"}],
   "6:12": [{"i": 14, "char": "長", "pinyin": "zhang3", "why": "尊長 = elder (zhang3)"}],
-  "8:11": [{"i": 25, "char": "為", "pinyin": "wei4", "why": "for its fruit"}]
+  "8:11": [{"i": 25, "char": "為", "pinyin": "wei4", "why": "for its fruit"}],
+  "8:13": [{"i": 21, "char": "得", "pinyin": "de2", "why": "able to"}]
  }
 }
