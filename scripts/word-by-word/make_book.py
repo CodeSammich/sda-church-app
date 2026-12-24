@@ -4,8 +4,8 @@
     python make_book.py jhn 3 4        # just these chapters
     FORCE=1 python make_book.py jhn 3  # remake even if nothing changed
 
-Each verse is the CUV verse, then every word pair the chapter hasn't said yet (the Chinese word cut from that
-reading, or read alone when the cut is too short, then its English), then the BSB verse.
+Each verse is the CUV verse, then every word pair the chapter hasn't said yet (the Chinese word, then its English),
+then the BSB verse. The chapter's Chinese words are read as one list and cut apart.
 
 It reads pairs/<book>.json, sounds/ and the app's Bible texts, and writes to OUT_DIR (build/word-by-word unless set):
 - <book>/<book>-NN.mp3, 48 kbps mono;
@@ -30,14 +30,13 @@ import soundfile as sf
 
 import voices
 from readings import REPO, app_pinyin, is_han, verse_readings
-from voices import SR, finish, trim
+from voices import SR, finish
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BIBLE = os.path.join(REPO, "assets", "bible")
 OUT_DIR = os.environ.get("OUT_DIR", os.path.join(REPO, "build", "word-by-word"))
 BITRATE = "48k"  # 48, 64 and 96 sounded the same
 GAP = dict(after_zh_verse=1.0, zh_en=0.5, after_pair=0.9, before_en_verse=0.4, between_verses=1.6)  # seconds
-MIN_CLIP = 0.3  # a word cut shorter than this sounds clipped, so it's read by itself
 MERGED = "见上节"  # "see the verse above": the CUV put this verse's words in the one before
 
 
@@ -114,7 +113,19 @@ def make_chapter(reader, name, verses, out_dir):
         entry["en_start"] = round(at, 2)
         entry["en_words"] = [[w, round(at + a, 2), round(at + b, 2)] for w, a, b in words]
 
+    # The pairs each verse says, the first time they come in the chapter: {place among the pairs: (Chinese, pinyin)}.
+    new = []
     for x in verses:
+        k, words = 0, {}
+        for i, (z, e) in enumerate(zip(x["zh"], x["en"])):
+            if e is not None and x["han"] != MERGED and (z, e) not in said:
+                said.add((z, e))
+                words[i] = (z, x["pinyin"][k:k + len(z)])
+            k += len(z)
+        new.append(words)
+    clips = iter(reader.chinese_words([w for words in new for w in words.values()]))
+
+    for x, words in zip(verses, new):
         if x["han"] == MERGED:
             entry = {"ref": x["ref"], "start": round(length / SR, 2), "see_above": True,
                      "pairs": [{"zh": z, "en": e, "said": False} for z, e in zip(x["zh"], x["en"])]}
@@ -123,26 +134,19 @@ def make_chapter(reader, name, verses, out_dir):
             report.append(f"- {x['ref']}: 見上節 (merged into the verse before): English only")
         else:
             wav, times = reader.chinese(x["text"], x["zh"], x["pinyin"], voices.ZH_VERSE_SPEED)
-            slow, slow_times = reader.chinese(x["text"], x["zh"], x["pinyin"], voices.ZH_WORD_SPEED)  # for the words
-            words, k = [], 0  # the pairs that are said: place in the verse, Chinese (both scripts), English, pinyin
-            for z, zt, e in zip(x["zh"], x["zh_t"], x["en"]):
-                if e is not None:
-                    words.append((k, z, zt, e, x["pinyin"][k:k + len(z)]))
-                k += len(z)
-            clips = voices.cut_words(slow, slow_times, [(k, z) for k, z, *_ in words])
             start = put(finish(wav))
             silence(GAP["after_zh_verse"])
             blessed_is = bool(x["bsb"] and re.search(r"\bblessed (?:is|are)\b", x["bsb"], re.I))
-            pairs, alone = [], []
-            for (_, z, zt, e, pinyin), clip in zip(words, clips):
-                if (z, e) in said:  # each pair is said once a chapter
+            pairs = []
+            for i, (z, zt, e) in enumerate(zip(x["zh"], x["zh_t"], x["en"])):
+                if e is None:
+                    continue
+                if i not in words:  # each pair is said once a chapter
                     pairs.append({"zh": z, "en": e, "said": False})
                     continue
-                said.add((z, e))
-                clip = trim(clip)[0]
-                if len(clip) / SR < MIN_CLIP:
-                    clip = reader.chinese_word(z, pinyin)
-                    alone.append(z)
+                clip = next(clips)
+                if not 0.25 < len(clip) / SR < 0.35 + 0.6 * len(z):  # with its silent ends
+                    report.append(f"- {x['ref']}: word length to check: {z} {len(clip) / SR:.2f}s")
                 zh_start = put(finish(clip))
                 silence(GAP["zh_en"])
                 en_start = put(finish(reader.english_word(e, zt, blessed_is and not e.startswith("be "))))
@@ -150,8 +154,6 @@ def make_chapter(reader, name, verses, out_dir):
                 pairs.append({"zh": z, "en": e, "zh_start": round(zh_start, 2), "en_start": round(en_start, 2)})
             entry = {"ref": x["ref"], "start": round(start, 2), "zh_start": round(start, 2),
                      "chars": [[ch, round(start + a, 2), round(start + b, 2)] for ch, a, b in times], "pairs": pairs}
-            if alone:
-                report.append(f"- {x['ref']}: read alone (cut under {MIN_CLIP}s): {' '.join(alone)}")
             odd = [f"{ch} {b - a:.2f}s" for ch, a, b in times if not 0.04 <= b - a <= 1.3]  # ~1 s before a pause is normal
             if odd:
                 report.append(f"- {x['ref']}: character times to check: {', '.join(odd)}")
@@ -164,6 +166,7 @@ def make_chapter(reader, name, verses, out_dir):
         silence(GAP["between_verses"])
         timings.append(entry)
 
+    assert next(clips, None) is None, f"{name}: more words were read than said"
     audio = np.concatenate(parts)
     base = os.path.join(out_dir, name)
     with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:

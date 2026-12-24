@@ -163,7 +163,7 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 - **All of it is machine-spoken,** both verses and the pairs, on the maintainer's GPU by Kokoro
   (Apache-2.0). So every second of audio is this project's, and it needs no one's permission.
   - **Chinese:** [Kokoro-82M-v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh), voice
-    `zm_098`, a man's, at speed 0.67 for the whole verse and 0.58 for the words. A man's voice for the
+    `zm_098`, a man's, at speed 0.67 for the whole verse and 0.55 for the words. A man's voice for the
     Chinese and a woman's for the English tell the listener at once which language is being spoken. The verse
     then takes about 0.38 seconds a character, close to the 0.37 of the app's other Mandarin recording.
   - **English:** [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), voice `af_bella` (American
@@ -181,11 +181,17 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 - **A verse is read in one go,** with the pairs' words deciding how Kokoro groups the characters, so the
   reading pauses where the pairs split the verse. On the test set this sounded better than Kokoro's own
   word splitting.
-- **The Chinese words in the pairs are cut out of a second, slower reading of the verse,** so each one
-  sounds as it does in the sentence. A word read alone by the model sounded odd.
-  - A cut word shorter than about 0.3 seconds sounds clipped. Some single characters (他, 在, 有) are
-    that short. Kokoro reads those words alone instead, in their dictionary tone (一 yī, 不 bù). In the
-    test set that was 23 of 153 words.
+- **The Chinese words in the pairs are read as a list,** one long list for all the chapter's new words, with
+  a pause after each. The generator then cuts the list apart in the pauses. Three simpler ways failed:
+  - **Cut from the verse,** a word is slurred into its neighbors, and some last under 0.2 seconds.
+  - **Read alone,** a word falls in pitch like the end of a sentence, whatever its tone, and at a slow speed
+    one syllable lasted 1.5 seconds.
+  - **Listed with full stops,** one word in four ran into the next. Commas, slowed further than the words,
+    give a pause to cut in.
+  - Checked by program on 325 words of Romans 8 and Psalm 23, 93% of single syllables moved in pitch as
+    their tone should, every syllable read by itself lasted 0.24 to 0.55 seconds, and 1% of the words had
+    sound right up to a cut.
+  - 一 and 不 at the end of a word get their dictionary tone (yī, bù).
 - **English pairs are read word by word,** with a short pause between the words of a phrase ("so much
   that"), as a reader would.
 - **The English verse** is the BSB, read as printed, except that LORD is said "Lord" rather than spelled
@@ -377,8 +383,9 @@ of asking.
 - **2026-12-23, after listening to the first recording of the whole Bible (maintainer):**
   - a man's voice reads the Chinese: `zm_098`. The English keeps its voice. The first choice, `zm_080`,
     sounded whispery;
-  - the Chinese verse is read faster than the single words, 0.67 and 0.58. At one slow speed the verse
+  - the Chinese verse is read faster than the single words, 0.67 and 0.55. At one slow speed the verse
     dragged;
+  - the words are read as a list. Cut from the verse, as decided on 2026-12-21, they sounded drunk;
   - every clip is as loud as the app's other Mandarin recording;
   - the English verse is a little slower, at 0.70; the pairs stay at 0.75;
   - pronouns after a verb or preposition are "me", "him", "her", "us" and "them", replacing the basic-form
