@@ -264,7 +264,8 @@ class Reader:
             wavs.append(wav)
             offset += len(wav)
         wav, a0 = trim(np.concatenate(wavs))
-        return wav, [(c, max(0.0, (s - a0) / SR - KOKORO_LEAD), max(0.0, (e - a0) / SR - KOKORO_LEAD))
+        end = len(wav) / SR  # the last character's time also holds the full stop's pause, which is cut off
+        return wav, [(c, max(0.0, (s - a0) / SR - KOKORO_LEAD), min(end, max(0.0, (e - a0) / SR - KOKORO_LEAD)))
                      for c, s, e in times]
 
     def chinese_words(self, items):
