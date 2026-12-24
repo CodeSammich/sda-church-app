@@ -69,8 +69,7 @@ Each chapter is **one audio file**, like the app's other recordings, and each ve
 1. **The CUV verse in Mandarin,** read by the Chinese voice.
 2. **Word pairs:** each Chinese word that has English, said once, then its English, said once (起初 …
    "in the beginning").
-   - The Chinese word is cut out of the verse reading itself, so it sounds just as it did in the
-     sentence.
+   - The Chinese word is spoken by itself, a little slower than in the verse, with its own tone.
    - A pair already heard earlier in the same chapter is skipped, so 神 — God isn't repeated in every
      verse.
    - Grammar markers are skipped too. There's no pause where they stand: the pairs go straight from one
