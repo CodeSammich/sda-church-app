@@ -373,6 +373,9 @@ const main = async () => {
   // English page; the rest (the compiler's headings) is the translation.
   // The Bible quotations' tokens become BSB text, as on the printed page.
   let sources = [];
+  // Ellen G. White's quotations open with “ and the Bible's with 「. One of hers
+  // that ends in a Bible reference would otherwise print only that verse.
+  const isHers = (paragraph) => /──\s*(?:《|同上)/.test(paragraph) || /^“/.test(forTranslation(paragraph));
   const script = loadAppsScript((text) => {
     // Kept apart, as the translation would keep them.
     if (onlyBibleTokens(text)) return text.replace(/(SABBATH_BSB_TOKEN_\d+)\s*(?=SABBATH_BSB_TOKEN_)/g, '$1 ').trim();
@@ -409,7 +412,7 @@ const main = async () => {
         // machine translation and marked as one.
         // A quotation of hers with a Bible reference inside it prints only
         // the BSB verse, as the printed bulletin does, so it's looked up too.
-        ...(sources.some(({ found }) => !found) || (!sources.length && /──\s*(?:《|同上)/.test(simplified))
+        ...(sources.some(({ found }) => !found) || (!sources.length && isHers(simplified))
           ? { englishSource: 'pending' }
           : references.length
             ? { englishSource: 'original', references }

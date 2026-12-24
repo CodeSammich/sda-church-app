@@ -1,10 +1,11 @@
 import { act, fireEvent } from '@testing-library/react-native';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createContext, runInContext } from 'node:vm';
 import { createElement } from 'react';
 
 import SabbathEncouragementScreen from '@/app/(tabs)/home/sabbath-encouragement';
+import { openURL } from '@/constants/ExternalLinks';
 import { customLightTheme } from '@/constants/Themes';
 
 import {
@@ -144,6 +145,42 @@ describe('Sabbath Encouragement in the app (#936)', () => {
     });
   });
 
+  it('shows each quotation of hers whole, with no BSB verse mixed in or in its place', () => {
+    SABBATH_ENCOURAGEMENT_PAGES.forEach(({ paragraphs }) => {
+      const verses: string[] = [];
+      paragraphs.forEach(({ english, englishSource, heading, simplified }) => {
+        if (heading || englishSource === 'pending') return;
+        if (englishSource === 'original') {
+          // Her words, with the verses as she quoted them, then one source.
+          expect(english).not.toMatch(/BSB/);
+          expect(english).toMatch(/^[^*]+ — \*[^*]+\*[^*]*$/);
+          return;
+        }
+        // The rest are Bible quotations, which open with 「. Hers open with “,
+        // and one that ends in a Bible reference once showed only the verse.
+        expect(english).toMatch(/^“[^]*, BSB\)$/);
+        if (simplified.startsWith('“')) expect(simplified).toContain('论到第七日，有一处说');
+        const verse = english.replace(/^“|”?\s*\([^()]*, BSB\)$/g, '');
+        verses.forEach((earlier) => expect(verse).not.toContain(earlier));
+        verses.push(verse);
+      });
+    });
+    const reading18 = getSabbathEncouragementPage(18).paragraphs.map(({ english }) => english);
+    expect(reading18).toContainEqual(expect.stringMatching(/^At the very beginning of the fourth commandment/));
+  });
+
+  it('serves an English PDF built from the same text', () => {
+    // Out of date: run scripts/build-sabbath-encouragement-pdf.cjs.
+    const { englishHash, sha256 } = require('../scripts/build-sabbath-encouragement-pdf.cjs');
+    const built = JSON.parse(
+      readFileSync(join(process.cwd(), 'scripts/data/sabbath-encouragement-pdf.json'), 'utf8'),
+    ) as { english: string; pdf: string };
+    expect(built.english).toBe(englishHash(SABBATH_ENCOURAGEMENT_PAGES));
+    expect(built.pdf).toBe(
+      sha256(readFileSync(join(process.cwd(), 'public/library/sabbath_encouragement_english.pdf'))),
+    );
+  });
+
   it('picks the same reading for each Sabbath as the printed bulletin', () => {
     for (let week = -60; week <= 160; week += 1) {
       const sabbath = addSabbathWeeks('2026-08-22', week);
@@ -185,6 +222,11 @@ describe('Sabbath Encouragement in the app (#936)', () => {
     expect(getDefaultSabbathEncouragementView('es')).toBe('english');
   });
 });
+
+jest.mock('@/constants/ExternalLinks', () => ({
+  ...jest.requireActual('@/constants/ExternalLinks'),
+  openURL: jest.fn(),
+}));
 
 let mockParams: Record<string, string> = {};
 let mockScreenOptions: any = {};
@@ -239,6 +281,23 @@ describe('the Sabbath Encouragement reader', () => {
     await act(async () => fireEvent.press(view.getByText(first)));
     expect(view.getByText(/Reading 1 of 52/)).toBeTruthy();
     expect(view.getByText(getSabbathEncouragementPage(1).paragraphs[1].english)).toBeTruthy();
+  });
+
+  it.each([
+    ['en', 'Original Chinese PDF', 'English PDF'],
+    ['zh', '原版中文 PDF', '英文版 PDF'],
+    ['zh-cn', '原版中文 PDF', '英文版 PDF'],
+    ['es', 'PDF original en chino', 'PDF en inglés'],
+  ] as const)('links the Chinese and the English PDF, both served from public/ (%s)', async (language, chinese, english) => {
+    const view = await renderReader(language);
+    for (const [label, file] of [
+      [chinese, 'library/sabbath_encouragement.pdf'],
+      [english, 'library/sabbath_encouragement_english.pdf'],
+    ]) {
+      await act(async () => fireEvent.press(view.getByText(label)));
+      expect(openURL).toHaveBeenLastCalledWith(`https://app.nyccsda.org/${file}`);
+      expect(existsSync(join(process.cwd(), 'public', file))).toBe(true);
+    }
   });
 
   it('hides the text to memorize, and a tap shows or hides each paragraph again', async () => {

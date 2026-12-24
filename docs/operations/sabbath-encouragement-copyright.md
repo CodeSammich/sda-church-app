@@ -23,7 +23,8 @@ That covers the compilation itself: its selection, arrangement, and headings. Th
 quotations in it are Chinese translations of her books, and the rights to those translations may
 belong to their publishers rather than to the compilers. The church's use of those excerpts is
 non-commercial ministry use, weighed under the fair use factors below. If a rights holder objects,
-remove `public/library/sabbath_encouragement.pdf` and its library entry.
+remove `public/library/sabbath_encouragement.pdf`, the English PDF beside it
+(`sabbath_encouragement_english.pdf`), and the library entry.
 
 **What this means for an English translation.** A direct English translation would add only the
 translation itself. Its quotations would come from Ellen G. White's original English and from the
@@ -165,10 +166,18 @@ A quotation that isn't matched with confidence isn't filled in quietly. The read
 machine translation and marks it as one. The quotation goes on
 [the lookup list](sabbath-encouragement-lookup.md), with its Chinese and the closest passages
 found, for a person to look up. Words found by hand go in
-`scripts/data/sabbath-encouragement-looked-up.json`, and they win over the matches.
+`scripts/data/sabbath-encouragement-looked-up.json`, and they win over the matches. A quotation
+of hers with a Bible verse inside it, or at its end, goes there whole, with the verse as she
+quoted it; otherwise the build would put the BSB verse in its place.
 
 Bible quotations follow the printed column's rule, with the BSB text bundled in the app. The compiler's headings, which aren't her words, are machine
 translated.
+
+Under each reading, the page links the original Chinese PDF and an English PDF,
+[`sabbath_encouragement_english.pdf`](../../public/library/sabbath_encouragement_english.pdf). The
+English PDF is the app's own English, one reading to a page, numbered as in the Chinese PDF.
+`scripts/build-sabbath-encouragement-pdf.cjs` builds it, and
+`test/sabbath-encouragement.test.ts` fails when the app's English changes without it.
 
 On 2026-12-20 the church decided to treat this use as cleared for its own ministry
 ([#936](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/936#issuecomment-7900448723)).
@@ -176,8 +185,35 @@ The pastor is confident that the Ellen White publishers won't object to the chur
 compilation in the app, with her original English beside it. In the church's experience, the Ellen G. White
 Estate acts against misuse: misquoting her, or using her writings to attack her. A church's proper
 use of her writings for instruction is generally accepted. Written confirmation is still being
-sought, which is step 4 below. If a rights holder objects, remove the reader's text, its screen, and the
-Library entry.
+sought, which is step 4 below. If a rights holder objects, remove the reader's text, its screen, both PDFs, and
+the Library entry.
+
+### Which of the English is in the public domain
+
+Checked on December 24, 2026, by comparing the app's 169 Ellen G. White passages with the Estate's
+EPUB downloads. In the US, 166 of them are in the public domain, because the words were published
+before 1931 (this is a source review, not legal advice):
+
+| Passages | Where they come from | US status |
+| --- | --- | --- |
+| 151 | Books and periodicals published before 1931 (see the table above) | Public domain |
+| 15 | *Testimony Treasures* (1949), which reprints older text: 10 from *Testimonies for the Church*, and 5 from *Historical Sketches of the Foreign Missions of the Seventh-day Adventists* (1886), as *Testimony Treasures* itself notes | Public domain: a later reprint doesn't renew the copyright in the words |
+| 2 | *Child Guidance* (1954), CG 529 and CG 532.4 | Unclear: the book doesn't say where these two first appeared |
+| 1 | Manuscript 34, 1897, par. 15 | Depends on when it was first published. Under [17 U.S.C. §303](https://www.law.cornell.edu/uscode/text/17/303), its copyright ended after 2002 if it was still unpublished then, and lasts through 2047 if it was first published from 1978 through 2002 |
+
+The three unclear passages are a few sentences in all, used with attribution under the fair use
+factors below. They could also be replaced with older ones.
+
+**The Chinese is separate.** A translation has its own copyright, whatever the status of her
+English. The compilation doesn't name the translators or publishers of the Chinese it quotes, so
+who holds those rights isn't known.
+
+**Request to the Estate.** On December 24, 2026, the church emailed the Ellen G. White Estate's main
+office, after an earlier message through its website went unanswered. The email asks for permission to
+use the passages in English and Chinese, in the app and the printed bulletin. It also asks who holds
+the Chinese rights, whether any passage needs separate permission, whether the bulletin's labeled
+machine translation is acceptable, and how to credit the sources. Record the reply here, and keep a
+copy of the email and the reply in the church's IT Admin shared drive.
 
 ## Fair-use analysis for this project
 

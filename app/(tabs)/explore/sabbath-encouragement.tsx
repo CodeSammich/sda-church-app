@@ -34,6 +34,9 @@ import { Divider, IconButton, List, Text } from 'react-native-paper';
 // The Chinese PDF the readings come from, which the Library opened before
 // it had this reader.
 const SOURCE_PDF_URL = 'https://app.nyccsda.org/library/sabbath_encouragement.pdf';
+// The same readings in English, built from this page's own text by
+// scripts/build-sabbath-encouragement-pdf.cjs.
+const ENGLISH_PDF_URL = 'https://app.nyccsda.org/library/sabbath_encouragement_english.pdf';
 
 const allLabels = {
   en: {
@@ -60,6 +63,7 @@ const allLabels = {
     allReadingsLink: 'All readings',
     close: 'Close',
     openPdf: 'Original Chinese PDF',
+    openEnglishPdf: 'English PDF',
   },
   zh: {
     title: '安息日勉勵',
@@ -84,6 +88,7 @@ const allLabels = {
     allReadingsLink: '全部讀本',
     close: '關閉',
     openPdf: '原版中文 PDF',
+    openEnglishPdf: '英文版 PDF',
   },
   'zh-cn': {
     title: '安息日勉励',
@@ -108,6 +113,7 @@ const allLabels = {
     allReadingsLink: '全部读本',
     close: '关闭',
     openPdf: '原版中文 PDF',
+    openEnglishPdf: '英文版 PDF',
   },
   es: {
     title: 'Ánimo sabático',
@@ -133,6 +139,7 @@ const allLabels = {
     allReadingsLink: 'Todas las lecturas',
     close: 'Cerrar',
     openPdf: 'PDF original en chino',
+    openEnglishPdf: 'PDF en inglés',
   },
 } satisfies Record<SupportedLanguage, Record<string, string>>;
 
@@ -363,6 +370,9 @@ export default function SabbathEncouragementScreen() {
 
           <Button icon="file-pdf-box" mode="text" onPress={() => void openURL(SOURCE_PDF_URL)}>
             {labels.openPdf}
+          </Button>
+          <Button icon="file-pdf-box" mode="text" onPress={() => void openURL(ENGLISH_PDF_URL)}>
+            {labels.openEnglishPdf}
           </Button>
         </View>
         <TabBarSpacer />
