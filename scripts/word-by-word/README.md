@@ -5,7 +5,7 @@ of the Chinese Union Version (CUV), then all its words one at a time with their 
 Berean Standard Bible (BSB). The design is in
 [docs/feature_designs/word_by_word_english.md](../../docs/feature_designs/word_by_word_english.md).
 
-The recordings are about 9 GB, so they aren't in this repository.
+The recordings are about 700 hours and 15 GB, so they aren't in this repository.
 
 ## What's here
 
@@ -38,7 +38,7 @@ pip uninstall -y spacy-curated-transformers curated-transformers curated-tokeniz
 python -m spacy download en_core_web_sm-3.8.0 --direct
 
 python make_book.py jhn 3                 # one chapter, about a minute
-python make_bible.py                      # the whole Bible, 7 to 10 hours
+python make_bible.py                      # the whole Bible, most of a day (see WORKERS below)
 python check_audio.py                     # should say "No problems."
 python make_zips.py                       # the zip files for sharing
 ```
@@ -47,7 +47,8 @@ python make_zips.py                       # the zip files for sharing
   disappear, any other copy of the same two Kokoro models will do.
 - **The files** go to `build/word-by-word`, or to `OUT_DIR` if you set it.
 - **You can stop and start again.** Chapters already made are skipped.
-- **With an 8 GB card,** `WORKERS=2` makes two books at once and is about 1.5 times as fast. Three fill the card and crawl.
+- **With an 8 GB card,** `WORKERS=2` makes two books at once and is about 1.5 times as fast: the whole Bible took 6.5 hours
+  on an RTX 4060 Ti. Three fill the card and crawl.
 - **Remade audio sounds the same,** but the files aren't guaranteed to be identical byte for byte.
 
 ## Correct a mistake

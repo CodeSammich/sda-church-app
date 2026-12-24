@@ -222,13 +222,10 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
     licensed CC-BY-NC 4.0, for non-commercial use only. So it was used only for that one-off check, and
     none of its output ships.
   - The timings are bundled with the app, like the others.
-- **Size and time (measured on the 13-verse test set, 2026-12-21; the John run measures again):**
-  - the test set is 11.7 minutes, about 54 seconds a verse. Almost every pair was said, because the verses
-    come from different chapters. Real chapters repeat many words, so they come out shorter per verse.
-  - It took 76 seconds on the maintainer's GPU with nothing else running on it, model loading included.
-    So John (879 verses) takes about an hour or two, and the whole Bible about two days.
-  - The bitrate is chosen by ear in the pilot, from 48–96 kbps mono. At 64 kbps an hour of audio is about
-    29 MB.
+- **Size and time (measured on the whole Bible, 2026-12-24):**
+  - The 1,189 chapters are 702 hours and 15.2 GB, at 48 kbps mono. A middling chapter is 33 minutes; Psalm 119,
+    the longest, is 2 hours 33 minutes.
+  - It took 6.5 hours on the maintainer's 8 GB graphics card, making two books at a time.
 
 ### Pronunciation checks
 
