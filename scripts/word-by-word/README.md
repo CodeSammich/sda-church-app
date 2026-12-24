@@ -1,7 +1,7 @@
 # Word-by-word edition: pairs and recordings
 
 This folder holds everything needed to make the word-by-word (逐字) recordings again (#935). Each chapter reads a verse
-of the Chinese Union Version (CUV), then its words one at a time with their English, then the verse in English from the
+of the Chinese Union Version (CUV), then all its words one at a time with their English, then the verse in English from the
 Berean Standard Bible (BSB). The design is in
 [docs/feature_designs/word_by_word_english.md](../../docs/feature_designs/word_by_word_english.md).
 
@@ -11,7 +11,7 @@ The recordings are about 9 GB, so they aren't in this repository.
 
 | File | What it is |
 |---|---|
-| `pairs/<book>.json` | Every verse as `[Chinese word, English]` pairs, in the app's Traditional text. `null` marks a grammar word with no English. `readings` settles characters with two readings, such as 長 |
+| `pairs/<book>.json` | Every verse as `[Chinese word, English]` pairs, in the app's Traditional text. A word joined with a grammar word, such as 神的 "God's", has the two apart as a third item. `readings` settles characters with two readings, such as 長 |
 | `sounds/en-names.json`, `en-words.json` | How to say Bible names and other words the English voice gets wrong. `en-words.json` wins |
 | `sounds/en-pair-words.json` | English words with two sounds, such as "record", settled by their Chinese word |
 | `sounds/zh-readings.json` | Mandarin readings that correct the app's pinyin |
