@@ -122,13 +122,14 @@ def make_chapter(reader, name, verses, out_dir):
                 english_verse(x, entry)
             report.append(f"- {x['ref']}: 見上節 (merged into the verse before): English only")
         else:
-            wav, times = reader.chinese(x["text"], x["zh"], x["pinyin"])
+            wav, times = reader.chinese(x["text"], x["zh"], x["pinyin"], voices.ZH_VERSE_SPEED)
+            slow, slow_times = reader.chinese(x["text"], x["zh"], x["pinyin"], voices.ZH_WORD_SPEED)  # for the words
             words, k = [], 0  # the pairs that are said: place in the verse, Chinese (both scripts), English, pinyin
             for z, zt, e in zip(x["zh"], x["zh_t"], x["en"]):
                 if e is not None:
                     words.append((k, z, zt, e, x["pinyin"][k:k + len(z)]))
                 k += len(z)
-            clips = voices.cut_words(wav, times, [(k, z) for k, z, *_ in words])
+            clips = voices.cut_words(slow, slow_times, [(k, z) for k, z, *_ in words])
             start = put(finish(wav))
             silence(GAP["after_zh_verse"])
             blessed_is = bool(x["bsb"] and re.search(r"\bblessed (?:is|are)\b", x["bsb"], re.I))

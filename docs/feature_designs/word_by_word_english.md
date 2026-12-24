@@ -163,9 +163,9 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 - **All of it is machine-spoken,** both verses and the pairs, on the maintainer's GPU by Kokoro
   (Apache-2.0). So every second of audio is this project's, and it needs no one's permission.
   - **Chinese:** [Kokoro-82M-v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh), voice
-    `zm_080`, a man's, at speed 0.65. A man's voice for the Chinese and a woman's for the English tell the
-    listener at once which language is being spoken. Of the 45 men's voices, this one's single words came out
-    longest and among the clearest to a speech recognizer.
+    `zm_098`, a man's, at speed 0.67 for the whole verse and 0.58 for the words. A man's voice for the
+    Chinese and a woman's for the English tell the listener at once which language is being spoken. The verse
+    then takes about 0.38 seconds a character, close to the 0.37 of the app's other Mandarin recording.
   - **English:** [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), voice `af_bella` (American
     English, the English members hear around them), at speed 0.75 for the pairs and 0.70 for the whole
     verse. Clear English matters most, because members are learning it.
@@ -181,8 +181,8 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 - **A verse is read in one go,** with the pairs' words deciding how Kokoro groups the characters, so the
   reading pauses where the pairs split the verse. On the test set this sounded better than Kokoro's own
   word splitting.
-- **The Chinese words in the pairs are cut out of the verse reading,** so each one sounds as it did in
-  the sentence. A word read alone by the model sounded odd.
+- **The Chinese words in the pairs are cut out of a second, slower reading of the verse,** so each one
+  sounds as it does in the sentence. A word read alone by the model sounded odd.
   - A cut word shorter than about 0.3 seconds sounds clipped. Some single characters (他, 在, 有) are
     that short. Kokoro reads those words alone instead, in their dictionary tone (一 yī, 不 bù). In the
     test set that was 23 of 153 words.
@@ -375,7 +375,10 @@ of asking.
   - every word's pronunciation is checked in both languages before recording;
   - the pilot is all of John, and the rest of the Bible waits for its review.
 - **2026-12-23, after listening to the first recording of the whole Bible (maintainer):**
-  - a man's voice reads the Chinese: `zm_080`, still at 0.65. The English keeps its voice;
+  - a man's voice reads the Chinese: `zm_098`. The English keeps its voice. The first choice, `zm_080`,
+    sounded whispery;
+  - the Chinese verse is read faster than the single words, 0.67 and 0.58. At one slow speed the verse
+    dragged;
   - every clip is as loud as the app's other Mandarin recording;
   - the English verse is a little slower, at 0.70; the pairs stay at 0.75;
   - pronouns after a verb or preposition are "me", "him", "her", "us" and "them", replacing the basic-form

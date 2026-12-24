@@ -26,7 +26,7 @@ FRAME = 600  # samples in one of Kokoro's duration frames (25 ms)
 # The voices and speeds the maintainer chose by ear (docs/feature_designs/word_by_word_english.md, Decisions).
 ZH_MODEL, ZH_REVISION = "hexgrad/Kokoro-82M-v1.1-zh", "01e7505bd6a7a2ac4975463114c3a7650a9f7218"
 EN_MODEL, EN_REVISION = "hexgrad/Kokoro-82M", "f3ff3571791e39611d31c381e3a41a3af07b4987"
-ZH_VOICE, ZH_SPEED = "zm_080", 0.65
+ZH_VOICE, ZH_VERSE_SPEED, ZH_WORD_SPEED = "zm_098", 0.67, 0.58
 EN_VOICE, EN_VERSE_SPEED, EN_PAIR_SPEED = "af_bella", 0.70, 0.75
 EN_WORD_GAP = 0.12  # seconds between the words of a phrase in a pair ("so that")
 
@@ -245,7 +245,7 @@ class Reader:
             start = end
         return pieces + [(start, len(ps))]
 
-    def chinese(self, text, words, pinyin):
+    def chinese(self, text, words, pinyin, speed):
         """Read a verse: (sound, [(character, start, end)] in seconds)."""
         ps, spans, cuts = self._verse_phonemes(text, words, pinyin)
         wavs, times, offset = [], [], 0
@@ -253,7 +253,7 @@ class Reader:
             piece = ps[a:b]
             lead = len(piece) - len(piece.lstrip())
             piece = piece.strip()
-            (res,) = self.zh.generate_from_tokens(piece, voice=self.zh_voice, speed=ZH_SPEED)
+            (res,) = self.zh.generate_from_tokens(piece, voice=self.zh_voice, speed=speed)
             wav = np.asarray(res.audio, np.float32)
             frames = res.pred_dur.tolist()
             assert abs(sum(frames) * FRAME - len(wav)) < FRAME, (sum(frames), len(wav))
@@ -281,7 +281,7 @@ class Reader:
             ps = self._word(word, pinyin)[0] + "."
             self.said[word, pinyin] = trim(np.concatenate(
                 [np.asarray(r.audio, np.float32)
-                 for r in self.zh.generate_from_tokens(ps, voice=self.zh_voice, speed=ZH_SPEED)]))[0]
+                 for r in self.zh.generate_from_tokens(ps, voice=self.zh_voice, speed=ZH_WORD_SPEED)]))[0]
         return self.said[word, pinyin]
 
     # ------------------------------------------------------------ English
