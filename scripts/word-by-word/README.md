@@ -17,6 +17,7 @@ The recordings are about 700 hours and 15 GB, so they aren't in this repository.
 | `sounds/en-pair-words.json` | English words with two sounds, such as "record", settled by their Chinese word. 所念的 takes the entry of 所念 or 念 if it has none of its own |
 | `sounds/en-verse-words.json` | Words of the English verses whose sound depends on the verse, such as "live" and "lead" |
 | `sounds/zh-readings.json` | Mandarin readings that correct the app's pinyin |
+| `sounds/zh-verse-ways.json` | Mandarin verses with a syllable that was harder to make out than in a human reading, and the way they are said instead: that character slower, or the voice's delivery for another length of text |
 | `sounds/zh-tones.json` | What each Mandarin tone sounds like in this voice. `tones.py` learned it from the voice itself and uses it to check every word |
 | `readings.py`, `voices.py` | How each character is read, and the two voices |
 | `words.py`, `tones.py`, `syllables.py`, `listener.py` | Say every Chinese word for the whole Bible, check its tones, sounds and length, have speech recognition write it down, and keep the best clip |

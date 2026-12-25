@@ -40,6 +40,7 @@ OUT_DIR = os.environ.get("OUT_DIR", os.path.join(REPO, "build", "word-by-word"))
 BITRATE = "48k"  # 48, 64 and 96 sounded the same
 GAP = dict(after_zh_verse=1.0, zh_en=0.5, after_pair=0.9, before_en_verse=0.4, between_verses=1.6)  # seconds
 VERSE_SOUNDS = json.load(open(os.path.join(HERE, "sounds", "en-verse-words.json"), encoding="utf-8"))["verses"]
+ZH_WAYS = json.load(open(os.path.join(HERE, "sounds", "zh-verse-ways.json"), encoding="utf-8"))["verses"]
 MERGED = "见上节"  # "see the verse above": the CUV put this verse's words in the one before
 
 
@@ -99,7 +100,8 @@ def chapter_verses(book, c, chapter, hant, hans, en):
         verses.append({"ref": f"{c}:{v}", "text": hans[c][v], "han": han_s, "han_t": han_t, "zh": simplified,
                        "forms": [forms(*pair) for pair in pairs],
                        "en": [e for _, e, *_ in pairs], "split": split, "apart": apart,
-                       "bsb": en.get(c, {}).get(v), "en_sounds": VERSE_SOUNDS.get(f"{book} {c}:{v}")})
+                       "bsb": en.get(c, {}).get(v), "en_sounds": VERSE_SOUNDS.get(f"{book} {c}:{v}"),
+                       "way": ZH_WAYS.get(f"{book} {c}:{v}")})
     for x, app in zip(verses, app_pinyin([x["text"] for x in verses])):
         x["pinyin"] = verse_readings(book, x["ref"], x["text"], x.pop("apart"), app,
                                      chapter["readings"].get(x["ref"], ()))
@@ -150,7 +152,9 @@ def make_chapter(reader, library, name, verses, out_dir):
                 english_verse(x, entry)
             report.append(f"- {x['ref']}: 見上節 (merged into the verse before): English only")
         else:
-            wav, times = reader.chinese(x["text"], x["split"], x["pinyin"], voices.ZH_VERSE_SPEED)
+            way = x["way"] or {}
+            slower = {int(i): speed for i, speed in way.get("slower", {}).items()}
+            wav, times = reader.chinese(x["text"], x["split"], x["pinyin"], voices.ZH_VERSE_SPEED, slower, way.get("length"))
             start = put(finish(wav))
             silence(GAP["after_zh_verse"])
             blessed_is = bool(x["bsb"] and re.search(r"\bblessed (?:is|are)\b", x["bsb"], re.I))

@@ -73,13 +73,8 @@ Some name sounds have no firm answer either: 亞 (yà or yǎ), 和散那 (sǎn o
 
 ## English names
 
-Two rules of the maintainer settle most of these: a name's last -i is "eye", and -aiah is "AY-uh". American dictionaries
-give some of the best-known names another sound.
-
-| Name | We say | American dictionaries |
-|---|---|---|
-| Naomi | nay-OH-my | nay-OH-mee |
-| Vashti | VASH-tie | VASH-tee or VASH-tie |
+Two rules of the maintainer settle most of these: a name's last -i is "eye", and -aiah is "AY-uh". Naomi (nay-OH-mee) and
+Vashti (VASH-tee) are the maintainer's exceptions.
 
 - **Prisca and Priscilla** are one person. The BSB writes "Prisca" in Romans 16:3, 1 Corinthians 16:19 and 2 Timothy 4:19,
   and "Priscilla" in Acts, so the recordings do too.

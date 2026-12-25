@@ -260,23 +260,33 @@ class Reader:
             start = end
         return pieces + [(start, len(ps))]
 
-    def chinese(self, text, words, pinyin, speed):
-        """Read a verse: (sound, [(character, start, end)] in seconds)."""
+    def chinese(self, text, words, pinyin, speed, slower=None, length=None):
+        """Read a verse: (sound, [(character, start, end)] in seconds). slower: {character's number: its own speed}.
+        length: read it as Kokoro reads a text of this many sounds. Its voice has a slightly different delivery for each."""
+        voice = self.zh_voice
+        if length:
+            pack = self.zh.load_voice(voice)
+            voice = pack[length - 1:length].expand_as(pack)
         ps, spans, cuts = self._verse_phonemes(text, words, pinyin)
         wavs, times, offset = [], [], 0
         for a, b in self._pieces(ps, cuts):
             piece = ps[a:b]
             lead = len(piece) - len(piece.lstrip())
             piece = piece.strip()
-            (res,) = self.zh.generate_from_tokens(piece, voice=self.zh_voice, speed=speed)
-            wav = np.asarray(res.audio, np.float32)
-            frames = res.pred_dur.tolist()
-            assert abs(sum(frames) * FRAME - len(wav)) < FRAME, (sum(frames), len(wav))
             token, n = {}, 1  # token 0 is the silent start marker
             for j, ch in enumerate(piece):
                 if ch in self.vocab:
                     token[j] = n
                     n += 1
+            own = {token[j - a - lead]: slower[i] for i, (_, s, e) in enumerate(spans) if slower and i in slower and a <= s < b
+                   for j in range(s, e) if (j - a - lead) in token}
+            speeds = speed
+            if own:
+                speeds = torch.tensor([[1.0, *(own.get(k, speed) for k in range(1, n)), 1.0]], device=self.zh.model.device)
+            (res,) = self.zh.generate_from_tokens(piece, voice=voice, speed=speeds)
+            wav = np.asarray(res.audio, np.float32)
+            frames = res.pred_dur.tolist()
+            assert abs(sum(frames) * FRAME - len(wav)) < FRAME, (sum(frames), len(wav))
             assert len(frames) == n + 1, (len(frames), n + 1)
             at = np.concatenate([[0], np.cumsum(frames)])
             for c, s, e in spans:
