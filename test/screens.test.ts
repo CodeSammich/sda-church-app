@@ -680,7 +680,7 @@ describe('iOS key screens', () => {
     const recheck = repoFile('.github/workflows/key-screens-recheck.yml');
     const earlier = recheck.slice(recheck.indexOf('\n  ios:\n'));
     expect(earlier).toContain("if: inputs.platform == 'ios'");
-    expect(earlier).toContain('runs-on: macos-26');
+    expect(earlier).toContain('runs-on: xcode-27');
     // The iPhone's shots, then the iPad's (#324), keeping each one's results.
     expect(earlier).toContain('node scripts/check-screens.cjs --dir "$SCREENS" || status=1\n');
     expect(earlier).toContain('node scripts/check-screens.cjs --dir "$SCREENS" --platform ipad || status=1\n');

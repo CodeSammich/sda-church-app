@@ -38,7 +38,7 @@ jobs:
       github.ref == 'refs/heads/main' &&
       github.repository == 'New-York-Chinese-Seventh-day-Adventist/sda-church-app'
     name: Save the iOS compile cache
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -51,7 +51,7 @@ jobs:
         run: |
           set -euo pipefail
           # Keep this in step with ios-key-screens.yml and the cache keys below.
-          XCODE_DEVELOPER_DIR='/Applications/Xcode_26.6.app/Contents/Developer'
+          XCODE_DEVELOPER_DIR='/Applications/Xcode_27.2.app/Contents/Developer'
           test -d "$XCODE_DEVELOPER_DIR" || {
             echo "Expected Xcode at $XCODE_DEVELOPER_DIR; update this workflow when the runner image changes." >&2
             exit 1
@@ -91,10 +91,10 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/Library/Caches/ccache
-          key: ccache-ios-sim-xcode-26.6-${{ hashFiles('ios/Podfile.lock') }}
+          key: ccache-ios-sim-xcode-27.2-${{ hashFiles('ios/Podfile.lock') }}
           restore-keys: |
-            ccache-ios-sim-xcode-26.6-${{ hashFiles('ios/Podfile.lock') }}-
-            ccache-ios-sim-xcode-26.6-
+            ccache-ios-sim-xcode-27.2-${{ hashFiles('ios/Podfile.lock') }}-
+            ccache-ios-sim-xcode-27.2-
 
       # ccache keeps its counters in the cache, so start them at zero after
       # restoring it, or the stats after the build would include earlier runs'.
@@ -139,7 +139,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/Library/Caches/ccache
-          key: ccache-ios-sim-xcode-26.6-${{ hashFiles('ios/Podfile.lock') }}-${{ github.run_id }}
+          key: ccache-ios-sim-xcode-27.2-${{ hashFiles('ios/Podfile.lock') }}-${{ github.run_id }}
 
   keep:
     # Only restores the newest cache, which counts as using it. No build.
@@ -148,7 +148,7 @@ jobs:
       github.ref == 'refs/heads/main' &&
       github.repository == 'New-York-Chinese-Seventh-day-Adventist/sda-church-app'
     name: Keep the iOS compile cache
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 10
     steps:
       - name: Restore the newest compile cache
@@ -156,6 +156,6 @@ jobs:
         with:
           path: ~/Library/Caches/ccache
           # No cache has this exact key; the prefix finds the newest.
-          key: ccache-ios-sim-xcode-26.6-newest
+          key: ccache-ios-sim-xcode-27.2-newest
           restore-keys: |
-            ccache-ios-sim-xcode-26.6-
+            ccache-ios-sim-xcode-27.2-

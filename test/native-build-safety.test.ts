@@ -663,7 +663,7 @@ describe('iOS key screens', () => {
   it('builds for Apple Silicon Macs only', () => {
     // The Intel Mac build was dropped in 1.2.1; the Main protection ruleset no
     // longer requires it. Adding it back needs the ruleset check too.
-    expect(workflow).toMatch(/\n    runs-on: macos-26\n/);
+    expect(workflow).toMatch(/\n    runs-on: xcode-27\n/);
     expect(workflow).toContain('ARCH: arm64');
     expect(workflow).not.toContain('macos-26-intel');
   });

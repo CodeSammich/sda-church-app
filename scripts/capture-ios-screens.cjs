@@ -464,30 +464,37 @@ const manifestPath = (dataContainer, bundleId) =>
 
 const simctl = (...args) => execFileSync('xcrun', ['simctl', ...args], { encoding: 'utf8' }).trim();
 
-const newestRuntime = () => {
-  const { runtimes } = JSON.parse(simctl('list', 'runtimes', '--json'));
+/**
+ * The newest installed iOS runtime that can run a device type. Xcode 27's
+ * runner image installs some runtimes for the iPhone Duo alone (#432).
+ */
+const newestRuntime = (runtimes, deviceType) => {
   const ios = runtimes.filter(
-    (runtime) => runtime.identifier.includes('SimRuntime.iOS-') && runtime.isAvailable,
+    (runtime) =>
+      runtime.identifier.includes('SimRuntime.iOS-') &&
+      runtime.isAvailable &&
+      (!runtime.supportedDeviceTypes ||
+        runtime.supportedDeviceTypes.some((type) => type.identifier === deviceType.identifier)),
   );
   const version = (runtime) => runtime.version.split('.').map(Number);
   ios.sort((a, b) => version(b)[0] - version(a)[0] || (version(b)[1] || 0) - (version(a)[1] || 0));
-  if (!ios.length) throw new Error('No iOS Simulator runtime is installed.');
+  if (!ios.length) throw new Error(`No installed iOS Simulator runtime runs the "${deviceType.name}".`);
   return ios[0];
 };
 
 /**
- * The configured iPhone, or iPad, on the newest iOS runtime, created if the
- * runner lacks one.
+ * The configured iPhone, or iPad, on the newest iOS runtime it can run,
+ * created if the runner lacks one.
  */
 const pickDevice = (config, platform = 'ios') => {
   const name = config[platform].device;
-  const runtime = newestRuntime();
-  const { devices } = JSON.parse(simctl('list', 'devices', 'available', '--json'));
-  const existing = (devices[runtime.identifier] || []).find((device) => device.name === name);
-  if (existing) return { udid: existing.udid, name, runtime: runtime.name };
   const { devicetypes } = JSON.parse(simctl('list', 'devicetypes', '--json'));
   const type = devicetypes.find((candidate) => candidate.name === name);
   if (!type) throw new Error(`This Xcode has no "${name}" Simulator; update ${platform}.device in test/screens/screens.json.`);
+  const runtime = newestRuntime(JSON.parse(simctl('list', 'runtimes', '--json')).runtimes, type);
+  const { devices } = JSON.parse(simctl('list', 'devices', 'available', '--json'));
+  const existing = (devices[runtime.identifier] || []).find((device) => device.name === name);
+  if (existing) return { udid: existing.udid, name, runtime: runtime.name };
   return { udid: simctl('create', name, type.identifier, runtime.identifier), name, runtime: runtime.name };
 };
 
@@ -1015,6 +1022,8 @@ if (require.main === module) {
 }
 
 module.exports = {
+  newestRuntime,
+  pickDevice,
   ONE_OFF_ENV,
   allScreens,
   splitShotName,

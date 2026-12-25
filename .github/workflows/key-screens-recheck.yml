@@ -103,7 +103,7 @@ jobs:
     # On a Mac: the iPhone's and the iPad's shots are read by Apple's Vision.
     if: inputs.platform == 'ios'
     name: Check the iOS (iPhone and iPad) key screens of an earlier run
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 20
     permissions:
       contents: read

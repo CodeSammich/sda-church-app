@@ -58,7 +58,7 @@ jobs:
     name: iOS key screens batch ${{ matrix.batch }}
     # Apple Silicon only. The Intel Mac build was dropped in 1.2.1;
     # docs/operations/native-builds.md ("On an Intel Mac") says how to build one.
-    runs-on: macos-26
+    runs-on: xcode-27
     # The longest of these jobs took 21.5 to 27.2 minutes per run in October
     # 2026. The compiling one gets 50: the first build after a dependency
     # update misses most of the compile cache restored from main, and after
@@ -123,7 +123,7 @@ jobs:
           set -euo pipefail
           # Keep this in step with native-ios-build.yml, ios-compile-cache.yml,
           # and the compile-cache keys below.
-          XCODE_DEVELOPER_DIR='/Applications/Xcode_26.6.app/Contents/Developer'
+          XCODE_DEVELOPER_DIR='/Applications/Xcode_27.2.app/Contents/Developer'
           test -d "$XCODE_DEVELOPER_DIR" || {
             echo "Expected Xcode at $XCODE_DEVELOPER_DIR; update this workflow when the runner image changes." >&2
             exit 1
@@ -178,10 +178,10 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/Library/Caches/ccache
-          key: ccache-ios-sim-xcode-26.6-${{ hashFiles('ios/Podfile.lock') }}
+          key: ccache-ios-sim-xcode-27.2-${{ hashFiles('ios/Podfile.lock') }}
           restore-keys: |
-            ccache-ios-sim-xcode-26.6-${{ hashFiles('ios/Podfile.lock') }}-
-            ccache-ios-sim-xcode-26.6-
+            ccache-ios-sim-xcode-27.2-${{ hashFiles('ios/Podfile.lock') }}-
+            ccache-ios-sim-xcode-27.2-
 
       # ccache keeps its counters in the cache, so start them at zero after
       # restoring it, or the stats after the build would include main's.
