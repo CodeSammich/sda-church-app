@@ -135,7 +135,7 @@
   "鬨嚷": "hong1 rang3", "鬨趕": "hong1 gan3", "麻煩": "- fan0"
  },
  "by_meaning": {
-  "為": {"wei2": ["as", "be", "into", "become", "by", "do", "to"], "wei4": ["for", "because of", "about"]},
+  "為": {"wei2": ["as", "be", "is", "am", "are", "into", "become", "by", "do", "to"], "wei4": ["for", "because of", "about"]},
   "要": {"yao4": ["will", "must", "want", "in order to"]},
   "了": {"le0": [null, "now"]},
   "中": {"zhong4": ["hit", "fall into", "fall for"], "zhong1": ["inside", "among"]},
