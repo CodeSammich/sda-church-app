@@ -27,7 +27,16 @@ const UNLISTED = ['煖 nuan3', '著 zhao2', '齦 ken3'];
 const soundsOf = (char: string) =>
   pinyinOf(char, { multiple: true, toneType: 'none', type: 'array' }).map((sound) => sound.toLowerCase());
 // Characters that only support another word are joined to it (rule 7 in RULES.md), so none is a word by itself.
-const NEVER_ALONE = [...'了麼嗎呢罷啦阿們個句'];
+const NEVER_ALONE = [...'的了麼嗎呢罷啦阿們個句'];
+// They join the word before, so a word starts with one only if it's part of that word's meaning (的確 "indeed"), or right
+// after a punctuation mark.
+const STARTS_WITH_ONE = /^[的了麼嗎呢罷啦](?!$)(?<!的(?=確)|了(?=結)|呢(?=喃)|嗎(?=哪)|罷(?=[了休兵特]))/;
+const AFTER_A_MARK = ['heb 5:5 的那', 'rev 9:20 的偶像'];
+// 的 is what makes a noun "God's" (rule 13), apart from 女院 "women's court" and 誰手 "anyone's hand".
+const OWNS_WITHOUT_IT = ['女', '誰'];
+// A person's own hand, body or eye is "my", "your", "his" … hand. In these verses the pronoun belongs to the verb before it.
+const PRONOUN = /^(我|你|他|我們|你們|他們)$/;
+const NOT_THE_OWNER = ['2ch 31:18', 'deu 13:8', 'exo 7:15', 'ezk 6:9', 'neh 6:5'];
 
 const chineseOnly = (text: string) => text.replace(/[^\u3400-\u4dbf\u4e00-\u9fff]/g, '');
 
@@ -56,9 +65,22 @@ describe('word-by-word pairs', () => {
     for (const [ref, pairs] of Object.entries(verses)) {
       const chinese = pairs.map(([zh]) => zh).join('');
       if (chinese !== text[ref]) problems.push(`${ref}: the pairs say ${chinese}, the text ${text[ref]}`);
-      for (const [zh, en, apart] of pairs) {
+      for (const [i, [zh, en, apart]] of pairs.entries()) {
+        if (/s?'s?$/.test(en ?? '') && !/[的之]$/.test(zh) && !OWNS_WITHOUT_IT.includes(zh)) {
+          problems.push(`${ref}: ${zh} ${en} has no 的`);
+        }
+        if (
+          PRONOUN.test(zh) &&
+          /^[手身眼]$/.test(pairs[i + 1]?.[0] ?? '') &&
+          !/^(my|your|his|her|its|our|their)$/.test(en ?? '') &&
+          !NOT_THE_OWNER.includes(`${book} ${ref}`)
+        ) {
+          problems.push(`${ref}: ${zh} ${en} before ${pairs[i + 1][0]}`);
+        }
         if (!zh || !/^[A-Za-z][A-Za-z’', -]*\??$/.test(en ?? '')) problems.push(`${ref}: ${zh} ${en}`);
-        if (NEVER_ALONE.includes(zh)) problems.push(`${ref}: ${zh} should join a neighbour`);
+        if (NEVER_ALONE.includes(zh) || (STARTS_WITH_ONE.test(zh) && !AFTER_A_MARK.includes(`${book} ${ref} ${zh}`))) {
+          problems.push(`${ref}: ${zh} should join the word before`);
+        }
         if (apart && (apart.length < 2 || apart.map(([part]) => part).join('') !== zh)) {
           problems.push(`${ref}: ${zh} isn't ${JSON.stringify(apart)}`);
         }

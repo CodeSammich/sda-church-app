@@ -4,7 +4,7 @@ Each syllable is judged by a small network, sounds/zh-tones.json. It gets ten po
 just before and after it, how long it lasts, its first consonant and the tones its neighbors should have, and it says how
 likely each of the five tones is. It learned them from this voice's own words, which are nearly all right:
 
-    python tones.py    # learn again, from every clip words.py has said (OUT_DIR/words/heard.npz)
+    python tones.py    # learn again, from every clip words.py has said (OUT_DIR/words/tones.npz)
 """
 import json
 import os
@@ -101,7 +101,7 @@ def save(layers, path=WEIGHTS):
 
 def main():
     from words import WORDS_DIR
-    heard = np.load(sys.argv[1] if len(sys.argv) > 1 else os.path.join(WORDS_DIR, "heard.npz"))
+    heard = np.load(sys.argv[1] if len(sys.argv) > 1 else os.path.join(WORDS_DIR, "tones.npz"))
     rows, tones, word = heard["rows"], heard["tones"], heard["word"]
     test = word % 5 == 0  # words it doesn't learn from, to see how well it does
     path = WEIGHTS + ".test"

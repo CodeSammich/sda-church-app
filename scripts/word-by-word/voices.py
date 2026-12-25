@@ -288,12 +288,14 @@ class Reader:
         """The tone each syllable of a word is said with, 5 for a light one: 可以 is 23, not 33."""
         return "".join(f[-1] for f in self.tones._three_sandhi(word, [_syllable(p)[1] for p in pinyin]))
 
-    def chinese_words(self, items, others=()):
+    def chinese_words(self, items, others=(), mark=ZH_MARK):
         """Read [(word, pinyin, slower)] as lists with a question mark and a comma after each word, and cut the words out:
-        [(sound, the seconds where its syllables start and the last one ends)]. slower multiplies the usual speed.
-        Kokoro reads a word by itself with a falling pitch, whatever its tone, and a word cut from a sentence is slurred.
+        [(sound, the seconds where its syllables start and the last one ends, whether it stands clear of its neighbors)].
+        slower multiplies the usual speed. Kokoro reads a word by itself with a falling pitch, whatever its tone, and a word
+        cut from a sentence is slurred.
         After a comma alone, a high last syllable often fell (安 in 平安) and a rising one stayed low (人); after a question
-        mark alone, one word in five ran into the next. others: words to fill up a short list."""
+        mark alone, one word in five ran into the next. others: words to fill up a short list; mark: what to put after each
+        word instead, for another way of saying it."""
         units = []
         for word, pinyin, slower in [*items, *others]:
             whole, per = self._word(word, pinyin)
@@ -311,15 +313,15 @@ class Reader:
                     n += 1
                 else:
                     group.append(next(spare))
-            said += self._listed([*group, next(spare)])[1:n + 1]
+            said += self._listed([*group, next(spare)], mark)[1:n + 1]
         return said
 
-    def _listed(self, group):
+    def _listed(self, group, mark):
         ps, spans, speeds = "", [], []
         for unit, speed, per in group:
             spans.append([len(ps) + n for n in itertools.accumulate([0, *per])])
-            ps += unit + ZH_MARK + " "
-            speeds += [speed] * sum(ch in self.vocab for ch in unit) + [ZH_MARK_SPEED] * len(ZH_MARK) + [ZH_WORD_SPEED]
+            ps += unit + mark + " "
+            speeds += [speed] * sum(ch in self.vocab for ch in unit) + [ZH_MARK_SPEED] * len(mark) + [ZH_WORD_SPEED]
         ps = ps.rstrip()
         speeds = torch.tensor([[1.0, *speeds[:-1], 1.0]], device=self.zh.model.device)
         (res,) = self.zh.generate_from_tokens(ps, voice=self.zh_voice, speed=speeds)
@@ -333,16 +335,17 @@ class Reader:
         times = [[at[token[i]] for i in span] for span in spans]
         # Cut in the middle of the quietest stretch around the pause between two words.
         power = np.convolve(wav.astype(np.float64) ** 2, np.ones(480) / 480, "same")
-        loud, edges = np.percentile(power, 95), [0]
+        loud, edges, clear = np.percentile(power, 95), [0], [True]
         for (*_, end), (start, *_) in zip(times, times[1:]):
             a = int((end - 0.04) * SR)
             pause = power[a:int((start + 0.04) * SR)]
             quiet = np.where(pause <= max(pause.min() * 1.5, loud * 0.0004))[0]
             edges.append(a + int(quiet[len(quiet) // 2]))
+            clear.append(bool(pause.min() <= loud * 0.0004))
         out = []
-        for a, b, span in zip(edges, [*edges[1:], len(wav)], times):
+        for n, (a, b, span) in enumerate(zip(edges, [*edges[1:], len(wav)], times)):
             clip, start = trim(wav[a:b])
-            out.append((clip, [round(float(x) - (a + start) / SR, 3) for x in span]))
+            out.append((clip, [round(float(x) - (a + start) / SR, 3) for x in span], all(clear[n:n + 2])))
         return out
 
     # ------------------------------------------------------------ English
@@ -418,10 +421,10 @@ class Reader:
         key = (text, pinned, bless_id)
         if key in self.said:
             return self.said[key]
-        if word in ALONE and not pinned:
-            sounds, speed = ALONE[word]
+        if (text in ALONE or word in ALONE) and not pinned:
+            sounds, speed = ALONE.get(text) or ALONE[word]
             if word != text:
-                sounds = sounds.rstrip(" .!") + "?"
+                sounds = sounds.rstrip(" .!…?") + "?"
             (res,) = self.en.generate_from_tokens(sounds, voice=self.en_voice, speed=speed)
             self.said[key] = trim(np.asarray(res.audio, np.float32))[0]
             return self.said[key]
@@ -441,9 +444,10 @@ def used_sounds(en_text, pairs):
     [(forms of the Chinese, English)]."""
     words = set(re.findall(r"[^\W\d_]+(?:['’-][^\W\d_]+)*", en_text))
     words |= {part for w in words for part in re.split(r"['’-]", w)}
+    alone = {t: ALONE[t] for _, e in pairs for t in (e, e.rstrip("?")) if t in ALONE}
     pairs = {(forms, e.rstrip("?")) for forms, e in pairs}
     pinned = {f"{forms[0]}|{e}": pair_sounds(forms, e) for forms, e in pairs}
     return json.dumps([{w: s for w, s in EN_SOUNDS.items() if w in words or w in en_text},
                        {k: s for k, s in pinned.items() if s},
-                       {e: ALONE[e] for _, e in pairs if e in ALONE}],
+                       alone],
                       ensure_ascii=False, sort_keys=True)

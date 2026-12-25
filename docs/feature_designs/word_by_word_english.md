@@ -107,7 +107,7 @@ the two together. They are never joined across a punctuation mark.
 |---|---|---|
 | 的, 之 | the word before | Whoever owns, made, said or did what follows, or has it as a part, takes 's or "my", "your", "their": 神的 "God's", 城的門 "city's" + "gate". Otherwise nothing is added: 聖潔的 "holy", 金的 "gold", 東邊的 "east", 信他的 "him" |
 | 了, 著, 過 | the verb before | The verb changes: 殺了 "killed", 站著 "standing", 見過 "seen". After "will", "must" or "not", or anything but a verb, nothing is added: 必死了 "die", 滿了 "full" |
-| 得 before a result | the word before | Nothing is added: 病得 "sick". 得住 and 得穩 are "firm" |
+| 得 before a result | the word before | Nothing is added: 病得 "sick". The result joins them: 站立得穩 "stand firm" |
 | 麼, 嗎, 呢 | the word before | A question mark, and a rising voice: 平安麼 "peace?" |
 | 罷, 啦, 哪, 阿 | the word before | Nothing is added, and 了罷 is a command, not the past: 住了罷 "stop". A name called on is "O" when the BSB says it: 神阿 "O God" |
 | 來, 去 after a direction or a verb | the word before | 出來 "come out", or "out" after a verb; 出去了 "went out"; 拿來 "bring" |
@@ -268,17 +268,29 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
     there's a pause to cut in, but the voice pulls some words down: 平安 sounded as if it fell.
   - **So a question mark and a comma go between the words.** On 450 words, single syllables with the right tone went
     from 95% to 99.5%, and words ending in a high tone from 69% to 90%.
-- **Every Chinese word is recorded once for the whole Bible, and checked.** The Bible has about 24,500 different
-  words (a word with its reading). Each is said at least three times, up to 16, and the best clip is used in every
+- **Every Chinese word is recorded once for the whole Bible, and checked.** The Bible has about 23,600 different
+  words (a word with its reading). Each is said at least three times, up to 24, and the best clip is used in every
   chapter. So checking those clips checks every single word of the recording
   ([`words.py`](../../scripts/word-by-word/words.py)).
   - **The tone of every syllable is checked,** not only the last. [Praat](https://www.fon.hum.uva.nl/praat/) (through
     [parselmouth](https://parselmouth.readthedocs.io/)) measures the pitch, and a small network
     ([`tones.py`](../../scripts/word-by-word/tones.py)) names the tone. It learned from this voice's own words, and names
-    97.6% of the syllables it never saw as the pinyin does.
+    97.0% of the syllables it never saw as the pinyin does.
+  - **So is its sound.** The voice swallowed the end of some syllables: 像 xiàng came out like xiào.
+    [`syllables.py`](../../scripts/word-by-word/syllables.py) compares each syllable with every near one, using Meta's MMS
+    speech model, and says how much better the best near one fits.
+    - A person sets the standard: HelloAO's reader scores over 3 on 4.4% of syllables. This voice scored so on 5.7%, and on
+      far more of the falling syllables that end in -n or -ng.
+    - Slower speech made it worse. Saying the word again with another mark after it, or a little faster, fixed most of it, so
+      the later tries take turns at that.
   - **The length is checked too.** A word of one syllable sounds for at least 0.36 seconds, and a longer one for 0.28
     seconds a syllable. Shorter ones sounded cut off, and are said again more slowly.
-  - Words still not right after 16 tries are listed for a person to check, in
+  - **A clip that runs into the next word** loses to one that stands clear.
+  - **Then speech recognition writes the word down.** [`listener.py`](../../scripts/word-by-word/listener.py) plays the words
+    in rows to [Whisper](https://github.com/openai/whisper) large-v3-turbo (MIT) and compares the pinyin of what it wrote.
+    It catches what the other checks can't: a clip whose sounds and tones each pass but that a listener takes for another
+    word. Such a word is said again.
+  - Words still not right after 24 tries are listed for a person to check, in
     [TO_CHECK.md](../../scripts/word-by-word/TO_CHECK.md).
   - 一 and 不 at the end of a word get their dictionary tone (yī, bù).
 - **English pairs are read word by word,** with a short pause between the words of a phrase ("so much
@@ -307,8 +319,8 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
     aligner over the 13 test verses; after it, the two agree within about 0.08 s.
   - That aligner, Meta's MMS (torchaudio's
     [MMS_FA](https://docs.pytorch.org/audio/2.8.0/generated/torchaudio.pipelines.MMS_FA.html)), is
-    licensed CC-BY-NC 4.0, for non-commercial use only. So it was used only for that one-off check and for
-    [checking the readings](#pronunciation-checks), and none of its output ships.
+    licensed CC-BY-NC 4.0, for non-commercial use only. So it only checks: this one-off test, the
+    [readings](#pronunciation-checks) and the single words. None of its output ships.
   - The timings are bundled with the app, like the others.
 - **Size and time (measured on the whole Bible, 2026-12-24):**
   - The 1,189 chapters are 702 hours and 15.2 GB, at 48 kbps mono. A middling chapter is 33 minutes; Psalm 119,
@@ -327,6 +339,8 @@ recorded, because one obvious mistake spoils the recording for learners. So befo
     [Dictionary.com](https://www.dictionary.com) (Random House) decides where the two differ.
   - A word misaki lacks is guessed by [espeak](https://github.com/espeak-ng/espeak-ng), and the guesses are often wrong:
     "foreknew" came out as "fork new", and Pilate as "PILL-ate". So every guessed word gets a sound set by hand.
+  - **A name's last vowel needs light stress,** or the voice swallows it when the word stands alone: Sinai came out as
+    "sign", and Attai as "at". All 300 or so names that end in -i, -ite or -ites have it.
   - Words whose sound depends on meaning (live, read, lead, close, wind, tear, blessed, record) are settled use by use.
     In the pairs, the Chinese word settles them.
 - **Names:** no rule gives the stress of every name. Pilate and Lazarus stress the first syllable, Judea and Capernaum
@@ -392,6 +406,18 @@ from the CUV and the BSB, and the voices were generated with Kokoro.
 
 **Done on every word of the Bible (2026-12-24):**
 
+- **Reading in context:** the whole Bible was read twice, verse by verse, by Claude, with the CUV, the pairs and the BSB side by
+  side. The lists below look at words, so they can't see a right word in the wrong place: 你們手 as "you" + "hand", or a
+  sparrow that "sells".
+  - Each reading was tested with mistakes planted on purpose. The first found 30 of 35 and the second 29 of 35, so about one
+    in six of such mistakes gets past a single reading. That's why there were two.
+  - They led to about 7,000 and 7,400 corrections. Each kind of mistake was then searched for in the whole Bible, which
+    corrected about 3,400 more.
+  - Rules that a program can check are now in the pairs test, such as "your" before a hand, and 's only from 的 or 之.
+- **The same phrase in two verses:** a program found every run of three or more Chinese words that had different English in
+  different verses. Each was either given a reason (another meaning, or the grammar) or corrected: about 5,700 corrections.
+  Neither reading had caught these, because each verse looked right on its own. John 3:14 had 怎樣…照樣 as "how", and other
+  verses had "just as".
 - **Meaning:** every pair was looked up in [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) and in
   its own verse of the BSB. The 5,659 different pairs that neither one backs up were read one by one, the doubtful
   ones in their verses.

@@ -19,7 +19,7 @@ The recordings are about 700 hours and 15 GB, so they aren't in this repository.
 | `sounds/zh-readings.json` | Mandarin readings that correct the app's pinyin |
 | `sounds/zh-tones.json` | What each Mandarin tone sounds like in this voice. `tones.py` learned it from the voice itself and uses it to check every word |
 | `readings.py`, `voices.py` | How each character is read, and the two voices |
-| `words.py`, `tones.py` | Say every Chinese word once for the whole Bible, check its tones and length, and keep the best clip |
+| `words.py`, `tones.py`, `syllables.py`, `listener.py` | Say every Chinese word for the whole Bible, check its tones, sounds and length, have speech recognition write it down, and keep the best clip |
 | `make_book.py`, `make_bible.py` | Make a chapter, and the whole Bible |
 | `check_audio.py`, `make_zips.py` | Check the recordings, and pack them for sharing |
 | [`TO_CHECK.md`](TO_CHECK.md) | What the checks couldn't settle, with its verse: wrong tones, words heard as another word, undecided readings and splits |
@@ -53,9 +53,11 @@ python make_zips.py                       # the zip files for sharing
 - **You can stop and start again.** Chapters already made are skipped.
 - **With an 8 GB card,** `WORKERS=2` makes two books at once and is about 1.5 times as fast: the whole Bible took 6.5 hours
   on an RTX 4060 Ti. Three fill the card and crawl.
-- **Every Chinese word is checked.** The Bible has about 24,500 different ones. `words.py` says each at least three times, checks
-  the tone of every syllable and that it isn't too short to catch, and keeps the best clip in `words/`. Every chapter uses
-  that clip. Words that still aren't right are listed at the end of its output and in [TO_CHECK.md](TO_CHECK.md).
+- **Every Chinese word is checked.** The Bible has about 23,600 different ones. `words.py` says each 3 to 24 times, checks the tone
+  and the sound of every syllable and that it isn't too short to catch, and has speech recognition (`listener.py`) write it
+  down. The best clip is kept in `words/`, and every chapter uses it. Words that still aren't right are listed at the end of its output and in [TO_CHECK.md](TO_CHECK.md).
+- **One of the checks may not be used commercially.** `syllables.py` listens with Meta's MMS model (CC BY-NC 4.0). It only
+  chooses between clips, and nothing of it is in the recordings.
 - **Remade audio sounds the same,** but the files aren't guaranteed to be identical byte for byte.
 
 ## Correct a mistake

@@ -83,6 +83,11 @@ give some of the best-known names another sound.
 
 - **Prisca and Priscilla** are one person. The BSB writes "Prisca" in Romans 16:3, 1 Corinthians 16:19 and 2 Timothy 4:19,
   and "Priscilla" in Acts, so the recordings do too.
+- **Names in -eiah** (Maaseiah, Ibneiah, Mikneiah) are "-EE-uh", the first sound the International Standard Bible
+  Encyclopedia of 1915 gives; it also allows "-EYE-uh" for some.
+- **Aquila** is AK-wih-luh, as in that encyclopedia; some Americans say uh-KWIL-uh. **Kue** (KYOO-ee) and **Amana**
+  (uh-MAY-nuh) also follow it.
+- **"sabachthani"** (Matthew 27:46, Mark 15:34) ends in "-nee", as churches usually say it, not in the maintainer's "eye".
 - **Compound place names** such as Beth-shemesh: the dictionaries differ on which part is strongest.
 
 ## English chosen by judgment
@@ -103,6 +108,20 @@ One English word was picked where several would do, or where the BSB has another
 | 將要 | "will" (將 alone is "about to") | |
 | 時常, 常 | "always" or "often" | The verse decides |
 | 成了 | "finished" | John 19:28 and 19:30 |
+| 誠實 in John 4:23–24 | "honesty" | The BSB has "truth" |
+| 昆蟲 | "insect" | In the law it covers every small creeping creature |
+| 太陽 in Song of Songs 4:3 | "temple" | The side of the head, not the sun |
+| 向前 | "toward" + "front", or "forward" | "Forward" is only used where nobody is faced |
+| 使人, 叫人 in general sayings | "person" | "People" fits as well (Proverbs 19:15, 20:1; James 1:25) |
+| 那人, 這人 in the law books | "man" or "person" | The verse decides |
+| 後悔 of God | "regret" or "relent" | The BSB decides |
+| 尺寸 | "size" or "measurement" | |
+| 方 | "region" in Daniel, "tongue" in Revelation | Both stand for people of one language or place |
+| 又 after Jesus speaks | "again" or "also" | "Again" where the BSB says it (John 8:12, 8:21, 20:21) |
+| 國 in 在你國中 | "country", but "kingdom" in Daniel 5:11 | |
+| 在 as the only verb, in John | "be in", "be at" | Elsewhere "in" or "at" when another verb follows |
+| 臺 for a judge's seat | "seat" | Romans 14:10, 2 Corinthians 5:10 |
+| 紅海 | "red" + "sea" | One name in the BSB |
 
 ## Splits that follow the meaning
 
