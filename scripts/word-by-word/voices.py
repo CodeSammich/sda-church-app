@@ -445,9 +445,10 @@ class Reader:
         (res,) = self.en.generate_from_tokens(ps, voice=self.en_voice, speed=speeds)
         wav, frames = np.asarray(res.audio, np.float32), res.pred_dur.tolist()
         assert len(frames) == speeds.shape[1], (len(frames), ps)
-        # Cut at the quietest hundredth of a second from the comma to the start of what follows.
+        # Cut at the quietest hundredth of a second from the comma to where the word starts, and no later: the "t" of
+        # "still" has a silence in it too, and cutting there leaves "till".
         start = 1 + sum(ch in vocab for ch in lead)
-        a, b = (int((sum(frames[:n]) * FRAME / SR + d) * SR) for n, d in ((start - 2, -0.02), (start + 1, 0.02)))
+        a, b = (int((sum(frames[:n]) * FRAME / SR + d) * SR) for n, d in ((start - 2, -0.02), (start, 0.02)))
         cut = min(range(a, b - 240, 24), key=lambda n: float((wav[n:n + 240] ** 2).sum())) + 120
         return trim(wav[cut:])[0]
 
