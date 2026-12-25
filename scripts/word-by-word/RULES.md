@@ -8,7 +8,7 @@ in the pull request.
 1. **Vocabulary, literal first.** The English is what the Chinese word itself means in this verse, in **dictionary
    form**. 一切 is "all", not "everyone"; 得 is "receive", not "have". Use the BSB only to break ties between two
    equally literal words.
-   - **Verbs are bare:** "love", not "loved" or "loves".
+   - **Verbs are bare:** "love", not "loved" or "loves". The one exception is "am", "is" and "are" (rule 39).
    - **Nouns are singular, also after a number:** 三日 is "three" + "day", 七次 is "seven" + "time". They are plural
      only when the Chinese word itself means many (words ending in 們, 列祖 "ancestors", 兒女 "children", 父母 "parents",
      婦女 "women", 世世代代 "all generations", 年日 "days", 歲月 "years"), or when English has only the plural in that
@@ -17,7 +17,12 @@ in the pull request.
      does 得以 "be able to".
    - **A feeling is told from the side of the one who feels it:** 驚惶 "dismayed", 驚奇 "astonished", 飽足 "satisfied", not
      "dismay" or "satisfy". The same goes for a verb with no object: 應驗 "be fulfilled", 敗 "be defeated", 熄滅
-     "go out". With an object it is "fulfill", "defeat", "extinguish".
+     "go out". With an object it is "fulfill", "defeat", "extinguish". A feeling about someone needs its small word:
+     希奇他 "amazed at", 呼籲耶和華 "cry out to".
+   - **Who does it decides the form.** Chinese often leaves out 被: 麻雀賣 is "be sold", 名記錄在天上 "be recorded", 願你的旨意
+     行 "be done". The English must never say that the sparrow sells. With 了, or in 是…的, it is the past participle alone:
+     罪赦免了 "forgiven", 帳棚拆毀了 "torn down", 不是用墨寫的 "written". Before a time or a place, 被…的 keeps "be":
+     被圍困的時候 "be besieged".
 2. **Split descriptive compounds; keep real words whole.**
    - Split: 世人 → 世 "world" + 人 "people"; 永生 → 永 "eternal" + 生 "life"; 獨生子 → 獨生 "only" + 子 "son".
    - Keep whole: words of their own, such as 鼻孔 "nostril" (not "nose hole"), 東西 "thing", 滅亡 "perish",
@@ -56,6 +61,8 @@ in the pull request.
    - 斷, 決, 總, 永 or 萬 with a lone 不 is one unit, "never": 決不 "never".
    - Before a longer negative (不可, 不能, 沒有) the first word is its own unit: "absolutely" (斷, 決, 萬, 絕, 斷乎),
      "at all" (總), "forever" (永).
+   - 斷乎不是 and 斷乎沒有 as an answer are "absolutely" + "not".
+   - Two negatives that make a yes are said as the yes: 不可不 and 不要不 "must", 未嘗不 "never fail to", 無不 "all".
    - 並 with 不, 沒有, 非 or 不是 is one unit, "not at all", when the negative only means "not". Otherwise 並 is "at all".
 6. **Direction words after a verb get English when English has a word for them:** 出 "out", 進 "in", 上 "up",
    下 "down", 回 "back" (走出 → 走 "walk" + 出 "out"). 來 is "come" and 去 is "go". 那裡 is "there" and 這裡 "here",
@@ -64,25 +71,36 @@ in the pull request.
      With 來 or 去 the English says which way: 進來 "come in" and 進去 "go in", 回來 "come back" and 回去 "go back".
      出 before a place is "leave" (出埃及).
    - 下車, 下驢 and 下船 are "get off".
+   - **Say the direction once.** The verb before a direction word leaves it to that word: 脫 "take" + 下 "off", 發 "come" +
+     出 "out", 降 "send" + 下 "down", 立 "set" + 起 "up", 積蓄 "store" + 起來 "up". 穿 or 戴 before 上 is "put" + "on";
+     alone it is "wear". 生下 and 生下來 are one word, "give birth" for the mother and "born" for the child.
    - **向 and 往** are "to", for people and for places. They are "toward" only before a direction (前, 上, 東, …), or for a face,
      eye or hand turned that way. 向 is "against" for sin, anger or war, and "from" after asking or taking. 往 with no other
      verb is "go to".
 7. **Supporting characters** (`grammar_words` in key-terms.json) join the word they lean on, and the English is for the
-   two together (maintainer, 2026-12-24). Never join across a punctuation mark. Nothing is left without English.
+   two together (maintainer, 2026-12-24). Never join across a punctuation mark: 的 right after one joins the next word (Hebrews 5:5 的那 "that"). Nothing is left without English.
    - **Join the word before:**
      - 的 and 之. An owner takes 's or "my", "your", "his", "their" (神的 "God's", 你們的 "your", 列國的 "nations'"), also
        at the end of a longer phrase: 永生神的命 → 神的 "God's". An owner is a person, group, country or
        thing that has, made, said or did what follows, is related to it, or has it as a part (城的門 "city's"). Otherwise 的
-       adds nothing: describing words (聖潔的 "holy", 一切的 "all"), materials (金的 "gold"), directions and times (東邊的
+       adds nothing, except that a verb describing the one it was done to is the past participle: 隱藏的事 "hidden", 揀選的人 "chosen",
+       用石頭造的 "made" (but 逃脫的人 "escape", who does it). 喫的 as a thing is "food". It adds nothing after describing words (聖潔的 "holy", 一切的 "all"), materials (金的 "gold"), directions and times (東邊的
        "east"), and the object of a verb (敬畏神的人 → 神的 "God", 信他的 → 他的 "him"). If unsure, add nothing.
-     - 了 makes the verb past: 殺了 "killed", 去了 "went". The verb stays as it is after "will", "must", "can" or "not"
-       (必死了 → 死了 "die"). After any other word it adds nothing: 滿了 "full", 罪了 "sin".
-     - 著 makes the verb "-ing": 站著 "standing"; but 寫著 "written", 拴著 "tied" for a state left behind.
+     - 了 makes the verb past: 殺了 "killed", 去了 "went", 臨近了 "drew near". The verb stays as it is after "will", "must", "can" or "not"
+       (必死了 → 死了 "die"), and in a command. After any other word it adds nothing: 滿了 "full", 罪了 "sin". When 了 comes after a direction word,
+       the verb before it keeps its dictionary form: 拋出去了 → 拋 "throw" + 出去了 "out".
+     - 著 makes the verb "-ing": 站著 "standing", 拉著手 "holding"; but 寫著 "written", 拴著 "tied", 敞著 "uncovered" for a state left behind. When 著 is
+       zháo, the action worked, and it adds nothing: 點著 "light", and "lit" for the lamp.
      - 過 makes the verb "seen", "eaten": 見過 "seen".
      - 地, and 的 used like it, add nothing: 暗暗地 "secretly".
-     - 得 before a result adds nothing: 病得 "sick". 得住 and 得穩 after 站 are one word, "firm". 不得 is "cannot".
+     - 得 before a result adds nothing: 病得 "sick". It stays with the verb and the result: 站立得穩 "stand firm". 不得 is "cannot".
+     - 的了 at the end of a sentence, and 的 for "the one who", add nothing either: 新的了 "new", 恐懼的 "fear".
      - 麼 and 嗎 add a question mark: 平安麼 "peace?". So does 呢 at the end of a question; elsewhere it adds nothing.
-     - 罷 and 啦 add nothing, and 了罷 is a command, not the past: 住了罷 "stop". 阿 and 哪 add nothing either, but a name called on is "O" when the BSB says it: 神阿 "O God".
+     - 罷 and 啦 add nothing, and 了罷 is a command, not the past: 住了罷 "stop". 阿 and 哪 add nothing either, but someone called on is
+       "O": 神阿 is always "O God" and 耶和華阿 "O Jehovah"; 主阿 is "O Lord" in poetry and prayer and "Lord" in conversation; a person or place
+       has the "O" when the BSB says it.
+     - 來 that only finishes an earlier verb joins the word right before it, whatever stands between: 拿酒來 → 酒來 "wine",
+       轉過身來 → 身來 "body", 猜不出意思來 → 意思來 "meaning". Before a verb it can also say what for: 拿甚麼來比較 → 來 "to".
      - 來 and 去 after a direction: alone, the two are "come out", "go up", "come back"; after a verb, only the direction
        (領出來 → 出來 "out"). With 了 they are past: 出去了 "went out". After a verb they join it: 拿來 "bring", 拿去 "take away", 擄去 "capture". 前來 is "come forward". So does the 來 of
        出…來 (伸出手來 → 手來 "hand"). As verbs of their own they are "come" and "go".
@@ -90,7 +108,8 @@ in the pull request.
    - **Join the word after:**
      - 所 and its verb are the verb's past participle: 所愛的 "loved", 所行 "done". Before another word 所 adds nothing:
        所要 "will", 所有 "have".
-     - 被 and its verb are "be …": 被殺 "be killed". Before the one who does it, 被 is "by": 被 "by" + 人 "people".
+     - 被 and its verb are "be …": 被殺 "be killed". Before the one who does it, 被 is "by" and the verb is the past participle:
+       被 "by" + 人 "people" + 棄絕 "rejected"; 被鬼附著的 "possessed". 受 and 蒙 do the same: 蒙 "by" + 神 "God" + 悅納 "accepted".
      - 把, and 將 used like it, add nothing to their object: 將他的 "his". 將 before a verb is "will".
    - Words with an English word of their own stay apart: 就 "then", 也 "also", 在 "in", 從 "from", 和 "and", 不 "not".
    - A joined word keeps the separate words as a third item: `["神的", "God's", [["神", "God"], ["的", null]]]`. The pinyin
@@ -109,14 +128,18 @@ in the pull request.
 11. **Idioms and set phrases** that mean something different from their parts stay whole with their real meaning,
     for example 不至 "will not" in John 3:16. If unsure, split them and add a review entry.
 12. **Measure words** (人 is not one: 三百一十八人 = 三百一十八 "three hundred eighteen" + 人 "people"): a number or demonstrative plus its measure word is one unit: 一個 "one", 兩個 "two",
-    六口 "six", 這個 "this", 那條 "that". 個 with no number before it joins the word before it: 是個 "be a". A measure word
+    六口 "six", 這個 "this", 那條 "that". 個 with no number before it joins the word before it: 是個 "is a". A measure word
     with a meaning of its own stays apart: 七 "seven" + 日 "day". 幾 is "a few" ("few" after 這), and 一點 is "a little",
     or "at all" with a negative. 句 never stands alone: 一句話 "one word", or "one saying"
     where a whole saying is meant (Romans 13:9); 這句話 "this saying"; 一句 "one word". A measure word for a group, a container
     or a part gives its meaning too: 一捆 "one bundle", 三群 "three flocks", 這瓶 "this flask"; one that only counts
     doesn't: 一把 before a sword is "one".
 13. **Possessives by meaning:**
-    - With no 的: 我父 → 我 "my".
+    - With no 的, a **pronoun** before what it owns is still "my", "your", "his": 我父 → 我 "my", 你們手 → 你們 "your". That takes in
+      the body (手, 身, 心, 眼), family, and a side of the person (前頭, 旁邊). Before 面前 "before", 中間 "among", 以後 "after", 四圍 "around",
+      這裡 or 那裡 the pronoun is "me", "you", "him": 我面前 → 我 "me" + 面前 "before".
+    - With no 的 or 之, a **noun** stays bare: 大衛家 → 大衛 "David" + 家 "house". The 's comes from the 的. `OWNS_WITHOUT_IT` in the pairs
+      test lists the exceptions (女院 "women's", 誰手 "anyone's").
     - Before a noun: 我的/你的/他的 are "my"/"your"/"his".
     - Standing alone: "mine"/"yours"/"his".
     - Closing a phrase that acts on the person: "me"/"you"/"him" (愛我的人 → 我的 "me").
@@ -133,7 +156,9 @@ in the pull request.
     看不見 "cannot see", 得不著 "cannot receive", 得著 "receive" (like 聽見 "hear" and 看見 "see").
     **Doubled words are one unit:** 看看 "look", 搖一搖 "wave", 察看察看 "examine", 一個一個 "one by one",
     兩個兩個 "two by two", 天天 "daily". A phrase called out twice isn't doubled: 去罷去罷 is "go", "go".
-16. **就是 by meaning, kept plain:** "be" when it links (從肉身生的、就是肉身), "that is" when it explains, "even" when
+    The same holds for "to", "for", "at", "against", "with" and "on": when English needs the small word and the Chinese goes
+    straight to the person or thing, the verb carries it: 事奉 "serve", but 等候耶和華 → 等候 "wait for", but 等候 with no object is "wait".
+16. **就是 by meaning, kept plain:** "is" or "are" when it links (從肉身生的、就是肉身; rule 39), "that is" when it explains, "even" when
     it means even. Never "be exactly".
 17. **Clock times** are the Chinese clock time, not the BSB's count of hours: 申正 "four o'clock", 午正 "noon",
     未時 "one o'clock".
@@ -160,6 +185,8 @@ in the pull request.
 22. **門 by meaning:** "gate" for sheepfolds, courtyards and city gates; "door" for house and room doors.
 23. **Place names made of meaning words are split:** 髑髏 skull + 地 place, 橄欖 olive + 山 mountain,
     加利利 Galilee + 海 sea, 汲淪 Kidron + 溪 brook, 約但 Jordan + 河 river. Names spelled out in sound stay whole.
+   **Plants, animals and stones** take the literal meaning of the Chinese word, also where the BSB has another kind: 小茴香 "fennel",
+   紅瑪瑙 "red agate", 紅璧璽 "red tourmaline".
 24. **Name + 人** is one unit when English has a word for the people, which includes every Old Testament people the
     BSB names with -ite/-ian/-ean (maintainer, 2026-12-22): 猶太人 "Jew", 以色列人 "Israelite", 撒瑪利亞人 "Samaritan",
     埃及人 "Egyptian", 利未人 "Levite", 非利士人 "Philistine", 迦南人 "Canaanite", 耶布斯人 "Jebusite",
@@ -180,6 +207,36 @@ in the pull request.
     - 叫: "so that"/"make"/"call"/"tell".
     - 生: "born"/"give birth"/"life", and in a genealogy (甲生乙) "fathered"; "give birth" when the mother is meant.
     - 要: "will"/"must"/"want", and "let" in a command like 要有光 "let there be light".
+    - 本: "by nature" for what someone or something is (耶和華本為善), "originally" when it was so before, "indeed" when it only
+      stresses, "own" before a noun (本族). 原 is "indeed" when no earlier time is meant.
+    - 誠實: "honest"/"honesty" for people, "faithful"/"faithfulness" for God and next to 慈愛, where the BSB says so.
+    - 其餘的: "remaining" before a noun, "rest" alone.
+    - 歸: "belong" (榮耀歸給神, and the greeting 恩惠平安歸與你們), "return", and "come" in 歸於無有 "come to nothing".
+    - 就是了 at the end: "that is all".
+    - 有: "have" when someone has it, "there is" when something is there, and "some" in a list (有的…有的 "some … some").
+    - 沒有: "not" before a verb, "not have" for owning, "there is no" for what isn't there, "no" before a noun as an answer to
+      有, and "or not" at the end of a question. 沒有不 and 無不 are "all"; 不能不 and 不可不 are "must".
+    - 凡: "all".
+    - 要, more closely: "must" in laws, "will" in predictions and promises, "want" for a wish, "in order to" for a purpose, "about to" just before
+      something happens (要死 "about to" + "die").
+    - 立: "make" a covenant, "appoint" a person, "set" a name, "set up" things. The covenant 所立的 is "made".
+    - 使: "make", and "so that" before 可以, 能 or 不至於. 作 is "as" after 立, 膏 or 揀選 (立他作王), else "be".
+    - 說: "say", and "speak" when no words follow. 聽: "hear", and "listen" when it means paying attention.
+    - 直到: "until" for a time, "as far as" for a place.
+    - 國: "country" for the land, "kingdom" for the realm, "nation" for the people.
+    - 發: "show" anger or kindness, "utter" a voice, "raise" an army, "issue" an order.
+    - 歸到: "return" + "to" for guilt, repayment and ancestors; "come" + "to" for joy, a curse or blood.
+    - 長, 寬 and 高 in measurements: "long", "wide", "high".
+    - 自己: "myself", "yourself", "himself" by person, and "own" before a noun.
+    - 誰: "who", and "whom" after a verb or a preposition.
+    - 在: "is", "am" or "are" when it is the sentence's own verb (你在哪裡 → 在 "are"; rule 39). 交在…手 is "into".
+    - 看為 in 眼中看為: "be regarded" + 為 "as".
+    - 比…還: 還 is "even". 本該 and 本當: 本 is "indeed".
+    - 國民: 國 "nation" + 民 "people", but "citizen" in Ephesians 2:12 and Philippians 3:20.
+    - 又: "also" when something is added, "again" when it happens again (我又看見), and 又…又 is "both … and".
+    - 亙古 in 從亙古到永遠: "everlasting".
+    - Question words in pairs: 怎樣…怎樣, 如何…如何 and 怎麼…怎麼 are "just as … so". 那裡…那裡 (哪裡…那裡 today) is "where … there", and the
+      first is read nǎ lǐ.
 26. **Offerings are whole church terms:** 燔祭 "burnt offering", 素祭 "grain offering", 平安祭 "peace offering",
     贖罪祭 "sin offering", 贖愆祭 "guilt offering", 搖祭 "wave offering", 舉祭 "heave offering", 奠祭 "drink
     offering", 感謝祭 "thanks offering", 承接聖職的祭 = 承接聖職 "ordination" + 的 null + 祭 "offering".
@@ -205,7 +262,10 @@ in the pull request.
 36. **Place frames, as in John:** 在 is "in"/"on"/"at" by meaning, and the place word after the noun gets its own
     English (在/in 黑暗/darkness 裡/inside; 在/on 地/earth 上/on). Before a person: 在/at … 面前/before
     (在/at 耶和華/Jehovah 面前/before).
-    - **上** is "on" (書上, 頭上, 其上), but "above" in 天上 and 在上.
+    - Which one follows the place word: "in" with 中, 裡, 內 and 中間, and for 眼前, 書上, 世上 and 街上; "on" with 上 (身上, 地上, 山上, 路上, 頭上);
+      "at" with 面前, 前, 後, 下, 旁邊 and 以外.
+    - 在 is never "among" itself: 在 "in" + 我們 "us" + 中間 "among".
+   - **上** is "on" (書上, 頭上, 其上), but "above" in 天上 and 在上.
     - **下** is "under" (天下, 山下), but "below" in 地下.
     - **中, 裡, 內 and 之中** are "among" after people, animals or a group, and "inside" after anything else. "Middle" is only
       for a real center. After a length of time 內 is "within".
@@ -215,12 +275,25 @@ in the pull request.
     "transgression", 罪過 "offense"; 罪 alone is "sin".
 38. **見上節** ("see the verse above": the CUV merged this verse into the one before) is always exactly
     [["見","see"],["上","above"],["節","verse"]], with no review entry. The audio reads only its English.
+39. **是 is "is", "am" or "are", as its sentence needs.** A learner meets "be" as "is" first, and "I be the good shepherd"
+    is wrong English. The same goes for 就是, 乃是, 不是 ("is not"), 是個, and for 為, 乃, 係 and 在 when they are the
+    sentence's own verb.
+    - **"am"** after 我, and **"are"** after 你, 你們, 我們, 他們, 這些 and any subject that means more than one. Otherwise
+      "is", also when 是 only marks what is stressed (我說這話是為你們 "I say this, [it] **is** for you").
+    - A second one after a comma with the same subject keeps its form: 我是好牧人，不是雇工 "am … am not".
+    - **"be"** stays after a helping verb and in lists of alternatives: 要是聖潔的 "must be", 願…是 "may … be", 算是
+      "count as", 無論是…是 "whether it be … or".
+    - 為 stays "be" inside a word that means to become or serve as something: 為奴 "be a slave", 為敵 "be an enemy".
 
 ## Checks after a change
 
 - `npx jest test/word-by-word-pairs.test.ts` checks that the pairs of every verse join back into the CUV text, and that
   every word has usable English. It doesn't check the key terms or these rules.
 - Look up each new English word in a dictionary. Endings added by a script made "arounds" and "rebuilded" (2026-12-24).
+- Compare the same Chinese phrase in different verses (three or more pairs in a row). When only the English of one word differs, either the
+  meaning or the grammar gives a reason, or one of them is wrong. This found 怎樣…照樣 "how" in one place and "just as" in another, which
+  checking one word at a time had missed (2026-12-24).
+- A new English word can change the reading in the next section: check the pinyin after changing the English.
 - Look for a word of the CUV that the split cuts in two. 乏倦 "weary" was once 乏 "weary" + 倦 "tired".
 
 ## Characters with two readings
