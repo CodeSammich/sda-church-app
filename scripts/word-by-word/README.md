@@ -13,7 +13,7 @@ The recordings are about 700 hours and 15 GB, so they aren't in this repository.
 |---|---|
 | `pairs/<book>.json` | Every verse as `[Chinese word, English]` pairs, in the app's Traditional text. A word joined with a supporting character, such as 神的 "God's", has the two apart as a third item. `readings` settles characters with two readings, such as 長 |
 | `sounds/en-names.json`, `en-words.json` | How to say Bible names and other words the English voice gets wrong. `en-words.json` wins |
-| `sounds/en-alone.json` | The clearest sound for a word said by itself, such as "be", picked with speech recognition |
+| `sounds/en-clearest.json` | The clearest sound for an English word or phrase that was heard as something else, picked with speech recognition |
 | `sounds/en-pair-words.json` | English words with two sounds, such as "record", settled by their Chinese word. 所念的 takes the entry of 所念 or 念 if it has none of its own |
 | `sounds/en-verse-words.json` | Words of the English verses whose sound depends on the verse, such as "live" and "lead" |
 | `sounds/zh-readings.json` | Mandarin readings that correct the app's pinyin |
@@ -22,7 +22,8 @@ The recordings are about 700 hours and 15 GB, so they aren't in this repository.
 | `words.py`, `tones.py`, `syllables.py`, `listener.py` | Say every Chinese word for the whole Bible, check its tones, sounds and length, have speech recognition write it down, and keep the best clip |
 | `make_book.py`, `make_bible.py` | Make a chapter, and the whole Bible |
 | `check_audio.py`, `make_zips.py` | Check the recordings, and pack them for sharing |
-| [`TO_CHECK.md`](TO_CHECK.md) | What the checks couldn't settle, with its verse: wrong tones, words heard as another word, undecided readings and splits |
+| [`TO_CHECK.md`](TO_CHECK.md) | What the checks couldn't settle, with its verse: undecided readings, splits and English words |
+| [`to-check-words.tsv`](to-check-words.tsv) | The single words of the recording that a program wasn't sure of |
 | [`RULES.md`](RULES.md), `key-terms.json`, `bsb-peoples.txt` | The rules the pairs follow |
 
 The verses themselves come from the app's own files in `assets/bible`.
@@ -53,7 +54,7 @@ python make_zips.py                       # the zip files for sharing
 - **You can stop and start again.** Chapters already made are skipped.
 - **With an 8 GB card,** `WORKERS=2` makes two books at once and is about 1.5 times as fast: the whole Bible took 6.5 hours
   on an RTX 4060 Ti. Three fill the card and crawl.
-- **Every Chinese word is checked.** The Bible has about 23,600 different ones. `words.py` says each 3 to 24 times, checks the tone
+- **Every Chinese word is checked.** The Bible has about 23,900 different ones. `words.py` says each 3 to 24 times, checks the tone
   and the sound of every syllable and that it isn't too short to catch, and has speech recognition (`listener.py`) write it
   down. The best clip is kept in `words/`, and every chapter uses it. Words that still aren't right are listed at the end of its output and in [TO_CHECK.md](TO_CHECK.md).
 - **One of the checks may not be used commercially.** `syllables.py` listens with Meta's MMS model (CC BY-NC 4.0). It only

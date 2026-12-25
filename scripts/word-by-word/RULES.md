@@ -8,7 +8,7 @@ in the pull request.
 1. **Vocabulary, literal first.** The English is what the Chinese word itself means in this verse, in **dictionary
    form**. 一切 is "all", not "everyone"; 得 is "receive", not "have". Use the BSB only to break ties between two
    equally literal words.
-   - **Verbs are bare:** "love", not "loved" or "loves".
+   - **Verbs are bare:** "love", not "loved" or "loves". The one exception is "am", "is" and "are" (rule 39).
    - **Nouns are singular, also after a number:** 三日 is "three" + "day", 七次 is "seven" + "time". They are plural
      only when the Chinese word itself means many (words ending in 們, 列祖 "ancestors", 兒女 "children", 父母 "parents",
      婦女 "women", 世世代代 "all generations", 年日 "days", 歲月 "years"), or when English has only the plural in that
@@ -128,7 +128,7 @@ in the pull request.
 11. **Idioms and set phrases** that mean something different from their parts stay whole with their real meaning,
     for example 不至 "will not" in John 3:16. If unsure, split them and add a review entry.
 12. **Measure words** (人 is not one: 三百一十八人 = 三百一十八 "three hundred eighteen" + 人 "people"): a number or demonstrative plus its measure word is one unit: 一個 "one", 兩個 "two",
-    六口 "six", 這個 "this", 那條 "that". 個 with no number before it joins the word before it: 是個 "be a". A measure word
+    六口 "six", 這個 "this", 那條 "that". 個 with no number before it joins the word before it: 是個 "is a". A measure word
     with a meaning of its own stays apart: 七 "seven" + 日 "day". 幾 is "a few" ("few" after 這), and 一點 is "a little",
     or "at all" with a negative. 句 never stands alone: 一句話 "one word", or "one saying"
     where a whole saying is meant (Romans 13:9); 這句話 "this saying"; 一句 "one word". A measure word for a group, a container
@@ -158,7 +158,7 @@ in the pull request.
     兩個兩個 "two by two", 天天 "daily". A phrase called out twice isn't doubled: 去罷去罷 is "go", "go".
     The same holds for "to", "for", "at", "against", "with" and "on": when English needs the small word and the Chinese goes
     straight to the person or thing, the verb carries it: 事奉 "serve", but 等候耶和華 → 等候 "wait for", but 等候 with no object is "wait".
-16. **就是 by meaning, kept plain:** "be" when it links (從肉身生的、就是肉身), "that is" when it explains, "even" when
+16. **就是 by meaning, kept plain:** "is" or "are" when it links (從肉身生的、就是肉身; rule 39), "that is" when it explains, "even" when
     it means even. Never "be exactly".
 17. **Clock times** are the Chinese clock time, not the BSB's count of hours: 申正 "four o'clock", 午正 "noon",
     未時 "one o'clock".
@@ -229,7 +229,7 @@ in the pull request.
     - 長, 寬 and 高 in measurements: "long", "wide", "high".
     - 自己: "myself", "yourself", "himself" by person, and "own" before a noun.
     - 誰: "who", and "whom" after a verb or a preposition.
-    - 在: "be" when it is the sentence's own verb (你在哪裡 → 在 "be"). 交在…手 is "into".
+    - 在: "is", "am" or "are" when it is the sentence's own verb (你在哪裡 → 在 "are"; rule 39). 交在…手 is "into".
     - 看為 in 眼中看為: "be regarded" + 為 "as".
     - 比…還: 還 is "even". 本該 and 本當: 本 is "indeed".
     - 國民: 國 "nation" + 民 "people", but "citizen" in Ephesians 2:12 and Philippians 3:20.
@@ -275,6 +275,15 @@ in the pull request.
     "transgression", 罪過 "offense"; 罪 alone is "sin".
 38. **見上節** ("see the verse above": the CUV merged this verse into the one before) is always exactly
     [["見","see"],["上","above"],["節","verse"]], with no review entry. The audio reads only its English.
+39. **是 is "is", "am" or "are", as its sentence needs.** A learner meets "be" as "is" first, and "I be the good shepherd"
+    is wrong English. The same goes for 就是, 乃是, 不是 ("is not"), 是個, and for 為, 乃, 係 and 在 when they are the
+    sentence's own verb.
+    - **"am"** after 我, and **"are"** after 你, 你們, 我們, 他們, 這些 and any subject that means more than one. Otherwise
+      "is", also when 是 only marks what is stressed (我說這話是為你們 "I say this, [it] **is** for you").
+    - A second one after a comma with the same subject keeps its form: 我是好牧人，不是雇工 "am … am not".
+    - **"be"** stays after a helping verb and in lists of alternatives: 要是聖潔的 "must be", 願…是 "may … be", 算是
+      "count as", 無論是…是 "whether it be … or".
+    - 為 stays "be" inside a word that means to become or serve as something: 為奴 "be a slave", 為敵 "be an enemy".
 
 ## Checks after a change
 

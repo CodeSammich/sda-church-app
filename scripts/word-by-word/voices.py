@@ -4,7 +4,7 @@ make_book.py uses this module; it has no command of its own. The Mandarin readin
 sound tables are in sounds/:
 - en-names.json: Bible names Kokoro's dictionary lacks;
 - en-words.json: names and words fixed by hand, which win over en-names.json;
-- en-alone.json: the clearest sound for a word said by itself, found by testing;
+- en-clearest.json: the clearest sound for a pair's English that was heard as something else, found by testing;
 - en-pair-words.json: an English word whose sound depends on the Chinese it stands for (tear, live, record);
 - en-verse-words.json: such a word where a BSB verse needs its other sound. make_book.py passes these in.
 """
@@ -30,8 +30,14 @@ FRAME = 600  # samples in one of Kokoro's duration frames (25 ms)
 ZH_MODEL, ZH_REVISION = "hexgrad/Kokoro-82M-v1.1-zh", "01e7505bd6a7a2ac4975463114c3a7650a9f7218"
 EN_MODEL, EN_REVISION = "hexgrad/Kokoro-82M", "f3ff3571791e39611d31c381e3a41a3af07b4987"
 ZH_VOICE, ZH_VERSE_SPEED, ZH_WORD_SPEED = "zm_098", 0.67, 0.55
-EN_VOICE, EN_VERSE_SPEED, EN_PAIR_SPEED = "af_bella", 0.70, 0.75
-EN_WORD_GAP = 0.12  # seconds between the words of a phrase in a pair ("so that")
+EN_VOICE, EN_VERSE_SPEED, EN_PAIR_SPEED = "af_bella", 0.70, 0.78
+# A pair's English is said at the end of this sentence and cut out of it. Said by itself, a word sounds like the start of
+# a sentence: its pitch starts high and drops, and "be" starts out as "bay". The comma is slow, for a silence to cut in:
+# without it, "is" ran into every word that starts with s or sh.
+EN_LEAD, EN_COMMA_SPEED = "The word is, ", 0.25
+# The speed of the spaces inside a phrase ("Son of Man"), for a short pause between its words. Slower, the voice fills
+# them with a hiss: "go up" was heard as "go us up". Cutting the words apart instead broke them.
+EN_GAP_SPEED = 0.4
 
 TRIM_PAD, TRIM_LEVEL, FADE = 0.12, 0.005, 0.015
 # Every clip is this loud (LUFS, ITU-R BS.1770), like the app's other Chinese recording: seven chapters of HelloAO's
@@ -56,7 +62,7 @@ def _table(name):
 EN_SOUNDS = {w: v[0] for f in ("en-names.json", "en-words.json") for w, v in _table(f)["words"].items()}
 PAIR_WORDS = {"live": "lˈɪv", "use": "jˈuz"}  # pairs are dictionary-form verbs: to live, to use
 PAIR_SOUNDS = _table("en-pair-words.json")["pairs"]
-ALONE = _table("en-alone.json")["words"]  # {word: [phonemes, speed]}
+CLEAREST = _table("en-clearest.json")["words"]  # {word: [phonemes, speed]}
 
 
 # ---------------------------------------------------------------- Mandarin sounds
@@ -414,29 +420,36 @@ class Reader:
         return strong + (" " if len(text) == 1 else "") + end if strong else said
 
     def english_word(self, text, forms, bless_id=False):
-        """Read a pair's English, with a short pause between the words of a phrase. forms: the pair's Chinese
+        """Read a pair's English, with short pauses between the words of a phrase. forms: the pair's Chinese
         (Traditional), which settles words with two sounds; bless_id: the verse says "blessed is/are"."""
         word = text.rstrip("?")
         pinned = pair_sounds(forms, word)
         key = (text, pinned, bless_id)
-        if key in self.said:
-            return self.said[key]
-        if (text in ALONE or word in ALONE) and not pinned:
-            sounds, speed = ALONE.get(text) or ALONE[word]
-            if word != text:
-                sounds = sounds.rstrip(" .!…?") + "?"
-            (res,) = self.en.generate_from_tokens(sounds, voice=self.en_voice, speed=speed)
-            self.said[key] = trim(np.asarray(res.audio, np.float32))[0]
-            return self.said[key]
-        pieces = []
-        for wav, words in self._say(self._pair_text(word, "." if word == text else "?", pinned, bless_id), EN_PAIR_SPEED):
-            bounds = [0] + [int(a * SR) for _, a, _ in words[1:]] + [len(wav)]
-            for j in range(len(bounds) - 1):
-                pieces.append(wav[bounds[j]:bounds[j + 1]])
-                if j < len(bounds) - 2:
-                    pieces.append(np.zeros(int(EN_WORD_GAP * SR), np.float32))
-        self.said[key] = trim(np.concatenate(pieces))[0]
+        if key not in self.said:
+            sounds, speed = (None if pinned else CLEAREST.get(text) or CLEAREST.get(word)) or (None, EN_PAIR_SPEED)
+            if not sounds:
+                sounds = self._sounds(self._pair_text(word, ".", pinned, bless_id))
+            self.said[key] = self._cut_from_sentence(sounds.rstrip(" .") + ("." if word == text else "?"), speed)
         return self.said[key]
+
+    def _sounds(self, text):
+        return "".join(ps for _, ps, _ in self.en.en_tokenize(self.en.g2p(text)[1]))
+
+    def _cut_from_sentence(self, sounds, speed):
+        """Say EN_LEAD and then these phonemes, and cut out what comes after EN_LEAD."""
+        lead = self._sounds(EN_LEAD.strip()) + " "
+        ps, vocab = lead + sounds, self.en.model.vocab
+        speeds = [{",": EN_COMMA_SPEED}.get(ch, EN_PAIR_SPEED) for ch in lead if ch in vocab]
+        speeds += [EN_GAP_SPEED if ch == " " else speed for ch in sounds if ch in vocab]
+        speeds = torch.tensor([[1.0, *speeds, 1.0]], device=self.en.model.device)
+        (res,) = self.en.generate_from_tokens(ps, voice=self.en_voice, speed=speeds)
+        wav, frames = np.asarray(res.audio, np.float32), res.pred_dur.tolist()
+        assert len(frames) == speeds.shape[1], (len(frames), ps)
+        # Cut at the quietest hundredth of a second from the comma to the start of what follows.
+        start = 1 + sum(ch in vocab for ch in lead)
+        a, b = (int((sum(frames[:n]) * FRAME / SR + d) * SR) for n, d in ((start - 2, -0.02), (start + 1, 0.02)))
+        cut = min(range(a, b - 240, 24), key=lambda n: float((wav[n:n + 240] ** 2).sum())) + 120
+        return trim(wav[cut:])[0]
 
 
 def used_sounds(en_text, pairs):
@@ -444,10 +457,10 @@ def used_sounds(en_text, pairs):
     [(forms of the Chinese, English)]."""
     words = set(re.findall(r"[^\W\d_]+(?:['’-][^\W\d_]+)*", en_text))
     words |= {part for w in words for part in re.split(r"['’-]", w)}
-    alone = {t: ALONE[t] for _, e in pairs for t in (e, e.rstrip("?")) if t in ALONE}
+    clearest = {t: CLEAREST[t] for _, e in pairs for t in (e, e.rstrip("?")) if t in CLEAREST}
     pairs = {(forms, e.rstrip("?")) for forms, e in pairs}
     pinned = {f"{forms[0]}|{e}": pair_sounds(forms, e) for forms, e in pairs}
     return json.dumps([{w: s for w, s in EN_SOUNDS.items() if w in words or w in en_text},
                        {k: s for k, s in pinned.items() if s},
-                       alone],
+                       clearest],
                       ensure_ascii=False, sort_keys=True)

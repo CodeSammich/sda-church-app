@@ -119,7 +119,7 @@ One English word was picked where several would do, or where the BSB has another
 | 方 | "region" in Daniel, "tongue" in Revelation | Both stand for people of one language or place |
 | 又 after Jesus speaks | "again" or "also" | "Again" where the BSB says it (John 8:12, 8:21, 20:21) |
 | 國 in 在你國中 | "country", but "kingdom" in Daniel 5:11 | |
-| 在 as the only verb, in John | "be in", "be at" | Elsewhere "in" or "at" when another verb follows |
+| 在 as the only verb, in John | "is in", "is at" | Elsewhere "in" or "at" when another verb follows |
 | 臺 for a judge's seat | "seat" | Romans 14:10, 2 Corinthians 5:10 |
 | 紅海 | "red" + "sea" | One name in the BSB |
 
@@ -130,5 +130,11 @@ These are whole in one verse and divided in another on purpose, because the mean
 
 ## Recording
 
-To be filled in after the next recording: words whose tone or length isn't right, and words that speech recognition hears as
-another word.
+[`to-check-words.tsv`](to-check-words.tsv) lists every single word of the recording that a program wasn't sure of, in
+both languages. Each was already said again up to 24 times, or in up to 14 other ways, and the best clip kept. So most of
+them are right, and only a person can tell which aren't.
+
+- **"heard as"** is what speech recognition wrote down. Often it is the same sound in other letters: 雅 written 亚, "Aharah"
+  written "ahara".
+- **"a syllable near"** means the tone was right and the word was written down right, but one syllable sounded close to this
+  other one.

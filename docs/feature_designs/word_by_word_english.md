@@ -153,6 +153,11 @@ Verbs are in dictionary form, "love" rather than "loves" or "loved", unless 了,
 John 3:16, 愛 doesn't say when: the BSB has "loved". A tense there would teach that 愛 means "loved". The English
 verse at the end gives the tense in a real sentence. No study was found that settles this either way.
 
+是 is the exception: it is "is", "am" or "are", as its sentence needs. The dictionary form "be" is the one form a learner
+seldom hears, and "I be the good shepherd" teaches wrong English. The same goes for 就是, 不是, and for 在 and 為 where
+they are the sentence's own verb. "be" stays where English says it, as in 被殺 "be killed". The maintainer decided this on
+2026-12-24.
+
 #### One form for each word
 
 A learner should meet the same Chinese word with the same English form, so the forms are fixed too:
@@ -240,15 +245,23 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
     Chinese and a woman's for the English tell the listener at once which language is being spoken. The verse
     then takes about 0.38 seconds a character, close to the 0.37 of the app's other Mandarin recording.
   - **English:** [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), voice `af_bella` (American
-    English, the English members hear around them), at speed 0.75 for the pairs and 0.70 for the whole
+    English, the English members hear around them), at speed 0.78 for the pairs and 0.70 for the whole
     verse. Clear English matters most, because members are learning it.
+  - **Each pair's English is said at the end of a sentence and cut out of it:** "The word is, shepherd." The listener
+    hears only "shepherd".
+    - Said by itself, every word sounded like the start of a sentence: it began high and dropped 2.5 semitones, and "be"
+      began like "bay". At the end of a sentence it is lower and level. The maintainer chose this by ear on 2026-12-24,
+      over three other sentences and three other voices.
+    - The comma is read slowly, for a silence to cut in. Without that, "is" ran into words that start with s or sh, and
+      "see" lost its beginning.
+    - A phrase ("Son of Man") is never cut inside. The spaces between its words are read slowly instead, which gives short
+      pauses.
   - **Little words get full stress when they stand alone.** Read as they are inside a sentence, "they" and
     "I" lasted under 0.2 seconds and sounded cut off.
-  - **Words that sounded like another word** when said alone have their own sound in
-    [`en-alone.json`](../../scripts/word-by-word/sounds/en-alone.json). Speech recognition heard "be" as "bay", "we"
-    as "way" and "judge" as "job". Holding one sound a little longer fixed most of them. Each new sound was
-    picked by testing the word among other words. The 300 commonest words, by how often they're said, went
-    from 93% heard right to 99%.
+  - **Every English word and phrase was listened to by program.** Speech recognition heard each of the 13,660 (a word
+    with its sound) twice, among other words. Those it misheard were said in up to 14 ways, slower or with one sound held
+    longer, and the way heard right most often is in
+    [`en-clearest.json`](../../scripts/word-by-word/sounds/en-clearest.json).
   - The maintainer chose the English voice by ear on 2026-12-21 and the Chinese one on 2026-12-23 (a woman's,
     `zf_003`, before that), over Qwen3-TTS's Serena and Aiden voices. Serena's
     English had an accent, and Qwen3-TTS's Chinese words sounded odd read one at a time.
@@ -268,7 +281,7 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
     there's a pause to cut in, but the voice pulls some words down: 平安 sounded as if it fell.
   - **So a question mark and a comma go between the words.** On 450 words, single syllables with the right tone went
     from 95% to 99.5%, and words ending in a high tone from 69% to 90%.
-- **Every Chinese word is recorded once for the whole Bible, and checked.** The Bible has about 23,600 different
+- **Every Chinese word is recorded once for the whole Bible, and checked.** The Bible has about 23,900 different
   words (a word with its reading). Each is said at least three times, up to 24, and the best clip is used in every
   chapter. So checking those clips checks every single word of the recording
   ([`words.py`](../../scripts/word-by-word/words.py)).
@@ -293,8 +306,6 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
   - Words still not right after 24 tries are listed for a person to check, in
     [TO_CHECK.md](../../scripts/word-by-word/TO_CHECK.md).
   - 一 and 不 at the end of a word get their dictionary tone (yī, bù).
-- **English pairs are read word by word,** with a short pause between the words of a phrase ("so much
-  that"), as a reader would.
 - **The English verse** is the BSB, read as printed, except that LORD is said "Lord" rather than spelled
   out.
 - **Mandarin pronunciation** comes from the app's pinyin of the whole verse
