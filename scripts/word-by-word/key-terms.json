@@ -38,7 +38,7 @@
   "施洗": "baptize",
   "洗": "wash / baptize (by meaning) / baptism (the noun: 受他的洗, 約翰的洗)",
   "復活": "resurrection / rise / raise (by meaning)",
-  "國": "kingdom / nation / land (by meaning; 本國 \"own land\")",
+  "國": "kingdom / nation / country (by meaning; 本國 is split: 本 \"own\" + 國 \"country\")",
   "世界": "world",
   "世": "world / age (where the BSB says age: 萬世, 今世, 來世)",
   "人子": "Son of Man",
@@ -58,7 +58,7 @@
   "公羊": "ram",
   "母羊": "ewe",
   "山地": "hill country",
-  "南地": "Negev",
+  "南地": "split: 南 \"south\" + 地 \"land\"",
   "高原": "plateau",
   "平原": "plain",
   "神人": "man of God (whole: a prophet)",
@@ -164,7 +164,7 @@
   "萬國": "split: 萬 \"all\" + 國 \"nation\" (or \"kingdom\" where the BSB says kingdoms)",
   "萬民": "split: 萬 \"all\" + 民 \"people\"",
   "萬邦": "split: 萬 \"all\" + 邦 \"nation\"",
-  "默示": "oracle (a prophet's message: 論…的默示, 耶和華的默示) / revelation (other nouns) / reveal (verb). Never \"vision\" (that is 異象)",
+  "默示": "revelation (the noun, a prophet's message included) / reveal (verb). Never \"vision\" (that is 異象)",
   "乳香": "frankincense / balm (where the BSB says balm: Gen 43:11, the balm of Gilead in Jeremiah)",
   "公義": "righteousness (noun) / righteous (adjective)",
   "永生": "split: 永 \"eternal\" + 生 \"life\" (eternal life) / 永 \"ever\" + 生 \"living\" (永生的耶和華, 永生神, and the oath 指著我的永生起誓 \"as I live\")",
@@ -216,7 +216,7 @@
   "憐恤": "mercy (noun) / pity"
  },
  "grammar_words": {
-  "about": "Pure grammar: joined to the word before, or given the English in RULES.md, rule 7.",
+  "about": "Supporting characters: joined to the word they lean on, as RULES.md, rule 7, says.",
   "always": [
    "的",
    "了",

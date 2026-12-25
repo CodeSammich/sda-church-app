@@ -32,7 +32,7 @@ def is_han(c):
 
 def app_pinyin(texts):
     """The app's pinyin (pinyin-pro, from this repository's node_modules), a syllable per Han character."""
-    js = ("const {pinyin,customPinyin}=require('pinyin-pro');customPinyin({参孙:'shēn sūn'});"  # as BiblePinyinService.ts
+    js = ("const {pinyin}=require('pinyin-pro');"
           "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{"
           "const t=JSON.parse(d);console.log(JSON.stringify(t.map(x=>pinyin(x,{toneType:'num',type:'array'}))))})")
     # pinyin-pro doesn't know 䍁, the Simplified form of 繸.
@@ -80,13 +80,11 @@ def _apply_words(han, out, ends, breaks):
             out[i] = out[i][:-1] + "0"
 
 
-def _tone_of_bu_and_yi(han, app, out, breaks):
-    """不 is bú and 一 is yí before a fourth tone. The app has done this; redo it where the next reading changed."""
+def _tone_of_bu_and_yi(han, out, breaks):
+    """不 is bú and 一 is yí before a fourth tone. 不 bu0 (看不見) and 一 yi1 (第一) stay."""
     for i in range(len(han) - 1):
-        if han[i] in "不一" and i + 1 not in breaks and out[i][-1] in "24":
-            was, now = (r[i + 1][-1] == "4" for r in (app, out))
-            if was != now and out[i + 1][-1] in "1234":
-                out[i] = out[i][:-1] + ("2" if now else "4")
+        if han[i] in "不一" and i + 1 not in breaks and out[i][-1] in "24" and out[i + 1][-1] in "1234":
+            out[i] = out[i][:-1] + ("2" if out[i + 1][-1] == "4" else "4")
 
 
 def verse_readings(book, ref, text, pairs, app, chosen=()):
@@ -121,5 +119,5 @@ def verse_readings(book, ref, text, pairs, app, chosen=()):
     for c in chosen:
         out[c["i"]] = c["pinyin"]
     out = [re.sub("5$", "0", r) for r in out]  # the neutral tone is 0 here
-    _tone_of_bu_and_yi(han, app, out, breaks)
+    _tone_of_bu_and_yi(han, out, breaks)
     return out
