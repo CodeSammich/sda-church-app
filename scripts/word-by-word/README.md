@@ -11,14 +11,19 @@ The recordings are about 700 hours and 15 GB, so they aren't in this repository.
 
 | File | What it is |
 |---|---|
-| `pairs/<book>.json` | Every verse as `[Chinese word, English]` pairs, in the app's Traditional text. A word joined with a grammar word, such as 神的 "God's", has the two apart as a third item. `readings` settles characters with two readings, such as 長 |
+| `pairs/<book>.json` | Every verse as `[Chinese word, English]` pairs, in the app's Traditional text. A word joined with a supporting character, such as 神的 "God's", has the two apart as a third item. `readings` settles characters with two readings, such as 長 |
 | `sounds/en-names.json`, `en-words.json` | How to say Bible names and other words the English voice gets wrong. `en-words.json` wins |
 | `sounds/en-alone.json` | The clearest sound for a word said by itself, such as "be", picked with speech recognition |
-| `sounds/en-pair-words.json` | English words with two sounds, such as "record", settled by their Chinese word |
+| `sounds/en-pair-words.json` | English words with two sounds, such as "record", settled by their Chinese word. 所念的 takes the entry of 所念 or 念 if it has none of its own |
+| `sounds/en-verse-words.json` | Words of the English verses whose sound depends on the verse, such as "live" and "lead" |
 | `sounds/zh-readings.json` | Mandarin readings that correct the app's pinyin |
-| `readings.py`, `voices.py`, `make_book.py`, `make_bible.py` | Make the recordings: how each character is read, the two voices, a chapter, the whole Bible |
+| `sounds/zh-tones.json` | What each Mandarin tone sounds like in this voice. `tones.py` learned it from the voice itself and uses it to check every word |
+| `readings.py`, `voices.py` | How each character is read, and the two voices |
+| `words.py`, `tones.py` | Say every Chinese word once for the whole Bible, check its tones and length, and keep the best clip |
+| `make_book.py`, `make_bible.py` | Make a chapter, and the whole Bible |
 | `check_audio.py`, `make_zips.py` | Check the recordings, and pack them for sharing |
 | `make_app_pinyin.py` | Gives the app's pinyin the same Mandarin readings (`services/BiblePinyinFixes.json`) |
+| [`TO_CHECK.md`](TO_CHECK.md) | What the checks couldn't settle, with its verse: wrong tones, words heard as another word, undecided readings and splits |
 | [`RULES.md`](RULES.md), `key-terms.json`, `bsb-peoples.txt` | The rules the pairs follow |
 
 The verses themselves come from the app's own files in `assets/bible`.
@@ -37,8 +42,8 @@ pip install -r requirements.txt
 pip uninstall -y spacy-curated-transformers curated-transformers curated-tokenizers  # misaki adds them; they break this PyTorch
 python -m spacy download en_core_web_sm-3.8.0 --direct
 
-python make_book.py jhn 3                 # one chapter, about a minute
-python make_bible.py                      # the whole Bible, most of a day (see WORKERS below)
+python make_book.py jhn 3                 # one chapter, a minute or two
+python make_bible.py                      # every Chinese word, then the whole Bible: most of a day (see WORKERS below)
 python check_audio.py                     # should say "No problems."
 python make_zips.py                       # the zip files for sharing
 ```
@@ -49,6 +54,9 @@ python make_zips.py                       # the zip files for sharing
 - **You can stop and start again.** Chapters already made are skipped.
 - **With an 8 GB card,** `WORKERS=2` makes two books at once and is about 1.5 times as fast: the whole Bible took 6.5 hours
   on an RTX 4060 Ti. Three fill the card and crawl.
+- **Every Chinese word is checked.** The Bible has about 24,500 different ones. `words.py` says each at least three times, checks
+  the tone of every syllable and that it isn't too short to catch, and keeps the best clip in `words/`. Every chapter uses
+  that clip. Words that still aren't right are listed at the end of its output and in [TO_CHECK.md](TO_CHECK.md).
 - **Remade audio sounds the same,** but the files aren't guaranteed to be identical byte for byte.
 
 ## Correct a mistake
@@ -64,5 +72,6 @@ python make_zips.py                       # the zip files for sharing
 2. Run `npx jest test/word-by-word-pairs.test.ts`. It fails if the pairs and the app's text differ. For a Mandarin
    reading or the Chinese text, also run `python3 make_app_pinyin.py` (about a minute), so the app's pinyin says the same.
 3. Run `make_bible.py` again, with the old recordings still in place. It remakes only the chapters the fix touches.
-   Changing `make_book.py` or `voices.py` remakes every chapter.
+   Changing `make_book.py` or `voices.py` remakes every chapter. If the change is to how a Chinese word is said, move the
+   `words` folder away first, so those are said again too.
 4. Run `check_audio.py`, listen to the change, and replace the changed files wherever the recordings are hosted.

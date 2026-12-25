@@ -1,6 +1,6 @@
 # Word-by-Word English (逐字英文): Design
 
-Last reviewed: 2026-12-23
+Last reviewed: 2026-12-24
 
 Status: **Approved; the word pairs and recordings are made, and the app part isn't built.** Tracks #935. The
 pairs for all 66 books, and the scripts that record them, are in
@@ -14,8 +14,8 @@ editions turn that habit into vocabulary practice. Under each word of the Chines
 reader sees its English, and they can listen to each verse as Chinese–English word pairs.
 
 - **Vocabulary only, not grammar.** The aim is words that help members get by in daily life. There are no
-  grammar notes, no tenses and no plural endings: verbs and nouns appear in dictionary form ("love", not
-  "loved").
+  grammar notes and no plural endings: nouns and verbs appear in dictionary form ("love", not "loved"). A verb
+  changes only where a Chinese character marks it (see [Tense](#tense)).
 - **Not a Bible translation.** The Bible text is the CUV, a human translation. The English under each word
   is machine-made study help. The editions sit in their own section of the Bible picker, and every chapter
   says so (see [What readers see](#what-readers-see)). This answers the issue's question about whether
@@ -79,15 +79,99 @@ scripts, so the two editions share all their audio.
 
 ## Data
 
+### How the words are split
+
+Written Chinese has no spaces, so the edition has to decide where each word ends. The aim is that every
+piece teaches a useful English word. When a split could go either way, the meaning in that verse decides.
+
+| Rule | Example |
+|---|---|
+| A word of its own stays whole, even if its characters mean something else apart | 東西 "thing", not 東 "east" + 西 "west"; 鼻孔 "nostril", not "nose hole" |
+| A descriptive compound is split, so each part teaches a word | 世人 → 世 "world" + 人 "people"; 永生 → 永 "eternal" + 生 "life" |
+| It isn't split if a part would mislead | 獨生 "only", not 獨 "alone" + 生 "born" |
+| Names, and faith terms with one set meaning, stay whole | 彼得 "Peter"; 人子 "Son of Man" |
+| A verb stays with its result | 找著 "find"; 看不見 "cannot see" |
+| **A supporting character joins the word it leans on** | 神的 "God's"; 殺了 "killed"; 所行 "done"; 一個 "one" |
+
+An AI model (Claude) does the splitting from these rules, the maintainer settles the cases it's unsure
+about, and a test checks that the pieces of every verse join back into the exact CUV text. The full list is
+in [RULES.md](../../scripts/word-by-word/RULES.md).
+
+#### Supporting characters
+
+Some characters only help another word, such as 的, 了, 所 and 把. Alone they have no steady English: 的 can be
+"'s", "of", "that", "who", "the one", or nothing. So each joins the word it leans on, and the English is for
+the two together. They are never joined across a punctuation mark.
+
+| Character | Joins | English of the joined word |
+|---|---|---|
+| 的, 之 | the word before | Whoever owns, made, said or did what follows, or has it as a part, takes 's or "my", "your", "their": 神的 "God's", 城的門 "city's" + "gate". Otherwise nothing is added: 聖潔的 "holy", 金的 "gold", 東邊的 "east", 信他的 "him" |
+| 了, 著, 過 | the verb before | The verb changes: 殺了 "killed", 站著 "standing", 見過 "seen". After "will", "must" or "not", or anything but a verb, nothing is added: 必死了 "die", 滿了 "full" |
+| 得 before a result | the word before | Nothing is added: 病得 "sick". 得住 and 得穩 are "firm" |
+| 麼, 嗎, 呢 | the word before | A question mark, and a rising voice: 平安麼 "peace?" |
+| 罷, 啦, 哪, 阿 | the word before | Nothing is added, and 了罷 is a command, not the past: 住了罷 "stop". A name called on is "O" when the BSB says it: 神阿 "O God" |
+| 來, 去 after a direction or a verb | the word before | 出來 "come out", or "out" after a verb; 出去了 "went out"; 拿來 "bring" |
+| Measure words, and 句 | the number, 這 or 那 | 五個 "five", 這條 "this"; 一句話 "one saying". A word for a group, a container or a part gives its meaning too: 一捆 "one bundle" |
+| 們, 者 | the word before | 門徒們 "disciples"; 聖者 "Holy One" |
+| 所 | the verb **after** | The verb changes: 所愛的 "loved", 所行 "done" |
+| 被 | the verb **after** | 被殺 "be killed". Before the doer it is a word of its own: 被 "by" + 人 "people" |
+| 把, and 將 used like it | the object **after** | Nothing is added: 將他的 "his" |
+
+Words that do have an English word of their own keep it: 就 "then", 也 "also", 都 "all", 在 "in", 從 "from", 和
+"and", 不 "not", 上 "on".
+
+**This is a teaching choice, not a rule from a standard.** The standards were compared on 2026-12-24:
+
+- **They count 的 as a word by itself.** China's pinyin spelling standard writes it apart, and allows joining only
+  after a one-syllable word ([GB/T 16159-2012](https://pinyin.info/rules/GBT16159-2012.html), 6.1.9.1). Taiwan's
+  splits it from both neighbors, because it belongs to the whole phrase before it
+  ([CNS word standard](http://sighan.cs.uchicago.edu/bakeoff2005/data/as_spec.pdf), 3.1.3). Those rules serve
+  spelling and computer search, not learners.
+- **Which way each one leans is well supported.** 的, 得, 了, 著, 過 and the closing words (麼, 呢, 罷) "always have to
+  lean on the preceding word" ([Třísková, pp.
+  94–96](https://orient.cas.cz/export/sites/orientalni-ustav/.content/files/Is_the_Glass_Half-Full_or_Half-Empty_The_Alternative_Concept_of_Stress_in_Mandarin_Chinese.pdf)).
+  所 goes with the verb after it ([Ting
+  2003](https://web.ntnu.edu.tw/~ting/publications/Ting_(2003)_Suo.pdf)). 把 and 被 are prepositions in China's
+  [grammar list for teaching Chinese](http://www.moe.gov.cn/jyb_xwfb/gzdt_gzdt/s5987/202103/W020210329527301787356.pdf)
+  (GF 0025-2021), so they go with what follows.
+- **Joining them in a word list is normal practice.** The [Leipzig Glossing
+  Rules](https://www.eva.mpg.de/lingua/pdf/Glossing-Rules.pdf), the linguists' standard for word-by-word
+  translation, join such words to their host (rule 2) and let a word stay unsplit (rule 4C). [Universal
+  Dependencies](https://universaldependencies.org/u/overview/syntax.html) attaches function words to the
+  content word they support.
+- **One Chinese word should have one English word per meaning.** Learners remembered words with two translations
+  less well after one and three weeks ([Degani and others,
+  2014](https://cambridge.org/core/journals/bilingualism-language-and-cognition/article/together-or-apart-learning-of-translationambiguous-words/79884A58BB4302DD5397550055DFB733)).
+  So 永 is "eternal" or "forever", never "ever".
+- **No study was found that tests this on learners,** so members' reactions decide whether it stays.
+
+Behind each joined word, the data keeps the separate words, so a later edition can split them again.
+
+#### Tense
+
+Verbs are in dictionary form, "love" rather than "loves" or "loved", unless 了, 著, 過, 被 or 所 marks the verb. In
+John 3:16, 愛 doesn't say when: the BSB has "loved". A tense there would teach that 愛 means "loved". The English
+verse at the end gives the tense in a real sentence. No study was found that settles this either way.
+
+#### One form for each word
+
+A learner should meet the same Chinese word with the same English form, so the forms are fixed too:
+
+- **Nouns are singular, also after a number:** 三日 is "three" + "day". They are plural only when the Chinese word
+  means many (兒女 "children", 列祖 "ancestors") or English has no singular ("wages").
+- **States have no "be":** 謹慎 "careful". Passives keep it: 被殺 "be killed".
+- **A feeling is told from the side of the one who feels it:** 驚惶 is "dismayed", not "dismay".
+- **Two negatives in a row become one:** 決不 is "never", not "never" + "not".
+- **One split:** a word is divided the same way in every verse. 棕樹 is always "palm" + "tree", and 公牛 always "bull".
+- **One English word:** where English has several words for the same thing, one is used throughout. 高興 is always "glad",
+  not "happy" in one book and "delighted" in another. The English changes only when the meaning or the grammar does: 地 is
+  "land", "earth" or "ground". The reviewed key terms win over this rule.
+- **來 is "come" and 去 is "go":** 進來 "come in", 進去 "go in"; 回來 "come back", 回去 "go back".
+
+The full list is in [RULES.md](../../scripts/word-by-word/RULES.md), rules 1, 2, 3, 5, 6 and 36.
+
 ### Rules for each verse
 
-- **Split descriptive compounds; keep whole words whole.**
-  - **Descriptive compounds are split** so each part teaches its own word: 世人 becomes 世 "world" + 人
-    "people", 永生 becomes 永 "eternal" + 生 "life", and 獨生子 becomes 獨生 "only" + 子 "son".
-  - **Words of their own stay whole,** with their English word: 鼻孔 "nostril" (not "nose hole"), 東西
-    "thing" (not "east west"), 滅亡 "perish", 起初 "beginning".
-  - **Never split a part that would lose its meaning:** 獨生 stays together, because 獨 "alone" + 生
-    "born" would mislead.
 - **Every character is covered.** The Chinese of a verse's units, joined, must equal the CUV verse
   without its punctuation.
   - Notes in brackets inside the verse (（拉比翻出來、就是夫子）) are part of it: they get pairs and are
@@ -104,16 +188,11 @@ scripts, so the two editions share all their audio.
 - **Names** are spelled as in the BSB. God's names are literal: 耶和華 is "Jehovah", and 主 is "Lord".
 - **Connecting words get the English that fits the verse.** English has words for these, and learners
   need them: 甚至 (here "so much that"), 反 "instead", 因為 "because", 叫 (as "so that") "so that".
-- **Grammar words join the word before them** where English has one word for both. Where it doesn't, they get
-  their closest English. [Rule 7](../../scripts/word-by-word/RULES.md) has every case; these are the main ones:
-  - 的 and 之 after a noun are 's (神的 "God's"). After an adjective they add nothing (聖潔的 "holy"). After a
-    verb they are "that" before a noun and "one" when none follows (信他的 "believe him one").
-  - 了, 著 and 過 change the verb: 殺了 "killed", 站著 "standing", 見過 "seen".
-  - The rest have a word of their own: 麼 "is it?", 呢 "then?", 阿 "oh", 罷 "now", 把 "take", 所 "which".
+- **Supporting characters join the word they lean on;** see [Supporting characters](#supporting-characters).
 - **Direction words after a verb get English when English has a word for them:** 出 "out", 進 "in", 上
-  "up", 回 "back" (walk out, go in). 來 is "come" and 去 is "go".
+  "up", 回 "back" (walk out, go in). 來 is "come" and 去 is "go" as verbs of their own.
 - **The verse's meaning wins over today's.** Some 1919 words have shifted: here 叫 means "so that", not
-  "call", and 將 is "take", not "will". The pair gives the meaning in this verse.
+  "call". The pair gives the meaning in this verse.
   - The 1919 text writes 他 for "she" and "it" too (the app's copy has 她 once and 它 never), so 他 is
     "she" or "it" where that is what it means.
 - **Key terms are fixed** by a reviewed list, about 100–250 entries: divine names and doctrinal words such
@@ -121,14 +200,14 @@ scripts, so the two editions share all their audio.
 
 Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、叫一切信他的、不至滅亡、反得永生。):
 
-| 神 | 愛 | 世 | 人 | 甚至 | 將 | 他的 | 獨生 | 子 | 賜給 | 他們 | 叫 | 一切 | 信 | 他 | 的 | 不至 | 滅亡 | 反 | 得 | 永 | 生 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| God | love | world | people | so much that | take | his | only | Son | give | them | so that | all | believe | him | one | will not | perish | instead | receive | eternal | life |
+| 神 | 愛 | 世 | 人 | 甚至 | 將他的 | 獨生 | 子 | 賜給 | 他們 | 叫 | 一切 | 信 | 他的 | 不至 | 滅亡 | 反 | 得 | 永 | 生 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| God | love | world | people | so much that | his | only | Son | give | them | so that | all | believe | him | will not | perish | instead | receive | eternal | life |
 
 ### Format and the two scripts
 
 - **One JSON file per book,** in [`scripts/word-by-word/pairs/`](../../scripts/word-by-word/pairs/). Verse keys map to ordered `[chinese, english]` pairs. A word
-  joined with a grammar word also keeps the two apart, because the pinyin and the verse reading go by the
+  joined with a supporting character also keeps the two apart, because the pinyin and the verse reading go by the
   separate words:
 
   ```json
@@ -185,14 +264,23 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
   - **Cut from the verse,** a word is slurred into its neighbors, and some last under 0.2 seconds.
   - **Read alone,** a word falls in pitch like the end of a sentence, whatever its tone, and at a slow speed
     one syllable lasted 1.5 seconds.
-  - **Listed with full stops,** one word in four ran into the next. Commas, slowed further than the words,
-    give a pause to cut in.
-  - Checked by program on 325 words of Romans 8 and Psalm 23, 93% of single syllables moved in pitch as
-    their tone should, every syllable read by itself lasted 0.24 to 0.55 seconds, and 1% of the words had
-    sound right up to a cut.
+  - **Listed with full stops,** one word in four ran into the next. With commas, slowed further than the words,
+    there's a pause to cut in, but the voice pulls some words down: 平安 sounded as if it fell.
+  - **So a question mark and a comma go between the words.** On 450 words, single syllables with the right tone went
+    from 95% to 99.5%, and words ending in a high tone from 69% to 90%.
+- **Every Chinese word is recorded once for the whole Bible, and checked.** The Bible has about 24,500 different
+  words (a word with its reading). Each is said at least three times, up to 16, and the best clip is used in every
+  chapter. So checking those clips checks every single word of the recording
+  ([`words.py`](../../scripts/word-by-word/words.py)).
+  - **The tone of every syllable is checked,** not only the last. [Praat](https://www.fon.hum.uva.nl/praat/) (through
+    [parselmouth](https://parselmouth.readthedocs.io/)) measures the pitch, and a small network
+    ([`tones.py`](../../scripts/word-by-word/tones.py)) names the tone. It learned from this voice's own words, and names
+    97.6% of the syllables it never saw as the pinyin does.
+  - **The length is checked too.** A word of one syllable sounds for at least 0.36 seconds, and a longer one for 0.28
+    seconds a syllable. Shorter ones sounded cut off, and are said again more slowly.
+  - Words still not right after 16 tries are listed for a person to check, in
+    [TO_CHECK.md](../../scripts/word-by-word/TO_CHECK.md).
   - 一 and 不 at the end of a word get their dictionary tone (yī, bù).
-  - A word that comes back later in the chapter is the same clip again.
-  - Little words such as 的 and 了 are read slower still, at 0.38, or they last only 0.2 seconds.
 - **English pairs are read word by word,** with a short pause between the words of a phrase ("so much
   that"), as a reader would.
 - **The English verse** is the BSB, read as printed, except that LORD is said "Lord" rather than spelled
@@ -219,8 +307,8 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
     aligner over the 13 test verses; after it, the two agree within about 0.08 s.
   - That aligner, Meta's MMS (torchaudio's
     [MMS_FA](https://docs.pytorch.org/audio/2.8.0/generated/torchaudio.pipelines.MMS_FA.html)), is
-    licensed CC-BY-NC 4.0, for non-commercial use only. So it was used only for that one-off check, and
-    none of its output ships.
+    licensed CC-BY-NC 4.0, for non-commercial use only. So it was used only for that one-off check and for
+    [checking the readings](#pronunciation-checks), and none of its output ships.
   - The timings are bundled with the app, like the others.
 - **Size and time (measured on the whole Bible, 2026-12-24):**
   - The 1,189 chapters are 702 hours and 15.2 GB, at 48 kbps mono. A middling chapter is 33 minutes; Psalm 119,
@@ -232,35 +320,39 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 The maintainer's rule: every word must be pronounced correctly in both languages before a book is
 recorded, because one obvious mistake spoils the recording for learners. So before each run:
 
-- **English:** every word of the BSB and every English pair goes through Kokoro's pronunciation
-  dictionary ([misaki](https://github.com/hexgrad/misaki)).
-  - Every word it has to guess goes on a list to check.
-  - So do words whose sound depends on meaning (live, read, lead, close, wind, tear, blessed). Pairs are
-    dictionary forms, so they take the verb's sound ("live" as in "to live").
-- **Names and other words the dictionary lacks** get a hand-made pronunciation.
-  - Without one, Kokoro falls back to [espeak](https://github.com/espeak-ng/espeak-ng)'s guess. In John,
-    about 20 of the 35 words it lacked needed a fix, such as Pilate read as "PILL-ate".
-  - Every word of the book is checked, so no name is missed. Hebrew "ch" is "k" (Elimelech, Malchus).
-- **Stress comes from American dictionaries, not from a rule.** No rule fits every name: Pilate and
-  Lazarus stress the first syllable, Judea and Capernaum the second.
-  - Every name of two or more syllables, including those Kokoro's dictionary knows, is compared with
+- **English:** every different word of the BSB and of the pairs is checked, names included, not only the ones that
+  look risky.
+  - Its sound in Kokoro's pronunciation dictionary ([misaki](https://github.com/hexgrad/misaki)) is compared with
     [CMUdict](http://www.speech.cs.cmu.edu/cgi-bin/cmudict), an American English pronouncing dictionary.
-  - Where CMUdict lacks a name or differs, [Dictionary.com](https://www.dictionary.com) (Random House)
-    decides. CMUdict's names often follow modern given names, such as Nathanael.
-  - Names in neither dictionary are checked by ear.
-  - In John this moved the stress of Magdalene (MAG-duh-leen) and Siloam (sih-LOH-um).
-- **Chinese:**
-  - Each character with more than one reading is read by two sources, the app's pinyin and
-    [pypinyin](https://github.com/mozillazg/python-pinyin), and every disagreement is checked.
-  - Names and places, and old 1919 words, are checked by hand. The 1919 text often writes 那 for 哪, so
-    那里 can mean "where?" (nǎlǐ), and both sources read today's nàlǐ. In John that's 37 places, judged
-    verse by verse.
-  - In John the check fixed 213 readings where the app's pinyin is wrong for this text, such as 甚麼
-    (shén), 找着 (zháo), 只是 (zhǐ) and 倒 (dào).
-  - The app's pinyin display had the same errors, about 1.5% of the Bible's characters. It now shows the
-    recordings' readings: `scripts/word-by-word/make_app_pinyin.py` finds the words around a character that
-    settle its reading and writes them to `services/BiblePinyinFixes.json`, and
-    `test/cuv-1919-text.test.ts` checks every verse in both scripts.
+    [Dictionary.com](https://www.dictionary.com) (Random House) decides where the two differ.
+  - A word misaki lacks is guessed by [espeak](https://github.com/espeak-ng/espeak-ng), and the guesses are often wrong:
+    "foreknew" came out as "fork new", and Pilate as "PILL-ate". So every guessed word gets a sound set by hand.
+  - Words whose sound depends on meaning (live, read, lead, close, wind, tear, blessed, record) are settled use by use.
+    In the pairs, the Chinese word settles them.
+- **Names:** no rule gives the stress of every name. Pilate and Lazarus stress the first syllable, Judea and Capernaum
+  the second. So each is looked up: CMUdict, then Dictionary.com, then the International Standard Bible Encyclopedia of
+  1915 ([CrossWire's copy](https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/ISBE.zip)), which marks the
+  stress of nearly every Bible name.
+  - CMUdict's names often follow modern given names, such as Nathanael, so they don't win over the other two.
+  - The maintainer chose some by ear: Siloam (sigh-LOH-um), Aenon (AY-non), and "eye" for the -i that ends a name.
+- **Chinese:** the app's pinyin is right for most characters, but the 1919 text has names, old words and characters with
+  two readings that it misses. All 921,000 characters were checked, in two ways:
+  - **Against a dictionary.** Every different word's reading was compared with
+    [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict), and every difference judged. This fixed 407
+    readings, such as 旋風 (xuàn fēng, whirlwind) and 蔓子 (wàn zi, vine).
+  - **Against a human reader.** HelloAO's recording of the whole CUV was lined up with the text, character by character.
+    A small network, trained on that reader's own characters that have only one reading, named the tone of every
+    syllable. It was right on 93.7% of those in chapters it never saw. A speech model compared the sounds where a
+    character's readings differ in more than tone (行 xíng/háng).
+    - Every word and every single verse where the reader differs was judged with the dictionary and the meaning. This
+      found what no list of words shows: 膏 is gāo in "oil" but gào in "anoint", and 當日 is dāng rì "back then" but
+      dàng rì "that same day".
+    - The dictionary, or a choice of the maintainer, sometimes stays against the reader: 誰 is shéi and 血 is xuè.
+      Those places are in [TO_CHECK.md](../../scripts/word-by-word/TO_CHECK.md).
+  - **一 and 不** change with the next syllable, so every one was checked against that rule and the reader.
+  - **The app's pinyin** had the same errors, in about 2% of the Bible's characters. It now shows the recordings'
+    readings: `scripts/word-by-word/make_app_pinyin.py` finds the words around a character that settle its reading and
+    writes them to `services/BiblePinyinFixes.json`, and `test/cuv-1919-text.test.ts` checks every verse in both scripts.
 - **After recording:** each Chinese verse goes through speech recognition, and its pinyin is compared
   with the app's.
 - Everything flagged goes on the review list (see [Checks and review](#checks-and-review)). Its fixes go
@@ -293,11 +385,28 @@ recorded, because one obvious mistake spoils the recording for learners. So befo
 | All the audio (verses and pairs) | Generated with Kokoro ([Chinese](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh), [English](https://huggingface.co/hexgrad/Kokoro-82M)) on the maintainer's GPU | Apache-2.0; the app ships only the audio, not the model |
 | Character timings | Kokoro's own predicted sound lengths, from the same runs | As above |
 
-No outside data is used to make or check the pairs.
+The outside dictionaries and the human recording under [Pronunciation checks](#pronunciation-checks) only check this
+work. Nothing from them ships.
+
 [LEGAL.md](../LEGAL.md) gets a short entry when the editions ship: the pairs are this project's work, made
 from the CUV and the BSB, and the voices were generated with Kokoro.
 
 ## Checks and review
+
+**Done on every word of the Bible (2026-12-24):**
+
+- **Meaning:** every pair was looked up in [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) and in
+  its own verse of the BSB. The 5,659 different pairs that neither one backs up were read one by one, the doubtful
+  ones in their verses.
+- **Form:** every Chinese word whose English came in more than one form ("dismay" and "dismayed") was listed, and
+  brought to one form unless the meaning differs.
+- **Splits:** every word that was whole in one verse and divided in another was brought to one split, unless the meaning
+  differs. A second list, of words that a split cuts in two, was read too.
+- **One English word:** every Chinese word with more than one English word was read, and true synonyms were brought to
+  one.
+- **Spelling:** every English word was looked up in CMUdict, and the 440 or so it lacks were read one by one. This caught
+  words that don't exist, such as "arounds".
+- **Sound:** see [Pronunciation checks](#pronunciation-checks).
 
 **Automatic, on every verse:**
 
@@ -391,10 +500,21 @@ of asking.
   - every verse says all its words. The recordings before this said each pair once a chapter, a misreading of
     the 2026-12-21 decision, which was only that a pair isn't said twice in a row;
   - grammar words get English too, joined to the word before them where they can be (神的 "God's", 殺了
-    "killed"). A Chinese grammar parser sorted out which 的 is 's and which is "that";
+    "killed");
   - the English verse is a little slower, at 0.70; the pairs stay at 0.75;
   - pronouns after a verb or preposition are "me", "him", "her", "us" and "them", replacing the basic-form
     rule of 2026-12-21;
   - Joab is said "JOE-AB", with both parts strong;
   - copying mistakes found in the CUV text are corrected in the app too (#979), and the translators' note in
     John 20:27 is removed.
+- **2026-12-24, after listening to Romans 13 and 16 in the second recording (maintainer):**
+  - 的 always joins the word before it, and the other supporting characters join the word they lean on. "That" for
+    的, "which" for 所, "take" for 把 and "is it?" for 麼 are gone. Chinese and English standards were compared first
+    (see [Supporting characters](#supporting-characters));
+  - 永 is "eternal", and 一句話 in Romans 13:9 is "one saying";
+  - verbs stay in dictionary form ([Tense](#tense));
+  - every word is checked, not only those a listener reports. The checks are listed under
+    [Checks and review](#checks-and-review);
+  - the order of work is research, this document, the recording, the automatic checks, then the maintainer's
+    listening and the upload. What the checks can't settle is listed in
+    [TO_CHECK.md](../../scripts/word-by-word/TO_CHECK.md).

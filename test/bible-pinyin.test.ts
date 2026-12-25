@@ -15,7 +15,7 @@ describe('Bible pinyin generation', () => {
   });
 
   it('normalizes traditional text before resolving contextual readings', () => {
-    expect(reading('我們的長子跟隨參孫。')).toBe('wǒ men de zhǎng zǐ gēn suí shēn sūn');
+    expect(reading('我們的長子跟隨參孫。')).toBe('wǒ men de zhǎng zǐ gēn suí cān sūn');
   });
 
   it('corrects the characters pinyin-pro misreads, by the words around them (#935)', () => {

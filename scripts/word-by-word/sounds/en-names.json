@@ -1,5 +1,5 @@
 {
- "about": "Bible names that Kokoro's dictionary lacks: [phonemes, rough respelling, sure, note]. Made on 2026-12-22 from Ford's and Oxford's pronouncing lists and American use. en-words.json wins over this file.",
+ "about": "Bible names that Kokoro's dictionary lacks: [phonemes, rough respelling, sure, note]. Made on 2026-12-22 from Ford's and Oxford's pronouncing lists and American use, and compared name by name on 2026-12-24 with CMUdict, Dictionary.com and the International Standard Bible Encyclopedia (1915). en-words.json wins over this file.",
  "rules": {
   "final_i": "I",
   "aiah": "ˈAə",
@@ -91,10 +91,10 @@
    ""
   ],
   "Abidan": [
-   "ˈæbɪdən",
-   "AB-id-uhn",
+   "əbˈIdən",
+   "uh-BY-dun",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Abiel": [
    "əbˈIɛl",
@@ -109,22 +109,22 @@
    "Ford AY-bye-EE-zer; Oxford stress on -e-: usual American ay-bye-EE-zer"
   ],
   "Abiezrite": [
-   "ˈAbIˌɛzɹˌIt",
-   "AY-beye-ez-reyet",
+   "ˌæbiˈɛzɹˌIt",
+   "ab-ee-EZ-rite",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Abiezrites": [
-   "ˈAbIˌɛzɹˌIts",
-   "AY-beye-ez-reyets",
+   "ˌæbiˈɛzɹˌIts",
+   "ab-ee-EZ-rites",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Abihail": [
-   "ˌæbɪhˈAɪl",
-   "ab-ih-AY-il",
+   "ˈæbɪhˌAl",
+   "AB-ih-hale",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Abihu": [
    "əbˈIhu",
@@ -187,10 +187,10 @@
    ""
   ],
   "Abishai": [
-   "əbˈɪʃI",
-   "uh-BISH-eye",
+   "ˈæbɪʃˌI",
+   "AB-ih-shy",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Abishalom": [
    "əbˈɪʃələm",
@@ -205,10 +205,10 @@
    ""
   ],
   "Abishur": [
-   "ˈæbɪʃəɹ",
-   "AB-ish-er",
+   "əbˈIʃəɹ",
+   "uh-BY-shur",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Abital": [
    "ˈæbɪtəl",
@@ -319,10 +319,10 @@
    "no dictionary source; usual American reading"
   ],
   "Adadah": [
-   "ˈædədə",
-   "AD-uh-duh",
+   "ədˈAdə",
+   "uh-DAY-duh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Adah": [
    "ˈAdə",
@@ -379,10 +379,10 @@
    ""
   ],
   "Adiel": [
-   "ˈAdil",
-   "AY-deel",
+   "ˈædiɛl",
+   "AD-ee-el",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Adin": [
    "ˈAdɪn",
@@ -439,10 +439,10 @@
    ""
   ],
   "Adonikam": [
-   "ədˈɑnɪkəm",
-   "uh-DAHN-ik-uhm",
+   "ˌædənˈIkəm",
+   "ad-uh-NY-kum",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Adoniram": [
    "ˌædOnˈIɹəm",
@@ -451,7 +451,7 @@
    ""
   ],
   "Adoraim": [
-   "ədOɹˈAɪm",
+   "ədɔɹˈAɪm",
    "uh-doh-RAY-im",
    true,
    ""
@@ -745,7 +745,7 @@
    ""
   ],
   "Ahumai": [
-   "əhˈjumI",
+   "əhjˈumI",
    "uhh-YOO-meye",
    true,
    ""
@@ -775,16 +775,16 @@
    "AY-eye, Ford A-i"
   ],
   "Aiah": [
-   "əˈIə",
-   "uh-EYE-uh",
+   "ˈAjə",
+   "AY-yuh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Aiath": [
-   "əˈIəθ",
-   "uh-EYE-uhth",
+   "ˈAjəθ",
+   "AY-yuth",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Aija": [
    "əˈIʤə",
@@ -919,10 +919,10 @@
    ""
   ],
   "Amana": [
-   "ˈæmənə",
-   "AM-uh-nuh",
+   "əmˈAnə",
+   "uh-MAY-nuh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Amariah": [
    "ˌæməɹˈIə",
@@ -931,16 +931,16 @@
    "no dictionary source; usual American reading"
   ],
   "Amasa": [
-   "ˈæməsə",
-   "AM-uh-suh",
+   "əmˈAsə",
+   "uh-MAY-suh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Amasai": [
-   "əmˈæsI",
-   "uh-MAS-eye",
-   false,
-   "no dictionary source; usual American reading"
+   "əmˈAsI",
+   "uh-MAY-sy",
+   true,
+   "ISBE 1915"
   ],
   "Amashai": [
    "əmˈæʃI",
@@ -1009,10 +1009,10 @@
    ""
   ],
   "Ammonitess": [
-   "ˈæmənɪtɛs",
-   "AM-uh-nit-es",
+   "ˈæmənˌITəs",
+   "AM-uh-ny-tess",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Amnon": [
    "ˈæmnən",
@@ -1081,10 +1081,10 @@
    ""
   ],
   "Anaharath": [
-   "ˌænəhˈɛɹəθ",
-   "an-uh-HAIR-uhth",
-   false,
-   "no dictionary source; usual American reading"
+   "ənˈAhəɹæθ",
+   "uh-NAY-huh-rath",
+   true,
+   "ISBE 1915"
   ],
   "Anaiah": [
    "ənˈAə",
@@ -1177,10 +1177,10 @@
    ""
   ],
   "Aniam": [
-   "ˈAniəm",
-   "AY-nee-uhm",
-   false,
-   "sources disagree on stress"
+   "ənˈIəm",
+   "uh-NY-um",
+   true,
+   "ISBE 1915"
   ],
   "Anim": [
    "ˈAnɪm",
@@ -1279,16 +1279,16 @@
    ""
   ],
   "Arah": [
-   "ˈAɹə",
+   "ˈɛɹə",
    "AY-ruh",
    true,
    ""
   ],
   "Aram": [
-   "ˈAɹəm",
-   "AY-ruhm",
+   "ˈɛɹəm",
+   "AIR-um",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Aramean": [
    "ˌɛɹəmˈiən",
@@ -1369,10 +1369,10 @@
    ""
   ],
   "Arelite": [
-   "ˈɛɹəlˌIt",
-   "AIR-uh-leyet",
-   false,
-   "no dictionary source; usual American reading"
+   "əɹˈilˌIt",
+   "uh-REE-lite",
+   true,
+   "ISBE 1915"
   ],
   "Areopagite": [
    "ˌɛɹiˈɑpəɡˌIt",
@@ -1393,10 +1393,10 @@
    ""
   ],
   "Aridai": [
-   "əɹˈɪdI",
-   "er-ID-eye",
+   "ˈɛɹɪdˌI",
+   "AIR-ih-dye",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Aridatha": [
    "əɹˈɪdəθə",
@@ -1405,25 +1405,25 @@
    ""
   ],
   "Arieh": [
-   "əɹˈIə",
-   "er-EYE-uh",
+   "ˈɛɹiə",
+   "AIR-ee-uh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Arioch": [
-   "ˈAɹiək",
-   "AY-ree-uhk",
+   "ˈɛɹiɑk",
+   "AIR-ee-ock",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Arisai": [
-   "əɹˈɪsI",
-   "er-IS-eye",
+   "ˈɛɹɪsˌI",
+   "AIR-ih-sy",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Aristobulus": [
-   "ˌɛɹɪstObˈjuləs",
+   "ˌɛɹɪstObjˈuləs",
    "air-is-tohb-YOO-luhs",
    true,
    ""
@@ -1459,13 +1459,13 @@
    ""
   ],
   "Arod": [
-   "ˈAɹəd",
+   "ˈɛɹəd",
    "AY-ruhd",
    true,
    ""
   ],
   "Arodi": [
-   "ˈAɹədI",
+   "ˈɛɹədI",
    "AY-ruh-deye",
    true,
    ""
@@ -1477,16 +1477,16 @@
    "no dictionary source; usual American reading"
   ],
   "Aroer": [
-   "ˈɑɹOəɹ",
-   "AHR-oh-er",
+   "əɹˈOəɹ",
+   "uh-ROH-er",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Aroerite": [
-   "ˈɛɹOəɹˌIt",
-   "AIR-oh-er-eyet",
+   "əɹˈOəɹˌIt",
+   "uh-ROH-er-ite",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Arpad": [
    "ˈɑɹpəd",
@@ -1567,16 +1567,16 @@
    ""
   ],
   "Asaphites": [
-   "ˈæsəfˌIts",
-   "AS-uh-feyets",
-   false,
-   "no dictionary source; usual American reading"
+   "ˈAsəfˌIts",
+   "AY-suf-ites",
+   true,
+   "ISBE 1915"
   ],
   "Asarel": [
-   "ˈAsəɹɛl",
-   "AY-suh-rel",
+   "ˈæsəɹɛl",
+   "ASS-uh-rel",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Asarelah": [
    "əsəɹˈilə",
@@ -1627,10 +1627,10 @@
    ""
   ],
   "Ashima": [
-   "əʃˈimə",
-   "uh-SHEE-muh",
-   false,
-   "Oxford ash-shy-ma: unclear; AY-shee-muh? kept ash"
+   "əʃˈImə",
+   "uh-SHY-muh",
+   true,
+   "ISBE 1915"
   ],
   "Ashkelon": [
    "ˈæʃkələn",
@@ -1699,10 +1699,10 @@
    ""
   ],
   "Aspatha": [
-   "ˈæspəθə",
-   "AS-puh-thuh",
+   "æspˈAθə",
+   "as-PAY-thuh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Asriel": [
    "ˈæsɹiɛl",
@@ -1729,7 +1729,7 @@
    "no dictionary source; usual American reading"
   ],
   "Assir": [
-   "ˈæsiɹ",
+   "ˈæsɪɹ",
    "AS-eer",
    true,
    ""
@@ -1867,10 +1867,10 @@
    ""
   ],
   "Azarel": [
-   "əzˈɛɹɛl",
-   "uh-ZAIR-el",
+   "ˈæzəɹɛl",
+   "AZ-uh-rel",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Azariah": [
    "əzəɹˈIə",
@@ -1915,10 +1915,10 @@
    ""
   ],
   "Aziel": [
-   "ˈæziɛl",
-   "AZ-ee-el",
+   "ˈAziɛl",
+   "AY-zee-el",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Aziza": [
    "əzˈIzə",
@@ -1927,10 +1927,10 @@
    ""
   ],
   "Azmaveth": [
-   "ˈæzməvɛθ",
-   "AZ-muh-veth",
-   false,
-   "sources disagree on stress"
+   "æzmˈAvɛθ",
+   "az-MAY-veth",
+   true,
+   "ISBE 1915"
   ],
   "Azmon": [
    "ˈæzmən",
@@ -1957,10 +1957,10 @@
    ""
   ],
   "Azrikam": [
-   "ˈæzɹɪkəm",
-   "AZ-rik-uhm",
-   false,
-   "sources disagree on stress"
+   "æzɹˈIkəm",
+   "az-RY-kum",
+   true,
+   "ISBE 1915"
   ],
   "Azubah": [
    "əzˈubə",
@@ -2047,7 +2047,7 @@
    ""
   ],
   "Bahurim": [
-   "bəhˈjuɹɪm",
+   "bəhjˈʊɹɪm",
    "buhh-YOO-rim",
    true,
    ""
@@ -2101,13 +2101,13 @@
    ""
   ],
   "Barak": [
-   "bˈAɹək",
+   "bˈɛɹək",
    "BAY-ruhk",
    true,
    ""
   ],
   "Barhumite": [
-   "bɑɹhˈjumˌIt",
+   "bɑɹhjˈumˌIt",
    "bahr-HYOO-meyet",
    true,
    ""
@@ -2209,10 +2209,10 @@
    "no dictionary source; usual American reading"
   ],
   "Becorath": [
-   "bˈikəɹəθ",
-   "BEE-kuh-ruhth",
-   false,
-   "no dictionary source; usual American reading"
+   "bəkˈɔɹæθ",
+   "buh-KOR-ath",
+   true,
+   "ISBE 1915"
   ],
   "Bedan": [
    "bˈidən",
@@ -2221,10 +2221,10 @@
    ""
   ],
   "Bedeiah": [
-   "bᵻdˈIjə",
-   "bihd-EYE-yuh",
+   "bədˈiə",
+   "buh-DEE-uh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Beeliada": [
    "biəlˈIədə",
@@ -2239,37 +2239,37 @@
    "no dictionary source; usual American reading"
   ],
   "Beera": [
-   "biˈiɹə",
+   "biˈɪɹə",
    "bee-EE-ruh",
    true,
    ""
   ],
   "Beerah": [
-   "biˈiɹə",
+   "biˈɪɹə",
    "bee-EE-ruh",
    true,
    ""
   ],
   "Beeri": [
-   "biˈiɹI",
+   "biˈɪɹI",
    "bee-EE-reye",
    true,
    ""
   ],
   "Beeroth": [
-   "biˈiɹəθ",
+   "biˈɪɹəθ",
    "bee-EE-ruhth",
    true,
    ""
   ],
   "Beerothite": [
-   "biˈiɹəθˌIt",
+   "biˈɪɹəθˌIt",
    "bee-EE-ruh-theyet",
    false,
    "no dictionary source; usual American reading"
   ],
   "Beerothites": [
-   "biˈiɹəθˌIts",
+   "biˈɪɹəθˌIts",
    "bee-EE-ruh-theyets",
    true,
    ""
@@ -2299,10 +2299,10 @@
    "-aiah rule"
   ],
   "Beninu": [
-   "bˈɛnɪnu",
-   "BEN-in-oo",
+   "bənˈInu",
+   "buh-NY-noo",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Benjamite": [
    "bˈɛnʤəmˌIt",
@@ -2317,10 +2317,10 @@
    ""
   ],
   "Beno": [
-   "bˈɛnO",
-   "BEN-oh",
+   "bˈinO",
+   "BEE-no",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Beon": [
    "bˈiən",
@@ -2335,16 +2335,16 @@
    ""
   ],
   "Bera": [
-   "bˈiɹə",
+   "bˈɪɹə",
    "BEE-ruh",
    true,
    ""
   ],
   "Beracah": [
-   "bˈɛɹəkə",
-   "BAIR-uh-kuh",
+   "bəɹˈAkə",
+   "buh-RAY-kuh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Beraiah": [
    "bᵻɹˈAə",
@@ -2371,7 +2371,7 @@
    ""
   ],
   "Beri": [
-   "bˈiɹI",
+   "bˈɪɹI",
    "BEE-reye",
    true,
    ""
@@ -2389,7 +2389,7 @@
    "no dictionary source; usual American reading"
   ],
   "Berites": [
-   "bˈiɹIts",
+   "bˈɪɹIts",
    "BEE-reyets",
    true,
    ""
@@ -2533,10 +2533,10 @@
    ""
   ],
   "Bigthana": [
-   "bˈɪɡθənə",
-   "BIG-thuh-nuh",
+   "bɪɡθˈAnə",
+   "big-THAY-nuh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Bigvai": [
    "bˈɪɡvI",
@@ -2611,10 +2611,10 @@
    ""
   ],
   "Birzaith": [
-   "bˈɜɹzəɪθ",
-   "BER-zuh-ith",
+   "bɜɹzˈAɪθ",
+   "bur-ZAY-ith",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Bishlam": [
    "bˈɪʃləm",
@@ -2623,10 +2623,10 @@
    ""
   ],
   "Bithiah": [
-   "bˈɪθiə",
-   "BITH-ee-uh",
-   false,
-   "sources disagree on stress"
+   "bɪθˈIə",
+   "bih-THY-uh",
+   true,
+   "ISBE 1915"
   ],
   "Bithynia": [
    "bɪθˈɪniə",
@@ -2665,10 +2665,10 @@
    ""
   ],
   "Bocheru": [
-   "bˈɑkəɹu",
-   "BAHK-uh-roo",
+   "bˈOkəɹu",
+   "BOH-kuh-roo",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Bochim": [
    "bˈOkɪm",
@@ -2719,7 +2719,7 @@
    "no dictionary source; usual American reading"
   ],
   "Bunah": [
-   "bˈjunə",
+   "bjˈunə",
    "BYOO-nuh",
    true,
    ""
@@ -2737,7 +2737,7 @@
    "no dictionary source; usual American reading"
   ],
   "Buzi": [
-   "bˈjuzI",
+   "bjˈuzI",
    "BYOO-zee",
    true,
    "final -i rule"
@@ -2767,10 +2767,10 @@
    ""
   ],
   "Calah": [
-   "kˈɑlə",
-   "KAHL-uh",
+   "kˈAlə",
+   "KAY-luh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Calcol": [
    "kˈælkəl",
@@ -2821,10 +2821,10 @@
    "no dictionary source; usual American reading"
   ],
   "Carchemish": [
-   "kɑɹkˈimɪʃ",
-   "kahr-KEE-mish",
+   "kˈɑɹkəmɪʃ",
+   "KAR-kuh-mish",
    true,
-   ""
+   "Dictionary.com"
   ],
   "Carites": [
    "kˈɛɹˌIts",
@@ -2911,10 +2911,10 @@
    ""
   ],
   "Chenani": [
-   "kˈɛnənI",
-   "KEN-uh-nee",
+   "kənˈAnI",
+   "kuh-NAY-ny",
    true,
-   "final -i rule"
+   "ISBE 1915"
   ],
   "Chenaniah": [
    "kɛnənˈIə",
@@ -2929,7 +2929,7 @@
    ""
   ],
   "Cheran": [
-   "kˈiɹən",
+   "kˈɪɹən",
    "KEE-ruhn",
    true,
    ""
@@ -2941,7 +2941,7 @@
    ""
   ],
   "Cherith": [
-   "kˈiɹɪθ",
+   "kˈɪɹɪθ",
    "KEE-rith",
    true,
    ""
@@ -3019,13 +3019,13 @@
    "no dictionary source; usual American reading"
   ],
   "Chorazin": [
-   "kOɹˈAzɪn",
+   "kɔɹˈAzɪn",
    "koh-RAY-zin",
    true,
    ""
   ],
   "Chuza": [
-   "kˈjuzə",
+   "kjˈuzə",
    "KYOO-zuh",
    true,
    ""
@@ -3115,16 +3115,16 @@
    "no dictionary source; usual American reading"
   ],
   "Cushan": [
-   "kˈjuʃən",
-   "KYOO-shuhn",
+   "kˈʊʃən",
+   "KOOSH-un",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Cushi": [
-   "kˈʌʃI",
-   "KUHSH-ee",
+   "kˈʊʃˌI",
+   "KOOSH-eye",
    true,
-   "final -i rule"
+   "ISBE 1915"
   ],
   "Cuth": [
    "kˈʌθ",
@@ -3187,7 +3187,7 @@
    ""
   ],
   "Dara": [
-   "dˈAɹə",
+   "dˈɛɹə",
    "DAY-ruh",
    true,
    ""
@@ -3235,10 +3235,10 @@
    ""
   ],
   "Dedanites": [
-   "dˈɛdənˌIts",
-   "DED-uh-neyets",
+   "dˈidənˌIts",
+   "DEE-dun-ites",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Delaiah": [
    "dɛlˈAə",
@@ -3367,10 +3367,10 @@
    ""
   ],
   "Dodavahu": [
-   "dOdəvˈAhu",
-   "doh-duh-VAY-hoo",
+   "dOdˈævəhu",
+   "doh-DAV-uh-hoo",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Dophkah": [
    "dˈɑfkə",
@@ -3457,10 +3457,10 @@
    ""
   ],
   "Edrei": [
-   "ˈɛdɹA",
-   "ED-ray",
-   false,
-   "ED-ray, Oxford ed-re-i; rare"
+   "ˈɛdɹiˌI",
+   "ED-ree-eye",
+   true,
+   "ISBE 1915"
   ],
   "Eglah": [
    "ˈɛɡlə",
@@ -3469,10 +3469,10 @@
    ""
   ],
   "Eglaim": [
-   "ɛɡlˈAɪm",
-   "eg-LAY-im",
+   "ˈɛɡlAɪm",
+   "EG-lay-im",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Eglon": [
    "ˈɛɡlən",
@@ -3529,16 +3529,16 @@
    ""
   ],
   "Elath": [
-   "ˈɛləθ",
-   "EL-uhth",
+   "ˈilæθ",
+   "EE-lath",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Eldaah": [
-   "ˈɛldəə",
-   "EL-duh-uh",
+   "ɛldˈAə",
+   "el-DAY-uh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Eldad": [
    "ˈɛldəd",
@@ -3553,10 +3553,10 @@
    ""
   ],
   "Eleadah": [
-   "ˈɛliədə",
-   "EL-ee-uh-duh",
+   "ˌɛliˈAdə",
+   "el-ee-AY-duh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Elealeh": [
    "ˌɛliˈAlA",
@@ -3565,10 +3565,10 @@
    ""
   ],
   "Eleasah": [
-   "ɛlˈiəsə",
-   "el-EE-uh-suh",
+   "ˌɛliˈAsə",
+   "el-ee-AY-suh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Eleazar": [
    "ˌɛliˈAzəɹ",
@@ -3637,10 +3637,10 @@
    ""
   ],
   "Eliehoenai": [
-   "ɛliəhOˈinI",
-   "eh-lee-uh-hoh-EE-nigh",
-   false,
-   "no source; guessed from Hebrew Elyehoenai"
+   "ɛlˌIəhˈOənI",
+   "el-eye-uh-HOH-uh-ny",
+   true,
+   "ISBE 1915"
   ],
   "Eliel": [
    "ᵻlˈIɛl",
@@ -3661,7 +3661,7 @@
    ""
   ],
   "Elihoreph": [
-   "ɛlɪhˈOɹɛf",
+   "ɛlɪhˈɔɹɛf",
    "eh-lih-HOH-rehf",
    true,
    ""
@@ -3763,7 +3763,7 @@
    ""
   ],
   "Elizur": [
-   "ᵻlˈIzɜɹ",
+   "ᵻlˈIzəɹ",
    "ih-LIGH-zoor",
    true,
    ""
@@ -3787,10 +3787,10 @@
    "NT name, no source; guessed"
   ],
   "Elnaam": [
-   "ˈɛlnAəm",
-   "EHL-nay-uhm",
+   "ɛlnˈAəm",
+   "el-NAY-um",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Elnathan": [
    "ɛlnˈAθən",
@@ -3817,10 +3817,10 @@
    ""
   ],
   "Elpaal": [
-   "ˈɛlpAəl",
-   "EHL-pay-uhl",
+   "ɛlpˈAəl",
+   "el-PAY-ul",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Elpelet": [
    "ˈɛlpɛlɛt",
@@ -3847,10 +3847,10 @@
    ""
   ],
   "Eltolad": [
-   "ˈɛltɑlæd",
-   "EHL-tah-lad",
+   "ɛltˈOlæd",
+   "el-TOH-lad",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Eluzai": [
    "ɛlˈuzI",
@@ -3865,16 +3865,16 @@
    ""
   ],
   "Elzabad": [
-   "ˈɛlzəbæd",
-   "EHL-zuh-bad",
+   "ɛlzˈAbæd",
+   "el-ZAY-bad",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Elzaphan": [
-   "ˈɛlzəfæn",
-   "EHL-zuh-fan",
+   "ɛlzˈAfæn",
+   "el-ZAY-fan",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Emmaus": [
    "ɛmˈAəs",
@@ -3967,16 +3967,16 @@
    "Aramaic word in Mark 7:34, no source"
   ],
   "Ephraimite": [
-   "ˈifɹAɪmIt",
-   "EE-fray-ih-might",
+   "ˈifɹiəmˌIt",
+   "EE-free-um-ite",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Ephraimites": [
-   "ˈifɹAɪmIts",
-   "EE-fray-ih-mights",
+   "ˈifɹiəmˌIts",
+   "EE-free-um-ites",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Ephrath": [
    "ˈɛfɹəθ",
@@ -4003,31 +4003,31 @@
    ""
   ],
   "Ephron": [
-   "ˈɛfɹɑn",
-   "EH-frahn",
+   "ˈifɹɑn",
+   "EE-fron",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Eran": [
-   "ˈɛɹæn",
-   "EH-ran",
+   "ˈɪɹæn",
+   "EER-an",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Eranite": [
-   "ˈɛɹənIt",
-   "EH-ruh-night",
+   "ˈɪɹənˌIt",
+   "EER-un-ite",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Eri": [
-   "ˈiɹI",
+   "ˈɪɹI",
    "EE-righ",
    false,
    "Oxford e-ri, vowel of ending uncertain"
   ],
   "Erite": [
-   "ˈiɹIt",
+   "ˈɪɹIt",
    "EE-right",
    false,
    "no source"
@@ -4147,7 +4147,7 @@
    ""
   ],
   "Eunice": [
-   "ˈjunᵻs",
+   "jˈunᵻs",
    "YOO-nihs",
    false,
    "everyday American YOO-nis, dictionary eu-NI-see"
@@ -4159,7 +4159,7 @@
    "Philippians 4:2, no source"
   ],
   "Eutychus": [
-   "ˈjutɪkəs",
+   "jˈutɪkəs",
    "YOO-tih-kuhs",
    true,
    ""
@@ -4219,13 +4219,13 @@
    ""
   ],
   "Felix": [
-   "ˈfilɪks",
+   "fˈilɪks",
    "FEE-lihks",
    true,
    ""
   ],
   "Festus": [
-   "ˈfɛstəs",
+   "fˈɛstəs",
    "FEH-stuhs",
    true,
    ""
@@ -4237,73 +4237,73 @@
    ""
   ],
   "Gaal": [
-   "ˈɡAəl",
+   "ɡˈAəl",
    "GAY-uhl",
    false,
    "no source"
   ],
   "Gaash": [
-   "ˈɡAæʃ",
+   "ɡˈAæʃ",
    "GAY-ash",
    false,
    "no source"
   ],
   "Gabbai": [
-   "ˈɡæbI",
+   "ɡˈæbI",
    "GA-bigh",
    true,
    ""
   ],
   "Gaddiel": [
-   "ˈɡædiɛl",
+   "ɡˈædiɛl",
    "GA-dee-ehl",
    true,
    ""
   ],
   "Gadite": [
-   "ˈɡædIt",
+   "ɡˈædIt",
    "GA-dight",
    true,
    ""
   ],
   "Gadites": [
-   "ˈɡædIts",
+   "ɡˈædIts",
    "GA-dights",
    true,
    ""
   ],
   "Gaham": [
-   "ˈɡAhæm",
+   "ɡˈAhæm",
    "GAY-ham",
    true,
    ""
   ],
   "Gahar": [
-   "ˈɡAhɑɹ",
+   "ɡˈAhɑɹ",
    "GAY-hahr",
    true,
    ""
   ],
   "Gaius": [
-   "ˈɡAəs",
+   "ɡˈAəs",
    "GAY-uhs",
    true,
    ""
   ],
   "Galal": [
-   "ˈɡAlæl",
+   "ɡˈAlæl",
    "GAY-lal",
    true,
    ""
   ],
   "Gallim": [
-   "ˈɡælɪm",
+   "ɡˈælɪm",
    "GA-lihm",
    true,
    ""
   ],
   "Gallio": [
-   "ˈɡæliO",
+   "ɡˈæliO",
    "GA-lee-oh",
    false,
    "no source"
@@ -4315,85 +4315,85 @@
    ""
   ],
   "Gamul": [
-   "ˈɡAməl",
+   "ɡˈAməl",
    "GAY-muhl",
    true,
    ""
   ],
   "Gareb": [
-   "ˈɡɛɹɛb",
+   "ɡˈɛɹɛb",
    "GEH-rehb",
    false,
    "no source"
   ],
   "Garmite": [
-   "ˈɡɑɹmIt",
+   "ɡˈɑɹmIt",
    "GAHR-might",
    true,
    ""
   ],
   "Gatam": [
-   "ˈɡAtæm",
+   "ɡˈAtæm",
    "GAY-tam",
    true,
    ""
   ],
   "Gath": [
-   "ˈɡæθ",
+   "ɡˈæθ",
    "GATH",
    true,
    ""
   ],
   "Gaza": [
-   "ˈɡɑzə",
+   "ɡˈɑzə",
    "GAH-zuh",
    false,
    "common American GAH-zuh, Oxford GAY-zah"
   ],
   "Gazez": [
-   "ˈɡAzɛz",
+   "ɡˈAzɛz",
    "GAY-zehz",
    true,
    ""
   ],
   "Gazites": [
-   "ˈɡAzIts",
+   "ɡˈAzIts",
    "GAY-zights",
    true,
    ""
   ],
   "Gazzam": [
-   "ˈɡæzæm",
+   "ɡˈæzæm",
    "GA-zam",
    true,
    ""
   ],
   "Geba": [
-   "ˈɡibə",
+   "ɡˈibə",
    "GEE-buh",
    true,
    ""
   ],
   "Gebal": [
-   "ˈɡibæl",
+   "ɡˈibæl",
    "GEE-bal",
    true,
    ""
   ],
   "Gebalites": [
-   "ˈɡibəlIts",
+   "ɡˈibəlIts",
    "GEE-buh-lights",
    true,
    ""
   ],
   "Geber": [
-   "ˈɡibəɹ",
+   "ɡˈibəɹ",
    "GEE-buhr",
    true,
    ""
   ],
   "Gebim": [
-   "ˈɡibɪm",
+   "ɡˈibɪm",
    "GEE-bihm",
    true,
    ""
@@ -4405,37 +4405,37 @@
    ""
   ],
   "Geder": [
-   "ˈɡidəɹ",
+   "ɡˈidəɹ",
    "GEE-duhr",
    true,
    ""
   ],
   "Gederah": [
-   "ɡədˈiɹə",
+   "ɡədˈɪɹə",
    "guh-DEE-ruh",
    false,
    "Oxford puts stress on first syllable, Ford on second"
   ],
   "Gederathite": [
-   "ˈɡɛdəɹəθIt",
-   "GEH-duh-ruh-thight",
+   "ɡədˈɪɹəθˌIt",
+   "guh-DEER-uh-thite",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Gederite": [
-   "ˈɡɛdəɹIt",
-   "GEH-duh-right",
+   "ɡˈidəɹˌIt",
+   "GEE-der-ite",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Gederoth": [
-   "ɡədˈiɹɑθ",
+   "ɡədˈɪɹɑθ",
    "guh-DEE-rahth",
    false,
    "Oxford first syllable, Ford second"
   ],
   "Gedor": [
-   "ˈɡidɔɹ",
+   "ɡˈidɔɹ",
    "GEE-dawr",
    true,
    ""
@@ -4477,85 +4477,85 @@
    ""
   ],
   "Gerar": [
-   "ˈɡiɹɑɹ",
+   "ɡˈɪɹɑɹ",
    "GEE-rahr",
    true,
    ""
   ],
   "Gerasenes": [
-   "ˈɡɛɹəsinz",
+   "ɡˈɛɹəsinz",
    "GEH-ruh-seenz",
    false,
    "no source; usual American GAIR-uh-seenz"
   ],
   "Gerizim": [
-   "ˈɡɛɹɪzɪm",
+   "ɡˈɛɹɪzɪm",
    "GEH-rih-zihm",
    true,
    ""
   ],
   "Gershom": [
-   "ˈɡɜɹʃəm",
+   "ɡˈɜɹʃəm",
    "GOOR-shuhm",
    true,
    ""
   ],
   "Gershomites": [
-   "ˈɡɜɹʃəmIts",
+   "ɡˈɜɹʃəmIts",
    "GOOR-shuh-mights",
    true,
    ""
   ],
   "Gershon": [
-   "ˈɡɜɹʃən",
+   "ɡˈɜɹʃən",
    "GOOR-shuhn",
    true,
    ""
   ],
   "Gershonite": [
-   "ˈɡɜɹʃənIt",
+   "ɡˈɜɹʃənIt",
    "GOOR-shuh-night",
    true,
    ""
   ],
   "Gershonites": [
-   "ˈɡɜɹʃənIts",
+   "ɡˈɜɹʃənIts",
    "GOOR-shuh-nights",
    true,
    ""
   ],
   "Geruth": [
-   "ˈɡiɹuθ",
+   "ɡˈɪɹuθ",
    "GEE-rooth",
    true,
    ""
   ],
   "Geshan": [
-   "ˈɡiʃæn",
+   "ɡˈiʃæn",
    "GEE-shan",
    true,
    ""
   ],
   "Geshem": [
-   "ˈɡiʃɛm",
+   "ɡˈiʃɛm",
    "GEE-shehm",
    true,
    ""
   ],
   "Geshur": [
-   "ˈɡiʃɜɹ",
+   "ɡˈiʃəɹ",
    "GEE-shoor",
    true,
    ""
   ],
   "Geshurites": [
-   "ˈɡɛʃəɹIts",
+   "ɡˈɛʃəɹIts",
    "GEH-shuh-rights",
    true,
    ""
   ],
   "Gether": [
-   "ˈɡiθəɹ",
+   "ɡˈiθəɹ",
    "GEE-thuhr",
    true,
    ""
@@ -4573,61 +4573,61 @@
    "rare, Ford Ge-U-el"
   ],
   "Gezer": [
-   "ˈɡizəɹ",
+   "ɡˈizəɹ",
    "GEE-zuhr",
    true,
    ""
   ],
   "Giah": [
-   "ˈɡIə",
+   "ɡˈIə",
    "GIGH-uh",
    true,
    ""
   ],
   "Gibbar": [
-   "ˈɡɪbɑɹ",
+   "ɡˈɪbɑɹ",
    "GIH-bahr",
    true,
    ""
   ],
   "Gibbethon": [
-   "ˈɡɪbəθɑn",
+   "ɡˈɪbəθɑn",
    "GIH-buh-thahn",
    true,
    ""
   ],
   "Gibea": [
-   "ˈɡɪbiə",
+   "ɡˈɪbiə",
    "GIH-bee-uh",
    true,
    ""
   ],
   "Gibeah": [
-   "ˈɡɪbiə",
+   "ɡˈɪbiə",
    "GIH-bee-uh",
    true,
    ""
   ],
   "Gibeathite": [
-   "ˈɡɪbiəθIt",
+   "ɡˈɪbiəθIt",
    "GIH-bee-uh-thight",
    true,
    ""
   ],
   "Gibeon": [
-   "ˈɡɪbiɑn",
+   "ɡˈɪbiɑn",
    "GIH-bee-ahn",
    true,
    ""
   ],
   "Gibeonite": [
-   "ˈɡɪbiənIt",
+   "ɡˈɪbiənIt",
    "GIH-bee-uh-night",
    true,
    ""
   ],
   "Gibeonites": [
-   "ˈɡɪbiənIts",
+   "ɡˈɪbiənIts",
    "GIH-bee-uh-nights",
    true,
    ""
@@ -4639,7 +4639,7 @@
    "final -i rule"
   ],
   "Giddel": [
-   "ˈɡɪdɛl",
+   "ɡˈɪdɛl",
    "GIH-dehl",
    true,
    ""
@@ -4651,19 +4651,19 @@
    ""
   ],
   "Gidom": [
-   "ˈɡIdɑm",
+   "ɡˈIdɑm",
    "GIGH-dahm",
    true,
    ""
   ],
   "Gihon": [
-   "ˈɡIhɑn",
+   "ɡˈIhɑn",
    "GIGH-hahn",
    true,
    ""
   ],
   "Gilalai": [
-   "ˈɡɪləlI",
+   "ɡˈɪləlI",
    "GIH-luh-ligh",
    true,
    ""
@@ -4675,145 +4675,145 @@
    ""
   ],
   "Gilead": [
-   "ˈɡɪliəd",
+   "ɡˈɪliəd",
    "GIH-lee-uhd",
    true,
    ""
   ],
   "Gileadite": [
-   "ˈɡɪliədIt",
+   "ɡˈɪliədIt",
    "GIH-lee-uh-dight",
    true,
    ""
   ],
   "Gileadites": [
-   "ˈɡɪliədIts",
+   "ɡˈɪliədIts",
    "GIH-lee-uh-dights",
    true,
    ""
   ],
   "Gilgal": [
-   "ˈɡɪlɡæl",
+   "ɡˈɪlɡæl",
    "GIHL-gal",
    true,
    ""
   ],
   "Giloh": [
-   "ˈɡIlO",
+   "ɡˈIlO",
    "GIGH-loh",
    true,
    ""
   ],
   "Gilonite": [
-   "ˈɡIlənIt",
+   "ɡˈIlənIt",
    "GIGH-luh-night",
    true,
    ""
   ],
   "Gimzo": [
-   "ˈɡɪmzO",
+   "ɡˈɪmzO",
    "GIHM-zoh",
    true,
    ""
   ],
   "Ginath": [
-   "ˈɡInæθ",
+   "ɡˈInæθ",
    "GIGH-nath",
    true,
    ""
   ],
   "Ginnethon": [
-   "ˈɡɪnəθɑn",
+   "ɡˈɪnəθɑn",
    "GIH-nuh-thahn",
    true,
    ""
   ],
   "Girgashites": [
-   "ˈɡɜɹɡəʃIts",
+   "ɡˈɜɹɡəʃIts",
    "GOOR-guh-shights",
    true,
    ""
   ],
   "Girzites": [
-   "ˈɡɜɹzIts",
+   "ɡˈɜɹzIts",
    "GOOR-zights",
    false,
    "no source"
   ],
   "Gishpa": [
-   "ˈɡɪʃpə",
+   "ɡˈɪʃpə",
    "GIHSH-puh",
    true,
    ""
   ],
   "Gittaim": [
-   "ˈɡɪtAɪm",
+   "ɡˈɪtAɪm",
    "GIH-tay-ihm",
    true,
    ""
   ],
   "Gittite": [
-   "ˈɡɪtIt",
+   "ɡˈɪtIt",
    "GIH-tight",
    true,
    ""
   ],
   "Gittites": [
-   "ˈɡɪtIts",
+   "ɡˈɪtIts",
    "GIH-tights",
    true,
    ""
   ],
   "Gizonite": [
-   "ˈɡIzənIt",
+   "ɡˈIzənIt",
    "GIGH-zuh-night",
    true,
    ""
   ],
   "Goah": [
-   "ˈɡOə",
+   "ɡˈOə",
    "GOH-uh",
    false,
    "no source"
   ],
   "Gog": [
-   "ˈɡɑɡ",
+   "ɡˈɑɡ",
    "GAHG",
    true,
    ""
   ],
   "Goiim": [
-   "ˈɡYɪm",
+   "ɡˈYɪm",
    "GOY-ihm",
    true,
    ""
   ],
   "Golan": [
-   "ˈɡOlɑn",
+   "ɡˈOlɑn",
    "GOH-lahn",
    true,
    ""
   ],
   "Gozan": [
-   "ˈɡOzæn",
+   "ɡˈOzæn",
    "GOH-zan",
    true,
    ""
   ],
   "Grandchildren": [
-   "ˈɡɹænʧɪldɹən",
+   "ɡɹˈænʧɪldɹən",
    "GRAN-chihl-druhn",
    true,
    ""
   ],
   "Gudgodah": [
-   "ˈɡʌdɡOdə",
-   "GUHD-goh-duh",
+   "ɡədɡˈOdə",
+   "gud-GOH-duh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Guni": [
-   "ˈɡunI",
+   "ɡˈunI",
    "GOO-nigh",
    true,
    ""
@@ -4831,7 +4831,7 @@
    ""
   ],
   "Habor": [
-   "ˈhAbɔɹ",
+   "hˈAbɔɹ",
    "HAY-bawr",
    true,
    ""
@@ -4843,31 +4843,31 @@
    "no source; -iah rule"
   ],
   "Hachilah": [
-   "ˈhækɪlə",
+   "hˈækɪlə",
    "HA-kih-luh",
    true,
    ""
   ],
   "Hachmoni": [
-   "ˈhækmənI",
+   "hˈækmənI",
    "HAK-muh-nigh",
    true,
    ""
   ],
   "Hadad": [
-   "ˈhAdæd",
+   "hˈAdæd",
    "HAY-dad",
    true,
    ""
   ],
   "Hadadezer": [
-   "ˈhædædˌizəɹ",
-   "HA-dad-ee-zuhr",
-   false,
-   "Oxford stresses -e-, Ford both; kept primary on first"
+   "hˌædədˈizəɹ",
+   "had-ad-EE-zer",
+   true,
+   "ISBE 1915"
   ],
   "Hadashah": [
-   "ˈhædəʃə",
+   "hˈædəʃə",
    "HA-duh-shuh",
    true,
    ""
@@ -4879,43 +4879,43 @@
    ""
   ],
   "Hadid": [
-   "ˈhAdɪd",
+   "hˈAdɪd",
    "HAY-dihd",
    true,
    ""
   ],
   "Hadlai": [
-   "ˈhædlI",
+   "hˈædlI",
    "HAD-ligh",
    true,
    ""
   ],
   "Hadoram": [
-   "hədˈOɹəm",
+   "hədˈɔɹəm",
    "huh-DOH-ruhm",
    true,
    ""
   ],
   "Hadrach": [
-   "ˈhAdɹæk",
+   "hˈAdɹæk",
    "HAY-drak",
    true,
    ""
   ],
   "Haeleph": [
-   "ˈhAəlɛf",
+   "hˈAəlɛf",
    "HAY-uh-lehf",
    false,
    "no source"
   ],
   "Hagab": [
-   "ˈhAɡæb",
+   "hˈAɡæb",
    "HAY-gab",
    true,
    ""
   ],
   "Hagabah": [
-   "ˈhæɡəbə",
+   "hˈæɡəbə",
    "HA-guh-buh",
    true,
    ""
@@ -4927,7 +4927,7 @@
    ""
   ],
   "Haggi": [
-   "ˈhæɡI",
+   "hˈæɡI",
    "HA-gigh",
    true,
    ""
@@ -4939,43 +4939,43 @@
    ""
   ],
   "Haggite": [
-   "ˈhæɡIt",
+   "hˈæɡIt",
    "HA-gight",
    false,
    "no source"
   ],
   "Haggith": [
-   "ˈhæɡɪθ",
+   "hˈæɡɪθ",
    "HA-gihth",
    true,
    ""
   ],
   "Hagri": [
-   "ˈhAɡɹI",
-   "HAY-grigh",
+   "hˈæɡɹˌI",
+   "HAG-rye",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Hagrite": [
-   "ˈhAɡɹIt",
-   "HAY-gright",
-   false,
-   "no source; Hagar-related"
+   "hˈæɡɹˌIt",
+   "HAG-rite",
+   true,
+   "ISBE 1915"
   ],
   "Hagrites": [
-   "ˈhAɡɹIts",
-   "HAY-grights",
+   "hˈæɡɹˌIts",
+   "HAG-rites",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Hakkatan": [
-   "ˈhækətæn",
+   "hˈækətæn",
    "HA-kuh-tan",
    true,
    ""
   ],
   "Hakkoz": [
-   "ˈhækɑz",
+   "hˈækɑz",
    "HA-kahz",
    true,
    ""
@@ -4987,25 +4987,25 @@
    ""
   ],
   "Halah": [
-   "ˈhAlə",
+   "hˈAlə",
    "HAY-luh",
    true,
    ""
   ],
   "Halak": [
-   "ˈhAlæk",
+   "hˈAlæk",
    "HAY-lak",
    true,
    ""
   ],
   "Halhul": [
-   "ˈhælhʌl",
+   "hˈælhʌl",
    "HAL-huhl",
    true,
    ""
   ],
   "Hali": [
-   "ˈhAlI",
+   "hˈAlI",
    "HAY-ligh",
    true,
    ""
@@ -5017,28 +5017,28 @@
    ""
   ],
   "Hamath": [
-   "ˈhAmæθ",
+   "hˈAmæθ",
    "HAY-math",
    true,
    ""
   ],
   "Hamathites": [
-   "ˈhAməθIts",
+   "hˈAməθIts",
    "HAY-muh-thights",
    true,
    ""
   ],
   "Hammath": [
-   "ˈhæmæθ",
+   "hˈæmæθ",
    "HA-math",
    true,
    ""
   ],
   "Hammedatha": [
-   "hæmˈɛdəθə",
-   "ha-MEH-duh-thuh",
+   "hˌæmədˈAθə",
+   "ham-uh-DAY-thuh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Hammolecheth": [
    "hæmˈɑləkɛθ",
@@ -5047,16 +5047,16 @@
    ""
   ],
   "Hammon": [
-   "ˈhæmɑn",
+   "hˈæmɑn",
    "HA-mahn",
    true,
    ""
   ],
   "Hammuel": [
-   "hæmˈuɛl",
-   "ha-MOO-ehl",
+   "hˈæmjuəl",
+   "HAM-yoo-ul",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Hamonah": [
    "hæmˈOnə",
@@ -5065,19 +5065,19 @@
    ""
   ],
   "Hamor": [
-   "ˈhAmɔɹ",
+   "hˈAmɔɹ",
    "HAY-mawr",
    true,
    ""
   ],
   "Hamul": [
-   "ˈhAmʌl",
+   "hˈAmʌl",
    "HAY-muhl",
    true,
    ""
   ],
   "Hamulite": [
-   "ˈhAməlIt",
+   "hˈAməlIt",
    "HAY-muh-light",
    true,
    ""
@@ -5089,22 +5089,22 @@
    ""
   ],
   "Hanamel": [
-   "hənˈæmɛl",
-   "huh-NA-mehl",
+   "hˈænəmɛl",
+   "HAN-uh-mel",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Hanan": [
-   "ˈhAnæn",
+   "hˈAnæn",
    "HAY-nan",
    true,
    ""
   ],
   "Hananel": [
-   "hənˈænɛl",
-   "huh-NA-nehl",
+   "hˈænənɛl",
+   "HAN-uh-nel",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Hanani": [
    "hənˈAnI",
@@ -5119,37 +5119,37 @@
    ""
   ],
   "Hannah": [
-   "ˈhænə",
+   "hˈænə",
    "HA-nuh",
    true,
    ""
   ],
   "Hannathon": [
-   "ˈhænəθɑn",
+   "hˈænəθɑn",
    "HA-nuh-thahn",
    true,
    ""
   ],
   "Hanniel": [
-   "ˈhæniɛl",
+   "hˈæniɛl",
    "HA-nee-ehl",
    true,
    ""
   ],
   "Hanoch": [
-   "ˈhAnɑk",
+   "hˈAnɑk",
    "HAY-nahk",
    true,
    ""
   ],
   "Hanochite": [
-   "ˈhAnəkIt",
+   "hˈAnəkIt",
    "HAY-nuh-kight",
    true,
    ""
   ],
   "Hanun": [
-   "ˈhAnʌn",
+   "hˈAnʌn",
    "HAY-nuhn",
    true,
    ""
@@ -5161,31 +5161,31 @@
    ""
   ],
   "Happizzez": [
-   "ˈhæpɪzɛz",
+   "hˈæpɪzɛz",
    "HA-pih-zehz",
    true,
    ""
   ],
   "Hara": [
-   "ˈhɛɹə",
+   "hˈɛɹə",
    "HEH-ruh",
    false,
    "Oxford ha-ra; American HAIR-uh guessed"
   ],
   "Haradah": [
-   "ˈhæɹədə",
+   "hˈɛɹədə",
    "HA-ruh-duh",
    true,
    ""
   ],
   "Haran": [
-   "ˈhɛɹæn",
+   "hˈɛɹæn",
    "HEH-ran",
    true,
    ""
   ],
   "Hararite": [
-   "ˈhɛɹəɹIt",
+   "hˈɛɹəɹIt",
    "HEH-ruh-right",
    true,
    ""
@@ -5203,7 +5203,7 @@
    ""
   ],
   "Hareph": [
-   "ˈhɛɹɛf",
+   "hˈɛɹɛf",
    "HEH-rehf",
    false,
    "no source"
@@ -5215,67 +5215,67 @@
    ""
   ],
   "Harhas": [
-   "ˈhɑɹhæs",
+   "hˈɑɹhæs",
    "HAHR-has",
    true,
    ""
   ],
   "Harhur": [
-   "ˈhɑɹhɜɹ",
+   "hˈɑɹhəɹ",
    "HAHR-hoor",
    true,
    ""
   ],
   "Harim": [
-   "ˈhɛɹɪm",
+   "hˈɛɹɪm",
    "HEH-rihm",
    true,
    ""
   ],
   "Hariph": [
-   "ˈhɛɹɪf",
+   "hˈɛɹɪf",
    "HEH-rihf",
    true,
    ""
   ],
   "Harnepher": [
-   "ˈhɑɹnəfəɹ",
+   "hˈɑɹnəfəɹ",
    "HAHR-nuh-fuhr",
    true,
    ""
   ],
   "Harod": [
-   "ˈhɛɹɑd",
+   "hˈɛɹɑd",
    "HEH-rahd",
    true,
    ""
   ],
   "Harodite": [
-   "ˈhɛɹədIt",
+   "hˈɛɹədIt",
    "HEH-ruh-dight",
    true,
    ""
   ],
   "Haroeh": [
-   "ˈhɛɹOɛ",
-   "HEH-roh-eh",
-   false,
-   "rare, sources unclear"
+   "həɹˈOə",
+   "huh-ROH-uh",
+   true,
+   "ISBE 1915"
   ],
   "Harorite": [
-   "ˈhɛɹəɹIt",
+   "hˈɛɹəɹIt",
    "HEH-ruh-right",
    false,
    "no source"
   ],
   "Harsha": [
-   "ˈhɑɹʃə",
+   "hˈɑɹʃə",
    "HAHR-shuh",
    true,
    ""
   ],
   "Harum": [
-   "ˈhɛɹəm",
+   "hˈɛɹəm",
    "HEH-ruhm",
    true,
    ""
@@ -5287,13 +5287,13 @@
    ""
   ],
   "Haruphite": [
-   "ˈhɛɹəfIt",
-   "HEH-ruh-fight",
+   "həɹˈufˌIt",
+   "huh-ROO-fite",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Haruz": [
-   "ˈhɛɹʌz",
+   "hˈɛɹʌz",
    "HEH-ruhz",
    true,
    ""
@@ -5323,16 +5323,16 @@
    ""
   ],
   "Hashem": [
-   "ˈhAʃɛm",
+   "hˈAʃɛm",
    "HAY-shehm",
    true,
    ""
   ],
   "Hashmonah": [
-   "hæʃmˈOnə",
-   "hash-MOH-nuh",
+   "hˈæʃmOnə",
+   "HASH-moh-nuh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Hashubah": [
    "həʃˈubə",
@@ -5341,13 +5341,13 @@
    ""
   ],
   "Hashum": [
-   "ˈhAʃʌm",
+   "hˈAʃʌm",
    "HAY-shuhm",
    true,
    ""
   ],
   "Hasrah": [
-   "ˈhæzɹə",
+   "hˈæzɹə",
    "HAZ-ruh",
    true,
    ""
@@ -5365,16 +5365,16 @@
    ""
   ],
   "Hasshub": [
-   "ˈhæʃʌb",
+   "hˈæʃʌb",
    "HA-shuhb",
    true,
    ""
   ],
   "Hassophereth": [
-   "həsˈɑfəɹɛθ",
-   "huh-SAH-fuh-rehth",
+   "hˌæsəfˈɪɹɛθ",
+   "hass-uh-FEER-eth",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Hasupha": [
    "həsˈufə",
@@ -5383,55 +5383,55 @@
    ""
   ],
   "Hathach": [
-   "ˈhAθæk",
+   "hˈAθæk",
    "HAY-thak",
    true,
    ""
   ],
   "Hathath": [
-   "ˈhAθæθ",
+   "hˈAθæθ",
    "HAY-thath",
    true,
    ""
   ],
   "Hatipha": [
-   "ˈhætɪfə",
+   "hˈætɪfə",
    "HA-tih-fuh",
    true,
    ""
   ],
   "Hatita": [
-   "ˈhætɪtə",
+   "hˈætɪtə",
    "HA-tih-tuh",
    true,
    ""
   ],
   "Hattil": [
-   "ˈhætɪl",
+   "hˈætɪl",
    "HA-tihl",
    true,
    ""
   ],
   "Hattush": [
-   "ˈhætʌʃ",
+   "hˈætʌʃ",
    "HA-tuhsh",
    true,
    ""
   ],
   "Hauran": [
-   "ˈhɔɹæn",
+   "hˈɔɹæn",
    "HAW-ran",
    true,
    ""
   ],
   "Havilah": [
-   "ˈhævɪlə",
+   "hˈævɪlə",
    "HA-vih-luh",
    true,
    ""
   ],
   "Hazael": [
-   "ˈhæzAɛl",
+   "hˈæzAɛl",
    "HA-zay-ehl",
    true,
    ""
@@ -5449,229 +5449,229 @@
    "Oxford none, Ford only"
   ],
   "Hazeroth": [
-   "hæzˈiɹɑθ",
+   "hæzˈɪɹɑθ",
    "ha-ZEE-rahth",
    true,
    ""
   ],
   "Haziel": [
-   "ˈhAziɛl",
+   "hˈAziɛl",
    "HAY-zee-ehl",
    true,
    ""
   ],
   "Hazo": [
-   "ˈhAzO",
+   "hˈAzO",
    "HAY-zoh",
    true,
    ""
   ],
   "Hazor": [
-   "ˈhAzɔɹ",
+   "hˈAzɔɹ",
    "HAY-zawr",
    true,
    ""
   ],
   "Hazzelelponi": [
-   "ˈhæzɛlɛlpOnI",
-   "HA-zeh-lehl-poh-nigh",
+   "hˌæzəlɛlpˈOnI",
+   "haz-uh-lel-POH-ny",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Heber": [
-   "ˈhibəɹ",
+   "hˈibəɹ",
    "HEE-buhr",
    true,
    ""
   ],
   "Heberite": [
-   "ˈhibəɹIt",
+   "hˈibəɹIt",
    "HEE-buh-right",
    true,
    ""
   ],
   "Hebronite": [
-   "ˈhibɹənIt",
+   "hˈibɹənIt",
    "HEE-bruh-night",
    true,
    ""
   ],
   "Hebronites": [
-   "ˈhibɹənIts",
+   "hˈibɹənIts",
    "HEE-bruh-nights",
    true,
    ""
   ],
   "Hegai": [
-   "ˈhɛɡI",
-   "HEH-gigh",
+   "hˈiɡˌI",
+   "HEE-guy",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Helah": [
-   "ˈhilə",
+   "hˈilə",
    "HEE-luh",
    true,
    ""
   ],
   "Helam": [
-   "ˈhilæm",
+   "hˈilæm",
    "HEE-lam",
    true,
    ""
   ],
   "Helbah": [
-   "ˈhɛlbə",
+   "hˈɛlbə",
    "HEHL-buh",
    true,
    ""
   ],
   "Helbon": [
-   "ˈhɛlbɑn",
+   "hˈɛlbɑn",
    "HEHL-bahn",
    true,
    ""
   ],
   "Heldai": [
-   "ˈhɛldI",
+   "hˈɛldI",
    "HEHL-digh",
    true,
    ""
   ],
   "Helech": [
-   "ˈhilɛk",
+   "hˈilɛk",
    "HEE-lehk",
    false,
    "no source; like Helek"
   ],
   "Heled": [
-   "ˈhilɛd",
+   "hˈilɛd",
    "HEE-lehd",
    false,
    "no source"
   ],
   "Helek": [
-   "ˈhilɛk",
+   "hˈilɛk",
    "HEE-lehk",
    true,
    ""
   ],
   "Helekite": [
-   "ˈhiləkIt",
+   "hˈiləkIt",
    "HEE-luh-kight",
    true,
    ""
   ],
   "Helem": [
-   "ˈhilɛm",
+   "hˈilɛm",
    "HEE-lehm",
    true,
    ""
   ],
   "Heleph": [
-   "ˈhilɛf",
+   "hˈilɛf",
    "HEE-lehf",
    true,
    ""
   ],
   "Helez": [
-   "ˈhilɛz",
+   "hˈilɛz",
    "HEE-lehz",
    true,
    ""
   ],
   "Heli": [
-   "ˈhilI",
+   "hˈilI",
    "HEE-ligh",
    true,
    ""
   ],
   "Helkai": [
-   "ˈhɛlkI",
+   "hˈɛlkI",
    "HEHL-kigh",
    true,
    ""
   ],
   "Helkath": [
-   "ˈhɛlkæθ",
+   "hˈɛlkæθ",
    "HEHL-kath",
    true,
    ""
   ],
   "Helon": [
-   "ˈhilɑn",
+   "hˈilɑn",
    "HEE-lahn",
    true,
    ""
   ],
   "Hemam": [
-   "ˈhimæm",
+   "hˈimæm",
    "HEE-mam",
    true,
    ""
   ],
   "Hemanites": [
-   "ˈhimənIts",
+   "hˈimənIts",
    "HEE-muh-nights",
    false,
    "no source"
   ],
   "Hemdan": [
-   "ˈhɛmdæn",
+   "hˈɛmdæn",
    "HEHM-dan",
    true,
    ""
   ],
   "Hena": [
-   "ˈhinə",
+   "hˈinə",
    "HEE-nuh",
    true,
    ""
   ],
   "Henadad": [
-   "ˈhɛnədæd",
+   "hˈɛnədæd",
    "HEH-nuh-dad",
    true,
    ""
   ],
   "Hepher": [
-   "ˈhifəɹ",
+   "hˈifəɹ",
    "HEE-fuhr",
    true,
    ""
   ],
   "Hepherite": [
-   "ˈhifəɹIt",
+   "hˈifəɹIt",
    "HEE-fuh-right",
    true,
    ""
   ],
   "Hephzibah": [
-   "ˈhɛfzɪbə",
+   "hˈɛfzɪbə",
    "HEHF-zih-buh",
    true,
    ""
   ],
   "Heresh": [
-   "ˈhiɹɛʃ",
+   "hˈɪɹɛʃ",
    "HEE-rehsh",
    true,
    ""
   ],
   "Hereth": [
-   "ˈhiɹɛθ",
+   "hˈɪɹɛθ",
    "HEE-rehth",
    true,
    ""
   ],
   "Hermogenes": [
-   "hɜɹmˈɑʤəniz",
+   "həɹmˈɑʤəniz",
    "hoor-MAH-juh-neez",
    true,
    ""
   ],
   "Hermon": [
-   "ˈhɜɹmən",
+   "hˈɜɹmən",
    "HOOR-muhn",
    true,
    ""
@@ -5689,25 +5689,25 @@
    ""
   ],
   "Heshbon": [
-   "ˈhɛʃbɑn",
+   "hˈɛʃbɑn",
    "HEHSH-bahn",
    true,
    ""
   ],
   "Heshmon": [
-   "ˈhɛʃmɑn",
+   "hˈɛʃmɑn",
    "HEHSH-mahn",
    true,
    ""
   ],
   "Heth": [
-   "ˈhɛθ",
+   "hˈɛθ",
    "HEHTH",
    false,
    "no source"
   ],
   "Hethlon": [
-   "ˈhɛθlɑn",
+   "hˈɛθlɑn",
    "HEHTH-lahn",
    true,
    ""
@@ -5719,43 +5719,43 @@
    ""
   ],
   "Hezion": [
-   "ˈhiziɑn",
+   "hˈiziɑn",
    "HEE-zee-ahn",
    true,
    ""
   ],
   "Hezir": [
-   "ˈhizɜɹ",
+   "hˈizəɹ",
    "HEE-zoor",
    true,
    ""
   ],
   "Hezro": [
-   "ˈhɛzɹO",
+   "hˈɛzɹO",
    "HEHZ-roh",
    false,
    "no source"
   ],
   "Hezron": [
-   "ˈhɛzɹɑn",
+   "hˈɛzɹɑn",
    "HEHZ-rahn",
    true,
    ""
   ],
   "Hezronite": [
-   "ˈhɛzɹənIt",
+   "hˈɛzɹənIt",
    "HEHZ-ruh-night",
    true,
    ""
   ],
   "Hiddai": [
-   "ˈhɪdI",
+   "hˈɪdI",
    "HIH-digh",
    true,
    ""
   ],
   "Hiel": [
-   "ˈhIɛl",
+   "hˈIɛl",
    "HIGH-ehl",
    false,
    "no source"
@@ -5773,7 +5773,7 @@
    ""
   ],
   "Hilen": [
-   "ˈhIlɛn",
+   "hˈIlɛn",
    "HIGH-lehn",
    true,
    ""
@@ -5785,37 +5785,37 @@
    ""
   ],
   "Hinnom": [
-   "ˈhɪnəm",
+   "hˈɪnəm",
    "HIH-nuhm",
    true,
    ""
   ],
   "Hirah": [
-   "ˈhIɹə",
+   "hˈIɹə",
    "HIGH-ruh",
    true,
    ""
   ],
   "Hiram": [
-   "ˈhIɹəm",
+   "hˈIɹəm",
    "HIGH-ruhm",
    true,
    ""
   ],
   "Hivite": [
-   "ˈhIvIt",
+   "hˈIvIt",
    "HIGH-vight",
    true,
    ""
   ],
   "Hivites": [
-   "ˈhIvIts",
+   "hˈIvIts",
    "HIGH-vights",
    true,
    ""
   ],
   "Hizki": [
-   "ˈhɪzkI",
+   "hˈɪzkI",
    "HIHZ-kigh",
    true,
    ""
@@ -5827,13 +5827,13 @@
    ""
   ],
   "Hobab": [
-   "ˈhObæb",
+   "hˈObæb",
    "HOH-bab",
    true,
    ""
   ],
   "Hobah": [
-   "ˈhObə",
+   "hˈObə",
    "HOH-buh",
    true,
    ""
@@ -5851,7 +5851,7 @@
    ""
   ],
   "Hodesh": [
-   "ˈhOdɛʃ",
+   "hˈOdɛʃ",
    "HOH-dehsh",
    true,
    ""
@@ -5869,85 +5869,85 @@
    ""
   ],
   "Hoglah": [
-   "ˈhɑɡlə",
+   "hˈɑɡlə",
    "HAHG-luh",
    true,
    ""
   ],
   "Hoham": [
-   "ˈhOhæm",
+   "hˈOhæm",
    "HOH-ham",
    true,
    ""
   ],
   "Homam": [
-   "ˈhOmæm",
+   "hˈOmæm",
    "HOH-mam",
    true,
    ""
   ],
   "Hophni": [
-   "ˈhɑfnI",
+   "hˈɑfnI",
    "HAHF-nigh",
    true,
    ""
   ],
   "Hophra": [
-   "ˈhɑfɹə",
+   "hˈɑfɹə",
    "HAHF-ruh",
    true,
    ""
   ],
   "Hor": [
-   "ˈhɔɹ",
+   "hˈɔɹ",
    "HAWR",
    false,
    "no source"
   ],
   "Horam": [
-   "ˈhɔɹæm",
+   "hˈɔɹæm",
    "HAW-ram",
    true,
    ""
   ],
   "Horeb": [
-   "ˈhɔɹɛb",
+   "hˈɔɹɛb",
    "HAW-rehb",
    true,
    ""
   ],
   "Horem": [
-   "ˈhɔɹɛm",
+   "hˈɔɹɛm",
    "HAW-rehm",
    true,
    ""
   ],
   "Horesh": [
-   "ˈhɔɹɛʃ",
+   "hˈɔɹɛʃ",
    "HAW-rehsh",
    false,
    "no source"
   ],
   "Hori": [
-   "ˈhɔɹI",
+   "hˈɔɹI",
    "HAW-righ",
    true,
    ""
   ],
   "Horite": [
-   "ˈhɔɹIt",
+   "hˈɔɹIt",
    "HAW-right",
    true,
    ""
   ],
   "Horites": [
-   "ˈhɔɹIts",
+   "hˈɔɹIts",
    "HAW-rights",
    true,
    ""
   ],
   "Hormah": [
-   "ˈhɔɹmə",
+   "hˈɔɹmə",
    "HAWR-muh",
    true,
    ""
@@ -5959,13 +5959,13 @@
    ""
   ],
   "Horonite": [
-   "ˈhɔɹənIt",
+   "hˈɔɹənIt",
    "HAW-ruh-night",
    true,
    ""
   ],
   "Hosah": [
-   "ˈhOsə",
+   "hˈOsə",
    "HOH-suh",
    true,
    ""
@@ -5977,7 +5977,7 @@
    ""
   ],
   "Hoshama": [
-   "ˈhɑʃəmə",
+   "hˈɑʃəmə",
    "HAH-shuh-muh",
    true,
    ""
@@ -5989,139 +5989,139 @@
    ""
   ],
   "Hotham": [
-   "ˈhOθæm",
+   "hˈOθæm",
    "HOH-tham",
    true,
    ""
   ],
   "Hothir": [
-   "ˈhOθɜɹ",
+   "hˈOθəɹ",
    "HOH-thoor",
    true,
    ""
   ],
   "Hubbah": [
-   "ˈhʌbə",
+   "hˈʌbə",
    "HUH-buh",
    false,
    "no source"
   ],
   "Hukkok": [
-   "ˈhʌkɑk",
+   "hˈʌkɑk",
    "HUH-kahk",
    true,
    ""
   ],
   "Hukok": [
-   "ˈhukɑk",
+   "hˈukɑk",
    "HOO-kahk",
    true,
    ""
   ],
   "Hul": [
-   "ˈhʌl",
+   "hˈʌl",
    "HUHL",
    false,
    "no source"
   ],
   "Huldah": [
-   "ˈhʌldə",
+   "hˈʌldə",
    "HUHL-duh",
    true,
    ""
   ],
   "Humtah": [
-   "ˈhʌmtə",
+   "hˈʌmtə",
    "HUHM-tuh",
    true,
    ""
   ],
   "Hupham": [
-   "ˈhufæm",
+   "hˈufæm",
    "HOO-fam",
    true,
    ""
   ],
   "Huphamite": [
-   "ˈhufəmIt",
+   "hˈufəmIt",
    "HOO-fuh-might",
    true,
    ""
   ],
   "Huppah": [
-   "ˈhʌpə",
+   "hˈʌpə",
    "HUH-puh",
    true,
    ""
   ],
   "Huppim": [
-   "ˈhʌpɪm",
+   "hˈʌpɪm",
    "HUH-pihm",
    true,
    ""
   ],
   "Huppites": [
-   "ˈhʌpIts",
+   "hˈʌpIts",
    "HUH-pights",
    false,
    "no source"
   ],
   "Hur": [
-   "ˈhɜɹ",
+   "hˈɜɹ",
    "HOOR",
    false,
    "no source; common American HUR"
   ],
   "Hurai": [
-   "ˈhuɹI",
+   "hˈʊɹI",
    "HOO-righ",
    true,
    ""
   ],
   "Huram": [
-   "ˈhuɹæm",
+   "hˈʊɹæm",
    "HOO-ram",
    true,
    ""
   ],
   "Huri": [
-   "ˈhuɹI",
+   "hˈʊɹI",
    "HOO-righ",
    true,
    ""
   ],
   "Hushah": [
-   "ˈhuʃə",
+   "hˈuʃə",
    "HOO-shuh",
    true,
    ""
   ],
   "Hushai": [
-   "ˈhuʃI",
+   "hˈuʃI",
    "HOO-shigh",
    true,
    ""
   ],
   "Husham": [
-   "ˈhuʃæm",
+   "hˈuʃæm",
    "HOO-sham",
    true,
    ""
   ],
   "Hushathite": [
-   "ˈhuʃəθIt",
+   "hˈuʃəθIt",
    "HOO-shuh-thight",
    true,
    ""
   ],
   "Hushim": [
-   "ˈhuʃɪm",
+   "hˈuʃɪm",
    "HOO-shihm",
    true,
    ""
   ],
   "Hushites": [
-   "ˈhuʃIts",
+   "hˈuʃIts",
    "HOO-shights",
    false,
    "no source"
@@ -6145,10 +6145,10 @@
    ""
   ],
   "Ibneiah": [
-   "ɪbnˈIə",
-   "ihb-NIGH-uh",
+   "ɪbnˈiə",
+   "ib-NEE-uh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Ibnijah": [
    "ɪbnˈIʤə",
@@ -6313,10 +6313,10 @@
    ""
   ],
   "Iphdeiah": [
-   "ɪfdˈIə",
-   "ihf-DIGH-uh",
-   false,
-   "Ford only, vowel of -deiah uncertain"
+   "ɪfdˈiə",
+   "if-DEE-uh",
+   true,
+   "ISBE 1915"
   ],
   "Iphtah": [
    "ˈɪftə",
@@ -6547,7 +6547,7 @@
    ""
   ],
   "Ituraea": [
-   "ɪtuɹˈiə",
+   "ɪtʊɹˈiə",
    "ih-too-REE-uh",
    true,
    ""
@@ -6625,13 +6625,13 @@
    ""
   ],
   "Jaanai": [
-   "ʤəˈAnI",
-   "juh-AY-nigh",
+   "ʤˈAənI",
+   "JAY-uh-ny",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Jaar": [
-   "ˈʤAɑɹ",
+   "ʤˈAɑɹ",
    "JAY-ahr",
    false,
    "no source"
@@ -6649,7 +6649,7 @@
    ""
   ],
   "Jaasu": [
-   "ˈʤAəsu",
+   "ʤˈAəsu",
    "JAY-uh-soo",
    true,
    ""
@@ -6673,73 +6673,73 @@
    ""
   ],
   "Jabal": [
-   "ˈʤAbæl",
+   "ʤˈAbæl",
    "JAY-bal",
    true,
    ""
   ],
   "Jabbok": [
-   "ˈʤæbɑk",
+   "ʤˈæbɑk",
    "JA-bahk",
    true,
    ""
   ],
   "Jabesh": [
-   "ˈʤAbɛʃ",
+   "ʤˈAbɛʃ",
    "JAY-behsh",
    true,
    ""
   ],
   "Jabez": [
-   "ˈʤAbɛz",
+   "ʤˈAbɛz",
    "JAY-behz",
    true,
    ""
   ],
   "Jabin": [
-   "ˈʤAbɪn",
+   "ʤˈAbɪn",
    "JAY-bihn",
    true,
    ""
   ],
   "Jabneel": [
-   "ˈʤæbniɛl",
+   "ʤˈæbniɛl",
    "JAB-nee-ehl",
    true,
    ""
   ],
   "Jabneh": [
-   "ˈʤæbnɛ",
+   "ʤˈæbnɛ",
    "JAB-neh",
    true,
    ""
   ],
   "Jacan": [
-   "ˈʤAkæn",
+   "ʤˈAkæn",
    "JAY-kan",
    true,
    ""
   ],
   "Jachin": [
-   "ˈʤAkɪn",
+   "ʤˈAkɪn",
    "JAY-kihn",
    true,
    ""
   ],
   "Jachinite": [
-   "ˈʤAkɪnIt",
+   "ʤˈAkɪnIt",
    "JAY-kih-night",
    false,
    "no source for the -ite form"
   ],
   "Jada": [
-   "ˈʤAdə",
+   "ʤˈAdə",
    "JAY-duh",
    true,
    ""
   ],
   "Jaddai": [
-   "ˈʤædI",
+   "ʤˈædI",
    "JA-digh",
    false,
    "no source"
@@ -6751,31 +6751,31 @@
    ""
   ],
   "Jadon": [
-   "ˈʤAdɑn",
+   "ʤˈAdɑn",
    "JAY-dahn",
    true,
    ""
   ],
   "Jael": [
-   "ˈʤAəl",
+   "ʤˈAəl",
    "JAY-uhl",
    true,
    ""
   ],
   "Jagur": [
-   "ˈʤAɡɜɹ",
+   "ʤˈAɡəɹ",
    "JAY-goor",
    true,
    ""
   ],
   "Jahath": [
-   "ˈʤAhæθ",
+   "ʤˈAhæθ",
    "JAY-hath",
    true,
    ""
   ],
   "Jahaz": [
-   "ˈʤAhæz",
+   "ʤˈAhæz",
    "JAY-haz",
    true,
    ""
@@ -6787,85 +6787,85 @@
    ""
   ],
   "Jahdai": [
-   "ˈʤɑdI",
+   "ʤˈɑdI",
    "JAH-digh",
    true,
    ""
   ],
   "Jahdiel": [
-   "ˈʤɑdiɛl",
+   "ʤˈɑdiɛl",
    "JAH-dee-ehl",
    true,
    ""
   ],
   "Jahdo": [
-   "ˈʤɑdO",
+   "ʤˈɑdO",
    "JAH-doh",
    true,
    ""
   ],
   "Jahleel": [
-   "ˈʤɑliɛl",
+   "ʤˈɑliɛl",
    "JAH-lee-ehl",
    true,
    ""
   ],
   "Jahleelite": [
-   "ˈʤɑliəlIt",
+   "ʤˈɑliəlIt",
    "JAH-lee-uh-light",
    false,
    "no source for the -ite form"
   ],
   "Jahmai": [
-   "ˈʤɑmI",
+   "ʤˈɑmI",
    "JAH-migh",
    true,
    ""
   ],
   "Jahzah": [
-   "ˈʤɑzə",
+   "ʤˈɑzə",
    "JAH-zuh",
    true,
    ""
   ],
   "Jahzeel": [
-   "ˈʤɑziɛl",
+   "ʤˈɑziɛl",
    "JAH-zee-ehl",
    true,
    ""
   ],
   "Jahzeelite": [
-   "ˈʤɑziəlIt",
+   "ʤˈɑziəlIt",
    "JAH-zee-uh-light",
    false,
    "no source for the -ite form"
   ],
   "Jahzeiah": [
-   "ˈʤɑziə",
+   "ʤˈɑziə",
    "JAH-zee-uh",
    false,
    "Ford only; vowels of -zeiah uncertain"
   ],
   "Jahzerah": [
-   "ˈʤɑzəɹə",
+   "ʤˈɑzəɹə",
    "JAH-zuh-ruh",
    true,
    ""
   ],
   "Jahziel": [
-   "ˈʤɑziɛl",
+   "ʤˈɑziɛl",
    "JAH-zee-ehl",
    true,
    ""
   ],
   "Jair": [
-   "ˈʤAɜɹ",
+   "ʤˈAəɹ",
    "JAY-oor",
    false,
    "no source; Judges 10 name"
   ],
   "Jairite": [
-   "ˈʤAəɹIt",
+   "ʤˈAəɹIt",
    "JAY-uh-right",
    true,
    ""
@@ -6877,67 +6877,67 @@
    "Ford JAY-EYE-rus; everyday American often JAY-ih-rus"
   ],
   "Jakeh": [
-   "ˈʤAkɛ",
+   "ʤˈAkɛ",
    "JAY-keh",
    true,
    ""
   ],
   "Jakim": [
-   "ˈʤAkɪm",
+   "ʤˈAkɪm",
    "JAY-kihm",
    true,
    ""
   ],
   "Jalam": [
-   "ˈʤAlæm",
+   "ʤˈAlæm",
    "JAY-lam",
    true,
    ""
   ],
   "Jalon": [
-   "ˈʤAlɑn",
+   "ʤˈAlɑn",
    "JAY-lahn",
    true,
    ""
   ],
   "Jambres": [
-   "ˈʤæmbɹiz",
+   "ʤˈæmbɹiz",
    "JAM-breez",
    false,
    "no source; 2 Timothy 3:8"
   ],
   "Jamin": [
-   "ˈʤAmɪn",
+   "ʤˈAmɪn",
    "JAY-mihn",
    true,
    ""
   ],
   "Jaminite": [
-   "ˈʤAmɪnIt",
+   "ʤˈAmɪnIt",
    "JAY-mih-night",
    false,
    "no source for the -ite form"
   ],
   "Jamlech": [
-   "ˈʤæmlɛk",
+   "ʤˈæmlɛk",
    "JAM-lehk",
    true,
    ""
   ],
   "Janim": [
-   "ˈʤAnɪm",
+   "ʤˈAnɪm",
    "JAY-nihm",
    true,
    ""
   ],
   "Jannai": [
-   "ˈʤænI",
+   "ʤˈænI",
    "JA-nigh",
    true,
    ""
   ],
   "Jannes": [
-   "ˈʤæniz",
+   "ʤˈæniz",
    "JA-neez",
    false,
    "no source; 2 Timothy 3:8"
@@ -6955,37 +6955,37 @@
    "no source"
   ],
   "Japhlet": [
-   "ˈʤæflɛt",
+   "ʤˈæflɛt",
    "JAF-leht",
    true,
    ""
   ],
   "Japhletites": [
-   "ʤæflˈitIts",
-   "jaf-LEE-tights",
+   "ʤˈæflətˌIts",
+   "JAF-luh-tites",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Jarah": [
-   "ˈʤAɹə",
+   "ʤˈɛɹə",
    "JAY-ruh",
    true,
    ""
   ],
   "Jarha": [
-   "ˈʤɑɹhə",
+   "ʤˈɑɹhə",
    "JAHR-huh",
    true,
    ""
   ],
   "Jarib": [
-   "ˈʤAɹɪb",
+   "ʤˈɛɹɪb",
    "JAY-rihb",
    true,
    ""
   ],
   "Jarmuth": [
-   "ˈʤɑɹmʌθ",
+   "ʤˈɑɹmʌθ",
    "JAHR-muhth",
    true,
    ""
@@ -6997,13 +6997,13 @@
    ""
   ],
   "Jashar": [
-   "ˈʤAʃɑɹ",
+   "ʤˈAʃɑɹ",
    "JAY-shahr",
    true,
    ""
   ],
   "Jashen": [
-   "ˈʤAʃɛn",
+   "ʤˈAʃɛn",
    "JAY-shehn",
    true,
    ""
@@ -7015,43 +7015,43 @@
    ""
   ],
   "Jashub": [
-   "ˈʤæʃʌb",
+   "ʤˈæʃʌb",
    "JA-shuhb",
    true,
    ""
   ],
   "Jashubite": [
-   "ˈʤæʃəbIt",
+   "ʤˈæʃəbIt",
    "JA-shuh-bight",
    false,
    "no source for the -ite form"
   ],
   "Jathniel": [
-   "ˈʤæθniɛl",
+   "ʤˈæθniɛl",
    "JATH-nee-ehl",
    true,
    ""
   ],
   "Jattir": [
-   "ˈʤætɜɹ",
+   "ʤˈætəɹ",
    "JA-toor",
    true,
    ""
   ],
   "Jazer": [
-   "ˈʤAzɜɹ",
+   "ʤˈAzəɹ",
    "JAY-zoor",
    true,
    ""
   ],
   "Jaziz": [
-   "ˈʤAzɪz",
+   "ʤˈAzɪz",
    "JAY-zihz",
    true,
    ""
   ],
   "Jearim": [
-   "ˈʤiəɹɪm",
+   "ʤˈiəɹɪm",
    "JEE-uh-rihm",
    false,
    "no source"
@@ -7069,19 +7069,19 @@
    "no source; rare"
   ],
   "Jebus": [
-   "ˈʤibəs",
+   "ʤˈibəs",
    "JEE-buhs",
    true,
    ""
   ],
   "Jebusite": [
-   "ˈʤɛbjusIt",
+   "ʤˈɛbjusIt",
    "JEH-byoo-sight",
    true,
    ""
   ],
   "Jebusites": [
-   "ˈʤɛbjusIts",
+   "ʤˈɛbjusIts",
    "JEH-byoo-sights",
    true,
    ""
@@ -7123,16 +7123,16 @@
    ""
   ],
   "Jeduthun": [
-   "ˈʤɛduθʌn",
-   "JEH-doo-thuhn",
-   false,
-   "Ford first-syllable stress; American often jeh-DOO-thun"
+   "ʤədˈuθən",
+   "juh-DOO-thun",
+   true,
+   "ISBE 1915"
   ],
   "Jeduthunites": [
-   "ˈʤɛduθənIts",
-   "JEH-doo-thuh-nights",
+   "ʤədˈuθənˌIts",
+   "juh-DOO-thun-ites",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Jehallelel": [
    "ʤɛhˈæləlɛl",
@@ -7141,10 +7141,10 @@
    "no source; rare"
   ],
   "Jehdeiah": [
-   "ʤɛdˈIə",
-   "jeh-DIGH-uh",
+   "ʤədˈiə",
+   "juh-DEE-uh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Jehezkel": [
    "ʤɛhˈɛzkɛl",
@@ -7177,10 +7177,10 @@
    ""
   ],
   "Jehoaddah": [
-   "ʤɛhˈOædə",
-   "jeh-HOH-a-duh",
+   "ʤˌɛhOˈædə",
+   "jeh-hoh-AD-uh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Jehoaddan": [
    "ʤɛhOˈædæn",
@@ -7345,7 +7345,7 @@
    ""
   ],
   "Jerah": [
-   "ʤˈiɹə",
+   "ʤˈɪɹə",
    "JEE-ruh",
    true,
    ""
@@ -7369,10 +7369,10 @@
    ""
   ],
   "Jeremoth": [
-   "ʤəɹˈimɑθ",
-   "juh-REE-mahth",
+   "ʤˈɛɹəmɑθ",
+   "JER-uh-moth",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Jeriah": [
    "ʤəɹˈIə",
@@ -7471,10 +7471,10 @@
    ""
   ],
   "Jesher": [
-   "ʤˈɛʃəɹ",
-   "JEH-shuhr",
+   "ʤˈiʃəɹ",
+   "JEE-sher",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Jeshimon": [
    "ʤˈɛʃɪmɑn",
@@ -7513,16 +7513,16 @@
    ""
   ],
   "Jether": [
-   "ʤˈɛθəɹ",
-   "JEH-thuhr",
+   "ʤˈiθəɹ",
+   "JEE-ther",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Jetheth": [
-   "ʤˈɛθɛθ",
-   "JEH-thehth",
+   "ʤˈiθɛθ",
+   "JEE-theth",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Jethro": [
    "ʤˈɛθɹO",
@@ -7615,10 +7615,10 @@
    "no dictionary source"
   ],
   "Joahaz": [
-   "ʤOˈAhæz",
-   "joh-AY-haz",
+   "ʤˈOəhæz",
+   "JOH-uh-haz",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Joanan": [
    "ʤOˈAnən",
@@ -7807,10 +7807,10 @@
    ""
   ],
   "Joshah": [
-   "ʤˈɑʃə",
-   "JAH-shuh",
+   "ʤˈOʃə",
+   "JOH-shuh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Joshaphat": [
    "ʤˈɑʃəfæt",
@@ -7825,10 +7825,10 @@
    ""
   ],
   "Joshbekashah": [
-   "ʤɑʃbˈɛkəʃə",
-   "jahsh-BEH-kuh-shuh",
-   false,
-   "Oxford stresses -ka-, Ford -bek-"
+   "ʤˌɑʃbəkˈAʃə",
+   "josh-buh-KAY-shuh",
+   true,
+   "ISBE 1915"
   ],
   "Joshibiah": [
    "ʤɑʃɪbˈIə",
@@ -8047,10 +8047,10 @@
    ""
   ],
   "Keilah": [
-   "kˈIlə",
-   "KEYE-luh",
-   false,
-   "KY-luh vs kee-EYE-luh vs KEE-luh in use"
+   "kiˈIlə",
+   "kee-EYE-luh",
+   true,
+   "ISBE 1915"
   ],
   "Kelaiah": [
    "kəlˈAə",
@@ -8089,16 +8089,16 @@
    ""
   ],
   "Kenite": [
-   "kˈɛnIt",
-   "KEH-neyet",
+   "kˈinˌIt",
+   "KEE-nite",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Kenites": [
-   "kˈɛnIts",
-   "KEH-neyets",
+   "kˈinˌIts",
+   "KEE-nites",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Kenizzite": [
    "kˈɛnɪzˌIt",
@@ -8113,19 +8113,19 @@
    ""
   ],
   "Kerioth": [
-   "kˈɛɹiɑθ",
-   "KEH-ree-ahth",
+   "kˈɪɹiɑθ",
+   "KEER-ee-oth",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Keros": [
-   "kˈiɹɑs",
+   "kˈɪɹɑs",
    "KEE-rahs",
    true,
    ""
   ],
   "Keturah": [
-   "kətˈuɹə",
+   "kətˈʊɹə",
    "kuh-TOO-ruh",
    true,
    ""
@@ -8137,10 +8137,10 @@
    ""
   ],
   "Kibzaim": [
-   "kˈɪbzAm",
-   "KIHB-zaym",
+   "kɪbzˈAɪm",
+   "kib-ZAY-im",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Kiriathaim": [
    "kˌɪɹiəθˈAəm",
@@ -8233,10 +8233,10 @@
    "no dictionary source; KOZ vs KOHZ"
   ],
   "Kue": [
-   "kˈu",
-   "KOO",
-   false,
-   "no dictionary source"
+   "kjˈui",
+   "KYOO-ee",
+   true,
+   "ISBE 1915"
   ],
   "Kushaiah": [
    "kuʃˈAə",
@@ -8353,10 +8353,10 @@
    ""
   ],
   "Lebaoth": [
-   "lˈɛbAɑθ",
-   "LEH-bay-ahth",
+   "ləbˈAɑθ",
+   "luh-BAY-oth",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Lebonah": [
    "lɪbˈOnə",
@@ -8401,10 +8401,10 @@
    "no dictionary source"
   ],
   "Leummites": [
-   "lˈiəmˌIts",
-   "LEE-uh-meyets",
-   false,
-   "no dictionary source"
+   "liˈʌmˌIts",
+   "lee-UM-ites",
+   true,
+   "ISBE 1915"
   ],
   "Libnah": [
    "lˈɪbnə",
@@ -8539,10 +8539,10 @@
    ""
   ],
   "Maadai": [
-   "mAˈædI",
-   "may-A-deye",
+   "mˈAədI",
+   "MAY-uh-dye",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Maadiah": [
    "mAədˈIə",
@@ -8569,10 +8569,10 @@
    ""
   ],
   "Maaseiah": [
-   "mAəsˈAə",
-   "may-uh-SAY-uh",
+   "mˌAəsˈiə",
+   "may-uh-SEE-uh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Maath": [
    "mˈAæθ",
@@ -8599,10 +8599,10 @@
    ""
   ],
   "Machbenah": [
-   "mˈækbənə",
-   "MAK-buh-nuh",
+   "mækbˈinə",
+   "mak-BEE-nuh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Machi": [
    "mˈAkI",
@@ -8623,10 +8623,10 @@
    ""
   ],
   "Machnadebai": [
-   "mˌæknədˈɛbI",
-   "mak-nuh-DEH-beye",
-   false,
-   "Oxford stresses the last syllable, Ford the third"
+   "mæknˈædəbˌI",
+   "mak-NAD-uh-by",
+   true,
+   "ISBE 1915"
   ],
   "Machpelah": [
    "mækpˈilə",
@@ -8707,10 +8707,10 @@
    ""
   ],
   "Maharai": [
-   "məhˈɑɹI",
-   "muh-HAH-reye",
+   "mˈAhəɹˌI",
+   "MAY-huh-rye",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Mahath": [
    "mˈAhæθ",
@@ -8725,10 +8725,10 @@
    ""
   ],
   "Mahazioth": [
-   "məhˈæziɑθ",
-   "muh-HA-zee-ahth",
+   "məhˈAziɑθ",
+   "muh-HAY-zee-oth",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Mahlah": [
    "mˈɑlə",
@@ -8767,10 +8767,10 @@
    ""
   ],
   "Mahseiah": [
-   "mɑsˈAə",
-   "mah-SAY-uh",
+   "məsˈiə",
+   "muh-SEE-uh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Makaz": [
    "mˈAkæz",
@@ -8869,10 +8869,10 @@
    ""
   ],
   "Manahathites": [
-   "mənˈAhəθˌIts",
-   "muh-NAY-huh-theyets",
-   false,
-   "Ford stresses the second syllable, but the base name Manahath is stressed on the first"
+   "mˈænəhæθˌIts",
+   "MAN-uh-hath-ites",
+   true,
+   "ISBE 1915"
   ],
   "Manassites": [
    "mənˈæsˌIts",
@@ -8953,16 +8953,16 @@
    ""
   ],
   "Matred": [
-   "mˈætɹɛd",
-   "MAT-rehd",
+   "mˈAtɹɛd",
+   "MAY-tred",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Matri": [
-   "mˈætɹI",
-   "MAT-ree",
+   "mˈAtɹˌI",
+   "MAY-try",
    true,
-   "final -i rule"
+   "ISBE 1915"
   ],
   "Mattan": [
    "mˈætæn",
@@ -9001,10 +9001,10 @@
    ""
   ],
   "Mattenai": [
-   "mætənˈI",
-   "ma-tuh-NEYE",
+   "mˈætənˌI",
+   "MAT-uh-ny",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Matthan": [
    "mˈæθæn",
@@ -9049,16 +9049,16 @@
    ""
   ],
   "Mecherathite": [
-   "mɪkˈɛɹəθˌIt",
-   "mih-KEH-ruh-theyet",
+   "məkˈɪɹəθˌIt",
+   "muh-KEER-uh-thite",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Meconah": [
-   "mˈɛkənə",
-   "MEH-kuh-nuh",
+   "məkˈOnə",
+   "muh-KOH-nuh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Medad": [
    "mˈidæd",
@@ -9133,10 +9133,10 @@
    ""
   ],
   "Melech": [
-   "mˈɛlɛk",
-   "MEH-lehk",
-   false,
-   "no dictionary source"
+   "mˈilɛk",
+   "MEE-lek",
+   true,
+   "ISBE 1915"
   ],
   "Memucan": [
    "məmjˈukən",
@@ -9157,10 +9157,10 @@
    ""
   ],
   "Meonothai": [
-   "mˌiɑnəθˈI",
-   "mee-ah-nuh-THEYE",
+   "miˈɑnəθˌI",
+   "mee-ON-uh-thy",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Mephaath": [
    "mˈɛfAəθ",
@@ -9175,10 +9175,10 @@
    ""
   ],
   "Merab": [
-   "mˈɛɹæb",
-   "MEH-rab",
+   "mˈɪɹæb",
+   "MEER-ab",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Meraiah": [
    "məɹˈAə",
@@ -9193,22 +9193,22 @@
    "Oxford and Ford differ on the sound of -ai-"
   ],
   "Merari": [
-   "məɹˈɑɹI",
-   "muh-RAH-ree",
+   "məɹˈɛɹI",
+   "muh-RAIR-eye",
    true,
-   "final -i rule"
+   "ISBE 1915"
   ],
   "Merarite": [
-   "məɹˈɑɹˌIt",
-   "muh-RAH-reyet",
+   "məɹˈɛɹˌIt",
+   "muh-RAIR-ite",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Merarites": [
-   "məɹˈɑɹˌIts",
-   "muh-RAH-reyets",
+   "məɹˈɛɹˌIts",
+   "muh-RAIR-ites",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Merathaim": [
    "mɛɹəθˈAɪm",
@@ -9229,7 +9229,7 @@
    ""
   ],
   "Merom": [
-   "mˈiɹɑm",
+   "mˈɪɹɑm",
    "MEE-rahm",
    true,
    ""
@@ -9241,7 +9241,7 @@
    ""
   ],
   "Meroz": [
-   "mˈiɹɑz",
+   "mˈɪɹɑz",
    "MEE-rahz",
    true,
    ""
@@ -9475,16 +9475,16 @@
    ""
   ],
   "Mishal": [
-   "mˈɪʃəl",
-   "MIH-shuhl",
+   "mˈIʃəl",
+   "MY-shul",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Misham": [
-   "mˈɪʃæm",
-   "MIH-sham",
+   "mˈIʃæm",
+   "MY-sham",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Mishma": [
    "mˈɪʃmə",
@@ -9589,10 +9589,10 @@
    ""
   ],
   "Moladah": [
-   "mˈOlədə",
-   "MOH-luh-duh",
-   false,
-   "Oxford long o, Ford short o"
+   "mˈɑlədə",
+   "MOL-uh-duh",
+   true,
+   "ISBE 1915"
   ],
   "Molech": [
    "mˈOlɛk",
@@ -9631,13 +9631,13 @@
    ""
   ],
   "Moserah": [
-   "mOzˈiɹə",
+   "mOzˈɪɹə",
    "moh-ZEE-ruh",
    false,
    "no dictionary source; like Moseroth"
   ],
   "Moseroth": [
-   "mOsˈiɹɑθ",
+   "mOsˈɪɹɑθ",
    "moh-SEE-rahth",
    true,
    ""
@@ -9793,10 +9793,10 @@
    "final -i rule"
   ],
   "Naharai": [
-   "nəhˈɑɹI",
-   "nuh-HAH-reye",
+   "nˈAhəɹˌI",
+   "NAY-huh-rye",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Nahash": [
    "nˈAhæʃ",
@@ -9931,10 +9931,10 @@
    "no dictionary source"
   ],
   "Nebuzaradan": [
-   "nɛbjuzˈɑɹədæn",
-   "nehb-yoo-ZAH-ruh-dan",
+   "nˌɛbjəzəɹˈAdən",
+   "neb-yuh-zuh-RAY-dun",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Neco": [
    "nˈikO",
@@ -9997,10 +9997,10 @@
    "no dictionary source; derived from Nemuel"
   ],
   "Nepheg": [
-   "nˈɛfɛɡ",
-   "NEH-fehg",
+   "nˈifɛɡ",
+   "NEE-feg",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Nephilim": [
    "nˈɛfɪlɪm",
@@ -10039,7 +10039,7 @@
    ""
   ],
   "Neri": [
-   "nˈiɹI",
+   "nˈɪɹI",
    "NEE-reye",
    true,
    ""
@@ -10051,10 +10051,10 @@
    ""
   ],
   "Netaim": [
-   "nˈɛtAəm",
-   "NEH-tay-uhm",
+   "nˈitəɪm",
+   "NEE-tuh-im",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Nethanel": [
    "nəθˈænəl",
@@ -10501,10 +10501,10 @@
    ""
   ],
   "Paruah": [
-   "pˈɑɹuə",
-   "PAH-roo-uh",
+   "pəɹˈuə",
+   "puh-ROO-uh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Parvaim": [
    "pɑɹvˈAəm",
@@ -10555,10 +10555,10 @@
    ""
   ],
   "Pau": [
-   "pˈW",
-   "POW",
-   false,
-   "no dictionary source"
+   "pˈAˌu",
+   "PAY-oo",
+   true,
+   "ISBE 1915"
   ],
   "Paul": [
    "pˈɔl",
@@ -10687,7 +10687,7 @@
    ""
   ],
   "Perath": [
-   "pˈiɹæθ",
+   "pˈɪɹæθ",
    "PEE-rath",
    false,
    "no dictionary source"
@@ -10699,7 +10699,7 @@
    "Oxford stresses the second syllable, Ford the first"
   ],
   "Peresh": [
-   "pˈiɹɛʃ",
+   "pˈɪɹɛʃ",
    "PEE-rehsh",
    true,
    ""
@@ -10903,10 +10903,10 @@
    ""
   ],
   "Poratha": [
-   "pəɹˈɑθə",
-   "por-AH-thuh",
-   false,
-   "Oxford and Ford stress differ; guessed"
+   "pəɹˈAθə",
+   "puh-RAY-thuh",
+   true,
+   "ISBE 1915"
   ],
   "Porcius": [
    "pˈɔɹʃəs",
@@ -10915,10 +10915,10 @@
    "no source"
   ],
   "Potiphera": [
-   "pˈɑtᵻfˌɛɹə",
-   "POT-ih-fer-uh",
-   false,
-   "rare; Ford stress"
+   "pətˈɪfəɹə",
+   "puh-TIF-er-uh",
+   true,
+   "ISBE 1915"
   ],
   "Prisca": [
    "pɹˈɪskə",
@@ -11353,10 +11353,10 @@
    ""
   ],
   "Rimmono": [
-   "ɹˈɪmənO",
-   "RIM-uh-no",
+   "ɹɪmˈOnO",
+   "rim-OH-no",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Rinnah": [
    "ɹˈɪnə",
@@ -11383,10 +11383,10 @@
    ""
   ],
   "Rizia": [
-   "ɹɪzˈiə",
-   "rih-ZEE-uh",
-   false,
-   "rare; Ford stress"
+   "ɹˈɪziə",
+   "RIZ-ee-uh",
+   true,
+   "ISBE 1915"
   ],
   "Rizpah": [
    "ɹˈɪzpə",
@@ -11401,10 +11401,10 @@
    "no source"
   ],
   "Rogelim": [
-   "ɹOɡˈɛlɪm",
-   "roh-GEL-im",
-   false,
-   "sources disagree"
+   "ɹˈOɡəlɪm",
+   "ROH-guh-lim",
+   true,
+   "ISBE 1915"
   ],
   "Rohgah": [
    "ɹˈOɡə",
@@ -11641,10 +11641,10 @@
    ""
   ],
   "Semein": [
-   "sˈɛmiɪn",
-   "SEM-ee-in",
-   false,
-   "no source"
+   "səmˈiɪn",
+   "suh-MEE-in",
+   true,
+   "ISBE 1915"
   ],
   "Senaah": [
    "sənˈAə",
@@ -11695,7 +11695,7 @@
    ""
   ],
   "Serah": [
-   "sˈiɹə",
+   "sˈɪɹə",
    "SEER-uh",
    true,
    ""
@@ -11719,13 +11719,13 @@
    ""
   ],
   "Serug": [
-   "sˈiɹʌɡ",
+   "sˈɪɹʌɡ",
    "SEE-rug",
    true,
    ""
   ],
   "Sethur": [
-   "sˈiθɜɹ",
+   "sˈiθəɹ",
    "SEE-thur",
    true,
    ""
@@ -11893,10 +11893,10 @@
    ""
   ],
   "Shamsherai": [
-   "ʃæmʃəɹˈI",
-   "sham-shuh-RY",
-   false,
-   "rare"
+   "ʃˈæmʃəɹˌI",
+   "SHAM-shuh-rye",
+   true,
+   "ISBE 1915"
   ],
   "Shapham": [
    "ʃˈAfæm",
@@ -11929,7 +11929,7 @@
    ""
   ],
   "Sharar": [
-   "ʃˈAɹɑɹ",
+   "ʃˈɛɹɑɹ",
    "SHAY-rar",
    true,
    ""
@@ -11947,10 +11947,10 @@
    ""
   ],
   "Shashai": [
-   "ʃˈæʃI",
-   "SHASH-eye",
-   false,
-   "sources disagree"
+   "ʃˈAʃˌI",
+   "SHAY-shy",
+   true,
+   "ISBE 1915"
   ],
   "Shashak": [
    "ʃˈAʃæk",
@@ -11959,16 +11959,16 @@
    ""
   ],
   "Shaul": [
-   "ʃˈɔl",
-   "SHAWL",
+   "ʃˈAəl",
+   "SHAY-ul",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Shaulite": [
-   "ʃˈɔlˌIt",
-   "SHAWL-ite",
+   "ʃˈAəlˌIt",
+   "SHAY-ul-ite",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Shaveh": [
    "ʃˈAvɛ",
@@ -12007,10 +12007,10 @@
    ""
   ],
   "Shebat": [
-   "ʃˈibæt",
-   "SHEE-bat",
+   "ʃəbˈæt",
+   "shuh-BAT",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Sheber": [
    "ʃˈibəɹ",
@@ -12157,22 +12157,22 @@
    ""
   ],
   "Shemer": [
-   "ʃˈimɜɹ",
+   "ʃˈiməɹ",
    "SHEE-mer",
    true,
    ""
   ],
   "Shemida": [
-   "ʃˈimədə",
-   "SHEE-muh-duh",
+   "ʃəmˈIdə",
+   "shuh-MY-duh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Shemidaite": [
-   "ʃˈimədAˌIt",
-   "SHEE-muh-day-ite",
-   false,
-   "derived; guessed"
+   "ʃəmˈIdəˌIt",
+   "shuh-MY-duh-ite",
+   true,
+   "ISBE 1915"
   ],
   "Sheminith": [
    "ʃˈɛmɪnɪθ",
@@ -12211,7 +12211,7 @@
    ""
   ],
   "Shepher": [
-   "ʃˈifɜɹ",
+   "ʃˈifəɹ",
    "SHEE-fer",
    true,
    ""
@@ -12235,7 +12235,7 @@
    ""
   ],
   "Sheresh": [
-   "ʃˈiɹɛʃ",
+   "ʃˈɪɹɛʃ",
    "SHEER-esh",
    true,
    ""
@@ -12289,10 +12289,10 @@
    ""
   ],
   "Shigionoth": [
-   "ʃɪɡˈIənɑθ",
-   "shig-EYE-uh-noth",
+   "ʃˌɪɡiˈOnɑθ",
+   "shig-ee-OH-noth",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Shihor": [
    "ʃˈIhɔɹ",
@@ -12559,7 +12559,7 @@
    ""
   ],
   "Shomer": [
-   "ʃˈOmɜɹ",
+   "ʃˈOməɹ",
    "SHO-mer",
    true,
    ""
@@ -12853,7 +12853,7 @@
    ""
   ],
   "Sopater": [
-   "sˈOpətɜɹ",
+   "sˈOpətəɹ",
    "SO-puh-ter",
    true,
    ""
@@ -13099,10 +13099,10 @@
    ""
   ],
   "Tanhumeth": [
-   "tˈænhəməθ",
-   "TAN-hoo-meth",
-   false,
-   "sources disagree"
+   "tænhˈumɛθ",
+   "tan-HYOO-meth",
+   true,
+   "ISBE 1915"
   ],
   "Taphath": [
    "tˈAfæθ",
@@ -13213,13 +13213,13 @@
    "final -i rule"
   ],
   "Terah": [
-   "tˈɛɹə",
-   "TAIR-uh",
+   "tˈɪɹə",
+   "TEER-uh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Teresh": [
-   "tˈiɹɛʃ",
+   "tˈɪɹɛʃ",
    "TEER-esh",
    true,
    ""
@@ -13231,7 +13231,7 @@
    ""
   ],
   "Tertullus": [
-   "tɜɹtˈʌləs",
+   "təɹtˈʌləs",
    "ter-TUL-us",
    true,
    ""
@@ -13345,10 +13345,10 @@
    ""
   ],
   "Tirhakah": [
-   "tˈɜɹhəkə",
-   "TUR-huh-kuh",
+   "tɜɹhˈAkə",
+   "tur-HAY-kuh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Tirhanah": [
    "tˈɜɹhənə",
@@ -13513,10 +13513,10 @@
    "rare"
   ],
   "Ulai": [
-   "julˈAI",
-   "yoo-LAY-eye",
+   "jˈulˌI",
+   "YOO-lye",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Ulam": [
    "jˈuləm",
@@ -13549,7 +13549,7 @@
    "no source; rare"
   ],
   "Urbanus": [
-   "ɜɹbˈAnəs",
+   "əɹbˈAnəs",
    "ur-BAY-nus",
    true,
    ""
@@ -13741,7 +13741,7 @@
    ""
   ],
   "Zaccur": [
-   "zˈækɜɹ",
+   "zˈækəɹ",
    "ZAK-er",
    true,
    ""
@@ -13867,10 +13867,10 @@
    ""
   ],
   "Zeboim": [
-   "zɛbˈYɪm",
-   "zeb-OY-im",
+   "zəbˈOɪm",
+   "zuh-BOH-im",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Zebul": [
    "zˈibʌl",
@@ -13903,10 +13903,10 @@
    ""
   ],
   "Zeeb": [
-   "zˈib",
-   "ZEEB",
+   "zˈiəb",
+   "ZEE-ub",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Zela": [
    "zˈilə",
@@ -13975,10 +13975,10 @@
    ""
   ],
   "Zephathah": [
-   "zˈifəθə",
-   "ZEE-fuh-thuh",
+   "zˈɛfəθə",
+   "ZEF-uh-thuh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Zepho": [
    "zˈifO",
@@ -13999,7 +13999,7 @@
    ""
   ],
   "Zerah": [
-   "zˈiɹə",
+   "zˈɪɹə",
    "ZEER-uh",
    true,
    ""
@@ -14011,13 +14011,13 @@
    ""
   ],
   "Zerahite": [
-   "zˈiɹəhˌIt",
+   "zˈɪɹəhˌIt",
    "ZEER-uh-hite",
    true,
    ""
   ],
   "Zerahites": [
-   "zˈiɹəhˌIts",
+   "zˈɪɹəhˌIts",
    "ZEER-uh-hites",
    true,
    ""
@@ -14035,25 +14035,25 @@
    ""
   ],
   "Zeresh": [
-   "zˈiɹɛʃ",
+   "zˈɪɹɛʃ",
    "ZEER-esh",
    true,
    ""
   ],
   "Zereth": [
-   "zˈiɹɛθ",
+   "zˈɪɹɛθ",
    "ZEER-eth",
    true,
    ""
   ],
   "Zeri": [
-   "zˈiɹI",
+   "zˈɪɹI",
    "ZEER-eye",
    false,
    "no source"
   ],
   "Zeror": [
-   "zˈiɹɔɹ",
+   "zˈɪɹɔɹ",
    "ZEE-ror",
    true,
    ""
@@ -14287,10 +14287,10 @@
    "derived; guessed"
   ],
   "Zobebah": [
-   "zˈObəbə",
-   "ZO-buh-buh",
+   "zObˈibə",
+   "zoh-BEE-buh",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Zoheleth": [
    "zˈOhəlɛθ",
@@ -14371,10 +14371,10 @@
    ""
   ],
   "Zurishaddai": [
-   "zˈʊɹiʃˌædI",
-   "ZOOR-ee-shad-eye",
+   "zˌʊɹiʃˈædˌI",
+   "zoor-ee-SHAD-eye",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Zuzites": [
    "zˈuzˌIts",
@@ -14437,7 +14437,7 @@
    "no dictionary source"
   ],
   "Girgashite": [
-   "ˈɡɜɹɡəʃIt",
+   "ɡˈɜɹɡəʃIt",
    "GUR-guh-shite",
    true,
    ""
@@ -14467,7 +14467,7 @@
    "no source"
   ],
   "Hamathite": [
-   "ˈhAməθIt",
+   "hˈAməθIt",
    "HAY-muh-thite",
    true,
    ""
@@ -14491,7 +14491,7 @@
    "no source"
   ],
   "Geshurite": [
-   "ˈɡɛʃəɹIt",
+   "ɡˈɛʃəɹIt",
    "GEH-shuh-rite",
    false,
    "follows recorded Geshurites; base Geshur is recorded GEE-shoor"
@@ -14521,10 +14521,10 @@
    "no source"
   ],
   "Manahathite": [
-   "mənˈAhəθˌIt",
-   "muh-NAY-huh-thite",
-   false,
-   "follows recorded Manahathites; base Manahath is recorded MAN-uh-hath"
+   "mˈænəhæθˌIt",
+   "MAN-uh-hath-ite",
+   true,
+   "ISBE 1915"
   ],
   "Puthite": [
    "pjˈuθIt",
@@ -14605,10 +14605,10 @@
    "Ir as recorded"
   ],
   "Ge-harashim": [
-   "ɡˌAhˈæɹəʃɪm",
-   "gay-HAIR-uh-shim",
-   false,
-   "no source"
+   "ɡˌAhəɹˈAʃɪm",
+   "gay-huh-RAY-shim",
+   true,
+   "ISBE 1915"
   ],
   "Ben-hanan": [
    "bˌɛnhˈAnæn",
@@ -14683,7 +14683,7 @@
    ""
   ],
   "Gershomite": [
-   "ˈɡɜɹʃəmIt",
+   "ɡˈɜɹʃəmIt",
    "GUR-shuh-mite",
    true,
    ""
@@ -14701,7 +14701,7 @@
    ""
   ],
   "Huppite": [
-   "ˈhʌpIt",
+   "hˈʌpIt",
    "HUH-pite",
    false,
    "no source"
@@ -14803,13 +14803,13 @@
    ""
   ],
   "Aram-naharaim": [
-   "ˌAɹəmnˌAhəɹˈAɪm",
+   "ˌɛɹəmnˌAhəɹˈAɪm",
    "ay-rum-nay-huh-RAY-im",
    false,
    "no source for naharaim"
   ],
   "Aram-maacah": [
-   "ˌAɹəmmˈAəkə",
+   "ˌɛɹəmmˈAəkə",
    "ay-rum-MAY-uh-kuh",
    true,
    ""
@@ -14911,7 +14911,7 @@
    ""
   ],
   "Gebalite": [
-   "ˈɡibəlIt",
+   "ɡˈibəlIt",
    "GEE-buh-lite",
    true,
    ""
@@ -15001,7 +15001,7 @@
    ""
   ],
   "Girzite": [
-   "ˈɡɜɹzIt",
+   "ɡˈɜɹzIt",
    "GUR-zite",
    false,
    "no source"
@@ -15067,7 +15067,7 @@
    ""
   ],
   "Kir-haraseth": [
-   "kˌɪɹhˈæɹəsɛθ",
+   "kˌɪɹhˈɛɹəsɛθ",
    "keer-HAIR-uh-seth",
    false,
    "stress varies"
@@ -15181,7 +15181,7 @@
    ""
   ],
   "Berite": [
-   "bˈiɹIt",
+   "bˈɪɹIt",
    "BEE-rite",
    true,
    ""
@@ -15295,10 +15295,10 @@
    "no dictionary source"
   ],
   "Emite": [
-   "ˈiməˌIt",
+   "ˈimˌIt",
    "EE-mite",
-   false,
-   "no source; derived from Emim"
+   true,
+   "ISBE 1915"
   ],
   "Rephaite": [
    "ɹˈɛfAˌIt",
@@ -15313,7 +15313,7 @@
    "no source"
   ],
   "Havvoth-jair": [
-   "hˌævɑθʤˈAɜɹ",
+   "hˌævɑθʤˈAəɹ",
    "hav-oth-JAY-ur",
    true,
    ""
@@ -15379,10 +15379,10 @@
    ""
   ],
   "Dedanite": [
-   "dˈɛdənˌIt",
-   "DED-uh-nite",
-   false,
-   "follows recorded Dedanites; base Dedan is recorded DEE-duhn"
+   "dˈidənˌIt",
+   "DEE-dun-ite",
+   true,
+   "ISBE 1915"
   ],
   "Vedan": [
    "vˈidən",
@@ -15475,8 +15475,8 @@
    "rare; stress uncertain"
   ],
   "Tarpela": [
-   "tˈɑɹpəlˌI",
-   "TAR-puh-lye",
+   "tˈɑɹpələ",
+   "TAR-puh-luh",
    false,
    "rare"
   ],
@@ -15589,13 +15589,13 @@
    "no dictionary source"
   ],
   "Leummite": [
-   "lˈiəmˌIt",
-   "LEE-uh-mite",
-   false,
-   "no dictionary source"
+   "liˈʌmˌIt",
+   "lee-UM-ite",
+   true,
+   "ISBE 1915"
   ],
   "Paddan-aram": [
-   "pˌædənˈAɹəm",
+   "pˌædənˈɛɹəm",
    "pa-dun-AY-rum",
    true,
    ""
@@ -15613,10 +15613,10 @@
    "Hebrew phrase; readings vary"
   ],
   "Allon-bacuth": [
-   "ˌælənbˈækəθ",
-   "al-un-BAK-uth",
-   false,
-   "some say BAY-kuth"
+   "ˌælənbˈAkəθ",
+   "al-un-BAY-kuth",
+   true,
+   "ISBE 1915"
   ],
   "Ben-oni": [
    "bˌɛnˈOnI",
@@ -15709,7 +15709,7 @@
    ""
   ],
   "Kir-hareseth": [
-   "kˌɪɹhˈæɹəsɛθ",
+   "kˌɪɹhˈɛɹəsɛθ",
    "keer-HAIR-uh-seth",
    false,
    "stress varies"
@@ -15733,13 +15733,13 @@
    ""
   ],
   "Timnath-heres": [
-   "tˌɪmnæθhˈiɹiz",
+   "tˌɪmnæθhˈɪɹiz",
    "tim-nath-HEER-eez",
    false,
    "no source"
   ],
   "Cushan-rishathaim": [
-   "kˌjuʃənɹˌɪʃəθˈAəm",
+   "kjˌuʃənɹˌɪʃəθˈAəm",
    "kyoo-shun-rish-uh-THAY-um",
    true,
    ""
@@ -15769,10 +15769,10 @@
    ""
   ],
   "Baal-berith": [
-   "bˌAəlbˈɛɹɪθ",
-   "bay-ul-BAIR-ith",
-   false,
-   "some say BEE-rith"
+   "bˌAəlbˈɪɹɪθ",
+   "bay-ul-BEER-ith",
+   true,
+   "ISBE 1915"
   ],
   "Meonenim": [
    "miˈɑnənɪm",
@@ -15811,7 +15811,7 @@
    "rare"
   ],
   "Gazite": [
-   "ˈɡAzIt",
+   "ɡˈAzIt",
    "GAY-zite",
    false,
    "follows recorded Gazites; base Gaza is GAH-zuh"
@@ -15853,10 +15853,10 @@
    "rare"
   ],
   "Ebed-melech": [
-   "ˌibɛdmˈɛlɛk",
-   "ee-bed-MEL-ek",
+   "ˌibɛdmˈilɛk",
+   "ee-bed-MEE-lek",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Nergal-sharezer": [
    "nˌɜɹɡəlʃəɹˈizəɹ",
@@ -15949,7 +15949,7 @@
    ""
   ],
   "Shimron-meron": [
-   "ʃˌɪmɹɑnmˈiɹɑn",
+   "ʃˌɪmɹɑnmˈɪɹɑn",
    "shim-ron-MEER-on",
    false,
    "meron guessed"
@@ -15967,7 +15967,7 @@
    ""
   ],
   "Zereth-shahar": [
-   "zˌiɹɛθʃˈAhɑɹ",
+   "zˌɪɹɛθʃˈAhɑɹ",
    "zeer-eth-SHAY-har",
    true,
    ""
@@ -16009,10 +16009,10 @@
    "rare"
   ],
   "Kerioth-hezron": [
-   "kˌɛɹiɑθhˈɛzɹɑn",
-   "kair-ee-oth-HEZ-ron",
+   "kˌɪɹiɑθhˈɛzɹɑn",
+   "keer-ee-oth-HEZ-ron",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Hazar-gaddah": [
    "hˌAzɑɹɡˈædə",
@@ -16069,10 +16069,10 @@
    ""
   ],
   "Japhletite": [
-   "ʤæflˈitIt",
-   "jaf-LEE-tite",
-   false,
-   "follows recorded Japhletites; base Japhlet is recorded JAF-leht"
+   "ʤˈæflətˌIt",
+   "JAF-luh-tite",
+   true,
+   "ISBE 1915"
   ],
   "Ataroth-addar": [
    "ˌætəɹəθˈædəɹ",
@@ -16111,10 +16111,10 @@
    ""
   ],
   "Beth-lebaoth": [
-   "bˌɛθlˈɛbAɑθ",
-   "beth-LEB-ay-oth",
+   "bˌɛθləbˈAɑθ",
+   "beth-luh-BAY-oth",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Baalath-beer": [
    "bˌAələθbˈiəɹ",
@@ -16207,7 +16207,7 @@
    ""
   ],
   "Timnath-serah": [
-   "tˌɪmnæθsˈiɹə",
+   "tˌɪmnæθsˈɪɹə",
    "tim-nath-SEER-uh",
    true,
    ""
@@ -16285,10 +16285,10 @@
    "rare"
   ],
   "Beth-azmaveth": [
-   "bˌɛθˈæzməvɛθ",
-   "beth-AZ-muh-veth",
+   "bˌɛθæzmˈAvɛθ",
+   "beth-az-MAY-veth",
    true,
-   ""
+   "ISBE 1915"
   ],
   "Hash-baddanah": [
    "hˌæʃbˈædənə",
@@ -16445,6 +16445,120 @@
    "MAK-tesh",
    false,
    "rare"
+  ],
+  "Arelites": [
+   "əɹˈilˌIts",
+   "uh-REE-lites",
+   true,
+   "ISBE 1915"
+  ],
+  "Asaphite": [
+   "ˈAsəfˌIt",
+   "AY-suf-ite",
+   true,
+   "ISBE 1915"
+  ],
+  "Eranites": [
+   "ˈɪɹənˌIts",
+   "EER-un-ites",
+   true,
+   "ISBE 1915"
+  ],
+  "Shaulites": [
+   "ʃˈAəlˌIts",
+   "SHAY-ul-ites",
+   true,
+   "ISBE 1915"
+  ],
+  "Shemidaites": [
+   "ʃəmˈIdəˌIts",
+   "shuh-MY-duh-ites",
+   true,
+   "ISBE 1915"
+  ],
+  "Smyrna": [
+   "smˈɜɹnə",
+   "SMUR-nuh",
+   true,
+   "Dictionary.com"
+  ],
+  "Abilene": [
+   "ˌæbəlˈini",
+   "ab-uh-LEE-nee, not the Texas city",
+   true,
+   "ISBE 1915"
+  ],
+  "Apollos": [
+   "əpˈɑləs",
+   "uh-POL-us",
+   true,
+   "Dictionary.com"
+  ],
+  "Asherah": [
+   "əʃˈɪɹə",
+   "uh-SHEER-uh",
+   true,
+   "Dictionary.com"
+  ],
+  "Asherahs": [
+   "əʃˈɪɹəz",
+   "uh-SHEER-uhz",
+   true,
+   "Dictionary.com"
+  ],
+  "Baruch": [
+   "bˈɛɹək",
+   "BAIR-uk",
+   true,
+   "Dictionary.com"
+  ],
+  "Belshazzar": [
+   "bɛlʃˈæzəɹ",
+   "bel-SHAZ-er",
+   true,
+   "Dictionary.com"
+  ],
+  "Ellasar": [
+   "ɛlˈAsɑɹ",
+   "el-AY-sar",
+   true,
+   "ISBE 1915"
+  ],
+  "Elul": [
+   "ˈɛlˌul",
+   "EL-ool",
+   true,
+   "Dictionary.com"
+  ],
+  "Lo-debar": [
+   "lOdˈibɑɹ",
+   "loh-DEE-bar",
+   true,
+   "ISBE 1915"
+  ],
+  "Lod": [
+   "lˈOd",
+   "LOHD",
+   true,
+   "Dictionary.com"
+  ],
+  "Mashal": [
+   "mˈAʃəl",
+   "MAY-shul",
+   true,
+   "ISBE 1915"
+  ],
+  "Pul": [
+   "pˈʊl",
+   "PULL",
+   true,
+   "ISBE 1915"
+  ],
+  "Tripolis": [
+   "tɹˈɪpəlɪs",
+   "TRIP-uh-lis",
+   true,
+   "ISBE 1915"
   ]
  }
 }

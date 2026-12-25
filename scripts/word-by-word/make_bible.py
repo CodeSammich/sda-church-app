@@ -2,7 +2,7 @@
 
     nohup python make_bible.py > bible.log 2>&1 &
 
-It runs make_book.py for John, then the rest of the New Testament, then the Old, and skips the chapters already made.
+It runs words.py for the single words, then make_book.py for John, then the rest of the New Testament, then the Old, and skips the chapters already made.
 When a chapter fails, it goes on with the next and lists the failure in OUT_DIR/failed.txt; ten failures stop it.
 WORKERS=2 makes two books at once, for an 8 GB graphics card. Each is held to its share of the card's memory: when they
 overfill it, everything slows to a crawl.
@@ -46,6 +46,7 @@ def run(book):
 
 if __name__ == "__main__":
     os.makedirs(OUT_DIR, exist_ok=True)
+    subprocess.run([sys.executable, "-W", "ignore", "words.py"], cwd=HERE, check=True)
     workers = int(os.environ.get("WORKERS", 1))
     if workers > 1:
         os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF",

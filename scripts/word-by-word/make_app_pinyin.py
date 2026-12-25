@@ -26,7 +26,7 @@ SHOWN = r"""
 const { customPinyin, pinyin } = require('pinyin-pro');
 const { Converter } = require('opencc-js/t2cn');
 const { phrases } = require('./services/BibleSimplifiedFixes.json');
-customPinyin({ 参孙: 'shēn sūn', '𫈟': 'chén', '䍁': 'suì' });
+customPinyin({ '𫈟': 'chén', '䍁': 'suì' });
 const convert = Converter({ from: 'tw', to: 'cn' });
 const simplified = (text) => phrases.reduce((t, [from, to]) => t.split(from).join(to), convert(text));
 const line = (text) =>

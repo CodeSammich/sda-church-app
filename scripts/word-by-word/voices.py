@@ -5,8 +5,10 @@ sound tables are in sounds/:
 - en-names.json: Bible names Kokoro's dictionary lacks;
 - en-words.json: names and words fixed by hand, which win over en-names.json;
 - en-alone.json: the clearest sound for a word said by itself, found by testing;
-- en-pair-words.json: an English word whose sound depends on the Chinese it stands for (tear, live, record).
+- en-pair-words.json: an English word whose sound depends on the Chinese it stands for (tear, live, record);
+- en-verse-words.json: such a word where a BSB verse needs its other sound. make_book.py passes these in.
 """
+import itertools
 import json
 import os
 import re
@@ -38,12 +40,13 @@ LOUDNESS, PEAK = -22.5, 0.9
 # A word's sound starts this much before Kokoro's boundary for it (the median against a speech aligner).
 KOKORO_LEAD = 0.06
 MAX_PHONEMES = 480  # Kokoro refuses more than 510 at once; longer verses are split at punctuation
-# A list of words read one by one: its length, the speed of its commas (slow, so the pauses are long enough to cut), and
-# the speed of a little word like 的 or 了, which would last a fifth of a second.
-LIST_PHONEMES, ZH_COMMA_SPEED, ZH_LITTLE_SPEED = 300, 0.25, 0.38
+# A list of words read one by one: its length, the mark between two words and its speed (slow, so the pauses are long
+# enough to cut), and the speed of a little word like 的 or 了, which would last a fifth of a second.
+LIST_PHONEMES, ZH_MARK, ZH_MARK_SPEED, ZH_LITTLE_SPEED = 300, "?,", 0.25, 0.38
 
-# "Blessed is/are …" is said bless-id; every other "blessed" is blest.
+# "Blessed is/are …" is said bless-id; every other "blessed" is blest. "Cursed is/are/be …" is said curse-id.
 BLESS_ID, BLEST = "blˈɛsᵻd", "blˈɛst"
+CURSE_ID = "kˈɜɹsᵻd"
 
 
 def _table(name):
@@ -151,11 +154,24 @@ def _finder(table):
     return table, re.compile(r"(?<![\[/])\b(" + "|".join(map(re.escape, words)) + r")\b(?![\]/])")
 
 
-def _possessive(m):
+def _owner(sounds):
     """Ahab’s ends in z, Lot’s in s, Achish’s in "iz"."""
-    ph = m.group(2)
-    end = "ᵻz" if ph[-1] in "szʃʒʧʤ" else "s" if ph[-1] in "ptkfθ" else "z"
-    return f"[{m.group(1)}s](/{ph}{end}/)"
+    return sounds + ("ᵻz" if sounds[-1] in "szʃʒʧʤ" else "s" if sounds[-1] in "ptkfθ" else "z")
+
+
+def _possessive(m):
+    return f"[{m.group(1)}s](/{_owner(m.group(2))}/)"
+
+
+def pair_sounds(forms, text):
+    """What en-pair-words.json says for a pair, or None. forms: its Chinese as make_book.forms gives it, so 念過麼 takes
+    the sound of 念過, and 所念的 of 所念; text: its English, without a question mark."""
+    for zh in forms:
+        if f"{zh}|{text}" in PAIR_SOUNDS:
+            return PAIR_SOUNDS[f"{zh}|{text}"]
+        if text.endswith("'s") and f"{zh}|{text[:-2]}" in PAIR_SOUNDS:
+            return _owner(PAIR_SOUNDS[f"{zh}|{text[:-2]}"])
+    return None
 
 
 VERSE_FINDER = _finder(EN_SOUNDS)
@@ -268,30 +284,42 @@ class Reader:
         return wav, [(c, max(0.0, (s - a0) / SR - KOKORO_LEAD), min(end, max(0.0, (e - a0) / SR - KOKORO_LEAD)))
                      for c, s, e in times]
 
-    def chinese_words(self, items):
-        """Read [(word, pinyin)] as a list with a comma after each word, and cut the words out: [sound]. Kokoro reads
-        a word by itself with a falling pitch, whatever its tone, and a word cut from a sentence is slurred. After
-        a full stop, one word in four ran into the next; after a slowed comma, almost none does."""
-        units = [(self._word(word, own_tones(word, pinyin))[0],
-                  ZH_LITTLE_SPEED if len(word) == 1 and pinyin[0][-1] in "05" else ZH_WORD_SPEED) for word, pinyin in items]
-        clips = []
-        while len(clips) < len(units):
+    def tones_of(self, word, pinyin):
+        """The tone each syllable of a word is said with, 5 for a light one: 可以 is 23, not 33."""
+        return "".join(f[-1] for f in self.tones._three_sandhi(word, [_syllable(p)[1] for p in pinyin]))
+
+    def chinese_words(self, items, others=()):
+        """Read [(word, pinyin, slower)] as lists with a question mark and a comma after each word, and cut the words out:
+        [(sound, the seconds where its syllables start and the last one ends)]. slower multiplies the usual speed.
+        Kokoro reads a word by itself with a falling pitch, whatever its tone, and a word cut from a sentence is slurred.
+        After a comma alone, a high last syllable often fell (安 in 平安) and a rising one stayed low (人); after a question
+        mark alone, one word in five ran into the next. others: words to fill up a short list."""
+        units = []
+        for word, pinyin, slower in [*items, *others]:
+            whole, per = self._word(word, pinyin)
+            little = len(word) == 1 and pinyin[0][-1] in "05"
+            units.append((whole, (ZH_LITTLE_SPEED if little else ZH_WORD_SPEED) * slower, [len(p) for p in per]))
+        units, spare = units[:len(items)], itertools.cycle(units[::-1])
+        said = []
+        while len(said) < len(units):
             # The first and last words of a list sound like a sentence's, so a spare word goes at each end. Every list
             # is about as long, since Kokoro's style depends on the length; spare words fill up a short one.
-            i = len(clips)
-            group, end = [units[i - 1]], i
-            while sum(len(u) + 2 for u, _ in group) < LIST_PHONEMES:
-                group.append(units[end % len(units)])
-                end += 1
-            clips += self._listed(group)[1:min(end, len(units) + 1) - i]
-        return clips
+            group, n = [next(spare)], 0
+            while sum(len(u[0]) + 3 for u in group) < LIST_PHONEMES:
+                if len(said) + n < len(units):
+                    group.append(units[len(said) + n])
+                    n += 1
+                else:
+                    group.append(next(spare))
+            said += self._listed([*group, next(spare)])[1:n + 1]
+        return said
 
     def _listed(self, group):
         ps, spans, speeds = "", [], []
-        for unit, speed in group:
-            spans.append((len(ps), len(ps) + len(unit) - 1))
-            ps += unit + ", "
-            speeds += [speed] * sum(ch in self.vocab for ch in unit) + [ZH_COMMA_SPEED, ZH_WORD_SPEED]
+        for unit, speed, per in group:
+            spans.append([len(ps) + n for n in itertools.accumulate([0, *per])])
+            ps += unit + ZH_MARK + " "
+            speeds += [speed] * sum(ch in self.vocab for ch in unit) + [ZH_MARK_SPEED] * len(ZH_MARK) + [ZH_WORD_SPEED]
         ps = ps.rstrip()
         speeds = torch.tensor([[1.0, *speeds[:-1], 1.0]], device=self.zh.model.device)
         (res,) = self.zh.generate_from_tokens(ps, voice=self.zh_voice, speed=speeds)
@@ -302,16 +330,20 @@ class Reader:
             n += ch in self.vocab
         assert len(frames) == n + 1, (len(frames), n + 1)
         at = np.concatenate([[0], np.cumsum(frames)]) * FRAME / SR - KOKORO_LEAD
-        times = [(at[token[a]], at[token[b] + 1]) for a, b in spans]
+        times = [[at[token[i]] for i in span] for span in spans]
         # Cut in the middle of the quietest stretch around the pause between two words.
         power = np.convolve(wav.astype(np.float64) ** 2, np.ones(480) / 480, "same")
         loud, edges = np.percentile(power, 95), [0]
-        for (_, end), (start, _) in zip(times, times[1:]):
+        for (*_, end), (start, *_) in zip(times, times[1:]):
             a = int((end - 0.04) * SR)
             pause = power[a:int((start + 0.04) * SR)]
             quiet = np.where(pause <= max(pause.min() * 1.5, loud * 0.0004))[0]
             edges.append(a + int(quiet[len(quiet) // 2]))
-        return [trim(wav[a:b])[0] for a, b in zip(edges, [*edges[1:], len(wav)])]
+        out = []
+        for a, b, span in zip(edges, [*edges[1:], len(wav)], times):
+            clip, start = trim(wav[a:b])
+            out.append((clip, [round(float(x) - (a + start) / SR, 3) for x in span]))
+        return out
 
     # ------------------------------------------------------------ English
 
@@ -327,15 +359,20 @@ class Reader:
     @staticmethod
     def _pin(text, finder):
         table, rx = finder
-        text = text.replace("LORD", "Lord")  # said as the word; the screen keeps LORD
+        text = text.replace("LORDS", "Lords").replace("LORD", "Lord")  # said as the word; the screen keeps LORD
         text = re.sub(r"(?<=[a-z]s)’(?= [a-z])", "", text)  # Moses’ rod: a silent mark, not a closing quote
         # "I." at the end is taken for an initial, and its sound is cut off: set the full stop apart.
         text = re.sub(r"\bI(?=[.?!])", "[I](/ˈI/) ", text)
         text = rx.sub(lambda m: f"[{m.group(1)}](/{table[m.group(1)]}/)", text)
         return re.sub(r"\[([^\]]+)\]\(/([^/]+)/\)[’']s\b", _possessive, text)
 
-    def english_verse(self, text):
-        """Read a verse: (sound, [(word, start, end)] in seconds)."""
+    def english_verse(self, text, sounds=None):
+        """Read a verse: (sound, [(word, start, end)] in seconds). sounds: the verse's part of en-verse-words.json."""
+        text = re.sub(r" ?— ?", " — ", text)  # "families—20,200" would be read digit by digit
+        for word, said in (sounds or {}).items():
+            each = iter(said if isinstance(said, list) else itertools.repeat(said))
+            text = re.sub(rf"\b{word}\b", lambda m: f"[{word}](/{next(each)}/)", text)
+        text = re.sub(r"\b([Cc]ursed)\b(?= (?:is|are|be)\b)", rf"[\1](/{CURSE_ID}/)", text)
         text = re.sub(r"\b([Bb]lessed)\b(?= (?:is|are)\b)", rf"[\1](/{BLESS_ID}/)", text)
         text = re.sub(r"(?<!\[)\b([Bb]lessed)\b(?!\]\()", rf"[\1](/{BLEST}/)", text)
         wavs, times, offset = [], [], 0.0
@@ -347,37 +384,49 @@ class Reader:
         end = len(wav) / SR
         return wav, [(w, max(0.0, a - a0 / SR), min(end, b - a0 / SR)) for w, a, b in times]
 
-    def _strong(self, word):
-        """A little word standing alone gets full stress. Read as it is inside a sentence, "they" lasts a blink."""
-        ps = self.en.g2p(word)[0]
-        if "ˈ" not in ps:
-            ps = ps.replace("ˌ", "ˈ", 1) if "ˌ" in ps else re.sub(r"(?=[AIOWYaiuæɑɔəɛɜɪʊʌᵊᵻ])", "ˈ", ps, count=1)
-        return f"[{word}](/{ps}/)" + (" ." if len(word) == 1 else ".")
+    def _strong(self, text):
+        """Little words standing alone get full stress: read as it is inside a sentence, "they" lasts a blink. In a
+        phrase of them ("go up", "is not") it falls on the last, but not on a closing to, it or a."""
+        said = [(t.text, t.phonemes) for t in self.en.g2p(text)[1]]
+        if any("ˈ" in ps for _, ps in said):
+            return None
+        at = max([i for i, (w, _) in enumerate(said) if w not in ("to", "it", "a", "an")] or [len(said) - 1])
+        ps = said[at][1]
+        ps = ps.replace("ˌ", "ˈ", 1) if "ˌ" in ps else re.sub(r"(?=[AIOWYaiuæɑɔəɛɜɪʊʌᵊᵻ])", "ˈ", ps, count=1)
+        said[at] = said[at][0], ps
+        return " ".join(f"[{w}](/{ps}/)" for w, ps in said)
 
-    def english_word(self, text, zh, bless_id=False):
-        """Read a pair's English, with a short pause between the words of a phrase. zh: the pair's Chinese
-        (Traditional), which settles words with two sounds; bless_id: the verse says "blessed is/are"."""
-        key = (text, zh if f"{zh}|{text}" in PAIR_SOUNDS else None, bless_id)
-        if key in self.said:
-            return self.said[key]
-        pinned = PAIR_SOUNDS.get(f"{zh}|{text}")
-        if text in ALONE and not pinned:
-            sounds, speed = ALONE[text]
-            (res,) = self.en.generate_from_tokens(sounds, voice=self.en_voice, speed=speed)
-            self.said[key] = trim(np.asarray(res.audio, np.float32))[0]
-            return self.said[key]
+    def _pair_text(self, text, end, pinned, bless_id):
+        """A pair's English as the voice is given it, with the sounds of the words the tables settle."""
         if pinned:  # word by word, so a phrase keeps the times of its words
             words, sounds = text.split(), pinned.split()
             assert len(words) == len(sounds), (text, pinned)
-            said = " ".join(f"[{w}](/{p}/)" for w, p in zip(words, sounds)) + "."
-        else:
-            said = text.rstrip("'") + ("" if text.endswith("?") else ".")  # Moses' sounds like Moses
-            said = re.sub(r"\b([Bb]lessed)\b", rf"[\1](/{BLESS_ID if bless_id else BLEST}/)", said)
-            said = self._pin(said, PAIR_FINDER)
-            if said == text + "." and re.fullmatch(r"[A-Za-z]+", text):
-                said = self._strong(text)
+            return " ".join(f"[{w}](/{p}/)" for w, p in zip(words, sounds)) + end
+        said = text.rstrip("'") + end  # Moses' sounds like Moses
+        said = re.sub(r"\b([Bb]lessed)\b", rf"[\1](/{BLESS_ID if bless_id else BLEST}/)", said)
+        said = self._pin(said, PAIR_FINDER)
+        if said != text + end:
+            return said
+        strong = self._strong(text)
+        return strong + (" " if len(text) == 1 else "") + end if strong else said
+
+    def english_word(self, text, forms, bless_id=False):
+        """Read a pair's English, with a short pause between the words of a phrase. forms: the pair's Chinese
+        (Traditional), which settles words with two sounds; bless_id: the verse says "blessed is/are"."""
+        word = text.rstrip("?")
+        pinned = pair_sounds(forms, word)
+        key = (text, pinned, bless_id)
+        if key in self.said:
+            return self.said[key]
+        if word in ALONE and not pinned:
+            sounds, speed = ALONE[word]
+            if word != text:
+                sounds = sounds.rstrip(" .!") + "?"
+            (res,) = self.en.generate_from_tokens(sounds, voice=self.en_voice, speed=speed)
+            self.said[key] = trim(np.asarray(res.audio, np.float32))[0]
+            return self.said[key]
         pieces = []
-        for wav, words in self._say(said, EN_PAIR_SPEED):
+        for wav, words in self._say(self._pair_text(word, "." if word == text else "?", pinned, bless_id), EN_PAIR_SPEED):
             bounds = [0] + [int(a * SR) for _, a, _ in words[1:]] + [len(wav)]
             for j in range(len(bounds) - 1):
                 pieces.append(wav[bounds[j]:bounds[j + 1]])
@@ -388,10 +437,13 @@ class Reader:
 
 
 def used_sounds(en_text, pairs):
-    """The entries of the sound tables a chapter uses, so correcting one name remakes only its chapters."""
+    """The entries of the sound tables a chapter uses, so correcting one name remakes only its chapters. pairs:
+    [(forms of the Chinese, English)]."""
     words = set(re.findall(r"[^\W\d_]+(?:['’-][^\W\d_]+)*", en_text))
     words |= {part for w in words for part in re.split(r"['’-]", w)}
+    pairs = {(forms, e.rstrip("?")) for forms, e in pairs}
+    pinned = {f"{forms[0]}|{e}": pair_sounds(forms, e) for forms, e in pairs}
     return json.dumps([{w: s for w, s in EN_SOUNDS.items() if w in words or w in en_text},
-                       {k: PAIR_SOUNDS[k] for k in {f"{z}|{e}" for z, e in pairs} if k in PAIR_SOUNDS},
+                       {k: s for k, s in pinned.items() if s},
                        {e: ALONE[e] for _, e in pairs if e in ALONE}],
                       ensure_ascii=False, sort_keys=True)
