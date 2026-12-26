@@ -22,7 +22,9 @@
  *   node scripts/capture-ios-screens.cjs --pick-device --platform ipad
  *   node scripts/capture-ios-screens.cjs --out <dir> --platform ipad
  *                                                        The same on the iPad in screens.json, for the
- *                                                        screens that list ipadVariants (#324)
+ *                                                        screens that list ipadVariants (#324);
+ *                                                        --platform duo does it on the iPhone Duo,
+ *                                                        for those that list duoVariants (#432)
  *
  *   KEY_SCREENS_ONE_OFF=es node scripts/capture-ios-screens.cjs --out <dir> [--group …] [--platform ipad]
  *                                                        A one-off run (#692): only Spanish's App Store
@@ -80,6 +82,8 @@ const DEVICE_SETTINGS = {
   ios: ['iosTextSize'],
   // The iPad's text size, like the iPhone's, and which way it's turned (#324).
   ipad: ['iosTextSize', 'orientation'],
+  // The iPhone Duo's text size, and whether it's folded (#432).
+  duo: ['iosTextSize', 'folded'],
   // Android's font size (font_scale) and display size, as a multiple of the
   // emulator's own density.
   android: ['fontScale', 'displayScale'],
@@ -108,6 +112,8 @@ const BASE_SETTINGS = {
   // The iPad saves no text size (null), so its shots show the size a tablet
   // starts at, 150%, as members' iPads and the App Store listing do (#324).
   ipad: { ...APP_BASE_SETTINGS, textScale: null, iosTextSize: 'large', orientation: 'portrait' },
+  // Open, where its screen is a small tablet's (#432).
+  duo: { ...APP_BASE_SETTINGS, iosTextSize: 'large', folded: false },
   android: { ...APP_BASE_SETTINGS, fontScale: 1, displayScale: 1 },
   // The Android tablet saves none either: it starts at 150% too (#695).
   'android-tablet': { ...APP_BASE_SETTINGS, textScale: null, fontScale: 1, displayScale: 1, orientation: 'portrait' },
@@ -115,8 +121,10 @@ const BASE_SETTINGS = {
 
 // Checks only some platforms take. On iOS the screens set the status bar's
 // style (#733), which the iPhone's shots check; the iPad's status bar has its
-// clock elsewhere, and Android's isn't set that way.
+// clock elsewhere, and Android's isn't set that way. The iPhone Duo's runs down
+// the side of its screen, where check-screens.cjs looks for text instead (#432).
 const CHECK_PLATFORMS = {
+  statusBarClear: ['ios', 'ipad', 'android', 'android-tablet'],
   lightStatusBarIcons: ['ios'],
   themeStatusBarIcons: ['ios'],
 };
@@ -160,7 +168,8 @@ const SAMPLE_EVERY = 2;
 // Where services/ScreenshotRoute.ts looks for the screen to open.
 const ROUTE_KEY = 'screenshot-route';
 
-// serve-sim turns the iPad Simulator sideways, which simctl can't (#324). It
+// serve-sim turns the iPad Simulator sideways (#324), and folds and opens the
+// iPhone Duo's (#432), which simctl can't. It
 // drives the Simulator through Apple's private interfaces, so package.json pins
 // its version exactly and the lockfile its dependencies; a new Xcode may need a
 // newer version.
@@ -224,10 +233,11 @@ const oneOffSet = (config, language, list) => {
 // A shot's rough cost in seconds: its wait, the time its record usually takes
 // after that, and any later shot's, plus about 5 to relaunch the app and take
 // the screenshot, and 5 more on the iPad, whose larger screenshots, some
-// turned upright, took about 20 seconds a shot to the iPhone's 14 (#324).
-const IPAD_EXTRA = 5;
+// turned upright, took about 20 seconds a shot to the iPhone's 14 (#324), and
+// on the iPhone Duo, whose open screen is as large.
+const LARGE_SCREEN_EXTRA = 5;
 const shotCost = (shot) =>
-  shot.wait + (RECORDS[shot.record]?.typical || 0) + (shot.later || 0) + 5 + (shot.platform === 'ipad' ? IPAD_EXTRA : 0);
+  shot.wait + (RECORDS[shot.record]?.typical || 0) + (shot.later || 0) + 5 + (['ipad', 'duo'].includes(shot.platform) ? LARGE_SCREEN_EXTRA : 0);
 
 /**
  * The shots of one group in test/screens/screens.json: related screens
@@ -252,13 +262,14 @@ const variantSuits = (overrides, platform) =>
 
 /**
  * A screen's variants on one platform. The iPad takes each screen's
- * `ipadVariants` (#324), on the same runner as the screen's iPhone shots, and
- * the Android tablet its `androidTabletVariants`, on a runner of its own
+ * `ipadVariants` (#324) and the iPhone Duo its `duoVariants` (#432), on the
+ * same runner as the screen's iPhone shots, and the Android tablet its `androidTabletVariants`, on a runner of its own
  * (#695); the iPhone and Android take every screen's `variants`, unless its
  * `platforms` leave one out.
  */
 const variantsOn = (screen, platform) => {
   if (platform === 'ipad') return screen.ipadVariants || [];
+  if (platform === 'duo') return screen.duoVariants || [];
   if (platform === 'android-tablet') return screen.androidTabletVariants || [];
   return !screen.platforms || screen.platforms.includes(platform) ? screen.variants : [];
 };
@@ -311,8 +322,9 @@ const planOneOffCaptures = (config, platform) =>
  * Lists every shot on one platform: its name, file, deep link, settings, and
  * checks. A variant is taken only on the platform whose device settings it
  * changes, if any. The iPad's and the Android tablet's portrait shots come
- * first, so the Simulator or emulator turns only once. A one-off run lists
- * only its store sets' shots.
+ * first, so the Simulator or emulator turns only once, and the iPhone Duo's
+ * open ones, so it folds only once. A one-off run lists only its store sets'
+ * shots.
  */
 const planCaptures = (config, platform = 'ios') => {
   if (!PLATFORMS.includes(platform)) throw new Error(`No platform "${platform}"; use ${PLATFORMS.join(' or ')}.`);
@@ -321,8 +333,8 @@ const planCaptures = (config, platform = 'ios') => {
     : config.screens.flatMap((screen) =>
       variantsOn(screen, platform).flatMap((variant) => shotFor(config, screen, variant, platform) || []),
     );
-  const landscape = (shot) => (shot.settings.orientation === 'landscape' ? 1 : 0);
-  return shots.sort((a, b) => landscape(a) - landscape(b));
+  const last = (shot) => (shot.settings.orientation === 'landscape' || shot.settings.folded ? 1 : 0);
+  return shots.sort((a, b) => last(a) - last(b));
 };
 
 /**
@@ -392,6 +404,13 @@ const APP_STORE_SIZE = { width: 1206, height: 2622 };
 const IPAD_APP_STORE_SIZE = { width: 2064, height: 2752 };
 
 /**
+ * The iPhone Duo's two screens, as App Store Connect's iPhone Duo slot takes
+ * them, in either orientation: the outer one, folded, and the inner one, open.
+ * Its Simulator's shots are these sizes.
+ */
+const DUO_SCREENS = { folded: { width: 1398, height: 2034 }, open: { width: 2007, height: 2853 } };
+
+/**
  * Writes a store copy of a screenshot without its alpha channel, scaled to
  * `size` if given: the screenshots' PNGs have one, and both stores reject
  * screenshots with transparency. Every pixel is opaque already, so the image
@@ -411,26 +430,31 @@ const writeOpaqueCopy = async (source, destination, size) => {
 const writeAppStoreCopy = (source, destination) => writeOpaqueCopy(source, destination, APP_STORE_SIZE);
 
 /**
- * Writes an App Store copy of an iPad shot, refusing one that isn't the 13-inch
- * iPad's size, portrait or landscape, which App Store Connect would reject.
+ * Writes App Store copies of one device's shots, refusing one that isn't one of
+ * its `sizes`, portrait or landscape, which App Store Connect would reject.
  */
-const writeIpadAppStoreCopy = async (source, destination) => {
+const sizedCopyWriter = (platform, device, sizes) => async (source, destination) => {
   const sharp = require('sharp');
   const { width, height } = await sharp(source).metadata();
-  const { width: short, height: long } = IPAD_APP_STORE_SIZE;
-  if (!((width === short && height === long) || (width === long && height === short))) {
-    throw new Error(`${source} is ${width} × ${height}, not the 13-inch iPad's ${short} × ${long}; check ipad.device in test/screens/screens.json.`);
+  const fits = (size) =>
+    (width === size.width && height === size.height) || (width === size.height && height === size.width);
+  if (!sizes.some(fits)) {
+    const expected = sizes.map((size) => `${size.width} × ${size.height}`).join(' or ');
+    throw new Error(`${source} is ${width} × ${height}, not the ${device}'s ${expected}; check ${platform}.device in test/screens/screens.json.`);
   }
   await writeOpaqueCopy(source, destination);
 };
+const writeIpadAppStoreCopy = sizedCopyWriter('ipad', '13-inch iPad', [IPAD_APP_STORE_SIZE]);
+const writeDuoAppStoreCopy = sizedCopyWriter('duo', 'iPhone Duo', Object.values(DUO_SCREENS));
 
 /** The writer for each Apple platform's App Store copies. */
-const STORE_COPY_WRITERS = { ios: writeAppStoreCopy, ipad: writeIpadAppStoreCopy };
+const STORE_COPY_WRITERS = { ios: writeAppStoreCopy, ipad: writeIpadAppStoreCopy, duo: writeDuoAppStoreCopy };
 
 /**
  * The store copies, in upload order: the App Store's from the iPhone shots, as
  * app-store/<language>/<NN>-<shot>.png, and from the iPad shots, as
- * app-store-ipad/<language>/<NN>-<shot>.png (#324), and Google Play's from the
+ * app-store-ipad/<language>/<NN>-<shot>.png (#324), and from the iPhone Duo's,
+ * as app-store-duo/<language>/<NN>-<shot>.png (#432), and Google Play's from the
  * Android ones, as google-play/<language>/<NN>-<shot>.png (#372), and from the
  * Android tablet's, as google-play-tablet/<language>/<NN>-<shot>.png (#695). A
  * one-off run's are its languages' sets (oneOffSet), in the same folders (#692).
@@ -438,6 +462,7 @@ const STORE_COPY_WRITERS = { ios: writeAppStoreCopy, ipad: writeIpadAppStoreCopy
 const STORES = [
   { list: 'appStore', folder: 'app-store', platform: 'ios' },
   { list: 'appStoreIpad', folder: 'app-store-ipad', platform: 'ipad' },
+  { list: 'appStoreDuo', folder: 'app-store-duo', platform: 'duo' },
   { list: 'googlePlay', folder: 'google-play', platform: 'android' },
   { list: 'googlePlayTablet', folder: 'google-play-tablet', platform: 'android-tablet' },
 ];
@@ -678,9 +703,11 @@ const STATUS_BAR_REGIONS_BY_SCREEN = {
   'ipad-landscape': [{ x: [0.13, 0.9], y: [0.003, 0.015] }],
 };
 
-/** The device a shot was taken on, and which way it was turned: ipad-landscape. */
-const screenOf = (shot) =>
-  shot.settings.orientation === 'landscape' ? `${shot.platform}-landscape` : shot.platform;
+/** The device a shot was taken on, and which way it was turned or folded: ipad-landscape, duo-folded. */
+const screenOf = (shot) => {
+  if (shot.settings.folded) return `${shot.platform}-folded`;
+  return shot.settings.orientation === 'landscape' ? `${shot.platform}-landscape` : shot.platform;
+};
 
 /**
  * Where the iPhone's clock sits, between the regions beside it above, as
@@ -746,6 +773,55 @@ const turnDevice = async (udid, orientation) => {
   await sleep(3);
 };
 
+/**
+ * The iPhone Duo's screens' display IDs, folded and open, from `simctl io
+ * enumerate`, by their sizes in pixels. A screenshot of a Simulator with two
+ * screens has to name one.
+ */
+const findDuoDisplays = (listing) => {
+  const ids = new Map(
+    [...listing.matchAll(/Screen ID: (\d+)[\s\S]*?Pixel Size: \{(\d+), \d+\}/g)].map(([, id, width]) => [Number(width), id]),
+  );
+  return Object.fromEntries(
+    Object.entries(DUO_SCREENS).map(([name, { width }]) => {
+      if (!ids.has(width)) throw new Error(`The Simulator lists no screen ${width} pixels wide, the iPhone Duo's ${name} one.`);
+      return [name, ids.get(width)];
+    }),
+  );
+};
+
+/**
+ * Folds or opens the iPhone Duo, and waits for the app to change with it.
+ * serve-sim's first try can fail while its helper starts, as on #432's runs.
+ */
+const FOLD_TRIES = 4;
+const foldDevice = async (udid, folded) => {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      serveSim('fold', folded ? '0' : '180', '-d', udid);
+      break;
+    } catch (error) {
+      if (attempt === FOLD_TRIES) throw error;
+      await sleep(5);
+    }
+  }
+  await sleep(5);
+};
+
+// A screenshot on a slow runner once never finished (#432), so each gets a
+// limit, and another try.
+const SCREENSHOT_SECONDS = 60;
+const takeScreenshot = (udid, file, display) => {
+  const args = ['simctl', 'io', udid, 'screenshot', '--type=png', '--mask=ignored', ...(display ? [`--display=${display}`] : []), file];
+  const options = { encoding: 'utf8', timeout: SCREENSHOT_SECONDS * 1000 };
+  try {
+    execFileSync('xcrun', args, options);
+  } catch (error) {
+    if (error.code !== 'ETIMEDOUT') throw error;
+    execFileSync('xcrun', args, options);
+  }
+};
+
 const capture = async (outDir, { group, platform = 'ios' } = {}) => {
   const config = loadConfig();
   // A group may have no shots, as in a one-off run (#692), and still writes its results.
@@ -772,8 +848,17 @@ const capture = async (outDir, { group, platform = 'ios' } = {}) => {
   if (shots.some((shot) => shot.settings.orientation && shot.settings.orientation !== orientation)) {
     serveSim('--detach', udid);
   }
+  // It folds and opens the iPhone Duo too, which starts folded (#432).
+  const displays = platform === 'duo' ? findDuoDisplays(simctl('io', udid, 'enumerate')) : {};
+  let folded = platform === 'duo' ? true : undefined;
+  if (platform === 'duo' && shots.length) serveSim('--detach', udid);
+  const screenshot = (file) => takeScreenshot(udid, file, folded ? displays.folded : displays.open);
 
   for (const shot of shots) {
+    if (shot.settings.folded !== folded) {
+      folded = shot.settings.folded;
+      await foldDevice(udid, folded);
+    }
     if (shot.settings.orientation && shot.settings.orientation !== orientation) {
       orientation = shot.settings.orientation;
       await turnDevice(udid, orientation);
@@ -792,7 +877,7 @@ const capture = async (outDir, { group, platform = 'ios' } = {}) => {
       for (let seconds = SAMPLE_EVERY; seconds < shot.wait; seconds += SAMPLE_EVERY) {
         await sleepUntil(launched + seconds * 1000);
         const sample = join(sampleDir, `${seconds}.png`);
-        simctl('io', udid, 'screenshot', '--type=png', '--mask=ignored', sample);
+        screenshot(sample);
         samples.push({ seconds, file: sample });
       }
       await sleepUntil(launched + shot.wait * 1000);
@@ -807,7 +892,7 @@ const capture = async (outDir, { group, platform = 'ios' } = {}) => {
       // wrong, so the artifact shows what was on screen. It waits for a screen
       // that's still blank, or still loading (takeFinalShot).
       // A screen that keeps changing, such as audio playing, is taken as it is.
-      await takeFinalShot(() => simctl('io', udid, 'screenshot', '--type=png', '--mask=ignored', file), file, {
+      await takeFinalShot(() => screenshot(file), file, {
         lastSample: shot.later ? undefined : samples.at(-1)?.file,
       });
       const records = recorded ? [readShotRecord()] : [];
@@ -830,7 +915,7 @@ const capture = async (outDir, { group, platform = 'ios' } = {}) => {
       if (shot.later) {
         await sleep(shot.later);
         const laterFile = join(outDir, shot.laterFile);
-        simctl('io', udid, 'screenshot', '--type=png', '--mask=ignored', laterFile);
+        screenshot(laterFile);
         if (shot.settings.orientation === 'landscape') await turnUpright(laterFile);
         if (recorded) records.push(readShotRecord());
       }
@@ -880,7 +965,7 @@ const capture = async (outDir, { group, platform = 'ios' } = {}) => {
 
   const minutes = ((Date.now() - started) / 60000).toFixed(1);
   const part = group ? `, group ${group}` : '';
-  const storeFolder = platform === 'ipad' ? 'app-store-ipad' : 'app-store';
+  const storeFolder = STORES.find((store) => store.platform === platform).folder;
   const summary = [
     `### Key screens (${device.name}, ${device.runtime}${part})`,
     '',
@@ -995,8 +1080,8 @@ if (require.main === module) {
     return index === -1 ? undefined : process.argv[index + 1];
   };
   const platform = argument('--platform') || 'ios';
-  if (!['ios', 'ipad'].includes(platform)) {
-    console.error('--platform is ios or ipad; capture-android-screens.cjs takes the Android shots.');
+  if (!['ios', 'ipad', 'duo'].includes(platform)) {
+    console.error('--platform is ios, ipad or duo; capture-android-screens.cjs takes the Android shots.');
     process.exit(2);
   }
   if (process.argv.includes('--pick-device')) {
@@ -1010,7 +1095,7 @@ if (require.main === module) {
     const outDir = argument('--out');
     if (!outDir) {
       console.error(
-        'Usage: node scripts/capture-ios-screens.cjs [--platform ios|ipad] --pick-device | --out <dir> [--group <group>] | --press-tabs [--out <dir>]',
+        'Usage: node scripts/capture-ios-screens.cjs [--platform ios|ipad|duo] --pick-device | --out <dir> [--group <group>] | --press-tabs [--out <dir>]',
       );
       process.exit(2);
     }
@@ -1058,9 +1143,12 @@ module.exports = {
   variantsOn,
   writeAppStoreCopy,
   writeIpadAppStoreCopy,
+  writeDuoAppStoreCopy,
   writeOpaqueCopy,
   APP_STORE_SIZE,
   IPAD_APP_STORE_SIZE,
+  DUO_SCREENS,
+  findDuoDisplays,
   SERVE_SIM,
   STORE_COPY_WRITERS,
   STATUS_BAR_REGIONS_BY_SCREEN,

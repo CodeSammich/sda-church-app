@@ -22,7 +22,7 @@
  *   iPad's together came to 52.6 MB (#681).
  *
  *   node scripts/pack-review-downloads.cjs --from <joined screens folder> --out <folder> \
- *     --devices ios,ipad --store app-store,app-store-ipad
+ *     --devices ios,ipad,duo --store app-store,app-store-ipad,app-store-duo
  *
  * Writes <out>/<device>-<n>/screens/<platform>/*.png (iphone-1, ipad-1,
  * android-1, android-tablet-1, …) and <out>/<store folder>/screens/<store folder>/, which the workflows
@@ -41,7 +41,7 @@ const CHROME_LIMIT_BYTES = 52428800;
 const PART_TARGET_BYTES = 45 * 1048576;
 /** The parts a device's workflow uploads. */
 const MAX_PARTS = 3;
-const DEVICE_NAMES = { ios: 'iphone', ipad: 'ipad', android: 'android', 'android-tablet': 'android-tablet' };
+const DEVICE_NAMES = { ios: 'iphone', ipad: 'ipad', duo: 'duo', android: 'android', 'android-tablet': 'android-tablet' };
 const RESULTS = ['ocr.json', 'checks.json', 'settle-times.json'];
 // 256 colours keep the app's flat colours exact and dither its photos, which
 // look the same at a glance (measured on 1.7.0's shots).
@@ -163,7 +163,7 @@ if (require.main === module) {
   const devices = (option('--devices') || '').split(',').filter(Boolean);
   const store = (option('--store') || '').split(',').filter(Boolean);
   if (!from || !out || !devices.length || !devices.every((device) => DEVICE_NAMES[device])) {
-    console.error('Usage: node scripts/pack-review-downloads.cjs --from <joined screens folder> --out <folder> --devices ios,ipad|android,android-tablet [--store <folder>,...]');
+    console.error('Usage: node scripts/pack-review-downloads.cjs --from <joined screens folder> --out <folder> --devices ios,ipad,duo|android,android-tablet [--store <folder>,...]');
     process.exit(2);
   }
   pack({ from: resolve(from), out: resolve(out), devices, store })

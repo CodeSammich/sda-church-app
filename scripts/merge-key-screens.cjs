@@ -11,7 +11,7 @@
  * and its tablet copies, which the tablet's part made (--tablet, #695).
  *
  *   node scripts/merge-key-screens.cjs --platform ios|ipad|android --out <screens folder> <part screens folder>...
- *   node scripts/merge-key-screens.cjs --platform ios,ipad --out <screens folder> <part screens folder>...
+ *   node scripts/merge-key-screens.cjs --platform ios,ipad,duo --out <screens folder> <part screens folder>...
  *                                                         Both Apple devices' shots, in one folder
  *   node scripts/merge-key-screens.cjs --platform android,android-tablet --out <screens folder> <part screens folder>...
  *                                                         Android's phone and tablet shots, in one folder
@@ -23,7 +23,7 @@ const { appendFileSync, copyFileSync, cpSync, existsSync, mkdirSync, readFileSyn
 const { dirname, join, resolve } = require('node:path');
 const { PLATFORMS, STORE_COPY_WRITERS, loadConfig, planCaptures, planSplitCaptures, planStoreCopies } = require('./capture-ios-screens.cjs');
 
-const PLATFORM_NAMES = { ios: 'iPhone', ipad: 'iPad', android: 'Android', 'android-tablet': 'Android tablet' };
+const PLATFORM_NAMES = { ios: 'iPhone', ipad: 'iPad', duo: 'iPhone Duo', android: 'Android', 'android-tablet': 'Android tablet' };
 
 // The store copies Android's runners make, by platform, which the join copies
 // in from their parts rather than making: Google Play's phone set, and its
@@ -106,7 +106,7 @@ const merge = async (outDir, partDirs, platforms = ['ios']) => {
   const failed = checks.filter((check) => check.problems.length);
   const slowest = [...timings].sort((a, b) => b.settledAfter - a.settledAfter).slice(0, 5);
   const summary = [
-    `### ${platforms.map((platform) => PLATFORM_NAMES[platform]).join(' and ')} key screens, ${partDirs.length} groups joined`,
+    `### ${new Intl.ListFormat('en').format(platforms.map((platform) => PLATFORM_NAMES[platform]))} key screens, ${partDirs.length} groups joined`,
     '',
     `${shots.length - problems.length} of ${shots.length} captured; ${checks.length - failed.length} of ${checks.length} pass the text checks.`,
     ...problems.map((problem) => `- ❌ ${problem}`),
@@ -133,7 +133,7 @@ if (require.main === module) {
   const out = option('--out');
   const outDir = out ? resolve(out) : undefined;
   if (!outDir || !args.length || !platforms.every((platform) => PLATFORMS.includes(platform))) {
-    console.error('Usage: node scripts/merge-key-screens.cjs --platform ios|ipad|android|ios,ipad|android,android-tablet --out <screens folder> <part screens folder>...');
+    console.error('Usage: node scripts/merge-key-screens.cjs --platform ios|ipad|duo|android|ios,ipad,duo|android,android-tablet --out <screens folder> <part screens folder>...');
     process.exit(2);
   }
   merge(outDir, args.map((partDir) => resolve(partDir)), platforms).catch((error) => {

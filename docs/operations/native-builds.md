@@ -152,8 +152,11 @@ The direct native approaches have similar platform-tool maintenance:
 
 Updating Xcode is usually a workflow YAML/runner-image change plus a validation
 build, not a `package.json` edit. Pinning the runner (the current workflows use
-`macos-26` and explicitly select Xcode 26.6) avoids surprise upgrades, but requires a
-deliberate update when GitHub retires that image. Expo SDK 58 needs Xcode 26.6 or
+`xcode-27` and explicitly select Xcode 27.2) avoids surprise upgrades, but requires a
+deliberate update when GitHub retires that image. From April 2027, App Store Connect
+takes only apps
+[built with the iOS 27 SDK or later](https://developer.apple.com/app-store/submissions/)
+(#432), and GitHub has Xcode 27 only on its `xcode-27` runners, not `macos-26`. Expo SDK 58 needs Xcode 26.6 or
 later: with Xcode 26.2, its `ExpoModulesJSI` framework fails to compile. The iOS PR
 preview uses the same Xcode as the signed build, so a toolchain problem shows up on a
 release PR before a signed build. Change it in `ios-compile-cache.yml` too, including its
@@ -542,7 +545,7 @@ In GitHub Actions, select **Native Android build → Run workflow** for an Andro
 or APK. Select **Native iOS build → Run workflow** for an iOS IPA; its build number
 is computed from the version. Both must run on `main`. Android compiles
 directly with Gradle on Ubuntu 24.04 / Java 17; iOS compiles directly with Xcode
-on macOS 26 / Xcode 26.6. Download the signed binaries from the run's Artifacts
+with Xcode 27.2. Download the signed binaries from the run's Artifacts
 section: Android's are kept 14 days and the iOS IPA 90 days. A merge into `main`
 also attaches the AAB, APK, and IPA to that version's GitHub Release, where they stay.
 Neither workflow requires Expo authentication.
@@ -648,7 +651,7 @@ works on Intel and Apple Silicon Macs. On Windows or Linux, the command explains
 needs a Mac.
 
 **In GitHub Actions.** The **iOS key screens** workflow (`ios-key-screens.yml`) builds
-each release PR into `main` without signing, on Apple Silicon runners (`macos-26`,
+each release PR into `main` without signing, on Apple Silicon runners (`xcode-27`,
 arm64), with the same Xcode as the signed iOS build. It runs five `capture` jobs at
 once, one per key-screen group, numbered in the groups' order: **iOS key screens batch
 1** (`home`) to **batch 5** (`worship-and-you`). The names carry only the number; a
@@ -662,14 +665,15 @@ failed batch's log says which group it took:
   app, giving up at once if the compiling runner's job ends without it. As a defense
   against GitHub's degraded availability, when its Mac runners are in short supply,
   they wait as long as the compiling runner is compiling, and up to 45 minutes while
-  it's still queued for a Mac. Their job limit is 130 minutes, against the compiling
-  runner's 70: up to 45 minutes while it's queued, its 70, and about 15 to install the
+  it's still queued for a Mac. Their job limit is 140 minutes, against the compiling
+  runner's 80: up to 45 minutes while it's queued, its 80, and about 15 to install the
   app and take their shots (`ios-key-screens.yml`;
   [iPad key screens](#ipad-key-screens)). A fixed 25-minute wait used to fail runs whose compiling runner merely
   got its Mac late.
 - Each then installs the app on the simulated iPhone that `test/screens/screens.json`
   names (an iPhone 17 Pro Max, on the newest iOS runtime), fails if it isn't still
-  running 45 seconds after launch, and takes its group's key screens.
+  running 45 seconds after launch, and takes its group's key screens, there, then on the
+  [iPad](#ipad-key-screens) and the [iPhone Duo](#iphone-duo-key-screens).
 - Batch 5 (`worship-and-you`) also presses each tab, after its iPhone shots and again
   after its iPad shots, and fails if the app stops (**Press each tab**,
   `--press-tabs` in `scripts/capture-ios-screens.cjs`). The shots open every screen by
@@ -684,9 +688,11 @@ failed batch's log says which group it took:
   more than one, which the review comment links as the iPhone screenshots: the key
   screens in `screens/ios/<screen>-<variant>.png` (described below), with the text checks.
 - `ios-key-screens-<number>-<run>-ipad-1` and so on: the iPad's, in `screens/ipad/`.
+- `ios-key-screens-<number>-<run>-duo-1`: the iPhone Duo's, in `screens/duo/`.
 - `ios-key-screens-<number>-<run>-app-store`: the App Store's iPhone copies, in
-  `screens/app-store/`, and `…-app-store-ipad`: its iPad copies, in
-  `screens/app-store-ipad/`.
+  `screens/app-store/`, `…-app-store-ipad`: its iPad copies, in
+  `screens/app-store-ipad/`, and `…-app-store-duo`: its iPhone Duo copies, in
+  `screens/app-store-duo/`.
 - The download ending in `-arm64`: the app, `sda-church-app-pr-<number>-<run>-arm64-simulator.zip`,
   and a screenshot of its first screen, `…-arm64-first-screen.png`, named like the
   Android preview's `sda-church-app-pr-<number>-<run>-arm-debug.apk`. Chrome may block
@@ -731,8 +737,9 @@ last. After a library update, the compile reuses less of the cache: 3.7 to 6.1 m
 the compile-only runs under **Compile cache**, so expect a run a few minutes longer. A
 dependency update can miss most of the cache: the first build after Expo SDK 58's November
 2026 patch releases (#604) took 28.6 minutes to compile. So the compiling job's limit
-went to 50 minutes, and to 70 once it took the iPad's shots too; the others, whose time
-includes waiting for it, time out after 130 ([iPad key screens](#ipad-key-screens)).
+went to 50 minutes, to 70 once it took the iPad's shots too, and to 80 with the iPhone
+Duo's; the others, whose time includes waiting for it, time out after 140
+([iPad key screens](#ipad-key-screens)).
 Before that update, the longest job took 27.2.
 
 From the logs of earlier runs:
@@ -1081,7 +1088,7 @@ prompt failed, and so did one screenshot the app hadn't drawn yet, which the bla
 then missed. To try a rule change without waiting for a full run, start **Key screens
 recheck** (`key-screens-recheck.yml`) by hand on your branch, with **platform** `ios`
 and **screens_from_run** set to an earlier run's ID: it downloads that run's screenshots
-and only checks them, the iPhone's and then the iPad's, on a Mac, since Vision reads
+and only checks them, the iPhone's, the iPad's, and the iPhone Duo's, on a Mac, since Vision reads
 them. It's a workflow of its own, started only by hand, so it never shows as a skipped
 check on pull requests. The tests use text Vision read from real screenshots
 (`test/screens/ocr-samples.json`), unedited. It includes Vision's mistakes on text
@@ -1159,7 +1166,7 @@ Store release, are how iPad layouts get tested.
   (`SERVE_SIM` in `scripts/capture-ios-screens.cjs`). The capture job's checkout keeps no
   GitHub token (`persist-credentials: false`). A new Xcode may need a newer version: if
   the landscape shots come out in portrait, check its releases first.
-  serve-sim can also unfold the iPhone Duo Simulator, which #432 needs.
+  serve-sim also folds and opens the [iPhone Duo's](#iphone-duo-key-screens).
 - **Text checks.** The same rules as the iPhone's, with the iPad's own places for the tab
   labels and chapter controls, by orientation (`REGIONS_BY_PLATFORM` in
   `scripts/check-screens.cjs`), and its own status bar regions for `statusBarClear`
@@ -1196,13 +1203,47 @@ Store release, are how iPad layouts get tested.
   `worship-and-you` took the bulletin's shots: on
   [1.8.0's release run](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/actions/runs/42843605635) that group's iPhone and iPad shots took 12.5
   minutes, against 18.4 to 20.5 on the others. The busiest group's runner takes about 10
-  minutes more than it did without the iPad, so the compiling runner's job limit is 70
-  minutes and the others' 130.
+  minutes more than it did without the iPad.
 - **What it can't show.** A window beside another app, or one resized by hand, which no
   command can set up in the Simulator. The layouts follow the window's width, not the
   device, so the Android key screens take the screens a wide screen changes most at Split
   View and Slide Over widths instead (see [Android key screens](#android-key-screens)),
   and the unit tests in `test/layout.test.ts` cover the widths in between.
+
+#### iPhone Duo key screens
+
+From April 2027, App Store Connect
+[requires iPhone Duo screenshots](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+of an app built with the iOS 27.1 SDK or later, as this one is (#432). So the release PR's
+run takes them, the same way as the iPad's: on the same five runners, each taking its
+group's after its iPad shots, and booting the Duo for the first time while it waits for
+the app. The app has no layouts of its own for the Duo: folded, it's a phone, and open, a
+small tablet.
+
+- **Which shots.** Each screen's `duoVariants`, 15 shots: only the ones the store sets
+  use. In each language, Home, the Bible, the library, and You open, and Home folded too
+  (`folded`), since Apple's page lists a size for each screen without saying whether one
+  is enough. Open ones come first, so the Duo folds once. They're named
+  `screens/duo/<screen>-<variant>.png`.
+- **Folding.** `simctl` can't, so the capture uses serve-sim's `fold`, as it does to turn
+  the iPad. A screenshot has to name one of the two screens (`--display`), which the
+  capture finds by their sizes. Xcode 27.2's image has two iOS 27.2 runtimes, one of them
+  for the Duo alone, so `newestRuntime` picks the newest one that runs the device.
+- **Text checks.** The tab labels, the verse button, and each screen's
+  `mustNotShowLines`. The Duo's screens are shorter than the ones `mustShowLines` are
+  written for, so it takes only the rules whose `platforms` name `duo`.
+- **The status bar.** It runs down the right side of the Duo's screens and covers what's
+  under it. On the first trial it hid the end of Home's verse, so no text may run under it
+  (`checkSideStatusBar`). iOS counts it in the safe area, and `getContentSafeInset` in
+  `constants/Layout.ts` keeps Home's verse card and the Bible's text clear of it.
+- **App Store copies.** The shots under `appStoreDuo` go, without transparency, to
+  `screens/app-store-duo/en-US/`, `zh-Hant/`, and `zh-Hans/`, at 1398 × 2034 folded and
+  2853 × 2007 open, which the **iPhone Duo** slot takes. A one-off run makes a newer
+  language's set too.
+- **What it can't show.** Folding or opening it with the app open: each shot starts the
+  app again. On the first trial, folding it on Home left the cards one a row, because
+  Yoga keeps a percentage `flexBasis` after the window's width changes. Use a percentage
+  `width` in a grid instead.
 
 #### Android key screens
 
@@ -1426,6 +1467,7 @@ takes only that language's shots, in place of every routine shot, on the same ru
 groups, the Android tablet's batch included; the split-window batches take none. It
 checks their text with their screens' rules, and saves the store copies in the usual
 downloads, under `screens/app-store/es/`, `screens/app-store-ipad/es/`,
+`screens/app-store-duo/es/`,
 `screens/google-play/es/`, and `screens/google-play-tablet/es/`. A pull request has no
 inputs, so the release PR's runs don't change.
 

@@ -434,6 +434,13 @@ Manage translations**. A listing with no set of its own shows the default langua
   version whose build supports iPad. Apple doesn't let an update remove a device family
   once a version with it is released, so check that release on an iPad through
   TestFlight before releasing it on the App Store.
+- **App Store, iPhone Duo:** required from April 2027 for a build made with the iOS 27.1
+  SDK or later (#432). The sets come from the same run, in
+  `screens/app-store-duo/<language>/` (see
+  [iPhone Duo key screens](native-builds.md#iphone-duo-key-screens)). With them, the
+  product page also
+  [shows a badge](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+  saying the app is made for iPhone Duo.
 - **Leave out:** the bulletin, which shows members' names; Meet Our Team, which has staff
   photos; the hymnal covers, which belong to other publishers; and personal phone numbers
   or email addresses. The verse of the day changes each day, from HelloAO's curated list and, on the

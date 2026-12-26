@@ -146,13 +146,16 @@ Spanish's sets are from one-off runs (#692):
 None of the unreleased changes shows: Spanish's phone shots from the later runs match the
 earlier ones but for a pixel's shift in the tab bar's pill, and the day's verse on Home.
 
-Each run also saves numbered App Store copies, from the `appStore` and `appStoreIpad`
-lists in `test/screens/screens.json`, in two downloads, each under 50 MB (#690):
+Each run also saves numbered App Store copies, from the `appStore`, `appStoreIpad`, and
+`appStoreDuo` lists in `test/screens/screens.json`, in three downloads, each under 50 MB
+(#690):
 
 - `ios-key-screens-<number>-<run>-app-store`, under `screens/app-store/en-US/`,
   `zh-Hant/`, and `zh-Hans/`: each listing's iPhone set, in upload order.
 - `ios-key-screens-<number>-<run>-app-store-ipad`, under `screens/app-store-ipad/en-US/`,
   `zh-Hant/`, and `zh-Hans/`: each listing's iPad set.
+- `ios-key-screens-<number>-<run>-app-store-duo`, under `screens/app-store-duo/en-US/`,
+  `zh-Hant/`, and `zh-Hans/`: each listing's iPhone Duo set (#432).
 
 Each run saves numbered Google Play copies too, in its Google Play download,
 `android-key-screens-<pr>-<run>-google-play`, under `screens/google-play/en-US/`,

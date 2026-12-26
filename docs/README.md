@@ -18,7 +18,7 @@ the store build numbers is in [Version numbers](operations/version-numbers.md).
   with the Android SDK. `app.json` sets compile SDK and build tools 37 and target API
   36. Set `ANDROID_HOME` and put the Android command-line tools on your `PATH`.
 - For iOS: a Mac with Xcode 26.6 or later and CocoaPods. Expo SDK 58 doesn't compile
-  with older Xcode versions; both iOS workflows select Xcode 26.6.
+  with older Xcode versions; both iOS workflows select Xcode 27.2.
 
 Install the dependencies:
 

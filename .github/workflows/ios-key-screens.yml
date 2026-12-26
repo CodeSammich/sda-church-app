@@ -67,13 +67,14 @@ jobs:
     # room for a slow compile or the one 11-minute app install seen, without a
     # stuck job holding a Mac for an hour. Each runner then takes its group's
     # iPad shots too (#324), and the compiling one first boots its iPad, so it
-    # gets 70: on November 3, 2026, it took 55 with a 24.6-minute compile. The
-    # other batches get 130, since their time includes waiting for the
+    # gets 80: on November 3, 2026, it took 55 with a 24.6-minute compile, and
+    # it first boots its iPhone Duo as well (#432), about 7 minutes more. The
+    # other batches get 140, since their time includes waiting for the
     # compiling runner: up to 45 minutes while GitHub, short of Mac runners,
-    # keeps it queued, then its 70, then about 15 to install the app and
-    # capture their screens. 45 + 70 + 15 is 130, so the release PR's run
+    # keeps it queued, then its 80, then about 15 to install the app and
+    # capture their screens. 45 + 80 + 15 is 140, so the release PR's run
     # doesn't fail on timing alone.
-    timeout-minutes: ${{ matrix.builds && 70 || 130 }}
+    timeout-minutes: ${{ matrix.builds && 80 || 140 }}
     permissions:
       contents: read
       # To see when the shared app is ready, and whether its runner failed.
@@ -101,7 +102,8 @@ jobs:
         # checks that exactly one group builds and that the others wait for it.
         # Each group's batch number, 1 to 5 in list order, names its job. Each
         # runner also takes its group's iPad shots (#324), on an iPad it boots
-        # while it waits, so the iPad adds no runner and no wait for a Mac.
+        # while it waits, so the iPad adds no runner and no wait for a Mac, and
+        # its iPhone Duo shots the same way (#432).
         include:
           - { group: home, batch: 1 }
           - { group: bible-reading, batch: 2 }
@@ -210,24 +212,27 @@ jobs:
         # took up to 64 seconds each, and the app was gone from one.
         env:
           BOOT_NOW: ${{ !matrix.builds || steps.compile-cache.outputs.cache-matched-key == '' }}
-          BOOT_IPAD: ${{ !matrix.builds }}
+          BOOT_LATER_DEVICES: ${{ !matrix.builds }}
         run: |
           set -euo pipefail
-          # The iPhone and iPad test/screens/screens.json names, on the newest
+          # The devices test/screens/screens.json names, on the newest
           # installed iOS runtime, so the launch check and the key screens share
           # the iPhone.
           DEVICE_ID="$(node scripts/capture-ios-screens.cjs --pick-device)"
           IPAD_ID="$(node scripts/capture-ios-screens.cjs --platform ipad --pick-device)"
           echo "DEVICE_ID=$DEVICE_ID" >> "$GITHUB_ENV"
+          DUO_ID="$(node scripts/capture-ios-screens.cjs --platform duo --pick-device)"
           echo "IPAD_ID=$IPAD_ID" >> "$GITHUB_ENV"
+          echo "DUO_ID=$DUO_ID" >> "$GITHUB_ENV"
           if [ "$BOOT_NOW" = true ]; then
             nohup xcrun simctl bootstatus "$DEVICE_ID" -b > "$RUNNER_TEMP/simulator-boot.log" 2>&1 &
           fi
-          if [ "$BOOT_IPAD" = true ]; then
-            # Its first boot, then off; the launch step waits for this to finish.
-            nohup sh -c 'xcrun simctl bootstatus "$1" -b && xcrun simctl shutdown "$1"' sh "$IPAD_ID" \
-              > "$RUNNER_TEMP/ipad-boot.log" 2>&1 &
-            echo "$!" > "$RUNNER_TEMP/ipad-boot.pid"
+          if [ "$BOOT_LATER_DEVICES" = true ]; then
+            # The iPad's first boot, then off, and then the iPhone Duo's (#432);
+            # the launch step waits for this to finish.
+            nohup sh -c 'for id; do xcrun simctl bootstatus "$id" -b && xcrun simctl shutdown "$id"; done' sh "$IPAD_ID" "$DUO_ID" \
+              > "$RUNNER_TEMP/later-boots.log" 2>&1 &
+            echo "$!" > "$RUNNER_TEMP/later-boots.pid"
           fi
 
       - name: Build for the Simulator without signing
@@ -395,10 +400,10 @@ jobs:
             echo 'No Simulator app was built or shared.' >&2
             exit 1
           }
-          # The iPad's first boot, started while this runner waited, has to be
-          # done, and the iPad off, before the iPhone's shots (#324).
-          if [ -f "$RUNNER_TEMP/ipad-boot.pid" ]; then
-            while kill -0 "$(cat "$RUNNER_TEMP/ipad-boot.pid")" 2>/dev/null; do sleep 5; done
+          # The iPad's and iPhone Duo's first boots, started while this runner
+          # waited, have to be done, and both off, before the iPhone's shots (#324).
+          if [ -f "$RUNNER_TEMP/later-boots.pid" ]; then
+            while kill -0 "$(cat "$RUNNER_TEMP/later-boots.pid")" 2>/dev/null; do sleep 5; done
           fi
           EXECUTABLE="$(plutil -extract CFBundleExecutable raw "$APP_PATH/Info.plist")"
           lipo -archs "$APP_PATH/$EXECUTABLE"
@@ -487,9 +492,9 @@ jobs:
           APP_PATH="$(find "$RUNNER_TEMP/ios-simulator/Build/Products/Release-iphonesimulator" \
             "$RUNNER_TEMP/ios-simulator-app" -maxdepth 1 -name '*.app' -print -quit 2>/dev/null || true)"
           xcrun simctl bootstatus "$IPAD_ID" -b
-          if [ -f "$RUNNER_TEMP/ipad-boot.log" ]; then
-            echo '::group::Simulated iPad boot log'
-            cat "$RUNNER_TEMP/ipad-boot.log"
+          if [ -f "$RUNNER_TEMP/later-boots.log" ]; then
+            echo '::group::Simulated iPad and iPhone Duo boot log'
+            cat "$RUNNER_TEMP/later-boots.log"
             echo '::endgroup::'
           fi
           xcrun simctl install "$IPAD_ID" "$APP_PATH"
@@ -518,6 +523,41 @@ jobs:
         with:
           name: key-screens-${{ github.run_id }}-${{ matrix.group }}-ipad
           path: ${{ runner.temp }}/ipad-part/
+          if-no-files-found: warn
+          retention-days: 1
+
+      - name: Capture the key screens on the iPhone Duo
+        # The group's iPhone Duo shots (#432), named duo/<screen>-<variant>.png:
+        # its App Store sets, open, and Home folded too. The iPad is done, so it
+        # shuts down first, as the iPhone did for it.
+        id: duo
+        if: ${{ !cancelled() && steps.launch.outcome == 'success' }}
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          xcrun simctl shutdown "$IPAD_ID" || true
+          APP_PATH="$(find "$RUNNER_TEMP/ios-simulator/Build/Products/Release-iphonesimulator" \
+            "$RUNNER_TEMP/ios-simulator-app" -maxdepth 1 -name '*.app' -print -quit 2>/dev/null || true)"
+          xcrun simctl bootstatus "$DUO_ID" -b
+          xcrun simctl install "$DUO_ID" "$APP_PATH"
+          node scripts/capture-ios-screens.cjs --platform duo --group ${{ matrix.group }} \
+            --out "$RUNNER_TEMP/duo-part/screens"
+
+      - name: Check the text on the iPhone Duo
+        # The same text checks, and that no text runs under its status bar, down
+        # the side of the screen (scripts/check-screens.cjs).
+        if: ${{ !cancelled() && steps.duo.outcome != 'skipped' }}
+        timeout-minutes: 10
+        run: >-
+          node scripts/check-screens.cjs --dir "$RUNNER_TEMP/duo-part/screens"
+          --platform duo --group ${{ matrix.group }}
+
+      - name: Upload this group's iPhone Duo shots
+        if: ${{ always() && steps.duo.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: key-screens-${{ github.run_id }}-${{ matrix.group }}-duo
+          path: ${{ runner.temp }}/duo-part/
           if-no-files-found: warn
           retention-days: 1
 
@@ -564,7 +604,7 @@ jobs:
           mkdir -p "$SCREENS_OUT" "$APP_OUT"
           find "$RUNNER_TEMP/parts" -maxdepth 2 -type f \( -name '*-simulator.zip' -o -name '*-first-screen.png' \) \
             -exec cp {} "$APP_OUT/" \;
-          node scripts/merge-key-screens.cjs --platform ios,ipad --out "$SCREENS_OUT/screens" "$RUNNER_TEMP"/parts/*/screens
+          node scripts/merge-key-screens.cjs --platform ios,ipad,duo --out "$SCREENS_OUT/screens" "$RUNNER_TEMP"/parts/*/screens
 
       # Every download a reviewer opens stays under the 50 MB Chrome looks
       # inside, with no app in it ("Downloads under 50 MB" in
@@ -578,7 +618,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: >-
           node scripts/pack-review-downloads.cjs --from "$RUNNER_TEMP/ios-key-screens/screens"
-          --out "$RUNNER_TEMP/review" --devices ios,ipad --store app-store,app-store-ipad
+          --out "$RUNNER_TEMP/review" --devices ios,ipad,duo --store app-store,app-store-ipad,app-store-duo
 
       - name: Upload the iPhone screenshots
         if: always()
@@ -634,6 +674,15 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+      - name: Upload the iPhone Duo screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ios-key-screens-${{ github.event.pull_request.number || 'manual' }}-${{ github.run_id }}-duo-1
+          path: ${{ runner.temp }}/review/duo-1/
+          if-no-files-found: warn
+          retention-days: 14
+
       # The iPhone's and the iPad's apart, each under the 50 MB Chrome looks
       # inside: together they passed it with three languages' sets (#681).
       - name: Upload the App Store's iPhone copies
@@ -651,6 +700,15 @@ jobs:
         with:
           name: ios-key-screens-${{ github.event.pull_request.number || 'manual' }}-${{ github.run_id }}-app-store-ipad
           path: ${{ runner.temp }}/review/app-store-ipad/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload the App Store's iPhone Duo copies
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ios-key-screens-${{ github.event.pull_request.number || 'manual' }}-${{ github.run_id }}-app-store-duo
+          path: ${{ runner.temp }}/review/app-store-duo/
           if-no-files-found: warn
           retention-days: 14
 
@@ -712,7 +770,7 @@ jobs:
           <!-- key-screens-review pending sha=$SHA -->
           ### 📸 Screenshots on the way
 
-          The preview is taking the iOS (iPhone and iPad) and Android screenshots for commit \`${SHA:0:7}\`. That takes 30 to 40 minutes ([progress]($progress)). When they're ready, this comment is replaced with them, what to look for, and how to approve them.
+          The preview is taking the iOS (iPhone, iPad, and iPhone Duo) and Android screenshots for commit \`${SHA:0:7}\`. That takes 30 to 40 minutes ([progress]($progress)). When they're ready, this comment is replaced with them, what to look for, and how to approve them.
 
           Until an approver reviews them, the **Screenshots reviewed** check waits.
           BODY
@@ -721,7 +779,7 @@ jobs:
 
   review-comment:
     # Tells the release PR's reviewer where this commit's screenshots are, the
-    # iOS (iPhone and iPad) and Android ones, and how to approve them, for the "Screenshots
+    # iOS (iPhone, iPad, and iPhone Duo) and Android ones, and how to approve them, for the "Screenshots
     # reviewed" check (#331, #372). key-screens-review.yml writes it, after
     # waiting for the Android run, which usually finishes first. Each run
     # replaces the previous comment, and a rerun of Android's join refreshes it

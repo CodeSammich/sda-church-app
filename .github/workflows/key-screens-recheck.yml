@@ -102,7 +102,7 @@ jobs:
   ios:
     # On a Mac: the iPhone's and the iPad's shots are read by Apple's Vision.
     if: inputs.platform == 'ios'
-    name: Check the iOS (iPhone and iPad) key screens of an earlier run
+    name: Check the iOS (iPhone, iPad, and iPhone Duo) key screens of an earlier run
     runs-on: xcode-27
     timeout-minutes: 20
     permissions:
@@ -139,15 +139,16 @@ jobs:
           mkdir -p "$RUNNER_TEMP/groups"
           gh run download "$RUN_ID" --repo "$REPO" --pattern 'key-screens-*' --dir "$RUNNER_TEMP/groups" || true
           SCREENS="$RUNNER_TEMP/screens"
-          mkdir -p "$SCREENS/ios" "$SCREENS/ipad"
-          for platform in ios ipad; do
+          mkdir -p "$SCREENS/ios" "$SCREENS/ipad" "$SCREENS/duo"
+          for platform in ios ipad duo; do
             find "$RUNNER_TEMP/earlier" "$RUNNER_TEMP/groups" -path "*/screens/$platform/*.png" -exec cp {} "$SCREENS/$platform/" \;
           done
           count=$(find "$SCREENS" -name '*.png' | wc -l)
           test "$count" -gt 0 || { echo 'That run has no key screens.' >&2; exit 1; }
           echo "SCREENS=$SCREENS" >> "$GITHUB_ENV"
 
-      # The iPhone's and the iPad's (#324), each writing its own results.
+      # The iPhone's, the iPad's (#324), and the iPhone Duo's (#432), each
+      # writing its own results. A run from before #432 has none of the last.
       - name: Check the text on the key screens
         run: |
           set -uo pipefail
@@ -156,6 +157,11 @@ jobs:
           cp "$SCREENS/ocr.json" "$SCREENS/ocr-ios.json"
           cp "$SCREENS/checks.json" "$SCREENS/checks-ios.json"
           node scripts/check-screens.cjs --dir "$SCREENS" --platform ipad || status=1
+          if ls "$SCREENS"/duo/*.png >/dev/null 2>&1; then
+            cp "$SCREENS/ocr.json" "$SCREENS/ocr-ipad.json"
+            cp "$SCREENS/checks.json" "$SCREENS/checks-ipad.json"
+            node scripts/check-screens.cjs --dir "$SCREENS" --platform duo || status=1
+          fi
           exit "$status"
 
       - name: Upload the text that was read

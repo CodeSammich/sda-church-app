@@ -48,6 +48,8 @@
  *                                                         capture-ios-screens.cjs --group bible-reading
  *   node scripts/check-screens.cjs --dir <screens folder> --platform android
  *                                                         Checks the Android shots, android/*.png
+ *   node scripts/check-screens.cjs --dir <screens folder> --platform duo
+ *                                                         Checks the iPhone Duo's, duo/*.png (#432)
  *   node scripts/check-screens.cjs --dir <screens folder> --platform ipad
  *                                                         Checks the iPad shots, ipad/*.png (#324)
  *   node scripts/check-screens.cjs --dir <screens folder> --platform android-tablet
@@ -120,6 +122,18 @@ const REGIONS_BY_PLATFORM = {
     chapterControlsReading: [0.9, 0.99],
     content: [0.09, 0.91],
   },
+  // The iPhone Duo (#432), open and folded, measured on its first shots.
+  // sideStatusBar is the status bar, down the right side of its screens.
+  duo: {
+    tabs: [0.89, 0.99],
+    chapterControls: [0.74, 0.85],
+    sideStatusBar: { x: 0.91, y: [0.02, 0.17] },
+  },
+  'duo-folded': {
+    tabs: [0.9, 0.99],
+    chapterControls: [0.76, 0.86],
+    sideStatusBar: { x: 0.82, y: [0.02, 0.24] },
+  },
   // The Galaxy A07's screen, 20:9, with Android's gesture bar below the tabs.
   android: {
     tabs: [0.88, 0.99],
@@ -137,6 +151,7 @@ const ANDROID_NEVER_SHOWN = [...NEVER_SHOWN, "isn't responding", 'keeps stopping
 const NEVER_SHOWN_BY_PLATFORM = {
   ios: NEVER_SHOWN,
   ipad: NEVER_SHOWN,
+  duo: NEVER_SHOWN,
   android: ANDROID_NEVER_SHOWN,
   'android-tablet': ANDROID_NEVER_SHOWN,
 };
@@ -552,6 +567,21 @@ const joinRules = (screenRules, variantRules) =>
  */
 const tabletPoints = ({ width, height, density }) => ({ width: (width * 160) / density, height: (height * 160) / density });
 
+/**
+ * Text behind the iPhone Duo's status bar, which runs down the right side of
+ * its screen and covers what's under it, as it did the end of Home's verse
+ * (#432). Its own clock and icons aren't words, so they don't count.
+ */
+const checkSideStatusBar = (shot, lines) => {
+  const bar = regionsFor(shot).sideStatusBar;
+  if (!bar) return [];
+  return lines
+    .filter(({ text, box: [left, top, width, height] }) =>
+      /\p{L}{2}|\p{Script=Han}/u.test(text) &&
+      left + width > bar.x && top + height > bar.y[0] && top < bar.y[1])
+    .map(({ text }) => `"${text}" runs under the status bar`);
+};
+
 /** The screen size, in points, that a platform's layout checks need. */
 const pointsFor = (config, platform) => {
   if (platform === 'ipad') return { points: config.ipad.points };
@@ -567,6 +597,14 @@ const oneOffRules = (config, shot) =>
   (config.oneOffRun || [])
     .filter((language) => language === shot.settings.language)
     .flatMap((language) => config.oneOff.languages[language].mustNotShowLines || []);
+
+/**
+ * The iPhone Duo's screens are shorter than the ones mustShowLines are written
+ * for, and leave some lines below the fold, so it takes only the rules that
+ * name it (#432), as the split windows take only theirs.
+ */
+const onShortScreen = (platform, rules) =>
+  platform === 'duo' ? rules?.filter((rule) => rule.platforms?.includes('duo')) : rules;
 
 /** Adds each screen's rules, and its variant's, to one platform's shots. */
 const planChecks = (config, platform = 'ios') =>
@@ -584,7 +622,7 @@ const planChecks = (config, platform = 'ios') =>
       ...(screen.fullScreenPopup ? { fullScreenPopup: true } : {}),
       ...pointsFor(config, platform),
       mustAdvance: screen.mustAdvance,
-      mustShowLines: joinRules(screen.mustShowLines, forVariant.mustShowLines),
+      mustShowLines: onShortScreen(platform, joinRules(screen.mustShowLines, forVariant.mustShowLines)),
       mustNotShowLines: joinRules(
         joinRules(screen.mustNotShowLines, forVariant.mustNotShowLines),
         forLanguage.length ? forLanguage : undefined,
@@ -734,7 +772,7 @@ const main = async () => {
   };
   const dir = argument('--dir') && resolve(argument('--dir'));
   if (!dir) {
-    console.error('Usage: node scripts/check-screens.cjs --dir <screens folder> [--platform ios|ipad|android|android-tablet|all] [--group <group>]');
+    console.error('Usage: node scripts/check-screens.cjs --dir <screens folder> [--platform ios|ipad|duo|android|android-tablet|all] [--group <group>]');
     process.exit(2);
   }
   const config = loadConfig();
@@ -762,6 +800,7 @@ const main = async () => {
             ...checkShot(shot, lines),
             ...checkAdvance(shot, lines, later),
             ...checkIpadLayout(shot, lines),
+            ...checkSideStatusBar(shot, lines),
             ...(await checkPopupWidth(shot, file)),
             ...(await checkDockCard(shot, file)),
           ]
@@ -771,7 +810,7 @@ const main = async () => {
   writeFileSync(join(dir, 'checks.json'), JSON.stringify(results, null, 1));
   const failed = results.filter((result) => result.problems.length);
   const summary = [
-    `### Key-screen text checks (${split ? `Android, ${split}-point split window` : { ios: 'iPhone', ipad: 'iPad', android: 'Android', 'android-tablet': 'Android tablet', all: 'iPhone, iPad, and Android phone and tablet' }[platform]})`,
+    `### Key-screen text checks (${split ? `Android, ${split}-point split window` : { ios: 'iPhone', ipad: 'iPad', duo: 'iPhone Duo', android: 'Android', 'android-tablet': 'Android tablet', all: 'iPhone, iPad, iPhone Duo, and Android phone and tablet' }[platform]})`,
     '',
     `${results.length - failed.length} of ${results.length} screenshots pass.`,
     ...failed.map((result) => `- ❌ ${result.file}: ${result.problems.join('; ')}`),
@@ -805,6 +844,7 @@ module.exports = {
   checkShot,
   checkAdvance,
   checkIpadLayout,
+  checkSideStatusBar,
   checkPopupWidth,
   checkDockCard,
   columnEdges,

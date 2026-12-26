@@ -42,7 +42,7 @@ type Api = {
   joins: Record<string, string>;
   /**
    * Each name's newest matching download, by
-   * "<run> <iphone|ipad|app-store|app-store-ipad|app|android|android-tablet|google-play|google-play-tablet>",
+   * "<run> <iphone|ipad|duo|app-store|app-store-ipad|app-store-duo|app|android|android-tablet|google-play|google-play-tablet>",
    * as "<id> <bytes>" lines, one per part, in name order.
    */
   artifacts: Record<string, string>;
@@ -75,7 +75,7 @@ else if (/\\/issues\\/\\d+\\/comments/.test(url)) print(data.reviews.join('\\n')
 else if ((match = /workflows\\/([^/]+)\\/runs/.exec(url))) print(data.runs[match[1]]);
 else if ((match = /runs\\/(\\d+)\\/jobs/.exec(url))) print(jq.includes('completed_at != null') ? '' : data.joins[match[1]]);
 else if ((match = /runs\\/(\\d+)\\/artifacts/.exec(url))) {
-  const kind = ['iphone', 'app-store-ipad', 'ipad', 'app-store', 'android-tablet', 'android', 'google-play-tablet', 'google-play']
+  const kind = ['iphone', 'app-store-ipad', 'app-store-duo', 'ipad', 'duo', 'app-store', 'android-tablet', 'android', 'google-play-tablet', 'google-play']
     .find((name) => jq.includes('-' + name)) || 'app';
   print(data.artifacts[match[1] + ' ' + kind]);
 }
@@ -119,7 +119,9 @@ const api: Api = {
   artifacts: {
     '200 iphone': '901 25165824\n903 26214400',
     '200 ipad': '904 35651584',
+    '200 duo': '913 12582912',
     '200 app-store': '906 25165824',
+    '200 app-store-duo': '914 37748736',
     '200 app-store-ipad': '910 27262976',
     '200 app': '902 40894464',
     '100 android': '905 29360128',
@@ -133,6 +135,8 @@ const androidLink =
 // The Android tablet's (#695), from the same run.
 const tabletLink =
   '[the Android tablet screenshots](https://github.com/org/repo/actions/runs/100/artifacts/911) (a zip of about 11 MB, from attempt 2 of its run)';
+const duoLink =
+  '[the iPhone Duo screenshots](https://github.com/org/repo/actions/runs/200/artifacts/913) (a zip of about 12 MB)';
 const iphoneLinks =
   'the iPhone screenshots ([part 1](https://github.com/org/repo/actions/runs/200/artifacts/901), about 24 MB; [part 2](https://github.com/org/repo/actions/runs/200/artifacts/903), about 25 MB)';
 
@@ -145,13 +149,14 @@ describe('refreshing the review comment from the Android run', () => {
     expect(patched).toContain('✅ The automatic checks passed on both platforms');
     expect(patched).toContain(androidLink);
     expect(patched).toContain(
-      `**Download** ${iphoneLinks}, [the iPad screenshots](https://github.com/org/repo/actions/runs/200/artifacts/904) (a zip of about 34 MB), ${androidLink}, and ${tabletLink}, ` +
-        'and open their `screens/ios/` (iPhone), `screens/ipad/`, `screens/android/`, and `screens/android-tablet/` folders.',
+      `**Download** ${iphoneLinks}, [the iPad screenshots](https://github.com/org/repo/actions/runs/200/artifacts/904) (a zip of about 34 MB), ${duoLink}, ${androidLink}, and ${tabletLink}, ` +
+        'and open their `screens/ios/` (iPhone), `screens/ipad/`, `screens/duo/` (iPhone Duo), `screens/android/`, and `screens/android-tablet/` folders.',
     );
     expect(patched).toContain(
       // The iPhone's and the iPad's apart, each under 50 MB (#681).
       'The App Store copies are in [the iPhone download](https://github.com/org/repo/actions/runs/200/artifacts/906) (a zip of about 24 MB), `screens/app-store/`, ' +
-        'and [the iPad download](https://github.com/org/repo/actions/runs/200/artifacts/910) (a zip of about 26 MB), `screens/app-store-ipad/`. ' +
+        '[the iPad download](https://github.com/org/repo/actions/runs/200/artifacts/910) (a zip of about 26 MB), `screens/app-store-ipad/`, ' +
+        'and [the iPhone Duo download](https://github.com/org/repo/actions/runs/200/artifacts/914) (a zip of about 36 MB), `screens/app-store-duo/`. ' +
         'The Google Play copies are in [theirs](https://github.com/org/repo/actions/runs/100/artifacts/907) (a zip of about 7 MB, from attempt 2 of its run): `screens/google-play/`, ' +
         "and the tablet's in [the tablet download](https://github.com/org/repo/actions/runs/100/artifacts/912) (a zip of about 30 MB, from attempt 2 of its run), `screens/google-play-tablet/`.",
     );
@@ -201,7 +206,7 @@ describe('posting the review comment from the iPhone run', () => {
     const { posted } = postOrRefresh(iosRun, { ...api, joins: { 200: 'success', 100: 'not finished' } });
     expect(posted).toContain("the Android screenshots, which aren't ready: [their runs]");
     expect(posted).toContain('(iOS: success, Android: not finished)');
-    expect(posted).toContain('`screens/app-store-ipad/`. Each download stays under');
+    expect(posted).toContain('`screens/app-store-duo/`. Each download stays under');
     expect(posted).not.toContain('Google Play copies are in');
     expect(posted).not.toContain('tablet screenshots](');
   });
@@ -275,6 +280,7 @@ describe('the shared review comment workflow', () => {
       ['ipad', 'ios', 'ipad-[0-9]+'],
       ['app_store', 'ios', 'app-store'],
       ['app_store_ipad', 'ios', 'app-store-ipad'],
+      ['app_store_duo', 'ios', 'app-store-duo'],
       ['android', 'android', 'android-[0-9]+'],
       ['android_tablet', 'android', 'android-tablet-[0-9]+'],
       ['google_play', 'android', 'google-play'],

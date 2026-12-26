@@ -272,12 +272,12 @@ describe('one-off store sets (#692)', () => {
       expect(screen).not.toHaveProperty('ipadVariants');
       expect(config.screens.map((each: { name: string }) => each.name)).not.toContain(screen.name);
     }
-    for (const platform of ['ios', 'ipad', 'android', 'android-tablet']) {
+    for (const platform of ['ios', 'ipad', 'duo', 'android', 'android-tablet']) {
       for (const shot of planCaptures(config, platform)) expect(shot.screen).not.toBe('bible-spanish-dual');
     }
     expect(planStoreCopies(config).filter((copy: { file: string }) => copy.file.includes('/es/'))).toEqual([]);
     // The routine store lists name no one-off language.
-    for (const list of ['appStore', 'appStoreIpad', 'googlePlay', 'googlePlayTablet']) {
+    for (const list of ['appStore', 'appStoreIpad', 'appStoreDuo', 'googlePlay', 'googlePlayTablet']) {
       for (const language of Object.keys(config.oneOff.languages)) expect(config[list]).not.toHaveProperty(language);
     }
   });
@@ -316,7 +316,7 @@ describe('one-off store sets (#692)', () => {
       'library-es',
       'you-es',
     ]);
-    for (const list of ['appStore', 'appStoreIpad', 'googlePlay', 'googlePlayTablet']) {
+    for (const list of ['appStore', 'appStoreIpad', 'appStoreDuo', 'googlePlay', 'googlePlayTablet']) {
       const set = oneOffSet(spanish, 'es', list);
       expect(set).toHaveLength(config[list]['en-US'].length);
       expect(set.at(-1)).toBe('you-es');
@@ -328,7 +328,7 @@ describe('one-off store sets (#692)', () => {
     expect(names(iphone)).toEqual(oneOffSet(spanish, 'es', 'appStore'));
     // Spanish and English only, no Chinese (user, 2026-11-09): every shot in the
     // Spanish interface, and no Chinese Bible open or beside it.
-    for (const platform of ['ios', 'ipad', 'android', 'android-tablet']) {
+    for (const platform of ['ios', 'ipad', 'duo', 'android', 'android-tablet']) {
       for (const shot of planCaptures(spanish, platform)) {
         expect([shot.file, shot.settings.language]).toEqual([shot.file, 'es']);
         expect([shot.file, `${shot.route} ${shot.settings.supportingTranslation}`]).not.toEqual([
@@ -609,17 +609,18 @@ describe('iOS key screens', () => {
     expect(boot).toMatch(
       /if \[ "\$BOOT_NOW" = true \]; then\n\s+nohup xcrun simctl bootstatus "\$DEVICE_ID" -b [^\n]+&\n/,
     );
-    // The iPhone, and the iPad for the group's iPad shots, boot together.
-    // Not on the compiling runner, which boots its iPad after its iPhone shots.
-    expect(boot).toContain('BOOT_IPAD: ${{ !matrix.builds }}\n');
+    // The iPhone, and the iPad and then the iPhone Duo for the group's shots on
+    // them, boot together. Not on the compiling runner, which boots those two
+    // after its iPhone shots.
+    expect(boot).toContain('BOOT_LATER_DEVICES: ${{ !matrix.builds }}\n');
     // Its first boot, slow, while the runner waits, then off until its shots,
     // so it doesn't slow the iPhone's: the launch step waits for that.
     expect(boot).toContain(
-      `nohup sh -c 'xcrun simctl bootstatus "$1" -b && xcrun simctl shutdown "$1"' sh "$IPAD_ID"`,
+      `nohup sh -c 'for id; do xcrun simctl bootstatus "$id" -b && xcrun simctl shutdown "$id"; done' sh "$IPAD_ID" "$DUO_ID"`,
     );
-    expect(boot).toContain('echo "$!" > "$RUNNER_TEMP/ipad-boot.pid"');
+    expect(boot).toContain('echo "$!" > "$RUNNER_TEMP/later-boots.pid"');
     const launchStep = workflow.slice(workflow.indexOf('- name: Launch on a simulated iPhone'));
-    expect(launchStep.indexOf('while kill -0 "$(cat "$RUNNER_TEMP/ipad-boot.pid")"')).toBeGreaterThan(-1);
+    expect(launchStep.indexOf('while kill -0 "$(cat "$RUNNER_TEMP/later-boots.pid")"')).toBeGreaterThan(-1);
     expect(launchStep.indexOf('while kill -0')).toBeLessThan(launchStep.indexOf('xcrun simctl launch'));
     expect(workflow.match(/nohup xcrun simctl bootstatus/g)).toHaveLength(1);
     // The launch step, after the build, boots it or waits for it.
@@ -638,7 +639,7 @@ describe('iOS key screens', () => {
     // after a failed part, and then fail.
     expect(merge).toMatch(/if: >-\n\s+!cancelled\(\) && \(/);
     expect(merge).toContain("needs.capture.result != 'success'");
-    expect(merge).toContain('node scripts/merge-key-screens.cjs --platform ios,ipad --out');
+    expect(merge).toContain('node scripts/merge-key-screens.cjs --platform ios,ipad,duo --out');
     // The screenshots apart from the Simulator app: Chrome's Safe Browsing
     // blocked the one download that held them and the unsigned app (#484). Each
     // device's are packed under the 50 MB Chrome looks inside, in parts if
@@ -647,8 +648,8 @@ describe('iOS key screens', () => {
     const pack = merge.slice(merge.indexOf('- name: Pack the downloads'));
     expect(pack).toMatch(/^- name: Pack the downloads\n\s+if: \$\{\{ !cancelled\(\) \}\}\n/);
     expect(pack).toContain('node scripts/pack-review-downloads.cjs --from "$RUNNER_TEMP/ios-key-screens/screens"');
-    expect(pack).toContain('--devices ios,ipad --store app-store,app-store-ipad');
-    for (const part of ['iphone-1', 'iphone-2', 'iphone-3', 'ipad-1', 'ipad-2', 'ipad-3']) {
+    expect(pack).toContain('--devices ios,ipad,duo --store app-store,app-store-ipad,app-store-duo');
+    for (const part of ['iphone-1', 'iphone-2', 'iphone-3', 'ipad-1', 'ipad-2', 'ipad-3', 'duo-1']) {
       expect(merge).toContain(
         `name: ios-key-screens-\${{ github.event.pull_request.number || 'manual' }}-\${{ github.run_id }}-${part}\n` +
           `          path: \${{ runner.temp }}/review/${part}/\n`,
@@ -656,6 +657,7 @@ describe('iOS key screens', () => {
     }
     expect(merge).toContain('-app-store\n          path: ${{ runner.temp }}/review/app-store/\n');
     expect(merge).toContain('-app-store-ipad\n          path: ${{ runner.temp }}/review/app-store-ipad/\n');
+    expect(merge).toContain('-app-store-duo\n          path: ${{ runner.temp }}/review/app-store-duo/\n');
     expect(merge).not.toContain('path: ${{ runner.temp }}/ios-key-screens/');
     expect(merge).toMatch(/name: ios-pr-preview-.*-arm64\n/);
     expect(merge).toContain('--out "$SCREENS_OUT/screens"');
@@ -2140,5 +2142,106 @@ describe('Android key screens workflow (#372)', () => {
     expect(refresh).toContain('uses: ./.github/workflows/key-screens-review.yml');
     expect(refresh).not.toContain('steps:');
     for (const text of [build, capture, join]) expect(text).toContain('persist-credentials: false');
+  });
+});
+
+describe('iPhone Duo key screens (#432)', () => {
+  const {
+    DUO_SCREENS,
+    findDuoDisplays,
+    writeDuoAppStoreCopy,
+  } = require('../scripts/capture-ios-screens.cjs');
+  const { checkSideStatusBar, planChecks } = require('../scripts/check-screens.cjs');
+  const duo = planCaptures(config, 'duo');
+  const duoNames = duo.map((shot: { name: string }) => shot.name);
+
+  it("takes only its store sets' shots, open first and then folded, so it folds once", () => {
+    const listed = Object.values(config.appStoreDuo).flat() as string[];
+    expect([...duoNames].sort()).toEqual([...new Set(listed)].sort());
+    const folded = duo.map((shot: { settings: { folded: boolean } }) => shot.settings.folded);
+    expect(folded).toEqual([...folded].sort((a: boolean, b: boolean) => Number(a) - Number(b)));
+    // No other device takes a folded shot, and the app never sees the setting.
+    for (const platform of ['ios', 'ipad', 'android', 'android-tablet']) {
+      expect(planCaptures(config, platform).filter((shot: { name: string }) => shot.name.includes('folded'))).toEqual([]);
+    }
+    expect(JSON.stringify(buildManifest(duo.at(-1).settings, ''))).not.toContain('folded');
+  });
+
+  it("gives every listing the iPad's languages, both of the Duo's screens, and You last", () => {
+    expect(Object.keys(config.appStoreDuo)).toEqual(Object.keys(config.appStoreIpad));
+    for (const list of Object.values(config.appStoreDuo) as string[][]) {
+      const shots = list.map((name) => duo.find((shot: { name: string }) => shot.name === name));
+      expect(new Set(shots.map((shot) => shot.settings.folded))).toEqual(new Set([true, false]));
+      expect(new Set(shots.map((shot) => shot.settings.language)).size).toBe(1);
+      expect(list.at(-1)).toMatch(/^you-/);
+    }
+  });
+
+  it('runs on every runner after the iPad, which shuts down first', () => {
+    const workflow = readFileSync('.github/workflows/ios-key-screens.yml', 'utf8');
+    const step = workflow.slice(workflow.indexOf('- name: Capture the key screens on the iPhone Duo'));
+    expect(workflow.indexOf('- name: Press each tab on the iPad')).toBeLessThan(workflow.length - step.length);
+    expect(step.indexOf('xcrun simctl shutdown "$IPAD_ID"')).toBeLessThan(step.indexOf('capture-ios-screens.cjs'));
+    expect(step).toContain('capture-ios-screens.cjs --platform duo --group ${{ matrix.group }}');
+    expect(step).toMatch(/--dir "\$RUNNER_TEMP\/duo-part\/screens"\n\s+--platform duo --group/);
+    // Every group has a shot for it, so no runner boots it for nothing.
+    expect(new Set(duo.map((shot: { group: string }) => shot.group))).toEqual(new Set(Object.keys(config.groups)));
+  });
+
+  it("finds its two screens by their sizes in simctl's list", () => {
+    const screen = (id: number, width: number, height: number) =>
+      `Screen ID: ${id}\n  Name: LCD\n  Pixel Size: {${width}, ${height}}\n`;
+    const { folded, open } = DUO_SCREENS;
+    const listing = screen(1, folded.width, folded.height) + screen(2, 720, 480) + screen(3, open.width, open.height);
+    expect(findDuoDisplays(listing)).toEqual({ folded: '1', open: '3' });
+    expect(() => findDuoDisplays(screen(1, 1320, 2868))).toThrow("the iPhone Duo's folded one");
+  });
+
+  it('flags text under the status bar down its side, but not the clock or text beside it', () => {
+    const checks = planChecks(config, 'duo');
+    const shot = (name: string) => checks.find((each: { name: string }) => each.name === name);
+    const line = (text: string, left: number, right: number, top: number) => ({ text, box: [left, top, right - left, 0.02] });
+    // Home's verse on the first shots, cut off by the bar.
+    const cut = line('and the government will be upon His shoulde', 0.11, 0.84, 0.17);
+    expect(checkSideStatusBar(shot('home-folded'), [cut])).toEqual([`"${cut.text}" runs under the status bar`]);
+    expect(
+      checkSideStatusBar(shot('home-folded'), [
+        line('9:41', 0.86, 0.94, 0.13),
+        line('Everlasting Father, Prince of Peace.', 0.1, 0.77, 0.17),
+        line('Read Verse', 0.6, 0.9, 0.4),
+      ]),
+    ).toEqual([]);
+    expect(checkSideStatusBar(shot('home-default'), [line('EN BSB + CUV', 0.6, 0.9, 0.05)])).toEqual([]);
+    expect(checkSideStatusBar(shot('home-zh'), [line('政', 0.9, 0.93, 0.1)])).toHaveLength(1);
+    // Every other device's status bar is along the top.
+    expect(checkSideStatusBar(planChecks(config, 'ios')[0], [cut])).toEqual([]);
+  });
+
+  it('takes only the mustShowLines rules that name it, since its screens are shorter, and every mustNotShowLines', () => {
+    const home = planChecks(config, 'duo').find((each: { name: string }) => each.name === 'home-default');
+    expect(home.mustShowLines).toEqual([]);
+    expect(home.mustNotShowLines).toEqual(['^(Friday|Saturday), ']);
+  });
+
+  it("saves App Store copies at either screen's size, either way up, and refuses another size", async () => {
+    const sharp = require('sharp');
+    const { mkdtempSync, rmSync } = require('node:fs');
+    const { tmpdir } = require('node:os');
+    const { join } = require('node:path');
+    const dir = mkdtempSync(join(tmpdir(), 'app-store-duo-'));
+    const make = async (width: number, height: number) => {
+      const file = join(dir, `${width}.png`);
+      await sharp({ create: { width, height, channels: 4, background: '#336699' } }).png().toFile(file);
+      return file;
+    };
+    const copy = join(dir, 'copy.png');
+    for (const { width, height } of Object.values(DUO_SCREENS) as { width: number; height: number }[]) {
+      for (const [w, h] of [[width, height], [height, width]]) {
+        await writeDuoAppStoreCopy(await make(w, h), copy);
+        expect(await sharp(copy).metadata()).toMatchObject({ width: w, height: h, hasAlpha: false });
+      }
+    }
+    await expect(writeDuoAppStoreCopy(await make(1320, 2868), copy)).rejects.toThrow("not the iPhone Duo's");
+    rmSync(dir, { recursive: true, force: true });
   });
 });
