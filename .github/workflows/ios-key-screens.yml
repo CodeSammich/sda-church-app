@@ -67,14 +67,17 @@ jobs:
     # room for a slow compile or the one 11-minute app install seen, without a
     # stuck job holding a Mac for an hour. Each runner then takes its group's
     # iPad shots too (#324), and the compiling one first boots its iPad, so it
-    # gets 80: on November 3, 2026, it took 55 with a 24.6-minute compile, and
+    # gets 120: on November 3, 2026, it took 55 with a 24.6-minute compile, and
     # it first boots its iPhone Duo as well (#432), about 7 minutes more. The
-    # other batches get 140, since their time includes waiting for the
-    # compiling runner: up to 45 minutes while GitHub, short of Mac runners,
-    # keeps it queued, then its 80, then about 15 to install the app and
-    # capture their screens. 45 + 80 + 15 is 140, so the release PR's run
-    # doesn't fail on timing alone.
-    timeout-minutes: ${{ matrix.builds && 80 || 140 }}
+    # xcode-27 runners are slower: on December 26, 2026, with no compile cache
+    # for a new Xcode, the compile took 34.8 minutes and the iPad's shots over
+    # 25, and an 80-minute limit cancelled the job. The other batches get 180,
+    # since their time includes waiting for the compiling runner: up to 45
+    # minutes while GitHub, short of Mac runners, keeps it queued, then its
+    # 120, then about 15 to install the app and capture their screens.
+    # 45 + 120 + 15 is 180, so the release PR's run doesn't fail on timing
+    # alone.
+    timeout-minutes: ${{ matrix.builds && 120 || 180 }}
     permissions:
       contents: read
       # To see when the shared app is ready, and whether its runner failed.
@@ -485,7 +488,7 @@ jobs:
         # on the runner that compiled.
         id: ipad
         if: ${{ !cancelled() && steps.launch.outcome == 'success' }}
-        timeout-minutes: 25
+        timeout-minutes: 40
         run: |
           set -euo pipefail
           xcrun simctl shutdown "$DEVICE_ID" || true

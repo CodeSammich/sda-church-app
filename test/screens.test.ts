@@ -1331,6 +1331,19 @@ describe('iPad key screens (#324)', () => {
       expect(data[0]).toBeLessThan(50);
       expect(data[(info.height - 1) * info.width * info.channels]).toBeGreaterThan(200);
     });
+
+    it('leaves a landscape screenshot that Xcode 27.2 saved upright alone', async () => {
+      const file = join(dir, 'upright.png');
+      await sharp({ create: { width: 40, height: 30, channels: 3, background: '#ffffff' } })
+        .composite([box(0, 0, 40, 5, '#000')])
+        .png()
+        .toFile(file);
+      await turnUpright(file);
+      const { data, info } = await sharp(file).raw().toBuffer({ resolveWithObject: true });
+      expect([info.width, info.height]).toEqual([40, 30]);
+      expect(data[(info.width - 1) * info.channels]).toBeLessThan(50);
+      expect(data[(info.height - 1) * info.width * info.channels]).toBeGreaterThan(200);
+    });
   });
 });
 

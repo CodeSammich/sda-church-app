@@ -758,12 +758,15 @@ const serveSim = (...args) =>
   execFileSync(SERVE_SIM, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
 
 /**
- * Turns a landscape screenshot upright. simctl saves the screen as the iPad
- * holds it in portrait, so with serve-sim's landscape_left the app's top is
- * on the image's left.
+ * Turns a landscape screenshot upright, if it isn't. Through Xcode 26, simctl
+ * saved the screen as the iPad holds it in portrait, so with serve-sim's
+ * landscape_left the app's top was on the image's left. Xcode 27.2's saves it
+ * upright already, and turning that put every turned shot on its side (#432).
  */
 const turnUpright = async (file) => {
   const sharp = require('sharp');
+  const { width, height } = await sharp(file).metadata();
+  if (width > height) return;
   writeFileSync(file, await sharp(file).rotate(90).png().toBuffer());
 };
 

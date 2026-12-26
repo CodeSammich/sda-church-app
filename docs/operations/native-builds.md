@@ -665,8 +665,8 @@ failed batch's log says which group it took:
   app, giving up at once if the compiling runner's job ends without it. As a defense
   against GitHub's degraded availability, when its Mac runners are in short supply,
   they wait as long as the compiling runner is compiling, and up to 45 minutes while
-  it's still queued for a Mac. Their job limit is 140 minutes, against the compiling
-  runner's 80: up to 45 minutes while it's queued, its 80, and about 15 to install the
+  it's still queued for a Mac. Their job limit is 180 minutes, against the compiling
+  runner's 120: up to 45 minutes while it's queued, its 120, and about 15 to install the
   app and take their shots (`ios-key-screens.yml`;
   [iPad key screens](#ipad-key-screens)). A fixed 25-minute wait used to fail runs whose compiling runner merely
   got its Mac late.
@@ -737,8 +737,10 @@ last. After a library update, the compile reuses less of the cache: 3.7 to 6.1 m
 the compile-only runs under **Compile cache**, so expect a run a few minutes longer. A
 dependency update can miss most of the cache: the first build after Expo SDK 58's November
 2026 patch releases (#604) took 28.6 minutes to compile. So the compiling job's limit
-went to 50 minutes, to 70 once it took the iPad's shots too, and to 80 with the iPhone
-Duo's; the others, whose time includes waiting for it, time out after 140
+went to 50 minutes, to 70 once it took the iPad's shots too, and to 120 with the iPhone
+Duo's on the slower `xcode-27` runners, where the first compile with a new Xcode, with no
+cache to reuse, took 34.8 minutes and an 80-minute limit cut the job off (#432); the
+others, whose time includes waiting for it, time out after 180
 ([iPad key screens](#ipad-key-screens)).
 Before that update, the longest job took 27.2.
 
