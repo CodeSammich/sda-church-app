@@ -1246,7 +1246,7 @@ describe('iPad key screens (#324)', () => {
     const checks = planChecks(config, 'ipad');
     expect(checks.map((shot: { name: string }) => shot.name)).toEqual(ipadNames);
     const bible = checks.find((shot: { name: string }) => shot.name === 'bible-dual-default');
-    expect(bible.mustShowLines).toEqual(expect.arrayContaining(['BSB', '[Cc]UV']));
+    expect(bible.mustShowLines).toEqual(expect.arrayContaining(['BSB', '[Cc][Uu][Vv]']));
     const portrait = checks.find((shot: { name: string }) => shot.name === 'home-default');
     const landscape = checks.find((shot: { name: string }) => shot.name === 'home-landscape');
     expect(regionsFor(portrait).tabs).toBeDefined();
@@ -1299,11 +1299,11 @@ describe('iPad key screens (#324)', () => {
       top,
     });
 
-    // A 13-inch iPad screenshot: the clock and date on the left of the 48-pixel
-    // status bar, the icons on the right, and a line of text at textAt.
+    // A 13-inch iPad screenshot: the clock, date, and app's name on the left of the
+    // 48-pixel status bar, the icons on the right, and a line of text at textAt.
     const ipadShot = async (name: string, width: number, height: number, textAt?: number) => {
       const file = join(dir, `${name}.png`);
-      const overlays = [box(48, 19, 270, 26), box(width - 200, 19, 140, 26)];
+      const overlays = [box(48, 19, 712, 26), box(width - 200, 19, 140, 26)];
       if (textAt !== undefined) {
         for (let left = 60; left < width - 200; left += 160) overlays.push(box(left, textAt, 120, 22, '#222'));
       }
@@ -1963,7 +1963,7 @@ describe('Android tablet key screens (#695)', () => {
     const checks = planChecks(config, 'android-tablet');
     expect(checks.map((shot: { name: string }) => shot.name)).toEqual(tabletNames);
     const shot = (name: string) => checks.find((each: { name: string }) => each.name === name);
-    expect(shot('bible-dual-default').mustShowLines).toEqual(expect.arrayContaining(['BSB', '[Cc]UV']));
+    expect(shot('bible-dual-default').mustShowLines).toEqual(expect.arrayContaining(['BSB', '[Cc][Uu][Vv]']));
     // The window turns with the tablet: 800 × 1422 points upright, 1422 × 800 turned.
     expect(androidWindow(shot('home-default'))).toEqual({ width: 800, height: 1422.2222222222222 });
     expect(androidWindow(shot('home-landscape'))).toEqual({ width: 1422.2222222222222, height: 800 });

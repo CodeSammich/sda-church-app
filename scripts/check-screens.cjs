@@ -249,6 +249,12 @@ const regionsFor = (shot) => {
   return shot.split ? splitRegions(window) : splitRegions(window, TABLET_HEADER_BOTTOM);
 };
 
+/**
+ * A rule from screens.json as a pattern. RapidOCR often drops the space between
+ * two words (5.1of 14.2 MB, 1Corinthians15:5), so a space in a rule also matches none.
+ */
+const rulePattern = (rule) => new RegExp(rule.replace(/ (?![?*+{])/g, ' ?'), 'u');
+
 /** Returns what's wrong with one shot, given the lines of text read from it. */
 const checkShot = (shot, lines) => {
   const problems = [];
@@ -282,7 +288,7 @@ const checkShot = (shot, lines) => {
     // Member & Visitor didn't until 1.9.2.
     const { line: pattern, minLeft, maxTop, minTop, above, minWidth } =
       typeof rule === 'string' ? { line: rule } : rule;
-    const matches = lines.filter((line) => new RegExp(pattern, 'u').test(line.text.trim()));
+    const matches = lines.filter((line) => rulePattern(pattern).test(line.text.trim()));
     if (!matches.length) {
       problems.push(`no line matches /${pattern}/`);
     } else if (minWidth !== undefined && !matches.some((line) => line.box[2] >= minWidth)) {
@@ -304,7 +310,7 @@ const checkShot = (shot, lines) => {
         `/${pattern}/ is ${Math.round(lowest * 100)}% of the way down, not at least ${Math.round(minTop * 100)}%`,
       );
     } else if (above !== undefined) {
-      const lower = lines.filter((line) => new RegExp(above, 'u').test(line.text.trim()));
+      const lower = lines.filter((line) => rulePattern(above).test(line.text.trim()));
       if (!lower.length) {
         problems.push(`no line matches /${above}/`);
       } else if (!matches.some((line) => line.box[1] < Math.min(...lower.map(({ box }) => box[1])))) {
@@ -314,7 +320,7 @@ const checkShot = (shot, lines) => {
   }
   for (const rule of forPlatform(shot.mustNotShowLines, shot.platform)) {
     const pattern = typeof rule === 'string' ? rule : rule.line;
-    const shown = lines.find((line) => new RegExp(pattern, 'u').test(line.text.trim()));
+    const shown = lines.find((line) => rulePattern(pattern).test(line.text.trim()));
     if (shown) problems.push(`"${shown.text.trim()}" matches /${pattern}/, which must not show`);
   }
   return problems;
@@ -337,7 +343,7 @@ const BELOW_STATUS_BAR_CLOCK = 0.05;
 
 const checkAdvance = (shot, lines, laterLines) => {
   if (!shot.mustAdvance || !shot.later) return [];
-  const pattern = new RegExp(shot.mustAdvance, 'u');
+  const pattern = rulePattern(shot.mustAdvance);
   const timeIn = (read) =>
     [...(read || [])]
       .filter((line) => line.box[1] >= BELOW_STATUS_BAR_CLOCK)

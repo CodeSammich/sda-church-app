@@ -1098,7 +1098,8 @@ Until #432 the iPhone's and iPad's shots were read by Apple's Vision framework. 
 every image on GitHub's `xcode-27` runners (macOS 27), whichever way it's called, except in
 its fast mode, which can't read Chinese. RapidOCR already read Android's, so it now reads
 every device's, by the same rules. Those Macs' own Python is newer than its engine
-supports, so the workflow sets up Python 3.13 first.
+supports, so the workflow sets up Python 3.13 first. It often drops the space between
+two words (`5.1of 14.2 MB`), so a space in a rule also matches none.
 
 The tests use text Vision read from real screenshots
 (`test/screens/ocr-samples.json`), unedited. It includes Vision's mistakes on text

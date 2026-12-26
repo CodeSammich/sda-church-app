@@ -694,13 +694,14 @@ const statusBarClear = async (file, regions = STATUS_BAR_REGIONS) => {
 /**
  * The iPad's status bar is one 24-point line, the clock and date on the left
  * and the icons on the right, with no island: text behind it would show in the
- * gap between them. Measured on the 13-inch iPad in each orientation (#324),
- * again as fractions of the width.
+ * gap between them. iOS 27 also writes the app's name after the date, so the gap
+ * starts after it, with room for a longer date. Measured on the 13-inch iPad in
+ * each orientation (#324, #432), again as fractions of the width.
  */
 const STATUS_BAR_REGIONS_BY_SCREEN = {
   ios: STATUS_BAR_REGIONS,
-  ipad: [{ x: [0.17, 0.89], y: [0.004, 0.02] }],
-  'ipad-landscape': [{ x: [0.13, 0.9], y: [0.003, 0.015] }],
+  ipad: [{ x: [0.41, 0.89], y: [0.004, 0.02] }],
+  'ipad-landscape': [{ x: [0.31, 0.9], y: [0.003, 0.015] }],
 };
 
 /** The device a shot was taken on, and which way it was turned or folded: ipad-landscape, duo-folded. */

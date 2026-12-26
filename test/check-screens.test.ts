@@ -165,6 +165,28 @@ describe('popup shots (#372)', () => {
     expect(checkShot(android, [line('1Corinthians', 0.53), ...rest])).toEqual(['no line matches /15:5\\b/']);
   });
 
+  it('count words RapidOCR read without the space between them (#432)', () => {
+    const ipad = planChecks(loadConfig(), 'ipad').find(
+      (candidate: { name: string }) => candidate.name === 'bible-verse-footnote-landscape',
+    );
+    // What it read on the Mac in fork run 51918026243.
+    const joined = [
+      line('1Corinthians15:5', 0.201),
+      line('Footnote1', 0.372),
+      line('That is, Peter', 0.404),
+      line('Koine Greek(Original)', 0.469),
+      line('Source: Statistical Restoration Greek New Testament. Edited by Alan', 0.556),
+      line('CC BY 4.0.', 0.604),
+    ];
+    expect(checkShot(ipad, joined)).toEqual([]);
+    // A line that must not show still can't, with its space or without.
+    for (const button of ['Share Verse', 'ShareVerse']) {
+      expect(checkShot(ipad, [...joined, line(button, 0.7)])).toEqual([
+        `"${button}" matches /\\bShare Verse$/, which must not show`,
+      ]);
+    }
+  });
+
   it("don't take the iPad's book pill for the verse sheet's title, and find its hymns' heading by its clef (#870)", () => {
     const ipad = (name: string) => planChecks(loadConfig(), 'ipad').find((candidate: { name: string }) => candidate.name === name);
     // The page shows around the form sheet (run 46204108412).
@@ -334,7 +356,7 @@ describe('screen rules', () => {
     expect(checkShot(shot('bible-dual-default'), withoutHeader)).toEqual([
       'no line matches /\\bEN\\b/',
       'no line matches /BSB/',
-      'no line matches /[Cc]UV/',
+      'no line matches /[Cc][Uu][Vv]/',
     ]);
     // 1.7.0's header, with no icon.
     const badges = [...withoutHeader, line('EN BSB + * CUV v', 0.05)];
@@ -346,8 +368,8 @@ describe('screen rules', () => {
     expect(checkShot(shot('bible-dual-back-xl'), badges)).toEqual([]);
     // What the 0.43.0 preview showed: the names cut short.
     const namesCut = [...withoutHeader, line('EN B... +* C...', 0.05)];
-    expect(checkShot(shot('bible-dual-back-default'), namesCut)).toEqual(['no line matches /BSB/', 'no line matches /[Cc]UV/']);
-    expect(checkShot(shot('bible-dual-back-xl'), namesCut)).toEqual(['no line matches /BSB/', 'no line matches /[Cc]UV/']);
+    expect(checkShot(shot('bible-dual-back-default'), namesCut)).toEqual(['no line matches /BSB/', 'no line matches /[Cc][Uu][Vv]/']);
+    expect(checkShot(shot('bible-dual-back-xl'), namesCut)).toEqual(['no line matches /BSB/', 'no line matches /[Cc][Uu][Vv]/']);
   });
 
   it("finds Your first visit's lines where Vision reads an icon before them, and only there", () => {
@@ -624,9 +646,9 @@ describe('rules for one platform (#372)', () => {
     expect(checkShot(androidShot('bible-dual-default'), [...tabs, ...header('EN BSB + 繁 CUV')])).toEqual([]);
     // With a back arrow, both names fit at 100%; at 150% its narrower screen
     // leaves only the badges, where the iPhone keeps the names.
-    expect(checkShot(androidShot('bible-dual-back-default'), namesGone)).toEqual(['no line matches /BSB/', 'no line matches /[Cc]UV/']);
+    expect(checkShot(androidShot('bible-dual-back-default'), namesGone)).toEqual(['no line matches /BSB/', 'no line matches /[Cc][Uu][Vv]/']);
     expect(checkShot(androidShot('bible-dual-back-large'), namesGone)).toEqual([]);
-    expect(checkShot(shot('bible-dual-back-large'), namesGone)).toEqual(['no line matches /BSB/', 'no line matches /[Cc]UV/']);
+    expect(checkShot(shot('bible-dual-back-large'), namesGone)).toEqual(['no line matches /BSB/', 'no line matches /[Cc][Uu][Vv]/']);
   });
 });
 

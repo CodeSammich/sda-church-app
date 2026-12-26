@@ -133,7 +133,7 @@
       "ipadVariants": ["default", "ios-large-text", "landscape"],
       "duoVariants": ["default"],
       "androidTabletVariants": ["default", "landscape"],
-      "mustShowLines": ["\\bEN\\b", "BSB", "[Cc]UV", "^Psalms(\\b|v$)"],
+      "mustShowLines": ["\\bEN\\b", "BSB", "[Cc][Uu][Vv]", "^Psalms(\\b|v$)"],
       "variantRules": {
         "w320": { "mustShowLines": ["^Ps(alms)?\\b"] }
       }
@@ -148,9 +148,9 @@
       "ipadVariants": ["landscape"],
       "mustShowLines": ["\\bEN\\b", "^Psalms\\b"],
       "variantRules": {
-        "default": { "mustShowLines": ["BSB", "[Cc]UV"] },
-        "large": { "mustShowLines": [{ "line": "BSB", "platforms": ["ios"] }, { "line": "[Cc]UV", "platforms": ["ios"] }] },
-        "xl": { "mustShowLines": [{ "line": "BSB", "platforms": ["ios"] }, { "line": "[Cc]UV", "platforms": ["ios"] }] }
+        "default": { "mustShowLines": ["BSB", "[Cc][Uu][Vv]"] },
+        "large": { "mustShowLines": [{ "line": "BSB", "platforms": ["ios"] }, { "line": "[Cc][Uu][Vv]", "platforms": ["ios"] }] },
+        "xl": { "mustShowLines": [{ "line": "BSB", "platforms": ["ios"] }, { "line": "[Cc][Uu][Vv]", "platforms": ["ios"] }] }
       }
     },
     {
@@ -386,7 +386,7 @@
     {
       "name": "bible-audio-notifications-question",
       "group": "bible-reading",
-      "$comment": "The app's own question before the phone's, the first time a long download starts (#610), by popup=notifications in the preview build: what the notifications are for, that the download keeps going either way, and where to turn them off, with Allow first and Not now. iOS asks only for a word when it's done, so its words are shorter. The text readers may read the curly apostrophes as straight ones, and the Chinese message wraps inside 下載都會繼續 on the Android phone, so the rule checks 不論是否允許.",
+      "$comment": "The app's own question before the phone's, the first time a long download starts (#610), by popup=notifications in the preview build: what the notifications are for, that the download keeps going either way, and where to turn them off, with Allow first and Not now. iOS asks only for a word when it's done, so its words are shorter. The text readers may read the curly apostrophes as straight ones, and the Chinese message wraps inside 下載都會繼續 on the Android phone, so the rule checks 不論是否允許, in which RapidOCR may read 論 as the Simplified 论.",
       "path": "you/audio-downloads?narrator=cuv-mandarin&popup=notifications",
       "variants": ["default", "zh"],
       "ipadVariants": ["landscape"],
@@ -403,7 +403,7 @@
           "mustShowLines": [
             { "line": "^顯示這次下載的進度", "platforms": ["android"] },
             { "line": "^下載完成時通知您", "platforms": ["ios"] },
-            "不論是否允許", "^允許$", "^以後再說$"
+            "不[論论]是否允[許许]", "^允許$", "^以後再說$"
           ],
           "mustNotShowLines": ["^關閉$"]
         }
