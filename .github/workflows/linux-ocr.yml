@@ -1,0 +1,48 @@
+name: Linux text reader trial
+on:
+  push:
+    branches: [trial-432-linux-ocr]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: key-screens-51870769058-*
+          run-id: 51870769058
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/run
+      - name: Check with RapidOCR
+        shell: bash {0}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ocr"
+          "$RUNNER_TEMP/ocr/bin/pip" install --quiet -r scripts/ocr-requirements.txt
+          export OCR_PYTHON="$RUNNER_TEMP/ocr/bin/python"
+          node -e '
+            const fs=require("fs"),sharp=require("sharp"),{globSync}=fs;
+            (async()=>{for(const f of globSync(process.env.RUNNER_TEMP+"/run/*/screens/ipad/*landscape*.png")){const m=await sharp(f).metadata();if(m.height>m.width)fs.writeFileSync(f,await sharp(f).rotate(270).png().toBuffer());}})()'
+          R="$RUNNER_TEMP/run/key-screens-51870769058"; ls "$RUNNER_TEMP/run"
+          for g in home bible-reading bible-text library worship-and-you; do
+            for p in ios ipad duo; do
+              d="$R-$g"; [ $p = ios ] || d="$d-$p"
+              [ -d "$d/screens/$p" ] || continue
+              echo "== $p $g"; node scripts/check-screens.cjs --dir "$d/screens" --platform $p --group "$g" 2>&1 | grep -v onnxruntime | tee /tmp/out.txt
+              grep -oE "❌ [^:]+\.png" /tmp/out.txt | cut -c5- | sort -u | while read -r f; do
+                echo "-- read in $f"; "$OCR_PYTHON" -I scripts/ocr-screens.py "$d/screens/$f" 2>/dev/null | node -e '
+                  for(const lines of Object.values(JSON.parse(require("fs").readFileSync(0,"utf8"))))for(const l of lines)console.log("   ",l.confidence.toFixed(2),l.box.map(n=>n.toFixed(3)).join(" "),l.text)'
+              done
+            done
+          done
+          exit 0
