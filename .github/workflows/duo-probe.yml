@@ -1,0 +1,118 @@
+name: Duo probe
+on:
+  push:
+    branches: [trial-432-duo-probe]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  mac:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app/Contents/Developer
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: duo-real
+          run-id: 51888172154
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/real
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: duo-probe-app
+          run-id: 51869878179
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/zip
+      - name: Ways to ask Vision
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          SHOT="$RUNNER_TEMP/real/bible-reading/screens/duo/bible-dual-default.png"
+          echo '== interpreted'; xcrun swift scripts/ocr-trial.swift "$SHOT" 2>&1 | cut -c1-600
+          echo '== compiled'; xcrun swiftc -o "$RUNNER_TEMP/ocr-trial" scripts/ocr-trial.swift && "$RUNNER_TEMP/ocr-trial" "$SHOT" 2>&1 | cut -c1-600
+          ls /Applications | grep -i xcode
+      - name: RapidOCR on the Mac
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          python3 --version
+          python3 -m venv "$RUNNER_TEMP/ocr"
+          "$RUNNER_TEMP/ocr/bin/pip" install --quiet -r scripts/ocr-requirements.txt
+          time "$RUNNER_TEMP/ocr/bin/python" -I scripts/ocr-screens.py "$RUNNER_TEMP"/real/home/screens/duo/*.png | cut -c1-1500
+      - name: Install dependencies
+        run: npm ci
+      - name: Install the app
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          DUO_ID="$(node scripts/capture-ios-screens.cjs --platform duo --pick-device)"
+          ditto -x -k "$RUNNER_TEMP/zip/app.zip" "$RUNNER_TEMP/app"
+          APP="$(find "$RUNNER_TEMP/app" -maxdepth 1 -name '*.app' -print -quit)"
+          test -n "$APP"; echo "APP=$APP" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$DUO_ID" -b
+          xcrun simctl install "$DUO_ID" "$APP"
+      - name: Plain pages, folded
+        id: plain
+        timeout-minutes: 25
+        run: node scripts/duo-probe.cjs "$APP" "$RUNNER_TEMP/duo"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ !cancelled() && steps.plain.outcome != 'skipped' }}
+        with:
+          name: duo-probe
+          path: ${{ runner.temp }}/duo/
+          retention-days: 7
+
+  linux:
+    # The Apple shots read with Android's text reader, on Linux.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: duo-real
+          run-id: 51888172154
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/real
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: key-screens-51870769058-*
+          run-id: 51870769058
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/run
+      - name: Check with RapidOCR
+        run: |
+          set -uo pipefail
+          python3 -m venv "$RUNNER_TEMP/ocr"
+          "$RUNNER_TEMP/ocr/bin/pip" install --quiet -r scripts/ocr-requirements.txt
+          export OCR_PYTHON="$RUNNER_TEMP/ocr/bin/python"
+          sed -i "s/^const RAPID_OCR_PLATFORMS = .*/const RAPID_OCR_PLATFORMS = ['android', 'android-tablet', 'ios', 'ipad', 'duo'];/" scripts/check-screens.cjs
+          # These iPad shots were turned once too often: turn them back.
+          node -e '
+            const fs=require("fs"),sharp=require("sharp"),{globSync}=fs;
+            (async()=>{for(const f of globSync(process.env.RUNNER_TEMP+"/run/*/screens/ipad/*landscape*.png")){const m=await sharp(f).metadata();if(m.height>m.width)fs.writeFileSync(f,await sharp(f).rotate(270).png().toBuffer());}})()'
+          R="$RUNNER_TEMP/run/key-screens-51870769058"
+          for g in home bible-reading bible-text library worship-and-you; do
+            echo "== duo $g"; node scripts/check-screens.cjs --dir "$RUNNER_TEMP/real/$g/screens" --platform duo --group "$g"
+          done
+          for g in bible-text worship-and-you; do
+            echo "== ios $g"; time node scripts/check-screens.cjs --dir "$R-$g/screens" --platform ios --group "$g"
+            echo "== ipad $g"; node scripts/check-screens.cjs --dir "$R-$g-ipad/screens" --platform ipad --group "$g"
+          done
+          exit 0
