@@ -682,7 +682,9 @@ describe('iOS key screens', () => {
     const recheck = repoFile('.github/workflows/key-screens-recheck.yml');
     const earlier = recheck.slice(recheck.indexOf('\n  ios:\n'));
     expect(earlier).toContain("if: inputs.platform == 'ios'");
-    expect(earlier).toContain('runs-on: xcode-27');
+    // On Linux, though the shots are the iPhone's: the reader runs there too.
+    expect(earlier).toContain('runs-on: ubuntu-24.04');
+    expect(earlier).toContain('pip" install --quiet -r scripts/ocr-requirements.txt');
     // The iPhone's shots, then the iPad's (#324), keeping each one's results.
     expect(earlier).toContain('node scripts/check-screens.cjs --dir "$SCREENS" || status=1\n');
     expect(earlier).toContain('node scripts/check-screens.cjs --dir "$SCREENS" --platform ipad || status=1\n');
@@ -695,6 +697,13 @@ describe('iOS key screens', () => {
     // while a run keeps them.
     expect(earlier).toContain(`--pattern 'key-screens-*' --dir "$RUNNER_TEMP/groups" || true`);
     expect(earlier).toContain('find "$RUNNER_TEMP/earlier" "$RUNNER_TEMP/groups" -path "*/screens/$platform/*.png"');
+  });
+
+  it("installs the text reader before the first check, with a Python it's built for", () => {
+    const install = workflow.indexOf('pip" install --quiet -r scripts/ocr-requirements.txt');
+    expect(install).toBeGreaterThan(workflow.indexOf("python-version: '3.13'"));
+    expect(install).toBeLessThan(workflow.indexOf('node scripts/check-screens.cjs'));
+    expect(install).toBeLessThan(workflow.indexOf('--press-tabs'));
   });
 
   it('reads no secrets and keeps a read-only token', () => {
@@ -972,9 +981,11 @@ describe('iPad layout checks (#324)', () => {
       expect.arrayContaining([expect.stringMatching(/^text at the screen's edge, likely cut off: "Psalm 23"/)]),
     );
     // Not the status bar's clock, near the edge on purpose, nor the window's
-    // resize grip in the corner, which Vision reads as "/".
+    // resize grip in the corner, which can be read as "/", nor a carousel's
+    // arrow, which RapidOCR read as a kana (#432).
     expect(checkIpadLayout(home, [line('9:41 AM', 0.002, 0.1, 0.007)])).toEqual([]);
     expect(checkIpadLayout(home, [line('/', 0.98, 0.999, 0.973)])).toEqual([]);
+    expect(checkIpadLayout(home, [line('く', 0.002, 0.01, 0.3)])).toEqual([]);
     // Nor a screen that shows a web page or Quick Look, wide on purpose.
     expect(checkIpadLayout(shot('sabbath-school-lesson-viewer-landscape'), [line('Beginner', 0.001, 0.9, 0.5)])).toEqual([]);
     // Nor an iPhone shot.
@@ -1183,8 +1194,8 @@ describe('iPad key screens (#324)', () => {
       );
     };
     expect(forOne('ipad')).toEqual(expect.arrayContaining(['^Reset to 150%', '^Current selection: 150%']));
-    expect(forOne('ipad')).not.toContain('^Reset to 125%');
-    expect(forOne('ios')).toContain('^Reset to 125%');
+    expect(forOne('ipad')).not.toContain('^Reset to ?125%');
+    expect(forOne('ios')).toContain('^Reset to ?125%');
     expect(forOne('ios')).not.toContain('^Current selection: 150%');
   });
 
@@ -2168,8 +2179,8 @@ describe('iPhone Duo key screens (#432)', () => {
   const duo = planCaptures(config, 'duo');
   const duoNames = duo.map((shot: { name: string }) => shot.name);
 
-  it("takes only its store sets' shots, open first and then folded, so it folds once", () => {
-    const listed = Object.values(config.appStoreDuo).flat() as string[];
+  it("takes only its store sets' shots and one plain page, open first and then folded, so it folds once", () => {
+    const listed = [...Object.values(config.appStoreDuo).flat(), 'first-visit-folded'] as string[];
     expect([...duoNames].sort()).toEqual([...new Set(listed)].sort());
     const folded = duo.map((shot: { settings: { folded: boolean } }) => shot.settings.folded);
     expect(folded).toEqual([...folded].sort((a: boolean, b: boolean) => Number(a) - Number(b)));
@@ -2226,6 +2237,9 @@ describe('iPhone Duo key screens (#432)', () => {
     ).toEqual([]);
     expect(checkSideStatusBar(shot('home-default'), [line('EN BSB + CUV', 0.6, 0.9, 0.05)])).toEqual([]);
     expect(checkSideStatusBar(shot('home-zh'), [line('政', 0.9, 0.93, 0.1)])).toHaveLength(1);
+    // A plain page's first line, on the trial before useContentSafePadding.
+    const lead = "You're welcome any Sabbath. Plan to stay the who";
+    expect(checkSideStatusBar(shot('first-visit-folded'), [line(lead, 0.04, 0.85, 0.11)])).toHaveLength(1);
     // Every other device's status bar is along the top.
     expect(checkSideStatusBar(planChecks(config, 'ios')[0], [cut])).toEqual([]);
   });

@@ -9,7 +9,7 @@
     "points": { "width": 1032, "height": 1376 }
   },
   "duo": {
-    "$comment": "The iPhone Duo (#432), whose screenshots App Store Connect requires from April 2027. Only the screens that list duoVariants are taken on it: the ones its store sets use, open, where its screen is a small tablet's, and Home folded too, so each set has both of its screens. serve-sim folds and opens it, since simctl can't. Its screens are shorter than the others, so a mustShowLines rule applies to it only if its platforms name duo. See \"iPhone Duo key screens\" in docs/operations/native-builds.md.",
+    "$comment": "The iPhone Duo (#432), whose screenshots App Store Connect requires from April 2027. Only the screens that list duoVariants are taken on it: the ones its store sets use, open, where its screen is a small tablet's, and Home folded too, so each set has both of its screens. Your first visit is taken folded for the checks alone: a page whose text starts at the top, beside the clock. serve-sim folds and opens it, since simctl can't. Its screens are shorter than the others, so a mustShowLines rule applies to it only if its platforms name duo. See \"iPhone Duo key screens\" in docs/operations/native-builds.md.",
     "device": "iPhone Duo"
   },
   "android": {
@@ -844,6 +844,7 @@
       "path": "home/first-visit",
       "variants": ["default", "zh-large"],
       "ipadVariants": ["landscape"],
+      "duoVariants": ["folded"],
       "variantRules": {
         "default": {
           "mustShowLines": ["^Your first visit$", "^Where and when$", "^Elmhurst Church$", "^(?:\\S{1,3} )?Saturdays from \\d{1,2}:\\d\\d ?AM$", "^(?:\\S{1,3} )?Worship and sermon at \\d{1,2}:\\d\\d ?AM$", "^(?:\\S{1,3} )?Get Directions$"]
@@ -934,7 +935,7 @@
       "path": "home/fellowship",
       "variants": ["default"],
       "ipadVariants": ["landscape"],
-      "mustShowLines": ["^Fellowships$", "^Elmhurst, Queens$"]
+      "mustShowLines": ["^Fellowships$", "^Elmhurst, ?Queens$"]
     },
     {
       "name": "baptism",
@@ -996,12 +997,12 @@
           "mustShowLines": [
             "^Current selection",
             "^Text size for the whole app\\b",
-            { "line": "^Reset to 125%", "platforms": ["ios", "android"] },
+            { "line": "^Reset to ?125%", "platforms": ["ios", "android"] },
             { "line": "^Reset to 150%", "platforms": ["ipad"] },
             { "line": "^Current selection: 150%", "platforms": ["ipad"] }
           ]
         },
-        "xl": { "mustShowLines": ["^Current selection", "^Reset to 125%"] },
+        "xl": { "mustShowLines": ["^Current selection", "^Reset to ?125%"] },
         "landscape": { "mustShowLines": ["^Current selection", "^Reset to 150%"] },
         "landscape-xl": { "mustShowLines": ["^Current selection", "^Reset to 150%"] },
         "zh-large": { "mustShowLines": ["^目前選擇[:：] ?150%", "約翰福音 ?9[:：]25$", "^重設為 ?125%"], "mustNotShowLines": ["^9[:：]25$"] }

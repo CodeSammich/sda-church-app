@@ -38,14 +38,15 @@ const runWait = (polls: Poll[], { minutesPerClockRead = 1 } = {}) => {
     writeFileSync(join(dir, name), `#!/usr/bin/env bash\n${body}\n`);
     chmodSync(join(dir, name), 0o755);
   };
-  // The artifacts call starts each poll; the jobs call follows it. The last
+  // The artifacts call starts each poll, asking by name, since the list comes
+  // in pages of 30; the jobs call follows it. The last
   // poll repeats.
   script(
     'gh',
     `poll=$(cat "${dir}/poll")
 entry=$(node -e 'const p=require(process.argv[1]); const i=Math.min(+process.argv[2], p.length-1); process.stdout.write(JSON.stringify(p[i]))' "${dir}/polls.json" "$poll")
 case "$*" in
-  *artifacts*)
+  *"artifacts?name=ios-simulator-app-$RUN_ID"*)
     [ "$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).shared))' "$entry")" = true ] && echo "ios-simulator-app-$RUN_ID"
     echo "something-else" ;;
   *jobs*)

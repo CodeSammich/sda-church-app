@@ -573,11 +573,6 @@ describe('screen rules', () => {
     // 9:16's line can't stand in for 9:20's lone Selah.
     expect(checkShot(at20, [verse20, at('Higgaion Selah', 0.1, 0.68), verse])).toEqual(['no line matches /^Selah\\b/']);
   });
-
-  it('reads each shot in its language', () => {
-    const { OCR_LANGUAGES } = require('../scripts/check-screens.cjs');
-    for (const each of shots) expect(OCR_LANGUAGES[each.settings.language]).toBeDefined();
-  });
 });
 
 describe('Android shots (#372)', () => {

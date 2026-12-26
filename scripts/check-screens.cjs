@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 /**
  * Checks the key-screen screenshots for things every screen must show, by
- * reading their text with Apple's Vision framework (scripts/ocr-screens.swift,
- * macOS only) and applying rules (#331). The Android shots get the same rules,
- * read on Linux by RapidOCR (scripts/ocr-screens.py, #372):
+ * reading their text with RapidOCR (scripts/ocr-screens.py) and applying rules
+ * (#331), the same ones for the iPhone, iPad, iPhone Duo, and Android (#372):
  *
  * - every screen with a tab bar shows the four tab labels, in the shot's
  *   language, in the tab bar;
@@ -69,15 +68,6 @@ const { appendFileSync, existsSync, mkdirSync, mkdtempSync, writeFileSync } = re
 const { tmpdir } = require('node:os');
 const { join, resolve } = require('node:path');
 const { PLATFORMS, allScreens, loadConfig, planCaptures, planSplitCaptures, screenOf, takeGroup } = require('./capture-ios-screens.cjs');
-
-// Vision's languages for each app language, most important first. Bible screens
-// in English also show Chinese, so English reads both.
-const OCR_LANGUAGES = {
-  en: ['en-US', 'zh-Hant'],
-  zh: ['zh-Hant', 'en-US'],
-  'zh-cn': ['zh-Hans', 'en-US'],
-  es: ['es-ES', 'en-US'],
-};
 
 // The tab bar's labels, from app/(tabs)/_layout.tsx.
 const TAB_LABELS = {
@@ -155,9 +145,6 @@ const NEVER_SHOWN_BY_PLATFORM = {
   android: ANDROID_NEVER_SHOWN,
   'android-tablet': ANDROID_NEVER_SHOWN,
 };
-
-// The platforms read by RapidOCR on Linux, rather than by Vision on a Mac.
-const RAPID_OCR_PLATFORMS = ['android', 'android-tablet'];
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const isChinese = (text) => /\p{Script=Han}/u.test(text);
@@ -386,7 +373,7 @@ const POPUP_MAX_WIDTH = 560;
 const IOS_FONT_SCALES = { large: 1 };
 
 // How far, as a fraction of the width, text may stray past the column or come
-// to the screen's edge: Vision's boxes are a few points loose, and a line's
+// to the screen's edge: the text reader's boxes are a few points loose, and a line's
 // box can include a chevron or icon beside it.
 const COLUMN_SLACK = 0.01;
 const EDGE = 0.004;
@@ -426,8 +413,11 @@ const checkIpadLayout = (shot, lines) => {
   if ((shot.platform !== 'ipad' && !androidWindow(shot)) || shot.wideContent) return [];
   const problems = [];
   // Words and numbers only: iPadOS draws its window's resize grip in the
-  // bottom-right corner, which Vision reads as "/".
-  const read = lines.filter((line) => !line.closerLook && /[\p{L}\p{N}]/u.test(line.text));
+  // bottom-right corner, which can be read as "/". The app has no Japanese, so
+  // a line of kana alone is an icon: a carousel's ‹ at the edge reads as く.
+  const read = lines.filter(
+    (line) => !line.closerLook && /[\p{L}\p{N}]/u.test(line.text) && !/^\p{Script=Hiragana}+$/u.test(line.text.trim()),
+  );
   const edges = columnEdges(shot);
   if (edges) {
     const [left, right] = [edges[0] - COLUMN_SLACK, edges[1] + COLUMN_SLACK];
@@ -445,7 +435,7 @@ const checkIpadLayout = (shot, lines) => {
       );
     }
   }
-  // RapidOCR, which reads the Android split windows, boxes a banner's title
+  // In the narrow Android split windows, RapidOCR boxes a banner's title
   // with some of its photo, out to the edge, so they skip this.
   const touching = shot.split ? [] : read.filter(
     (line) => line.box[1] >= BELOW_STATUS_BAR && (line.box[0] < EDGE || line.box[0] + line.box[2] > 1 - EDGE),
@@ -653,50 +643,21 @@ const planSplitChecks = (config, width) =>
     };
   });
 
-/** Runs Vision on images, one call per language set: { [file]: lines }. */
-const ocrVision = (jobs) => {
-  const groups = new Map();
-  for (const { file, languages } of jobs) {
-    const key = languages.join(',');
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(file);
-  }
-  const text = {};
-  for (const [languages, files] of groups) {
-    const output = execFileSync(
-      'xcrun',
-      ['swift', join(__dirname, 'ocr-screens.swift'), languages, ...files],
-      { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
-    );
-    Object.assign(text, JSON.parse(output));
-  }
-  return text;
-};
-
 /**
- * Runs RapidOCR on images, for the Android shots, which are read on Linux
- * (scripts/ocr-screens.py, #372): Vision runs only on a Mac. Its models read
- * every app language at once. OCR_PYTHON names the Python that has it
- * installed (default python3).
+ * Reads images' text with RapidOCR (scripts/ocr-screens.py): { [file]: lines }.
+ * Its models read every app language at once. It reads the iPhone's, iPad's,
+ * and iPhone Duo's shots too: Apple's Vision, which used to, fails on every
+ * image on GitHub's macOS 27 runners, where Xcode 27 is (#432). OCR_PYTHON
+ * names the Python that has it installed (default python3).
  */
-const ocrRapid = (jobs) => {
-  if (!jobs.length) return {};
+const ocr = (files) => {
+  if (!files.length) return {};
   const output = execFileSync(
     process.env.OCR_PYTHON || 'python3',
-    ['-I', join(__dirname, 'ocr-screens.py'), ...jobs.map((job) => job.file)],
+    ['-I', join(__dirname, 'ocr-screens.py'), ...files],
     { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
   );
   return JSON.parse(output);
-};
-
-/**
- * Reads each image's text with its platform's reader: Vision for the iPhone
- * and iPad, on a Mac, and RapidOCR for Android's phone and tablet, on Linux.
- */
-const ocr = (jobs) => {
-  const android = jobs.filter((job) => RAPID_OCR_PLATFORMS.includes(job.platform));
-  const apple = jobs.filter((job) => !RAPID_OCR_PLATFORMS.includes(job.platform));
-  return { ...(apple.length ? ocrVision(apple) : {}), ...ocrRapid(android) };
 };
 
 /**
@@ -735,13 +696,9 @@ const readText = async (dir, shots) => {
   const present = shots.filter((shot) => existsSync(join(dir, shot.file)));
   // With each shot's later screenshot, if it has one.
   const files = present.flatMap((shot) =>
-    [shot.file, shot.laterFile].filter((file) => file && existsSync(join(dir, file))).map((file) => ({ shot, file })),
+    [shot.file, shot.laterFile].filter((file) => file && existsSync(join(dir, file))),
   );
-  const text = ocr(files.map(({ shot, file }) => ({
-    file: join(dir, file),
-    platform: shot.platform,
-    languages: OCR_LANGUAGES[shot.settings.language],
-  })));
+  const text = ocr(files.map((file) => join(dir, file)));
 
   const workDir = mkdtempSync(join(tmpdir(), 'screens-'));
   const strips = [];
@@ -752,11 +709,11 @@ const readText = async (dir, shots) => {
       if (labels.every((label) => showsLabel(text[file] || [], label, region))) continue;
       const strip = join(workDir, `${shot.name}-${regionName}.png`);
       await cropStrip(file, region, strip);
-      strips.push({ file, strip, region, platform: shot.platform, languages: OCR_LANGUAGES[shot.settings.language] });
+      strips.push({ file, strip, region });
     }
   }
   if (strips.length) {
-    const stripText = ocr(strips.map(({ strip, platform, languages }) => ({ file: strip, platform, languages })));
+    const stripText = ocr(strips.map(({ strip }) => strip));
     for (const { file, strip, region } of strips) {
       const lines = (stripText[strip] || []).map((line) => fromStrip(line, region));
       text[file] = [...(text[file] || []), ...lines];
@@ -829,7 +786,6 @@ if (require.main === module) {
 }
 
 module.exports = {
-  OCR_LANGUAGES,
   TAB_LABELS,
   VERSE_BUTTON,
   VERSE_BUTTON_SHORT,

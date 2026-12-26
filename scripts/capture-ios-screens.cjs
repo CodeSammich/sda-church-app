@@ -999,7 +999,7 @@ const TAB_PRESS_ORDER = ['Bible', 'Explore', 'You', 'Home', 'Bible'];
 
 /**
  * Where each tab's label is, as fractions of the screen from the top left,
- * from Vision's reading of a screenshot: the lowest line that reads exactly
+ * from the text read from a screenshot: the lowest line that reads exactly
  * the label, so a word higher up the page isn't taken for it.
  */
 const findTabs = (lines) =>
@@ -1015,7 +1015,7 @@ const findTabs = (lines) =>
  * Presses each tab in turn on a Bible chapter, as a member would, and fails
  * if the app stops running. The shots open every screen by deep link and
  * never press a tab, so they missed 1.7.0's first builds crashing on every
- * tab press. Vision finds the tabs' labels in a screenshot, and serve-sim
+ * tab press. RapidOCR finds the tabs' labels in a screenshot, and serve-sim
  * presses them, as fractions of the screen. Saves a screenshot after each
  * press in <outDir>/<platform>-tabs/.
  */
@@ -1045,7 +1045,7 @@ const pressTabs = async (outDir, { platform = 'ios' } = {}) => {
   const first = join(dir, '0-opened.png');
   simctl('io', udid, 'screenshot', '--type=png', '--mask=ignored', first);
   const read = JSON.parse(
-    execFileSync('xcrun', ['swift', join(__dirname, 'ocr-screens.swift'), 'en-US', first], { encoding: 'utf8' }),
+    execFileSync(process.env.OCR_PYTHON || 'python3', ['-I', join(__dirname, 'ocr-screens.py'), first], { encoding: 'utf8' }),
   );
   const tabs = findTabs(Object.values(read)[0] || []);
   const running = () => simctl('spawn', udid, 'launchctl', 'list').includes(`UIKitApplication:${bundleId}`);

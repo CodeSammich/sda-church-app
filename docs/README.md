@@ -115,9 +115,8 @@ iPhone and 90 on a simulated iPad, and the Android key screens 140 on an Android
 emulator, in light and dark, at larger text sizes, and in
 Chinese and Spanish. `scripts/capture-ios-screens.cjs` and
 `scripts/capture-android-screens.cjs` take them, and `scripts/check-screens.cjs` reads
-their text, the iPhone's and iPad's with Apple's Vision framework and Android's with
-RapidOCR, and checks what each screen must show. The release then waits on the
-**Screenshots reviewed** check until a release approver has looked at them.
+their text with RapidOCR and checks what each screen must show. The release then waits
+on the **Screenshots reviewed** check until a release approver has looked at them.
 `npm test` includes `test/screens.test.ts`, which checks the screen list itself.
 
 Feature pull requests don't run them. To try a screen change earlier, start **iOS key

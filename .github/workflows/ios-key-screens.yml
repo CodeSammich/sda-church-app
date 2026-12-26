@@ -349,8 +349,9 @@ jobs:
           set -euo pipefail
           queued_since=""
           # A failed API call, such as GitHub's occasional 502, just means
-          # asking again.
-          until { gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[].name' || true; } |
+          # asking again. It asks for the app by name, since a run that's been
+          # rerun a few times has more downloads than one page of the list.
+          until { gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts?name=ios-simulator-app-$RUN_ID" --jq '.artifacts[].name' || true; } |
             grep -qx "ios-simulator-app-$RUN_ID"; do
             builder="$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs" --paginate \
               --jq '.jobs[] | select(.name == "iOS key screens batch 3") | "\(.status) \(.conclusion // "")"' || true)"
@@ -449,8 +450,29 @@ jobs:
           node scripts/capture-ios-screens.cjs --out "$RUNNER_TEMP/ios-pr-preview/screens"
           --group ${{ matrix.group }}
 
+      - name: Set up Python for the text reader
+        # The runner's own Python is newer than onnxruntime has a Mac build for.
+        id: python
+        if: ${{ !cancelled() }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.13'
+
+      - name: Install the text reader
+        # RapidOCR (scripts/ocr-screens.py), at the version
+        # scripts/ocr-requirements.txt pins, as for the Android shots. Apple's
+        # Vision fails on every image on these macOS 27 runners (#432).
+        if: ${{ !cancelled() }}
+        env:
+          PYTHON: ${{ steps.python.outputs.python-path }}
+        run: |
+          set -euo pipefail
+          "$PYTHON" -m venv "$RUNNER_TEMP/ocr"
+          "$RUNNER_TEMP/ocr/bin/pip" install --quiet -r scripts/ocr-requirements.txt
+          echo "OCR_PYTHON=$RUNNER_TEMP/ocr/bin/python" >> "$GITHUB_ENV"
+
       - name: Check the text on the key screens
-        # Reads each screenshot's text with Apple's Vision framework and checks
+        # Reads each screenshot's text with RapidOCR and checks
         # what every screen must show: tab labels in the right language, the
         # verse button's whole label, verse numbers starting their lines, and no
         # system prompt or setup dialog. Saves ocr.json and checks.json beside

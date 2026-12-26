@@ -100,10 +100,9 @@ jobs:
           retention-days: 14
 
   ios:
-    # On a Mac: the iPhone's and the iPad's shots are read by Apple's Vision.
     if: inputs.platform == 'ios'
     name: Check the iOS (iPhone, iPad, and iPhone Duo) key screens of an earlier run
-    runs-on: xcode-27
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
@@ -119,6 +118,13 @@ jobs:
       # For sharp, which crops strips for a closer look.
       - name: Install dependencies
         run: npm ci
+
+      - name: Install the text reader
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/ocr"
+          "$RUNNER_TEMP/ocr/bin/pip" install --quiet -r scripts/ocr-requirements.txt
+          echo "OCR_PYTHON=$RUNNER_TEMP/ocr/bin/python" >> "$GITHUB_ENV"
 
       - name: Download that run's screenshots
         env:

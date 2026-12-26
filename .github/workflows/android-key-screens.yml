@@ -269,7 +269,7 @@ jobs:
           set -euo pipefail
           # A failed API call, such as GitHub's occasional 502, just means
           # asking again.
-          until { gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[].name' || true; } |
+          until { gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts?name=android-emulator-app-$RUN_ID" --jq '.artifacts[].name' || true; } |
             grep -qx "android-emulator-app-$RUN_ID"; do
             builder="$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs" --paginate \
               --jq '.jobs[] | select(.name == "Build the Android key-screens app") | .conclusion // ""' || true)"
@@ -303,8 +303,7 @@ jobs:
 
       - name: Install the text reader
         # RapidOCR (scripts/ocr-screens.py), at the version
-        # scripts/ocr-requirements.txt pins. Apple's Vision, which reads the
-        # iPhone shots, runs only on a Mac.
+        # scripts/ocr-requirements.txt pins.
         if: ${{ !cancelled() && !matrix.store }}
         run: |
           set -euo pipefail

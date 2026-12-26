@@ -1055,7 +1055,7 @@ test (`test/bible-audio-service.test.ts`) checks the app passes those intervals,
 TestFlight check covers the rest.
 
 **Text checks.** `scripts/check-screens.cjs` then reads each screenshot's text with
-Apple's Vision framework (`scripts/ocr-screens.swift`, built into macOS) and checks what
+[RapidOCR](https://github.com/RapidAI/RapidOCR) (`scripts/ocr-screens.py`) and checks what
 every screen must show:
 
 - the tab labels, in the shot's language, in the tab bar;
@@ -1077,12 +1077,12 @@ every screen must show:
 
 Each label counts only where it belongs, so "Read Verse" on Home isn't the verse button.
 A missing label gets a second read of its strip, enlarged and with its contrast
-stretched. One-character labels, such as 您 and 節, aren't required: Vision often misses
+stretched. One-character labels, such as 您 and 節, aren't required: the reader can miss
 a lone Chinese character, and it can't be cut short anyway. A screen without the tab bar,
 such as the Bible while reading, sets `"tabs": false`. A popup's shot (`popup=` in its
 path) skips the tab labels and the verse button, which the popup covers or dims, and
 relies on its own `mustShowLines` and `mustNotShowLines`, and so does the Bible's search
-results page (`search=`), which covers them. What Vision read is saved as
+results page (`search=`), which covers them. The text it read is saved as
 `ocr.json` beside the screenshots, and the results as `checks.json`.
 
 The first real runs showed what this catches. Every screen covered by iOS's "Open in"
@@ -1090,9 +1090,17 @@ prompt failed, and so did one screenshot the app hadn't drawn yet, which the bla
 then missed. To try a rule change without waiting for a full run, start **Key screens
 recheck** (`key-screens-recheck.yml`) by hand on your branch, with **platform** `ios`
 and **screens_from_run** set to an earlier run's ID: it downloads that run's screenshots
-and only checks them, the iPhone's, the iPad's, and the iPhone Duo's, on a Mac, since Vision reads
-them. It's a workflow of its own, started only by hand, so it never shows as a skipped
-check on pull requests. The tests use text Vision read from real screenshots
+and only checks them, the iPhone's, the iPad's, and the iPhone Duo's, on Linux. It's a
+workflow of its own, started only by hand, so it never shows as a skipped check on pull
+requests.
+
+Until #432 the iPhone's and iPad's shots were read by Apple's Vision framework. It fails on
+every image on GitHub's `xcode-27` runners (macOS 27), whichever way it's called, except in
+its fast mode, which can't read Chinese. RapidOCR already read Android's, so it now reads
+every device's, by the same rules. Those Macs' own Python is newer than its engine
+supports, so the workflow sets up Python 3.13 first.
+
+The tests use text Vision read from real screenshots
 (`test/screens/ocr-samples.json`), unedited. It includes Vision's mistakes on text
 that's fine on screen, such as "ANDKPW MUKKA" for the "ANDREW MURRAY" printed small on
 the *Humility* cover image, and "eternal life4." for a verse with footnote 4. The
@@ -1222,11 +1230,12 @@ group's after its iPad shots, and booting the Duo for the first time while it wa
 the app. The app has no layouts of its own for the Duo: folded, it's a phone, and open, a
 small tablet.
 
-- **Which shots.** Each screen's `duoVariants`, 15 shots: only the ones the store sets
-  use. In each language, Home, the Bible, the library, and You open, and Home folded too
+- **Which shots.** Each screen's `duoVariants`, 16 shots, 15 of them the store sets'. In
+  each language, those are Home, the Bible, the library, and You open, and Home folded too
   (`folded`), since Apple's page lists a size for each screen without saying whether one
-  is enough. Open ones come first, so the Duo folds once. They're named
-  `screens/duo/<screen>-<variant>.png`.
+  is enough. The other is Your first visit, folded, for the checks alone: a page whose
+  text starts at the top, beside the clock. Open ones come first, so the Duo folds once.
+  They're named `screens/duo/<screen>-<variant>.png`.
 - **Folding.** `simctl` can't, so the capture uses serve-sim's `fold`, as it does to turn
   the iPad. A screenshot has to name one of the two screens (`--display`), which the
   capture finds by their sizes. Xcode 27.2's image has two iOS 27.2 runtimes, one of them
@@ -1237,7 +1246,9 @@ small tablet.
 - **The status bar.** It runs down the right side of the Duo's screens and covers what's
   under it. On the first trial it hid the end of Home's verse, so no text may run under it
   (`checkSideStatusBar`). iOS counts it in the safe area, and `getContentSafeInset` in
-  `constants/Layout.ts` keeps Home's verse card and the Bible's text clear of it.
+  `constants/Layout.ts` keeps Home's verse card clear of it. A page with no banner, whose
+  text starts right under the floating header, uses `useContentSafePadding`, as the Bible
+  and Your first visit do.
 - **App Store copies.** The shots under `appStoreDuo` go, without transparency, to
   `screens/app-store-duo/en-US/`, `zh-Hant/`, and `zh-Hans/`, at 1398 × 2034 folded and
   2853 × 2007 open, which the **iPhone Duo** slot takes. A one-off run makes a newer
@@ -1396,8 +1407,7 @@ chapter controls where the phone's screen puts them (`REGIONS_BY_PLATFORM`). On 
 they also fail on the system's "isn't responding" and "keeps stopping" dialogs.
 
 The text is read from the image, as on the iPhone, so a word cut short or a verse number
-split across lines fails the same way on both. Apple's Vision runs only on a Mac, so
-Android uses [RapidOCR](https://github.com/RapidAI/RapidOCR), whose PaddleOCR models
+split across lines fails the same way on both. RapidOCR's PaddleOCR models
 read Chinese, English, and Spanish together (`scripts/ocr-screens.py`, at the version
 `scripts/ocr-requirements.txt` pins; it checks each model it downloads against a pinned
 SHA-256). Tesseract was tried and missed small Chinese tab labels, "Tú", and white text

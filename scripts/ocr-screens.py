@@ -1,12 +1,11 @@
-"""Reads the text in Android key-screen screenshots with RapidOCR, for the
-key-screen checks on Linux (#372). Apple's Vision, which reads the iPhone shots
-(scripts/ocr-screens.swift), runs only on a Mac. RapidOCR's PaddleOCR models
-read Chinese, English, and Spanish together, so it needs no language list.
+"""Reads the text in key-screen screenshots with RapidOCR, for the key-screen
+checks (#372), on Linux and on a Mac. RapidOCR's PaddleOCR models read Chinese,
+English, and Spanish together, so it needs no language list.
 
     pip install -r scripts/ocr-requirements.txt
     python3 scripts/ocr-screens.py <image>...
 
-Prints JSON in the shape ocr-screens.swift does: each image's path mapped to
+Prints JSON: each image's path mapped to
 its lines of text, each with a confidence and a box as fractions of the image,
 measured from the top left: [x, y, width, height].
 """
