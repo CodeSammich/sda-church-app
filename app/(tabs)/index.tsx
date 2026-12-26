@@ -17,6 +17,7 @@ import {
   contentColumnWithin,
   COUNTDOWN_DAY_SCALE,
   DESIGN_TOKENS,
+  getContentSafeInset,
   getContentWidth,
   getCountdownFontSize,
 } from '@/constants/Layout';
@@ -64,6 +65,11 @@ export default function HomeScreen() {
   const { textScale } = useTextSize();
   const { fontScale, width: windowWidth } = useWindowDimensions();
   const effectiveTextScale = Math.max(1, fontScale * textScale);
+  // The verse card keeps clear of a status bar down the side of the screen.
+  const heroSafeInsets = {
+    left: getContentSafeInset(insets.left, windowWidth, effectiveTextScale),
+    right: getContentSafeInset(insets.right, windowWidth, effectiveTextScale),
+  };
   // Keep the home card grid at two columns at every text zoom level.
   const useStackedLayout = false;
   const styles = useMemo(
@@ -174,7 +180,7 @@ export default function HomeScreen() {
     effectiveTextScale >= 2 ||
     !labelsFitSideBySide(
       [(labels as any).shareVerse, (labels as any).readVerse],
-      getHeroActionsRowWidth(windowWidth, effectiveTextScale),
+      getHeroActionsRowWidth(windowWidth, effectiveTextScale) - heroSafeInsets.left - heroSafeInsets.right,
       HERO_ACTIONS_GAP,
       effectiveTextScale,
       textScale,
@@ -415,6 +421,8 @@ export default function HomeScreen() {
             {
               paddingTop: insets.top + DESIGN_TOKENS.VIEW_PADDING,
               paddingBottom: 28,
+              paddingLeft: HERO_SIDE_PADDING + heroSafeInsets.left,
+              paddingRight: HERO_SIDE_PADDING + heroSafeInsets.right,
             },
           ]}
           resizeMode="cover"
@@ -650,7 +658,6 @@ const createStyles = (
   useStackedLayout: boolean,
 ) => StyleSheet.create({
   hero: {
-    paddingHorizontal: HERO_SIDE_PADDING,
     alignItems: 'center',
     justifyContent: 'center',
     borderBottomLeftRadius: 28,
@@ -710,7 +717,9 @@ const createStyles = (
     borderRadius: 0,
   },
   gridCell: {
-    flexBasis: useStackedLayout ? '100%' : '47.5%',
+    // Not flexBasis: Yoga works a percentage of it out once and keeps it, so
+    // after iPhone Duo folded, the cards were too wide for two a row (#432).
+    width: useStackedLayout ? '100%' : '47.5%',
     flexGrow: 1,
   },
 });

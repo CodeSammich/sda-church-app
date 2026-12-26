@@ -100,6 +100,18 @@ export const getCountdownFontSize = (contentWidth: number, textScale: number, da
 export const getContentSideInset = (windowWidth: number, textScale: number = DEFAULT_TEXT_SCALE) =>
   Math.max(0, (windowWidth - getContentMaxWidth(textScale)) / 2);
 
+/**
+ * How much more side padding keeps the content column clear of a side safe
+ * area `safeInset` points wide: 0 where the column is already clear of it, as
+ * on a wide screen, and on every device with none, so their layout never
+ * changes. iPhone Duo's status bar is down the side of its screen (#432).
+ */
+export const getContentSafeInset = (
+  safeInset: number,
+  windowWidth: number,
+  textScale: number = DEFAULT_TEXT_SCALE,
+) => Math.max(0, safeInset - getContentSideInset(windowWidth, textScale));
+
 export const getBottomTabContentHeight = (
   effectiveTextScale: number,
   labelLineCount = 1,

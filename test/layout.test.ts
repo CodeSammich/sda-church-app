@@ -5,6 +5,7 @@ import {
   DESIGN_TOKENS,
   getBottomTabContentHeight,
   getContentMaxWidth,
+  getContentSafeInset,
   getContentSideInset,
   getContentWidth,
   getGlobalHeaderContentHeight,
@@ -115,6 +116,17 @@ describe('the content column on wide screens (#324)', () => {
   ])('centers the column in a $width-point window', ({ width, inset }) => {
     expect(getContentWidth(width)).toBe(CONTENT_MAX_WIDTH);
     expect(getContentSideInset(width)).toBe(inset);
+  });
+
+  it('keeps clear of a status bar down the side of the screen (#432)', () => {
+    // iPhone Duo folded, where the column fills the screen, then open, where
+    // the space beside the column already clears it.
+    expect(getContentSafeInset(84, 466)).toBe(84);
+    expect(getContentSafeInset(84, 951)).toBe(0);
+    // Open at 200% text, the column fills the screen again.
+    expect(getContentSafeInset(84, 951, 2)).toBe(84);
+    // No side safe area, as on every other iPhone and iPad: nothing changes.
+    expect([390, 440, 744, 1032].map((width) => getContentSafeInset(0, width))).toEqual([0, 0, 0, 0]);
   });
 
   it('is wider than every phone, so phone layouts never change', () => {

@@ -180,7 +180,12 @@ describe('grid menu card text size', () => {
   it("keeps Home's cards two a row at every size", () => {
     const home = readFileSync('app/(tabs)/index.tsx', 'utf8');
     expect(home).toMatch(/const useStackedLayout = false;/);
-    expect(home).toMatch(/flexBasis: useStackedLayout \? '100%' : '47\.5%',/);
+    expect(home).toMatch(/ width: useStackedLayout \? '100%' : '47\.5%',/);
+    // Yoga keeps a percentage flexBasis after the window's width changes, so
+    // the cards went one a row when iPhone Duo folded (#432).
+    for (const file of ['app/(tabs)/index.tsx', 'components/LibraryBookCard.tsx', 'components/InitialSetup.tsx']) {
+      expect([file, /flexBasis:[^,\n]*%/.test(readFileSync(file, 'utf8'))]).toEqual([file, false]);
+    }
     // Every card measures the grid's words, so the cards keep one size.
     expect(home.match(/<GridMenuCard\b/gu)).toHaveLength(6);
     expect(home.match(/fitTitles=\{gridTitles\}/gu)).toHaveLength(6);

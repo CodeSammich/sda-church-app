@@ -132,7 +132,8 @@ const createStyles = (textScale: Parameters<typeof scaleTypographyMetric>[1]) =>
       overflow: 'hidden',
     },
     gridCard: {
-      flexBasis: '47%',
+      // Not flexBasis, which Yoga keeps after the window's width changes (#432).
+      width: '47%',
       flexGrow: 1,
       maxWidth: '50%',
     },

@@ -55,7 +55,7 @@ import {
 } from '@/components/CapsuleTabBar';
 import { getDockControlBorderColor, getDockControlColor, getDockControlContentColor } from '@/components/TabBarItems';
 import { LanguageContext } from '@/constants/LanguageContext';
-import { CONTENT_MAX_WIDTH, contentColumnStyle, getBottomTabContentHeight, getContentWidth } from '@/constants/Layout';
+import { CONTENT_MAX_WIDTH, contentColumnStyle, getBottomTabContentHeight, getContentSafeInset, getContentWidth } from '@/constants/Layout';
 import { useTextSize } from '@/constants/TextSizeContext';
 import { SCRIPTURE_FONT_FAMILIES, useAppTheme } from '@/constants/Themes';
 import {
@@ -639,12 +639,19 @@ export default function BibleScreen() {
   // size and the device's. A tablet gets margins beside the text too: a phone's
   // 4 points left the text against the screen's edge once the column filled it.
   const columnScale = textScale * osFontScale;
+  const insets = useSafeAreaInsets();
+  // Clear of a status bar down the side of the screen, which would cover the
+  // ends of a chapter's first lines (#432).
+  const readingSafeLeft = getContentSafeInset(insets.left, viewportWidth, columnScale);
+  const readingSafeRight = getContentSafeInset(insets.right, viewportWidth, columnScale);
   const readingColumnStyle = useMemo(
     () => [
       contentColumnStyle(columnScale),
       viewportWidth > CONTENT_MAX_WIDTH ? { paddingLeft: 24, paddingRight: 24 } : null,
+      readingSafeLeft > 0 ? { paddingLeft: Math.max(24, readingSafeLeft + 8) } : null,
+      readingSafeRight > 0 ? { paddingRight: Math.max(24, readingSafeRight + 8) } : null,
     ],
-    [columnScale, viewportWidth],
+    [columnScale, readingSafeLeft, readingSafeRight, viewportWidth],
   );
   const measuredBottomTabHeight = useBottomTabHeight();
   // The dock is a card floating above the tab bar's capsule (#589), as iOS
@@ -694,7 +701,6 @@ export default function BibleScreen() {
     height: audioRowLayout.sideButtonSize,
     width: audioRowLayout.sideButtonSize,
   };
-  const insets = useSafeAreaInsets();
   const headerHeight = useGlobalHeaderHeight(true);
   const fullscreenEdgeInset =
     Platform.OS === 'web' &&

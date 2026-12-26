@@ -508,7 +508,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   twoColumnChoiceButton: {
-    flexBasis: '45%',
+    // Not a percentage flexBasis, which Yoga keeps after the window's width
+    // changes (#432).
+    flexBasis: 'auto',
+    width: '45%',
   },
   choiceGroup: {
     alignItems: 'stretch',
