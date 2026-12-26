@@ -2,6 +2,8 @@ name: PR Unit Tests
 
 on:
   pull_request: {}
+  push:
+    branches: [trial-432-tests]
 
 permissions:
   contents: read
