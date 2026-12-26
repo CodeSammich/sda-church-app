@@ -255,6 +255,9 @@ const regionsFor = (shot) => {
  */
 const rulePattern = (rule) => new RegExp(rule.replace(/ (?![?*+{])/g, ' ?'), 'u');
 
+/** The iPhone's signal bars, which RapidOCR may read as "…", as if a label were cut short. */
+const isSignalBars = ({ text, box }) => /^(\.{2,3}|…)$/.test(text.trim()) && box[1] < BELOW_STATUS_BAR_CLOCK;
+
 /** Returns what's wrong with one shot, given the lines of text read from it. */
 const checkShot = (shot, lines) => {
   const problems = [];
@@ -320,7 +323,7 @@ const checkShot = (shot, lines) => {
   }
   for (const rule of forPlatform(shot.mustNotShowLines, shot.platform)) {
     const pattern = typeof rule === 'string' ? rule : rule.line;
-    const shown = lines.find((line) => rulePattern(pattern).test(line.text.trim()));
+    const shown = lines.find((line) => rulePattern(pattern).test(line.text.trim()) && !isSignalBars(line));
     if (shown) problems.push(`"${shown.text.trim()}" matches /${pattern}/, which must not show`);
   }
   return problems;

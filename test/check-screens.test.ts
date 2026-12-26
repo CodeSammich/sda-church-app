@@ -165,6 +165,16 @@ describe('popup shots (#372)', () => {
     expect(checkShot(android, [line('1Corinthians', 0.53), ...rest])).toEqual(['no line matches /15:5\\b/']);
   });
 
+  it("don't take the iPhone's signal bars for a label cut short (#432)", () => {
+    const question = shot('bible-audio-mobile-data-es-xl-ios-large-text');
+    const read = ['¿Usar', 'Usar datos', 'móviles', 'Esperar Wi-Fi', 'Cancelar'].map((text, index) => line(text, 0.3 + index * 0.08));
+    // Read from the bars in fork run 51960263080.
+    expect(checkShot(question, [line('…', 0.023), ...read])).toEqual([]);
+    for (const cut of [line('…', 0.4), line('Usar da…', 0.4)]) {
+      expect(checkShot(question, [...read, cut])).toEqual([`"${cut.text}" matches /(\\.\\.\\.|…)$/, which must not show`]);
+    }
+  });
+
   it('count words RapidOCR read without the space between them (#432)', () => {
     const ipad = planChecks(loadConfig(), 'ipad').find(
       (candidate: { name: string }) => candidate.name === 'bible-verse-footnote-landscape',
