@@ -15,6 +15,7 @@ import { useTabBarClearance } from '@/constants/BottomTabHeightContext';
 import { LanguageContext, type SupportedLanguage } from '@/constants/LanguageContext';
 import { useAppTheme } from '@/constants/Themes';
 import { useBibleAudioDownloads } from '@/hooks/useBibleAudioDownloads';
+import { useContentSafePadding } from '@/hooks/useContentSafePadding';
 import { useGlobalHeaderHeight } from '@/hooks/useGlobalHeaderHeight';
 import { BIBLE_AUDIO_READERS_STORAGE_KEY, getAudioReaderPreferenceKey } from '@/services/BibleAudioSources';
 import {
@@ -556,6 +557,7 @@ export function OfflineBibleAudio() {
   const screenshotPopup = getScreenshotPopup(params.popup, ['mobile-data', 'notifications', 'narrator']);
   const insets = useSafeAreaInsets();
   const headerHeight = useGlobalHeaderHeight();
+  const safePadding = useContentSafePadding(16);
   useBibleAudioDownloads();
   const [narrator, setNarrator] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
@@ -763,6 +765,7 @@ export function OfflineBibleAudio() {
       contentContainerStyle={[
         NavigationStyles.contentContainer,
         { paddingTop: headerHeight + 20, paddingBottom: insets.bottom + 80 },
+        safePadding,
       ]}
     >
       <View ref={contentRef} collapsable={false}>

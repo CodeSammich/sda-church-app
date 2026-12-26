@@ -25,6 +25,7 @@ import {
   type SabbathEncouragementView,
 } from '@/features/sabbath-encouragement/SabbathEncouragement';
 import { useContentColumnScale } from '@/hooks/useContentColumnScale';
+import { useContentSafePadding } from '@/hooks/useContentSafePadding';
 import { useGlobalHeaderHeight } from '@/hooks/useGlobalHeaderHeight';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, useContext, useMemo, useRef, useState } from 'react';
@@ -173,6 +174,7 @@ export default function SabbathEncouragementScreen() {
   const [hidden, setHidden] = useState<ReadonlySet<number>>(new Set());
   // The page starts below the floating header and the status bar, and scrolls under them.
   const headerHeight = useGlobalHeaderHeight();
+  const safePadding = useContentSafePadding(20);
   const [listOpen, setListOpen] = useState(false);
   const comingPage = getSabbathEncouragementPageNumber(comingSabbath);
 
@@ -269,7 +271,7 @@ export default function SabbathEncouragementScreen() {
         }
       />
       <ScrollView ref={scrollRef} contentContainerStyle={[styles.scrollContent, { paddingTop: headerHeight + 8 }]}>
-        <View style={[styles.content, contentColumnStyle(columnScale)]}>
+        <View style={[styles.content, contentColumnStyle(columnScale), safePadding]}>
           <Text variant="labelLarge" style={colors.muted}>
             {labels.forSabbath.replace(
               '{date}',

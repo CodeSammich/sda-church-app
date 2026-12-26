@@ -20,6 +20,7 @@ import { contentColumnStyle } from '@/constants/Layout';
 import { useTextSize } from '@/constants/TextSizeContext';
 import { useAppTheme } from '@/constants/Themes';
 import { useContentColumnScale } from '@/hooks/useContentColumnScale';
+import { useContentSafePadding } from '@/hooks/useContentSafePadding';
 import { useGlobalHeaderHeight } from '@/hooks/useGlobalHeaderHeight';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { type ReactNode, useContext, useMemo, useState } from 'react';
@@ -237,6 +238,7 @@ export default function FirstVisitScreen() {
   const { textScale } = useTextSize();
   const columnScale = useContentColumnScale();
   const headerHeight = useGlobalHeaderHeight();
+  const safePadding = useContentSafePadding(16);
   const labels = FIRST_VISIT_LABELS[language as keyof typeof FIRST_VISIT_LABELS] || FIRST_VISIT_LABELS.en;
   const names = getLocationNames(language);
   const clock = (time: string) => formatClockTime(time, language);
@@ -287,7 +289,7 @@ export default function FirstVisitScreen() {
       <Stack.Screen options={{ title: labels.title, backTo } as any} />
       <ScrollView
         style={styles.container}
-        contentContainerStyle={[styles.content, contentColumnStyle(columnScale), { paddingTop: headerHeight + 8 }]}
+        contentContainerStyle={[styles.content, contentColumnStyle(columnScale), { paddingTop: headerHeight + 8 }, safePadding]}
       >
         {bold.measure}
         {plain.measure}

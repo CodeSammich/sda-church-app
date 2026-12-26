@@ -1,5 +1,6 @@
 import { OPEN_SOURCE_NOTICES } from '@/constants/OpenSourceNotices';
 import { useAppTheme } from '@/constants/Themes';
+import { useContentSafePadding } from '@/hooks/useContentSafePadding';
 import { useGlobalHeaderHeight } from '@/hooks/useGlobalHeaderHeight';
 import { useNavigationStyles } from '@/styles/NavigationStyles';
 import { Stack, useLocalSearchParams } from 'expo-router';
@@ -23,6 +24,7 @@ export default function OpenSourceLicensesScreen() {
   const { backTo } = useLocalSearchParams();
   const insets = useSafeAreaInsets();
   const headerHeight = useGlobalHeaderHeight();
+  const safePadding = useContentSafePadding(16);
 
   return (
     <ScrollView
@@ -30,6 +32,7 @@ export default function OpenSourceLicensesScreen() {
       contentContainerStyle={[
         NavigationStyles.contentContainer,
         { paddingTop: headerHeight + 20, paddingBottom: insets.bottom + 80 },
+        safePadding,
       ]}
     >
       <Stack.Screen options={{ title: 'Open-Source Licenses', backTo } as any} />

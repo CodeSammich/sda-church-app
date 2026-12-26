@@ -267,7 +267,7 @@ export const GlobalHeader = (props: any) => {
   const [titleWidth, setTitleWidth] = useState(0);
   const titleChipPadding = effectiveTextScale >= 1.75 ? 8 : 16;
   const titleChipMaxWidth =
-    windowWidth - 86 - (headerSearchButton ? compactControlHeight + 12 : 0);
+    windowWidth - insets.left - insets.right - 86 - (headerSearchButton ? compactControlHeight + 12 : 0);
   const titleRoom = Math.min(titleAreaWidth - TITLE_CHIP_MARGIN_RIGHT, titleChipMaxWidth) - 2 * titleChipPadding;
   const titleScale = fitHeaderTitleScale(titleWidth, titleRoom);
   // Pixels a point of the title's text takes: the screen's, times the
@@ -409,7 +409,7 @@ export const GlobalHeader = (props: any) => {
   }, [isBibleSearchExpanded]);
 
   const expandedBibleSearchWidth = Math.min(
-    windowWidth - (isSubPage ? 82 : 24),
+    windowWidth - insets.left - insets.right - (isSubPage ? 82 : 24),
     520,
   );
   const bibleSearchWidth = searchExpansion.interpolate({
@@ -686,7 +686,16 @@ export const GlobalHeader = (props: any) => {
       <Appbar.Header
         ref={headerRef}
         statusBarHeight={0}
-        style={{ backgroundColor: 'transparent', elevation: 0, height: appBarHeight }}
+        // Paper pads both sides by the wider side safe area. Take back what a
+        // side doesn't need, so the back button stays at the screen's edge
+        // where only the other side has a status bar (iPhone Duo's, #432).
+        style={{
+          backgroundColor: 'transparent',
+          elevation: 0,
+          height: appBarHeight,
+          marginLeft: insets.left - Math.max(insets.left, insets.right),
+          marginRight: insets.right - Math.max(insets.left, insets.right),
+        }}
         onLayout={(e) => {
           const { height } = e.nativeEvent.layout;
           setHeaderHeight(height + insets.top);

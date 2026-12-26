@@ -7,6 +7,7 @@ import { contentColumnStyle } from '@/constants/Layout';
 import { useTextSize } from '@/constants/TextSizeContext';
 import { useAppTheme } from '@/constants/Themes';
 import { useContentColumnScale } from '@/hooks/useContentColumnScale';
+import { useContentSafePadding } from '@/hooks/useContentSafePadding';
 import { useGlobalHeaderHeight } from '@/hooks/useGlobalHeaderHeight';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useContext, useMemo } from 'react';
@@ -80,6 +81,7 @@ export default function SabbathAndNameScreen() {
   const { textScale } = useTextSize();
   const columnScale = useContentColumnScale();
   const headerHeight = useGlobalHeaderHeight();
+  const safePadding = useContentSafePadding(16);
   const styles = useMemo(() => createStyles(textScale), [textScale]);
   const labels = SABBATH_AND_NAME_LABELS[language as keyof typeof SABBATH_AND_NAME_LABELS] || SABBATH_AND_NAME_LABELS.en;
 
@@ -88,7 +90,7 @@ export default function SabbathAndNameScreen() {
       <Stack.Screen options={{ title: labels.title, backTo } as any} />
       <ScrollView
         style={styles.container}
-        contentContainerStyle={[styles.content, contentColumnStyle(columnScale), { paddingTop: headerHeight + 16 }]}
+        contentContainerStyle={[styles.content, contentColumnStyle(columnScale), { paddingTop: headerHeight + 16 }, safePadding]}
       >
         {labels.parts.map((part) => (
           <View

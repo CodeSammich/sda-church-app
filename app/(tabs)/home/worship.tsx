@@ -2,6 +2,7 @@ import { MenuCard } from '@/components/MenuCard';
 import { formatSabbathEventTime, SABBATH_SCHEDULES } from '@/constants/ChurchData';
 import { LanguageContext } from '@/constants/LanguageContext';
 import { useAppTheme } from '@/constants/Themes';
+import { useContentSafePadding } from '@/hooks/useContentSafePadding';
 import { useGlobalHeaderHeight } from '@/hooks/useGlobalHeaderHeight';
 import { useNavigationStyles } from '@/styles/NavigationStyles';
 import { Stack, useLocalSearchParams } from 'expo-router';
@@ -115,6 +116,7 @@ export default function WorshipScreen() {
   const { language } = useContext(LanguageContext);
   const { backTo } = useLocalSearchParams();
   const headerHeight = useGlobalHeaderHeight();
+  const safePadding = useContentSafePadding(16);
   const labels = allLabels[language as keyof typeof allLabels] || allLabels.en;
 
   // The times are SABBATH_SCHEDULES, which Your first visit reads too (#823).
@@ -155,6 +157,7 @@ export default function WorshipScreen() {
         contentContainerStyle={[
           NavigationStyles.contentContainer,
           { paddingTop: headerHeight, paddingBottom: 40 },
+          safePadding,
         ]}
       >
         <Section title={labels.elmhurstTitle} events={createEvents('elmhurst')} />
