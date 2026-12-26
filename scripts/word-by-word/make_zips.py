@@ -7,6 +7,7 @@ It writes:
 - cuv-word-by-word-audio-1-gen-….zip and so on: the same mp3s in Bible order, in parts small enough for a GitHub
   release (2 GiB a file);
 - cuv-word-by-word-timings.zip: the times of every verse, character, pair and English word;
+- cuv-word-by-word-words.zip: the chosen clip of every Chinese word (words.py), to make the recordings again with;
 - SHA256SUMS.txt.
 
 It stops if a chapter is missing or a file isn't the one that was recorded. The mp3s are stored as they are, because
@@ -59,6 +60,26 @@ def pack(name, files, how):
     return name, len(files), os.path.getsize(path), sha(path)
 
 
+def pack_words(name):
+    """words.py adds a better clip at the end of words.i16 and leaves the old one in. Only the ones in use are packed."""
+    folder, path, index, at = os.path.join(OUT_DIR, "words"), os.path.join(ZIP_DIR, name), {}, 0
+    with open(os.path.join(folder, "words.json"), encoding="utf-8") as f:
+        words = json.load(f)
+    with (zipfile.ZipFile(path + ".new", "w", zipfile.ZIP_DEFLATED) as z,
+          open(os.path.join(folder, "words.i16"), "rb") as sound):
+        with z.open("words/words.i16", "w") as out:
+            for word, (start, length, *rest) in words.items():
+                sound.seek(start * 2)
+                index[word] = [at, length, *rest]
+                at += out.write(sound.read(length * 2)) // 2
+        z.writestr("words/words.json", json.dumps(index, ensure_ascii=False))
+        z.write(os.path.join(folder, "heard.json"), "words/heard.json")
+    with zipfile.ZipFile(path + ".new") as z:
+        assert z.testzip() is None and z.getinfo("words/words.i16").file_size == 2 * at, name
+    os.replace(path + ".new", path)
+    return name, 3, os.path.getsize(path), sha(path)
+
+
 def main():
     with open(os.path.join(OUT_DIR, "manifest.json")) as f:
         manifest = json.load(f)
@@ -90,7 +111,8 @@ def main():
              for i, p in enumerate(parts, 1)]
     jobs += [("cuv-word-by-word-timings.zip", [f[:-4] + ".timings.json" for f in mp3s], zipfile.ZIP_DEFLATED)]
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
-        done = list(pool.map(lambda j: pack(*j), jobs))
+        words = pool.submit(pack_words, "cuv-word-by-word-words.zip")
+        done = [*pool.map(lambda j: pack(*j), jobs), words.result()]
     with open(os.path.join(ZIP_DIR, "SHA256SUMS.txt"), "w") as f:
         f.writelines(f"{h}  {name}\n" for name, _, _, h in done)
     for name, n, size, _ in done:

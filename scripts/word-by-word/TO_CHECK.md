@@ -125,11 +125,20 @@ These are whole in one verse and divided in another on purpose, because the mean
 
 ## Recording
 
-[`to-check-words.tsv`](to-check-words.tsv) lists every single word of the recording that a program wasn't sure of, in
-both languages. Each was already said again up to 24 times, or in up to 14 other ways, and the best clip kept. So most of
-them are right, and only a person can tell which aren't.
+### Single words
+
+[`to-check-words.tsv`](to-check-words.tsv) lists every single word of the recording that a program wasn't sure of: 928
+Mandarin and 361 English. Each was said again many times or in other ways, and the best clip kept. So most of them are
+right, and only a person can tell which aren't.
 
 - **"heard as"** is what speech recognition wrote down. Often it is the same sound in other letters: 雅 written 亚, "Aharah"
   written "ahara".
-- **"a syllable near"** means the tone was right and the word was written down right, but one syllable sounded close to this
-  other one.
+- **"a syllable near"** means one syllable sounded close to this other one.
+- **"note"** is "tone" when a tone was less than clear, "short" when the word is a little shorter than the rule asks, and
+  "last vowel open" when a light word at the end leans towards an "a".
+
+### Whole verses
+
+[`to-check-verses.tsv`](to-check-verses.tsv) lists the nine syllables of the Mandarin verses, out of 921,269, that two
+checks still doubted after every other way of saying them was tried. All but 摺 in Ezekiel 41:24 are barely doubted.
+誰 isn't counted: the first check expects shuí, and takes most of our shéi for it.

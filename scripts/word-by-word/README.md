@@ -5,7 +5,7 @@ of the Chinese Union Version (CUV), then all its words one at a time with their 
 Berean Standard Bible (BSB). The design is in
 [docs/feature_designs/word_by_word_english.md](../../docs/feature_designs/word_by_word_english.md).
 
-The recordings are about 700 hours and 15 GB, so they aren't in this repository.
+The recordings are 677 hours and 14.6 GB, so they aren't in this repository.
 
 ## What's here
 
@@ -24,7 +24,7 @@ The recordings are about 700 hours and 15 GB, so they aren't in this repository.
 | `make_book.py`, `make_bible.py` | Make a chapter, and the whole Bible |
 | `check_audio.py`, `make_zips.py` | Check the recordings, and pack them for sharing |
 | [`TO_CHECK.md`](TO_CHECK.md) | What the checks couldn't settle, with its verse: undecided readings, splits and English words |
-| [`to-check-words.tsv`](to-check-words.tsv) | The single words of the recording that a program wasn't sure of |
+| [`to-check-words.tsv`](to-check-words.tsv), [`to-check-verses.tsv`](to-check-verses.tsv) | The single words, and the syllables of the verses, that a program wasn't sure of |
 | [`RULES.md`](RULES.md), `key-terms.json`, `bsb-peoples.txt` | The rules the pairs follow |
 
 The verses themselves come from the app's own files in `assets/bible`.
@@ -60,6 +60,9 @@ python make_zips.py                       # the zip files for sharing
   down. The best clip is kept in `words/`, and every chapter uses it. Words that still aren't right are listed at the end of its output and in [TO_CHECK.md](TO_CHECK.md).
 - **One of the checks may not be used commercially.** `syllables.py` listens with Meta's MMS model (CC BY-NC 4.0). It only
   chooses between clips, and nothing of it is in the recordings.
+- **To get the same clips again,** unpack `cuv-word-by-word-words.zip`, which is shared with the recordings, into `OUT_DIR`
+  first. It holds the chosen clip of every Chinese word. About 2,300 of them came from more tries than `words.py` makes, so
+  without the zip a few words come out less clear.
 - **Remade audio sounds the same,** but the files aren't guaranteed to be identical byte for byte.
 
 ## Correct a mistake

@@ -333,9 +333,9 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
     licensed CC-BY-NC 4.0, for non-commercial use only. So it only checks: this one-off test, the
     [readings](#pronunciation-checks) and the single words. None of its output ships.
   - The timings are bundled with the app, like the others.
-- **Size and time (measured on the whole Bible, 2026-12-24):**
-  - The 1,189 chapters are 702 hours and 15.2 GB, at 48 kbps mono. A middling chapter is 33 minutes; Psalm 119,
-    the longest, is 2 hours 33 minutes.
+- **Size and time (measured on the whole Bible, 2026-12-26):**
+  - The 1,189 chapters are 677 hours and 14.6 GB, at 48 kbps mono. A middling chapter is 32 minutes; Psalm 119,
+    the longest, is 2 hours 28 minutes.
   - It took 6.5 hours on the maintainer's 8 GB graphics card, making two books at a time.
 
 ### Pronunciation checks
@@ -385,6 +385,8 @@ recorded, because one obvious mistake spoils the recording for learners. So befo
     "cheng", 算 like "sun", 仍 like "ren" and sometimes 內 like "nai".
   - Those sounds now have phonemes of their own (`voices.py`), and a verse that was still unclear is said another way
     ([`zh-verse-ways.json`](../../scripts/word-by-word/sounds/zh-verse-ways.json)).
+  - In the finished recording, both checks still doubt 9 of the 921,269 syllables of the verses, eight of them barely. They
+    are in [`to-check-verses.tsv`](../../scripts/word-by-word/to-check-verses.tsv).
 - Everything flagged goes on the review list (see [Checks and review](#checks-and-review)). Its fixes go
   into the pronunciation tables, which every later run uses.
 

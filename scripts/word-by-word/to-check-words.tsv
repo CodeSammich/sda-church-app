@@ -1,981 +1,1290 @@
-language	word	reading	heard as	a syllable near
-Chinese	一件	yi2 jian4		qian
-Chinese	一千二百二十二名	yi4 qian1 er4 bai3 er4 shi2 er4 ming2		e
-Chinese	一千二百五十四名	yi4 qian1 er4 bai3 wu3 shi2 si4 ming2		e
-Chinese	一千二百六十	yi4 qian1 er4 bai3 liu4 shi2		e
-Chinese	一千二百四十七名	yi4 qian1 er4 bai3 si4 shi2 qi1 ming2		e
-Chinese	一并	yi2 bing4		bie
-Chinese	一样	yi2 yang4		you
-Chinese	一百三十九名	yi4 bai3 san1 shi2 jiu3 ming2		se
-Chinese	一百二十三	yi4 bai3 er4 shi2 san1		e
-Chinese	一百二十三名	yi4 bai3 er4 shi2 san1 ming2		e
-Chinese	一百二十个	yi4 bai3 er4 shi2 ge0		e
-Chinese	一百二十二名	yi4 bai3 er4 shi2 er4 ming2		e
-Chinese	一百二十八名	yi4 bai3 er4 shi2 ba1 ming2		e
-Chinese	一百二十名	yi4 bai3 er4 shi2 ming2		e
-Chinese	一统	yi4 tong3	一桶; 一同	
-Chinese	七万四千六百名	qi1 wan4 si4 qian1 liu4 bai3 ming2		lu
-Chinese	七千辆	qi1 qian1 liang4		liao
-Chinese	七百二十一名	qi1 bai3 er4 shi2 yi1 ming2		e
-Chinese	七百二十五名	qi1 bai3 er4 shi2 wu3 ming2		e
-Chinese	三万五千四百名	san1 wan4 wu3 qian1 si4 bai3 ming2		qi
-Chinese	三万零五百匹	san1 wan4 ling2 wu3 bai3 pi3		sen
-Chinese	三百二十三名	san1 bai3 er4 shi2 san1 ming2		se
-Chinese	三百二十名	san1 bai3 er4 shi2 ming2		e
-Chinese	三百二十四名	san1 bai3 er4 shi2 si4 ming2		e
-Chinese	东面	dong1 mian4		mie
-Chinese	两两	liang3 liang3	梁梁; 两两	
-Chinese	两个两个的	liang3 ge0 liang3 ge0 de0		dao
-Chinese	丧	sang4		sa
-Chinese	乌西雅	wu1 xi1 ya3	乌西雅; 乌西亚	
-Chinese	乌西雅的	wu1 xi1 ya3 de0	乌西亚的	
-Chinese	乌西雅阿	wu1 xi1 ya3 a0	乌西亚啊; 乌西亚	
-Chinese	乖谬	guai1 miu4		kuai
-Chinese	九百二十八名	jiu3 bai3 er4 shi2 ba1 ming2		e
-Chinese	书卷	shu1 juan4		jue
-Chinese	乳	ru3	汝; 如	
-Chinese	二十二座	er4 shi2 er4 zuo4		e
-Chinese	二十四个	er4 shi2 si4 ge0		e
-Chinese	二十四位	er4 shi2 si4 wei4		e
-Chinese	二十四只	er4 shi2 si4 zhi1		e
-Chinese	二千六百三十名	er4 qian1 liu4 bai3 san1 shi2 ming2		qi
-Chinese	二百二十三名	er4 bai3 er4 shi2 san1 ming2		se
-Chinese	二百四十五匹	er4 bai3 si4 shi2 wu3 pi3		e
-Chinese	亚他利雅	ya4 ta1 li4 ya3	亚他利亚	
-Chinese	亚他利雅的	ya4 ta1 li4 ya3 de0	亚他利亚的	
-Chinese	亚他雅	ya4 ta1 ya3	亚他亚	
-Chinese	亚多尼雅	ya4 duo1 ni2 ya3	亚多尼亚	
-Chinese	亚多尼雅的	ya4 duo1 ni2 ya3 de0	亚多尼亚的	
-Chinese	亚大利雅	ya4 da4 li4 ya3	亚大利亚	
-Chinese	亚大雅的	ya4 da4 ya3 de0	亚大亚的; 亚大雅的	
-Chinese	亚奈雅	ya4 nai4 ya3	亚奈亚	
-Chinese	亚帅雅	ya4 shuai4 ya3	亚帅雅; 亚帅牙	
-Chinese	亚希撒抹的	ya4 xi1 sa1 mo3 de0	亚西萨摩的; 亚西撒抹的	
-Chinese	亚希雅	ya4 xi1 ya3	亚西亚	
-Chinese	亚希雅的	ya4 xi1 ya3 de0	亚西亚的	
-Chinese	亚底挪	ya4 di3 nuo2	亚底诺	
-Chinese	亚抹	ya4 mo3	亚摩	
-Chinese	亚拿突	ya4 na2 tu1	亚拿图	
-Chinese	亚拿突阿	ya4 na2 tu1 a0	亚拿图阿; 亚拿突啊	
-Chinese	亚撒利雅	ya4 sa1 li4 ya3	亚撒利亚	
-Chinese	亚撒利雅的	ya4 sa1 li4 ya3 de0	亚萨利亚的	
-Chinese	亚撒细雅	ya4 sa1 xi4 ya3	亚萨细牙; 亚撒细亚	
-Chinese	亚撒西雅	ya4 sa1 xi1 ya3	亚撒西亚; 亚萨西亚	
-Chinese	亚撒雅	ya4 sa1 ya3	亚萨牙; 亚撒哑	
-Chinese	亚斯他录的	ya4 si1 ta1 lu4 de0	亚斯他路的; 亚斯塔路的	
-Chinese	亚比挪庵的	ya4 bi3 nuo2 an1 de0	亚比诺安的	
-Chinese	亚比雅	ya4 bi3 ya3	亚比亚	
-Chinese	亚比雅的	ya4 bi3 ya3 de0	亚比亚的	
-Chinese	亚法撒	ya4 fa3 sa1	亚法撒; 亚法萨	
-Chinese	亚玛利雅	ya4 ma3 li4 ya3	亚玛利亚; 亚玛丽雅	
-Chinese	亚玛利雅的	ya4 ma3 li4 ya3 de0	亚玛丽亚的; 亚玛利亚的	
-Chinese	亚玛撒	ya4 ma3 sa1	亚马萨; 亚马撒	
-Chinese	亚玛斯雅	ya4 ma3 si1 ya3	亚马斯亚; 亚马斯雅	
-Chinese	亚玛谢阿	ya4 ma3 xie4 a0	亚马蟹啊; 亚马歇啊	
-Chinese	亚腓亚	ya4 fei2 ya4	亚肥亚; 亚非亚	
-Chinese	亚萨利雅	ya4 sa4 li4 ya3	亚萨利亚	
-Chinese	亚萨利雅的	ya4 sa4 li4 ya3 de0	亚萨利亚的	
-Chinese	亚门低比拉太音	ya4 men2 di1 bi3 la1 tai4 yin1	亚门迪比拉太阴	
-Chinese	亚难雅	ya4 nan2 ya3	亚南亚	
-Chinese	亚雅仑	ya4 ya3 lun2	亚亚伦; 亚雅伦	
-Chinese	亚雅伦	ya4 ya3 lun2	亚雅伦; 亚亚伦	
-Chinese	产	chan3	禅; 铲	
-Chinese	仓廪	cang1 lin3	苍林	
-Chinese	他比勒的	ta1 bi3 le4 de0	塔比勒的; 他比乐的	
-Chinese	他珥他	ta1 er3 ta1	塔尔他; 他尔他	
-Chinese	他珥探	ta1 er3 tan4	他耳叹; 塔尔探	
-Chinese	代赎	dai4 shu2	袋鼠	
-Chinese	以倘	yi3 tang3	宜躺; 一堂	
-Chinese	以利押	yi3 li4 ya1	以利亚	
-Chinese	以利押的	yi3 li4 ya1 de0	以利亚的; 以利压的	
-Chinese	以利雅	yi3 li4 ya3	以利亚	
-Chinese	以利雅哈巴	yi3 li4 ya3 ha1 ba1	以利亚哈巴	
-Chinese	以利雅大	yi3 li4 ya3 da4	以利亚大	
-Chinese	以利雅敬	yi3 li4 ya3 jing4	以利亚境; 以利雅境	
-Chinese	以利雅萨	yi3 li4 ya3 sa4	以利亚萨	
-Chinese	以利雅萨的	yi3 li4 ya3 sa4 de0	以利亚萨的	
-Chinese	以尼雅	yi3 ni2 ya3	以尼亚	
-Chinese	以弗所人	yi3 fu2 suo3 ren2	以辅所人; 以弗所人	
-Chinese	以弗所人哪	yi3 fu2 suo3 ren2 na0	以辅索人纳; 以弗所人纳	
-Chinese	以弗所人的	yi3 fu2 suo3 ren2 de0		hu
-Chinese	以弗所的	yi3 fu2 suo3 de0	以辅索的; 已浮索的	
-Chinese	以拉撒	yi3 la1 sa1	以拉撒; 以拉萨	
-Chinese	以比雅撒	yi3 bi3 ya3 sa1	以比亚撒	
-Chinese	以比雅撒的	yi3 bi3 ya3 sa1 de0	以比亚撒的	
-Chinese	以法他阿	yi3 fa3 ta1 a0		e
-Chinese	伊利雅	yi1 li4 ya3	伊利亚	
-Chinese	伊斯拉希雅	yi1 si1 la1 xi1 ya3	伊斯拉西亚	
-Chinese	伊斯玛基雅	yi1 si1 ma3 ji1 ya3	伊斯玛基亚	
-Chinese	伊施波设的	yi1 shi1 bo1 she4 de0	衣食播射的; 医师波社的	
-Chinese	伊比尼雅	yi1 bi3 ni2 ya3	伊比尼亚	
-Chinese	伊比尼雅的	yi1 bi3 ni2 ya3 de0	伊比尼亚的	
-Chinese	伐倒	fa2 dao3	法岛; 法导	
-Chinese	伯低比拉太音	bo2 di1 bi3 la1 tai4 yin1	伯迪比拉太阴	
-Chinese	伯罗哥罗	bo2 luo2 ge1 luo2	波罗哥罗; 伯罗哥罗	
-Chinese	估定的	gu1 ding4 de0	固定的; 孤定的	
-Chinese	但哪	dan4 na0		nao
-Chinese	低低微微	di1 di1 wei1 wei1		ti
-Chinese	低加波利	di1 jia1 bo1 li4	低加玻璃; 滴加波利	
-Chinese	低米丢	di1 mi3 diu1	低米丢; 低迷丢	
-Chinese	何罗念	he2 luo2 nian4		ne
-Chinese	何达威雅	he2 da2 wei1 ya3	和达威亚	
-Chinese	何达威雅的	he2 da2 wei1 ya3 de0	和达威亚的	
-Chinese	供给	gong1 ji3		ci
-Chinese	俄巴底雅	e2 ba1 di3 ya3	鹅巴迪雅; 俄巴迪亚	
-Chinese	俄巴第雅的	e2 ba1 di4 ya3 de0	鹅巴蒂雅的; 俄巴蒂亚的	
-Chinese	俄梅珥	e2 mei2 er3	俄美尔; 峨梅耳	
-Chinese	保抱	bao3 bao4	宝宝; 宝泡	
-Chinese	俯	fu3	福	
-Chinese	借	jie4		tie
-Chinese	偏	pian1		pie
-Chinese	光亮	guang1 liang4		lia
-Chinese	免不了的	mian3 bu0 liao3 de0		da
-Chinese	八百二十二名	ba1 bai3 er4 shi2 er4 ming2		e
-Chinese	六千七百二十匹	liu4 qian1 qi1 bai3 er4 shi2 pi3		e
-Chinese	六千二百名	liu4 qian1 er4 bai3 ming2		e
-Chinese	六百二十一名	liu4 bai3 er4 shi2 yi1 ming2		e
-Chinese	六百二十三名	liu4 bai3 er4 shi2 san1 ming2		e
-Chinese	六百六十六名	liu4 bai3 liu4 shi2 liu4 ming2		ai
-Chinese	六百四十二名	liu4 bai3 si4 shi2 er4 ming2		e
-Chinese	典籍	dian3 ji2	典籍; 点击	
-Chinese	养活的	yang3 huo0 de0		rang
-Chinese	冒着险	mao4 zhe0 xian3	冒着险; 冒着弦	
-Chinese	凡是	fan2 shi4		fen
-Chinese	凿	zao2		zou
-Chinese	凿好	zao2 hao3	早好; 凿好	
-Chinese	刀剑哪	dao1 jian4 na0		dou
-Chinese	分党	fen1 dang3		dao
-Chinese	利乏音人之	li4 fa2 yin1 ren2 zhi1	历伐因人知; 利法因人之	
-Chinese	利亚雅的	li4 ya4 ya3 de0	利亚亚的; 利亚雅的	
-Chinese	利哈比雅	li4 ha1 bi3 ya3	利哈比亚	
-Chinese	利哈比雅的	li4 ha1 bi3 ya3 de0	利哈比亚的	
-Chinese	利逊	li4 xun4		xu
-Chinese	剖	pou1	剖; 舖	
-Chinese	割去	ge1 qu4	歌去; 歌曲	
-Chinese	劝醒	quan4 xing3	劝醒; 券行	
-Chinese	加低斯巴尼亚的	jia1 di1 si1 ba1 ni2 ya4 de0	加迪斯巴尼亚的; 加低斯巴尼亚的	
-Chinese	劬劳	qu2 lao2		lou
-Chinese	劳乏	lao2 fa2		lou
-Chinese	十六	shi2 liu4	石榴	
-Chinese	卯	mao3	卯; 毛	
-Chinese	发亮	fa1 liang4		lia
-Chinese	发喘	fa1 chuan3	发喘; 发船	
-Chinese	发痒	fa1 yang3	发扬; 发痒	
-Chinese	发网	fa4 wang3		wa
-Chinese	号之	hao4 zhi1		hou
-Chinese	号筒	hao4 tong3	浩童	
-Chinese	吉罢珥	ji2 ba4 er3	吉巴尔	
-Chinese	呕气	ou4 qi4	怄气; 欧气	
-Chinese	命啦	ming4 la0	命了	
-Chinese	哀情	ai1 qing2	爱情; 哀情	
-Chinese	哄	hong3	红	
-Chinese	哈他革	ha1 ta1 ge2	哈塔格; 哈他格	
-Chinese	哈们歌革	ha1 men2 ge1 ge2	哈门哥哥	
-Chinese	哈倭特睚珥	ha1 wo1 te4 ya2 er3	哈沃特雅尔; 哈涡特雅尔	
-Chinese	哈基雅	ha1 ji1 ya3	哈基雅; 哈基亚	
-Chinese	哈基雅的	ha1 ji1 ya3 de0	哈基亚的	
-Chinese	哈大利谢的	ha1 da4 li4 xie4 de0	哈大利谢的; 哈达利谢的	
-Chinese	哈巴雅的	ha1 ba1 ya3 de0	哈巴雅的; 哈巴亚的	
-Chinese	哈抹	ha1 mo3	哈摩	
-Chinese	哈抹的	ha1 mo3 de0	哈摩的; 哈末的	
-Chinese	哈拿尼雅	ha1 na2 ni2 ya3	哈拿尼亚	
-Chinese	哈拿尼雅的	ha1 na2 ni2 ya3 de0	哈拿尼亚的	
-Chinese	哈拿尼雅阿	ha1 na2 ni2 ya3 a0	哈拿尼亚阿; 哈拿尼亚啊	
-Chinese	哈撒哈提干	ha1 sa1 ha1 ti2 gan1	哈萨哈提干	
-Chinese	哈撒底	ha1 sa1 di3	哈萨迪	
-Chinese	哈沙比雅	ha1 sha1 bi3 ya3	哈沙比亚	
-Chinese	哈沙比雅的	ha1 sha1 bi3 ya3 de0	哈沙比亚的	
-Chinese	哈突	ha1 tu1	哈图	
-Chinese	哈赛雅	ha1 sai4 ya3	哈赛亚	
-Chinese	哈赛雅的	ha1 sai4 ya3 de0	哈赛亚的	
-Chinese	哈路抹的	ha1 lu4 mo3 de0	哈鲁抹的; 哈禄抹的	
-Chinese	哈辖斯他利	ha1 xia2 si1 ta1 li4	哈霞斯塔利; 哈霞斯他利	
-Chinese	哑	ya3	芽; 牙	
-Chinese	哥尼雅	ge1 ni2 ya3	歌尼亚; 哥尼亚	
-Chinese	哥赖雅	ge1 lai4 ya3	戈赖亚	
-Chinese	哥赖雅的	ge1 lai4 ya3 de0	哥赖亚的	
-Chinese	唉哼	ai1 heng1	哀哼; 哀恒	
-Chinese	善以别	shan4 yi3 bie2	善意别; 善以别	
-Chinese	喊	han3	韩; 喊	
-Chinese	喘	chuan3	传	
-Chinese	喝么	he1 ma0	赫马; 喝吗	
-Chinese	嚼环	jiao2 huan2	搅环	
-Chinese	四万二千三百六十名	si4 wan4 er4 qian1 san1 bai3 liu4 shi2 ming2		li
-Chinese	四万四千七百六十名	si4 wan4 si4 qian1 qi1 bai3 liu4 shi2 ming2		li
-Chinese	国帑的	guo2 tang3 de0	国躺的; 国塘的	
-Chinese	地去	di4 qu4	地区; 地去	
-Chinese	场	chang3	场; 长	
-Chinese	基他音	ji1 ta1 yin1	吉他音	
-Chinese	基低斯	ji1 di1 si1	基迪斯	
-Chinese	基抹	ji1 mo3	鸡魔; 积磨	
-Chinese	基抹的	ji1 mo3 de0	基末的; 姬抹的	
-Chinese	基拿尼雅	ji1 na2 ni2 ya3	基拿尼亚	
-Chinese	基玛利雅	ji1 ma3 li4 ya3	基玛利亚	
-Chinese	基玛利雅的	ji1 ma3 li4 ya3 de0	基玛丽亚的; 基玛利亚的	
-Chinese	士班雅	shi4 ban1 ya3	士班牙; 是斑雅	
-Chinese	复醒	fu4 xing3	复醒; 复形	
-Chinese	多比雅	duo1 bi3 ya3	多比亚	
-Chinese	多比雅的	duo1 bi3 ya3 de0	多比亚的	
-Chinese	太阳的	tai4 yang0 de0		rang
-Chinese	奉养	feng4 yang3	奉养; 凤阳	
-Chinese	妹子阿	mei4 zi0 a0		e
-Chinese	妻阿	qi1 a0		ya
-Chinese	始祖	shi3 zu3	十足; 始祖	
-Chinese	娇养	jiao1 yang3		you
-Chinese	安呢	an1 ne0	安娜	
-Chinese	安抚	an1 fu3		fo
-Chinese	安提帕底	an1 ti2 pa4 di3	安提帕迪	
-Chinese	安陀提雅	an1 tuo2 ti2 ya3	安陀提亚; 安陀提雅	
-Chinese	密抹	mi4 mo3	密摩; 密抹	
-Chinese	寻着	xun2 zhao2	寻找	
-Chinese	射去	she4 qu4	社区; 社去	
-Chinese	将一百二十	jiang1 yi4 bai3 er4 shi2		e
-Chinese	将亚他利雅	jiang1 ya4 ta1 li4 ya3	将亚他利亚; 江亚他利亚	
-Chinese	将亚多尼雅	jiang1 ya4 duo1 ni2 ya3	江亚多尼亚	
-Chinese	将亚比挪庵的	jiang1 ya4 bi3 nuo2 an1 de0	江亚比诺安的	
-Chinese	将养	jiang1 yang3	江阳	
-Chinese	将各	jiang1 ge4	江戈; 将各	
-Chinese	将哈巴洗尼雅的	jiang1 ha1 ba1 xi3 ni2 ya3 de0	江哈巴西尼亚的; 江哈巴喜尼亚的	
-Chinese	将押尼珥	jiang1 ya1 ni2 er3	将压尼尔; 江亚尼尔	
-Chinese	将洗革拉	jiang1 xi3 ge2 la1	将喜格拉; 江西格拉	
-Chinese	将米该雅	jiang1 mi3 gai1 ya3	将米盖亚; 将米该亚	
-Chinese	将约押	jiang1 yue1 ya1	江约鸭; 江约亚	
-Chinese	将至高者	jiang1 zhi4 gao1 zhe3		jian
-Chinese	尺	chi3	尺; 持	
-Chinese	尼利雅	ni2 li4 ya3	尼利亚	
-Chinese	尼利雅的	ni2 li4 ya3 de0	尼利亚的	
-Chinese	尼大比雅	ni2 da4 bi3 ya3	尼大比亚	
-Chinese	尼散	ni2 san4	尼赛; 泥散	
-Chinese	尼甲沙利薛	ni2 jia3 sha1 li4 xue1		jiao
-Chinese	尼细亚的	ni2 xi4 ya4 de0	尼西亚的	
-Chinese	山谷之	shan1 gu3 zhi1		shen
-Chinese	巧	qiao3		tiao
-Chinese	巴力	ba1 li4	巴黎; 八利	
-Chinese	巴力阿	ba1 li4 a0	巴利亚	
-Chinese	巴卜的	ba1 bu3 de0	八卜的; 巴布的	
-Chinese	巴哈摩押	ba1 ha1 mo2 ya1	巴哈摩雅; 巴哈摩亚	
-Chinese	巴哈摩押的	ba1 ha1 mo2 ya1 de0	巴哈摩鸭的; 巴哈摩亚的	
-Chinese	巴撒巴	ba1 sa1 ba1	巴萨巴; 八萨八	
-Chinese	巴撒巴的	ba1 sa1 ba1 de0	巴撒巴的; 巴萨巴的	
-Chinese	巴西雅	ba1 xi1 ya3	巴西亚	
-Chinese	巴西雅的	ba1 xi1 ya3 de0	巴西亚的	
-Chinese	巷	xiang4		xiao
-Chinese	布基雅	bu4 ji1 ya3	布基亚; 不羁牙	
-Chinese	希利甲哈素林	xi1 li4 jia3 ha1 su4 lin2	西立甲哈苏林; 西立甲哈树林	
-Chinese	希百	xi1 bai3	西白	
-Chinese	希该	xi1 gai1	西该; 膝盖	
-Chinese	帮补	bang1 bu3	邦布; 帮补	
-Chinese	应允	ying1 yun3	应允; 英云	
-Chinese	底巴利雅	di3 ba1 li4 ya3	底巴利亚	
-Chinese	府	fu3	斧; 符	
-Chinese	廪	lin3	林; 临	
-Chinese	弥克尼雅	mi2 ke4 ni2 ya3	弥克尼亚	
-Chinese	弥尼	mi2 ni2	迷你; 迷尼	
-Chinese	弯腰	wan1 yao1		you
-Chinese	彼土利	bi3 tu3 li4		hu
-Chinese	徒然	tu2 ran2	突然; 图然	
-Chinese	徒然了	tu2 ran2 le0	突然了	
-Chinese	徒然的	tu2 ran2 de0	图然的; 突然的	
-Chinese	得享	de2 xiang3		xiao
-Chinese	得见	de2 jian4		jie
-Chinese	怎样	zen3 yang4		zhen
-Chinese	思念	si1 nian4		nie
-Chinese	恋	lian4		lie
-Chinese	悄悄	qiao1 qiao1		qiu
-Chinese	慢呢	man4 ne0	曼呢; 曼娜	
-Chinese	戈矛	ge1 mao2		gu
-Chinese	所估定	suo3 gu1 ding4	所固定; 所孤定	
-Chinese	所估定的	suo3 gu1 ding4 de0	所孤定的; 所固定的	
-Chinese	所抡的	suo3 lun1 de0	索伦的	
-Chinese	所拈的	suo3 nian1 de0	所念的; 所粘的	
-Chinese	所游泳之	suo3 you2 yong3 zhi1	所有勇之; 所有永之	
-Chinese	所躺卧之	suo3 tang3 wo4 zhi1	索糖卧枝; 索躺卧枝	
-Chinese	所选	suo3 xuan3		xue
-Chinese	打	da3	达; 打	
-Chinese	把养	ba3 yang3		yao
-Chinese	把吗哪	ba3 ma3 na3	把玛拿	
-Chinese	把嚼环	ba3 jiao2 huan2	把嚼环; 把脚环	
-Chinese	把多比雅的	ba3 duo1 bi3 ya3 de0	把多比亚的	
-Chinese	把摸	ba3 mo1	把摩; 把摸	
-Chinese	把撒拉	ba3 sa1 la1	把萨拉	
-Chinese	抱怨	bao4 yuan4		yue
-Chinese	抹利	mo3 li4	魔力; 磨砺	
-Chinese	抹利族	mo3 li4 zu2	魔力足; 摩利族	
-Chinese	抹利的	mo3 li4 de0	茉莉的; 抹力的	
-Chinese	抹比押	mo3 bi3 ya1	摩比亚; 摩比鸭	
-Chinese	押尼珥	ya1 ni2 er3	压尼尔; 亚尼尔	
-Chinese	押尼珥的	ya1 ni2 er3 de0	亚尼尔的; 压尼尔的	
-Chinese	押斯玛弗	ya1 si1 ma3 fu2	压司马福; 亚斯玛福	
-Chinese	押玛弗的	ya1 ma3 fu2 de0	压马福的; 亚马福的	
-Chinese	担当不了	dan1 dang1 bu0 liao3		lia
-Chinese	拈	nian1	年; 粘	
-Chinese	拈阄	nian1 jiu1	粘究; 蔫揪	
-Chinese	拈阄的	nian1 jiu1 de0	粘究的	
-Chinese	拉伯撒利	la1 bo2 sa1 li4	拉伯撒利; 拉伯萨利	
-Chinese	拉吴的	la1 wu2 de0	拉吴的; 拉屋的	
-Chinese	拉撒力	la1 sa1 li4	拉萨利; 拉撒利	
-Chinese	拧	ning3	宁	
-Chinese	挑旺	tiao3 wang4	眺望; 条望	
-Chinese	挤	ji3	几; 即	
-Chinese	挤一挤	ji3 yi0 ji3		zi
-Chinese	挺	ting3	挺; 亭	
-Chinese	捧	peng3	捧; 鹏	
-Chinese	提拉撒的	ti2 la1 sa1 de0	提拉撒的; 提拉萨的	
-Chinese	搭模斯	da1 mo2 si1	达摩斯	
-Chinese	摇	yao2		you
-Chinese	摇一摇	yao2 yi0 yao2		you
-Chinese	摇弄	yao2 nong4		you
-Chinese	摇掉	yao2 diao4		you
-Chinese	摇摇	yao2 yao2		you
-Chinese	摇摇幌幌	yao2 yao2 huang3 huang3		you
-Chinese	摇摇晃晃	yao2 yao2 huang4 huang4		you
-Chinese	摇来	yao2 lai2		you
-Chinese	摇来摇去	yao2 lai2 yao2 qu4		you
-Chinese	摘	zhai1		cai
-Chinese	摩押阿	mo2 ya1 a0	摩押啊; 磨牙啊	
-Chinese	摩撒	mo2 sa1	摩萨	
-Chinese	撒发那忒巴内亚	sa1 fa1 na4 te4 ba1 nei4 ya4	撒发纳特巴内亚; 萨发纳特巴内亚	
-Chinese	撒萨	sa1 sa4	撒萨; 撒撒	
-Chinese	撒迦利雅	sa1 jia1 li4 ya3	撒加利亚	
-Chinese	撒迦利雅的	sa1 jia1 li4 ya3 de0	撒加利亚的	
-Chinese	撵	nian3	碾; 年	
-Chinese	擘	bo4	拨	
-Chinese	擘开	bo4 kai1	波开; 破开	
-Chinese	支吾	zhi1 wu2	植物	
-Chinese	收殓	shou1 lian4	收敛	
-Chinese	敌挡	di2 dang3		dao
-Chinese	敌挡不住	di2 dang3 bu0 zhu4	抵挡不住	
-Chinese	敌挡了	di2 dang3 le0	抵挡了	
-Chinese	敌挡的	di2 dang3 de0	抵挡的; 敌党的	
-Chinese	救赎主	jiu4 shu2 zhu3	旧熟主; 旧属主	
-Chinese	敞	chang3	长	
-Chinese	斧	fu3	夫; 辅	
-Chinese	斧子	fu3 zi0	福子; 福字	
-Chinese	施亚雅述	shi1 ya4 ya3 shu4	施亚亚树; 施亚雅术	
-Chinese	无知无识	wu2 zhi1 wu2 shi2		zi
-Chinese	无量	wu2 liang4		lia
-Chinese	更次	geng1 ci4		gun
-Chinese	有孕	you3 yun4		yu
-Chinese	朋友么	peng2 you0 ma0		me
-Chinese	朋友的	peng2 you0 de0		pang
-Chinese	朵多的	duo3 duo1 de0	朵多的; 朵朵的	
-Chinese	松缓	song1 huan3	松缓; 松环	
-Chinese	柯珥	ke1 er3		ku
-Chinese	桶	tong3	同	
-Chinese	欺哄	qi1 hong3	七红	
-Chinese	歌斐	ge1 fei3		gu
-Chinese	歌楠雅	ge1 nan2 ya3	哥南亚; 歌南亚	
-Chinese	歌罢	ge1 ba0	胳膊; 哥巴	
-Chinese	歌革	ge1 ge2	哥哥	
-Chinese	歌革的	ge1 ge2 de0	哥哥的; 咯咯的	
-Chinese	死啦	si3 la0	死了; 死拉	le
-Chinese	比亚利雅	bi3 ya4 li4 ya3	比亚利亚	
-Chinese	比利雅大	bi3 li4 ya3 da4	比利亚大	
-Chinese	比勒罕	bi3 le4 han3	彼勒汗	
-Chinese	比土力	bi3 tu3 li4		pi
-Chinese	比底雅	bi3 di3 ya3	比迪亚; 比迪雅	
-Chinese	比挪	bi3 nuo2	彼挪; 比诺	
-Chinese	比提雅	bi3 ti2 ya3	比提牙; 比提雅	
-Chinese	比撒列	bi3 sa1 lie4	比撒裂; 比萨烈	
-Chinese	比撒威的	bi3 sa1 wei1 de0	比萨威的; 比撒威的	
-Chinese	毗他希雅	pi2 ta1 xi1 ya3	皮他西牙	
-Chinese	毗列斯乌撒	pi2 lie4 si1 wu1 sa1	皮列丝乌撒; 皮列斯乌萨	
-Chinese	毗力	pi2 li4	皮粒; 霹雳	
-Chinese	毫无所有的	hao2 wu2 suo3 you3 de0		kao
-Chinese	污辱	wu1 ru3	侮辱; 乌乳	
-Chinese	沙买	sha1 mai3	沙迈; 沙买	
-Chinese	油嘴滑舌的	you2 zui3 hua2 she2 de0	有嘴滑舌的; 油嘴滑舌的	
-Chinese	沽尼	gu1 ni2		ku
-Chinese	波提乏	bo1 ti2 fa2	波提法	
-Chinese	洗比雅	xi3 bi3 ya3	洗鼻牙; 西比亚	
-Chinese	洗鲁雅	xi3 lu3 ya3	习卢雅; 习卢亚	
-Chinese	洗鲁雅的	xi3 lu3 ya3 de0	席鲁亚的; 习鲁雅的	
-Chinese	浇奠	jiao1 dian4	焦点; 焦电	
-Chinese	浪	lang4		la
-Chinese	海狗	hai3 gou3		gao
-Chinese	溅	jian4		jie
-Chinese	漂	piao3	嫖; 瓢	
-Chinese	漂得	piao3 de0	瞟的; 朴的	
-Chinese	灭亡啦	mie4 wang2 la0	灭亡了	
-Chinese	炒	chao3	吵; 朝	
-Chinese	炼	lian4		lie
-Chinese	烧坏	shao1 huai4		shou
-Chinese	爱恋	ai4 lian4		lie
-Chinese	爱雅的	ai4 ya3 de0	爱雅的; 爱亚的	
-Chinese	狗头雕	gou3 tou2 diao1		ga
-Chinese	玛他提雅	ma3 ta1 ti2 ya3	马塔提亚; 马他提雅	
-Chinese	玛利沙之	ma3 li4 sha1 zhi1		sa
-Chinese	玛基雅	ma3 ji1 ya3	马基亚; 马基雅	
-Chinese	玛基雅的	ma3 ji1 ya3 de0	马基雅的; 马基亚的	
-Chinese	玛底雅	ma3 di3 ya3	马迪亚	
-Chinese	玛探雅的	ma3 tan4 ya3 de0	马探雅的; 马探亚的	
-Chinese	玛西雅	ma3 xi1 ya3	马西亚	
-Chinese	玛西雅的	ma3 xi1 ya3 de0	马西亚的; 马西雅的	
-Chinese	琐比巴	suo3 bi3 ba1		a
-Chinese	瓦尼雅	wa3 ni2 ya3	瓦尼亚	
-Chinese	痕	hen2	痕; 狠	
-Chinese	癣	xuan3	选; 玄	
-Chinese	皂荚	zao4 jia2	造假; 造夹	
-Chinese	的偶像	de0 ou3 xiang4		xiao
-Chinese	的那	de0 na4		da
-Chinese	直等到	zhi2 deng3 dao4	只等到; 直等道	
-Chinese	着起来	zhao2 qi3 lai2	找起来	
-Chinese	瞒哄	man2 hong3	蛮红	
-Chinese	矜夸	jin1 kua1	金夸; 金花	
-Chinese	碎渣儿	sui4 zha1 er2	遂扎尔; 碎渣儿	
-Chinese	碜断	chen3 duan4	陈断; 诊断	
-Chinese	磨炼	mo2 lian4		lie
-Chinese	示亚利雅	shi4 ya4 li4 ya3	施亚利亚; 是亚利亚	
-Chinese	示利米雅的	shi4 li4 mi3 ya3 de0	适利米亚的; 是利弥雅的	
-Chinese	示玛利雅	shi4 ma3 li4 ya3	是玛丽雅; 是玛利亚	
-Chinese	示玛的	shi4 ma3 de0	士玛的; 驶马的	
-Chinese	示米押的	shi4 mi3 ya1 de0	是米亚的; 是米鸭的	
-Chinese	示迦尼雅	shi4 jia1 ni2 ya3	释迦尼亚	
-Chinese	祭便	ji4 bian4	祭辩; 即便	
-Chinese	祭便的	ji4 bian4 de0	即便的; 祭便的	
-Chinese	秀雅	xiu4 ya3	秀雅; 秀牙	
-Chinese	窑匠	yao2 jiang4		jia
-Chinese	窝	wo1	我; 窝	
-Chinese	站立得稳	zhan4 li4 de0 wen3		zhang
-Chinese	第二十三	di4 er4 shi2 san1		e
-Chinese	第二十五	di4 er4 shi2 wu3		e
-Chinese	第二十四	di4 er4 shi2 si4		e
-Chinese	第二样	di4 er4 yang4		yao
-Chinese	第二辆	di4 er4 liang4		lia
-Chinese	筏子	fa2 zi0	法子	
-Chinese	签	qian1		qie
-Chinese	篓	lou3	楼	
-Chinese	簸	bo3	薄	
-Chinese	簸了	bo3 le0	博了	
-Chinese	簸扬	bo3 yang2	博阳; 博洋	
-Chinese	簸散	bo3 san4	博散	
-Chinese	簸箕	bo4 ji0	波吉; 波及	
-Chinese	米利巴加低斯的	mi3 li4 ba1 jia1 di1 si1 de0	米利巴加迪斯的	
-Chinese	米户雅利	mi3 hu4 ya3 li4	米户亚利; 米户雅利	
-Chinese	米拉雅	mi3 la1 ya3	米拉牙; 米拉雅	
-Chinese	米撒	mi3 sa1	米萨; 米撒	
-Chinese	米施利米雅	mi3 shi1 li4 mi3 ya3	米施利弥雅; 米施利弥牙	
-Chinese	米施利米雅的	mi3 shi1 li4 mi3 ya3 de0	米诗利米亚的; 米斯利米亚的	
-Chinese	米该雅	mi3 gai1 ya3	米该亚	
-Chinese	米该雅的	mi3 gai1 ya3 de0	米盖亚的; 米该亚的	
-Chinese	米该雅阿	mi3 gai1 ya3 a0	米盖亚阿; 米盖雅	
-Chinese	米雅民	mi3 ya3 min2		min
-Chinese	糊口	hu2 kou3	湖口; 虎口	
-Chinese	絮絮叨叨	xu4 xu4 dao1 dao1		dou
-Chinese	约撒拔	yue1 sa1 ba2	约萨拔; 约萨巴	
-Chinese	约撒达的	yue1 sa1 da2 de0	约撒达的; 约萨达的	
-Chinese	约沙未雅	yue1 sha1 wei4 ya3	约沙未亚	
-Chinese	约雅斤	yue1 ya3 jin1	约雅金; 约亚金	
-Chinese	约雅斤的	yue1 ya3 jin1 de0	约亚金的; 约雅金的	
-Chinese	约雅立	yue1 ya3 li4	约亚历; 约雅利	
-Chinese	约雅立的	yue1 ya3 li4 de0	约亚历的; 约雅历的	
-Chinese	约雅金的	yue1 ya3 jin1 de0	约亚金的; 约雅金的	
-Chinese	纺	fang3		fan
-Chinese	细坦	xi4 tan3	西坦; 戏坦	
-Chinese	细拉	xi4 la1	希拉; 细拉	
-Chinese	统	tong3	桶; 桐	
-Chinese	缓	huan3	缓; 环	
-Chinese	缺欠的	que1 qian4 de0	缺陷的; 缺欠的	
-Chinese	罗波安	luo2 bo1 an1		lo
-Chinese	罗波安之	luo2 bo1 an1 zhi1	萝卜安之; 罗伯安之	
-Chinese	罗波安的	luo2 bo1 an1 de0	罗伯安的; 罗波安的	
-Chinese	罚的	fa2 de0	法的; 乏的	
-Chinese	而得	er2 de2	尔德; 儿德	
-Chinese	耶何雅立	ye1 he2 ya3 li4	耶和亚历; 耶和亚利	
-Chinese	耶利雅	ye1 li4 ya3	耶利亚	
-Chinese	耶利雅的	ye1 li4 ya3 de0	耶利亚的	
-Chinese	耶加米雅	ye1 jia1 mi3 ya3	耶加弥雅; 耶加米亚	
-Chinese	耶加面	ye1 jia1 mian4		mie
-Chinese	耶可利雅	ye1 ke3 li4 ya3	耶可利雅; 耶克利亚	
-Chinese	耶哥尼雅	ye1 ge1 ni2 ya3	耶格尼雅; 耶格尼亚	
-Chinese	耶底底亚	ye1 di3 di3 ya4	夜底底呀; 耶底底亚	
-Chinese	耶是比押	ye1 shi4 bi3 ya1	耶士比鸭; 耶士比亚	
-Chinese	耶罗罕	ye1 luo2 han3	耶罗汉; 耶罗汗	
-Chinese	耶罗罕的	ye1 luo2 han3 de0	耶罗喊的; 耶罗汉的	
-Chinese	耶西篾	ye1 xi1 mie4		si
-Chinese	耶西雅	ye1 xi1 ya3	耶稀雅; 耶西亚	
-Chinese	耻	chi3		chu
-Chinese	脂油	zhi1 you2	之由; 直游	
-Chinese	脚踪	jiao3 zong1	角宗; 教宗	
-Chinese	脚踪么	jiao3 zong1 ma0	教宗马; 角踪马	
-Chinese	腓理徒	fei2 li3 tu2	斐里图; 肥理图	
-Chinese	腰带	yao1 dai4		you
-Chinese	腰来	yao1 lai2		you
-Chinese	臣仆来	chen2 pu2 lai2	陈蒲来; 陈朴来	
-Chinese	自愿	zi4 yuan4		yue
-Chinese	自逞	zi4 cheng3	自成	
-Chinese	舞弄	wu3 nong4		nu
-Chinese	苦处	ku3 chu0		zhu
-Chinese	草场	cao3 chang3		cha
-Chinese	荷第雅	he2 di4 ya3	和地牙; 和地雅	
-Chinese	葡萄园之	pu2 tao0 yuan2 zhi1		bu
-Chinese	葡萄园的	pu2 tao0 yuan2 de0		ruan
-Chinese	葡萄园的阿	pu2 tao0 yuan2 de0 a0		e
-Chinese	葡萄树	pu2 tao0 shu4		su
-Chinese	葡萄树的	pu2 tao0 shu4 de0		da
-Chinese	葡萄树阿	pu2 tao0 shu4 a0		shuo
-Chinese	蒙应允	meng2 ying1 yun3	蒙英云; 蒙英允	
-Chinese	蒙拣选	meng2 jian3 xuan3		mang
-Chinese	蓖麻	bi4 ma2	毕马; 臂麻	
-Chinese	薅	hao1	薅; 好	
-Chinese	被寻着	bei4 xun2 zhao2	被寻找	
-Chinese	被抢	bei4 qiang3	被抢; 背墙	
-Chinese	被收殓	bei4 shou1 lian4	被收敛	
-Chinese	被请	bei4 qing3	背情; 贝勤	
-Chinese	被踏	bei4 ta4	被踏; 贝他	
-Chinese	西坦	xi1 tan3	西坦; 西坛	
-Chinese	西巴第雅	xi1 ba1 di4 ya3	西巴蒂雅; 西巴蒂亚	
-Chinese	西拉希雅	xi1 la1 xi1 ya3	希拉西亚	
-Chinese	西拉希雅的	xi1 la1 xi1 ya3 de0	希拉西亚的	
-Chinese	西比该	xi1 bi3 gai1	西笔该; 西比盖	
-Chinese	讨	tao3	桃; 陶	
-Chinese	讨罪	tao3 zui4	陶醉; 讨醉	
-Chinese	讨罪呢	tao3 zui4 ne0	陶醉呢; 讨罪呢	
-Chinese	讨罪的	tao3 zui4 de0	讨醉的; 陶醉的	
-Chinese	诓哄	kuang1 hong3	狂宏; 框红	
-Chinese	该撒利亚腓立比的	gai1 sa1 li4 ya4 fei2 li4 bi3 de0	该撒利亚菲利比的	
-Chinese	诸位阿	zhu1 wei4 a0		ya
-Chinese	谆谆的	zhun1 zhun1 de0	珍珍的; 尊尊的	
-Chinese	谗毁	chan2 hui3	谗毁; 忏悔	
-Chinese	谗毁的	chan2 hui3 de0	忏悔的	
-Chinese	谤渎	bang4 du2	邦读; 傍读	
-Chinese	豆荚	dou4 jia2	豆甲; 豆莢	
-Chinese	责打么	ze2 da3 ma0	责打吗; 泽达吗	
-Chinese	起	qi3		ci
-Chinese	跑	pao3	刨; 袍	
-Chinese	蹿	cuan1	窜	
-Chinese	躺	tang3	糖; 唐	
-Chinese	运去	yun4 qu4		shu
-Chinese	这样	zhe4 yang4		yao
-Chinese	迦勒底	jia1 le4 di3	加乐迪; 迦勒底	
-Chinese	迦坦	jia1 tan3	家坦; 家坛	
-Chinese	迦西斐雅	jia1 xi1 fei3 ya3	加西匪雅; 加西斐亚	
-Chinese	追喊	zhui1 han3	追寒	
-Chinese	追想	zhui1 xiang3	追详; 追想	
-Chinese	追讨	zhui1 tao3	追逃; 追讨	
-Chinese	选	xuan3		xue
-Chinese	逞	cheng3	成	
-Chinese	遇着	yu4 zhao2	玉爪	
-Chinese	遮蔽	zhe1 bi4	遮蔽; 这币	
-Chinese	邑阿	yi4 a0	义啊; 亦亚	
-Chinese	邦国阿	bang1 guo2 a0		ya
-Chinese	邪荡	xie2 dang4		dao
-Chinese	釜	fu3		fo
-Chinese	铙钩	nao2 gou1		gao
-Chinese	锁链	suo3 lian4		lie
-Chinese	镰刀来	lian2 dao1 lai2		dou
-Chinese	阴府	yin1 fu3	殷府; 音符	
-Chinese	阿抹	a1 mo3	阿摩	
-Chinese	阿撒泻勒	a1 sa1 xie4 le4	阿萨谢乐	
-Chinese	阿撒泻勒的	a1 sa1 xie4 le4 de0	阿撒谢勒的; 阿萨谢乐的	
-Chinese	阿撒细雅的	a1 sa1 xi4 ya3 de0	阿萨西亚的	
-Chinese	阿散的	a1 san4 de0	阿萨的; 阿散的	
-Chinese	降罚	jiang4 fa2	降伐; 将法	
-Chinese	隐基底	yin3 ji1 di3		ti
-Chinese	雅代的	ya3 dai4 de0	雅代的; 亚代的	
-Chinese	雅伦	ya3 lun2	亚伦	
-Chinese	雅兰	ya3 lan2	亚兰	
-Chinese	雅农	ya3 nong2	亚农; 雅农	
-Chinese	雅利米雅的	ya3 li4 mi3 ya3 de0	亚历米亚的; 亚利米亚的	
-Chinese	雅利西	ya3 li4 xi1	亚利西; 雅丽西	
-Chinese	雅博	ya3 bo2	雅伯; 亚伯	
-Chinese	雅叔比利恒	ya3 shu1 bi3 li4 heng2	亚舒比利恒; 雅书比利衡	
-Chinese	雅哈悉	ya3 ha1 xi1	雅哈西; 亚哈希	
-Chinese	雅哈撒	ya3 ha1 sa1	雅哈萨	
-Chinese	雅完	ya3 wan2	哑完; 亚丸	
-Chinese	雅完的	ya3 wan2 de0	雅丸的; 亚丸的	
-Chinese	雅希细拉	ya3 xi1 xi4 la1	雅兮系拉; 亚西希拉	
-Chinese	雅希细拉的	ya3 xi1 xi4 la1 de0	雅兮兮拉的; 雅西西拉的	
-Chinese	雅弗勒	ya3 fu2 le4	亚福勒; 雅弗勒	
-Chinese	雅弗勒的	ya3 fu2 le4 de0	亚福乐的; 雅福乐的	
-Chinese	雅拉	ya3 la1	雅拉; 亚拉	
-Chinese	雅拉的	ya3 la1 de0	亚拉的	
-Chinese	雅挪哈	ya3 nuo2 ha1	亚诺哈	
-Chinese	雅挪哈的	ya3 nuo2 ha1 de0	亚诺哈的	
-Chinese	雅撒尼亚	ya3 sa1 ni2 ya4	亚撒尼亚	
-Chinese	雅斤族	ya3 jin1 zu2	亚金族; 雅金族	
-Chinese	雅朔班	ya3 shuo4 ban1	亚硕般	
-Chinese	雅煞珥	ya3 sha4 er3	亚沙尔; 雅沙尔	
-Chinese	雅述	ya3 shu4	亚树; 雅树	
-Chinese	雅述族	ya3 shu4 zu2	亚树族	
-Chinese	雅述的	ya3 shu4 de0	雅树的; 亚树的	
-Chinese	雅雷俄珥金的	ya3 lei2 e2 er3 jin1 de0	亚雷厄金的	
-Chinese	雅非亚	ya3 fei1 ya4	亚非亚	
-Chinese	雅顿	ya3 dun4	亚顿; 雅顿	
-Chinese	雹子	bao2 zi0	包子; 薄子	
-Chinese	非各	fei1 ge4		ke
-Chinese	靠岸	kao4 an4		kou
-Chinese	革利免	ge2 li4 mian3	格力棉; 格力免	
-Chinese	风浪	feng1 lang4		fu
-Chinese	飞跑	fei1 pao3	飞跑; 飞袍	
-Chinese	餂	tian3	田; 甜	
-Chinese	饱享	bao3 xiang3	饱享; 宝祥	
-Chinese	驮篓	tuo2 lou3	驼楼; 陀楼	
-Chinese	驼巴多尼雅	tuo2 ba1 duo1 ni2 ya3	托巴多尼亚	
-Chinese	骸骨的	hai2 gu3 de0	海谷的; 骸骨的	
-Chinese	骸骨阿	hai2 gu3 a0	还古啊; 海谷啊	
-Chinese	鬓	bin4	宾; 并	
-Chinese	麻瓤	ma2 rang2	马嚷; 麻壤	
-Chinese	默念	mo4 nian4		nie
-Chinese	鼻	bi2	鼻; 比	
-English	Peullethai		pjellithai; pielithi	
-English	Maareh-geba		mayor agiba; mayer agiba	
-English	Appaim		appium	
-English	Iezerite		aezerite	
-English	Gederah		gadira	
-English	Avith		aveth	
-English	Asyncritus		asynchronous	
-English	Tolaite		tolait	
-English	Mahazioth		mahasioth	
-English	Sheshan		shishan	
-English	Nehushta		nehasta; nehashta	
-English	Shagee's		shaggies	
-English	Peresh		piresh	
-English	Raddai		radi; radai	
-English	Shephatiah's		chef bataillez; chef bataia's	
-English	Asiel's		aesiel's; aseels	
-English	Jehozadak		jehozadek; jehozadech	
-English	Lasea		lassia; lasia	
-English	seah		celia; suia	
-English	Hazael's		hazyels	
-English	Shephuphan		shifufan	
-English	Ahilud's		ahylads	
-English	Shahazumah		shehazimah; shahazimah	
-English	Iphtah-el		ifdael	
-English	Jahdiel		jadiel	
-English	Beth-rehob's		beth rehabs	
-English	Accad		aked; acked	
-English	Eleazar's		eliezer's; eliezers	
-English	Reuel		ruel	
-English	Zebidah		zabida; zabaida	
-English	Azriel's		asriel's	
-English	Ammihud's		amihids	
-English	Susa		sousa	
-English	Zophai		zophie	
-English	Ramath-lehi		ramoth lehi	
-English	Beeroth		beirith; beareth	
-English	Gera		ghira; gira	
-English	Chenaanah		canaanah; canana	
-English	Jeshaiah's		jesheas	
-English	Ataroth		attareth	
-English	Raamah's		rehamas; rhaemas	
-English	Bene-jaakan		benajeakin; benedict	
-English	Eranite		aaronite	
-English	Meshech		meshach	
-English	Marah		mara	
-English	Jagur		jaeger	
-English	Kiriath-jearim's		curiothgiarems; kiriath giarems	
-English	Gebalite		gibalite; gebelite	
-English	Nethaniah's		nethanias	
-English	Raphu's		refus; reifus	
-English	Pelatiah		pelletia	
-English	Asarel		assarel	
-English	Allammelech		alamelech	
-English	Jerahmeel		jeromiel; jaramiel	
-English	Kolaiah's		kaleas	
-English	Shaaraim's		shearayams; shayarams	
-English	Merari		mereri	
-English	Sheariah		shiaria; shariah	
-English	Nahalal		nahalel; nehalel	
-English	Azubah		azuba	
-English	Adummim		adamim	
-English	Admah		adma	
-English	Naaran		nairen; naarin	
-English	En-gedi		and gedi	
-English	Anan		anon	
-English	Anah's		anas	
-English	Abimael		abimele	
-English	Semein's		some mans; simeans	
-English	Harorite		herorite	
-English	Hamutal		hemutel	
-English	Regem-melech		righammelech; regamelech	
-English	Iye-abarim		iabarim; iyabarim	
-English	Tebaliah		tebelia	
-English	Telaim		talaim	
-English	Isshiah's		ishias	
-English	Nacon's		nakans; nakins	
-English	Zerahiah's		zerahia's	
-English	Senaah		sanea; saneah	
-English	Gederathite		gadirathite	
-English	Ahuzzath		ahazeth	
-English	Shuah		shua	
-English	Elioenai		eleoeni	
-English	Ami's		amize	
-English	Alush		eilish	
-English	Abel-maim		able ma'am	
-English	Meonothai		mianathai; mianithi	
-English	Irijah		erija; erijah	
-English	Shimeath's		shemiath's; shemiaths	
-English	Eliahba		eliaba; eliabah	
-English	Uzziah's		isaiah's	
-English	Machir's		make yours	
-English	Ahimaaz		ahimaz	
-English	Jeiel		geil; geile	
-English	Pasach		pesach	
-English	Hassenaah's		hassaneas	
-English	Naharai		nehari	
-English	Javan		javen	
-English	Gerar's		girars	
-English	Jehozadak's		jehazadaks; jihazadaks	
-English	Shaaraim		shearam; shayuram	
-English	Anab		aenab; aenob	
-English	Iye		ayah	
-English	Jeberekiah's		jeberakias	
-English	Nahaliel		nihaliel; nihilial	
-English	Giddalti		g'dal tai; gedal tai	
-English	Beth-pazzez		beth pazes	
-English	Helem		helam	
-English	Ebez		ebess; ebaz	
-English	Harodite		herodite	
-English	Ezbai's		esbys	
-English	Eltekeh		el teke; el te ke	
-English	Baal-peor		bale pure; bail pure	
-English	Shecaniah		shekinah; shekinia	
-English	Shaveh-kiriathaim		shavecuria theum	
-English	Azmon		asmon	
-English	Jehieli		jehiali; jehiili	
-English	Shapham		shave them; shafamma	
-English	Nahalol's		nehalals	
-English	Telassar		telassasar	
-English	Azubah's		azubas	
-English	owe			
-English	O sea		osea; oc	
-English	Caleb-ephrathah		calebephratha; kala befretha	
-English	Geshur		geeshur; gesher	
-English	Iezer		aeser; aeaser	
-English	Ebiasaph's		ebiassafs; ebiasavs	
-English	Shelemiah's		shelamias; shalamias	
-English	Adaiah's		adaea's	
-English	Eliada		eliade; eliadeh	
-English	Zereth		zerath	
-English	Melchi's		melchized	
-English	Eleazar		eliezer	
-English	Semein		simeon	
-English	Happizzez		hapazes; hapizes	
-English	Athach		athak; atheck	
-English	Uzziel's		aziel's; azieles	
-English	Nethanel's		nathanels	
-English	Elealeh		eliele	
-English	gerah		ghira; geera	
-English	Eleasah		elieasa; eliasa	
-English	Azekah		azica; azika	
-English	oh			
-English	Naam		nahum; naham	
-English	Amon's		amens	
-English	Alemeth		alameth	
-English	Azaz		azas	
-English	Leummite		liamite	
-English	Adin's		aedans	
-English	Kiriathaim		kyriotheum	
-English	Vaizatha		vesatha	
-English	Hagar		hager	
-English	Ahitub		ahitab	
-English	Adoraim		adoreum; adoraeum	
-English	Rephaim		refaum; rephaeum	
-English	Agur's		agers	
-English	Ramathaim-zophim		ramothaem zophim	
-English	Kallai		kali	
-English	Kiriath-arba		kyriatharba	
-English	Sheresh		shiresh	
-English	Ain		aeon	
-English	Elon-beth-hanan		elon bethainen; ilanbeth hanan	
-English	Gaddiel		gadiel	
-English	Jeshanah		jashana	
-English	Pagiel's		pagials	
-English	Sepharad		sephirad	
-English	Jerahmeel's		jaramiel's; geromiel's	
-English	Azgad's		asgids	
-English	Aram-naharaim's		aramne harams; aramneharaums	
-English	Ampliatus		empliatus; impliatus	
-English	Abinoam's		abinoums; abinuums	
-English	Nahamani		nehemeni	
-English	Ehud's		eheds	
-English	Shur		shor; shore	
-English	Ahian		ahain; achaean	
-English	Rephaiah's		reffea's; raffaeus	
-English	Ahisamach's		ahissamex; ahissamix	
-English	Chileab		kiliab	
-English	Azaniah's		azanias	
-English	Chenaanah's		canaanis; canaanas	
-English	Abi-albon		abialbin	
-English	Anammelech		enamelech	
-English	Ezion-geber		easy on geber	
-English	Azbuk's		asbix; asbyx	
-English	Zophai's		zophies	
-English	Aiath		ayyeth; ayeth	
-English	Shallum		shalom; shalem	
-English	Chelub		kilob	
-English	Jerioth		jarioth	
-English	Girzite		gerzite; gersite	
-English	one percent		one	
-English	Hodaviah		hoduvaya	
-English	Ituraea		eteria; ituria	
-English	Athaiah		athea	
-English	Aiah's		ayahs; ayas	
-English	Geshan		gishan	
-English	Lema Sabachthani		lama sabachthani	
-English	Ahitub's		ahitibs	
-English	Nebuzaradan		neb yaz a r a d n	
-English	Heleph		hilef	
-English	Sallu		sallow	
-English	Atad's		aetids	
-English	Sela-hammahlekoth		selahemalekoth	
-English	En-rogel		and rogel	
-English	Shealtiel		shialtiel; xialtiel	
-English	Zurishaddai's		zurishadiz; zrishaddies	
-English	Helem's		helims	
-English	Aharah		ahara	
-English	Ephes-dammim		ephesdamim; ephesdamem	
-English	Beth-rehob		beth rehab	
-English	Anaiah		aenea; anea	
-English	Zemirah		zamira; zemira	
-English	Mahaneh-dan		mahanadan; mehanadan	
-English	Hariph		harith; harifi	
-English	Zerahiah		zerahia	
-English	Mattaniah's		matanias	
-English	Horonaim's		horoniums; horoniam's	
-English	Lael's		laos	
-English	Assos		assis	
-English	Shaharaim		shayharam; sheheraim	
-English	Puteoli		puteali; puteli	
-English	Ben-hanan		benhanan	
-English	Enaim		anaeum	
-English	Abihud		abihid	
-English	Eliphal		elifal	
-English	eleven hundred		one thousand one hundred	
-English	Susi's		suicide	
-English	Hazaiah		haseah	
-English	Joshaviah		joshua; joshuaia	
-English	Maaseiah		maaseah	
-English	Reelaiah		realeah	
-English	Jehoaddah		jehoiada	
-English	Sharezer		sharizer	
-English	Rephaiah		refaea; raffaea	
-English	Ebiasaph		ebiasef; ebayasaf	
-English	Baaseiah		baasea; baacea	
-English	Zeeb		zeab	
-English	Haahashtari		hahashtari; hachashterai	
-English	Abiasaph		abiasif; abiasuf	
-English	Aphiah's		afia's; afias	
-English	Sheal		sheol; sheil	
-English	Ahi		ahai	
-English	Coniah		konaya; konia	
-English	Gebal's		gebells; gebel's	
-English	Hazael		haziel	
-English	Terah		tira	
-English	Naomi's		naomies	
-English	Zebina		zabina	
-English	Jedaiah		jedaea; jedea	
-English	Gebalite's		gebelites	
-English	Huri		hurai	
-English	Hareph		heref	
-English	Ahiam		ahayam; ahayim	
-English	En-mishpat		and mishpat	
-English	Joiarib		joirib	
-English	Berechiah's		barakias	
-English	Helek		helic; helac	
-English	Eliphaz's		eliphazes	
-English	Jehozabad		jehazabed; jehazabad	
-English	Ptolemais		ptolemaeus	
-English	Shenazzar		shanazar	
-English	Mahseiah's		messias	
-English	Mephaath		mephioth; mephia'th	
-English	Euroclydon		eurachlidon; ithriama euraclodon	
-English	Eliehoenai		eliahoani	
-English	Meshezabel's		meshesebels; meshazabels	
-English	Jaaziah		jehaziah	
-English	Eleadah		eliada; eliade	
-English	Tob-adonijah		tabadonijah	
-English	Delaiah		delea; deleah	
-English	Seraiah		serea	
-English	Teresh		tiresh	
-English	Beraiah		berea	
-English	Mehujael		mahujil	
-English	Chenani		canani; kanani	
-English	Hananiah's		hananias	
-English	Gederothaim		getterothaem; getter a tham	
-English	Phanuel's		fanules	
-English	Geshurite		gesherite	
-English	Chephirah		kephira	
-English	Meraiah		maria; marea	
-English	Meshullemeth		mishalometh	
-English	Hagar's		hagers	
-English	Beth-arabah's		beth erebus	
-English	Zerah		zira	
-English	Jaazaniah		jehazaniah; jea zaniah	
-English	Moserah		mozira	
-English	Naarah		naira	
-English	Sirah		syrah; saira	
-English	Chesulloth		kaisalath; kaisaleth	
-English	Enoch's		enix	
-English	Adalia		adelia	
-English	Appaim's		appiums	
-English	Methusael		methusel	
-English	Huri's		hurais; hurise	
-English	Jaasiel		jaciel; jaesiel	
-English	Aijalon		ajalon	
-English	Hazaiah's		hazeas; hazaea's	
-English	Ginnethon		ginnathon; ginathon	
-English	Aniam		anayim; anium	
-English	Beth-diblathaim		beth de blithaem; bethdiblatham	
-English	Azgad		asgid	
-English	Pedaiah		pidea; padea	
-English	Hothir		hother	
-English	Reaiah		rea; rhea	
-English	Peleth's		pelathse	
-English	Benaiah's		baneas; binaez	
-English	Machnadebai		mcnataby; macnatabi	
-English	Maadai		maedi; maedai	
-English	Ahihud		ahihad	
-English	Hazar-enan		hazarinan	
-English	Chemosh		chemish	
-English	Eleadah's		eliadas; eliedas	
-English	Meshezabel		mishazabel	
-English	Adnah		adna	
-English	Zemaraim		zemoraeum; zemmoraeum	
-English	Abiel's		abiles	
-English	Lasha		lacia	
-English	Geuel		geyuel	
-English	Bezalel		basaliel; bezaliel	
-English	Gebim's		gebums; gibams	
-English	Rameses		ramesses	
-English	Gerizim		gerism	
-English	Mizpeh		mispe	
-English	Kehelathah		cahelitha	
-English	Gittaim		get am	
-English	Aphik		aphek	
-English	Beon		bein'; behan	
-English	Aiah		aya	
-English	Ibleam		ibliam	
-English	Attalia		ataliah	
-English	Tabeal's		tabiels; tabiel's	
-English	Hakupha's		hakufas	
-English	Adoni-bezek		adonai bezek	
-English	Ahasbai's		ahaspize; ahaspis	
-English	Shabbethai		shabbathi	
-English	Pochereth-hazzebaim's		pachareth has abams	
-English	Tahan's		tehans	
-English	Rehoboth-Ir		rehobothir	
-English	Baara		beira; beara	
-English	Meroz		miras	
-English	Meshullam's		mishellums; mishalams	
-English	Merathaim's		marathaeums; marathams	
-English	Hannathon		hanathon	
-English	Beth-biri		beth birai; beth beari	
-English	Jeshaiah		jesheah; jeshea	
-English	Ahlab		alab; kizibi olib	
-English	Amal		amel	
-English	Ahuzzam		ahazam	
-English	Elasah		elisa	
-English	Ophrah		afra	
-English	Reaiah's		rhea's; rieas	
-English	Recah		rekha; reka	
-English	Keros'		keras; kiras	
-English	Tabeel		tabiel	
-English	Jeiel's		jeiolze; gioza	
-English	Ellasar		elessar	
-English	Gibea's		giabeas; giubias	
-English	Bealoth		beoloth	
-English	Ananiah		ananiya	
-English	Pekahiah's		pekahias	
-English	Eleasah's		elieces	
+language	word	reading	heard as	a syllable near	note
+Chinese	一万七千二百	yi2 wan4 qi1 qian1 er4 bai3		e	
+Chinese	一个一个地	yi2 ge4 yi2 ge4 de0		guo	
+Chinese	一个一个的	yi2 ge4 yi2 ge4 de0		da	
+Chinese	一切	yi2 qie4			tone
+Chinese	一千三百三十五	yi4 qian1 san1 bai3 san1 shi2 wu3		se	
+Chinese	一千二百九十	yi4 qian1 er4 bai3 jiu3 shi2		e	
+Chinese	一千二百二十二名	yi4 qian1 er4 bai3 er4 shi2 er4 ming2		e	
+Chinese	一千二百五十四名	yi4 qian1 er4 bai3 wu3 shi2 si4 ming2		e	
+Chinese	一千二百六十	yi4 qian1 er4 bai3 liu4 shi2		e	
+Chinese	一千二百四十七名	yi4 qian1 er4 bai3 si4 shi2 qi1 ming2		e	
+Chinese	一千二百辆	yi4 qian1 er4 bai3 liang4		liao	
+Chinese	一千零一十七名	yi4 qian1 ling2 yi1 shi2 qi1 ming2		qi	
+Chinese	一千零五十二名	yi4 qian1 ling2 wu3 shi2 er4 ming2		e	
+Chinese	一卷	yi2 juan4		jue	
+Chinese	一定	yi2 ding4			short
+Chinese	一并	yi2 bing4		ping	
+Chinese	一样	yi2 yang4		yao	
+Chinese	一满把	yi4 man3 ba3			tone
+Chinese	一百一十二名	yi4 bai3 yi1 shi2 er4 ming2		e	
+Chinese	一百七十二名	yi4 bai3 qi1 shi2 er4 ming2		e	
+Chinese	一百三十	yi4 bai3 san1 shi2		ba	
+Chinese	一百三十七	yi4 bai3 san1 shi2 qi1		se	
+Chinese	一百三十三	yi4 bai3 san1 shi2 san1		ba	
+Chinese	一百三十九名	yi4 bai3 san1 shi2 jiu3 ming2		se	
+Chinese	一百三十八名	yi4 bai3 san1 shi2 ba1 ming2		se	
+Chinese	一百二十七	yi4 bai3 er4 shi2 qi1		e	
+Chinese	一百二十三	yi4 bai3 er4 shi2 san1		e	
+Chinese	一百二十三名	yi4 bai3 er4 shi2 san1 ming2		se	
+Chinese	一百二十二名	yi4 bai3 er4 shi2 er4 ming2		e	
+Chinese	一百二十八名	yi4 bai3 er4 shi2 ba1 ming2		e	
+Chinese	一百二十名	yi4 bai3 er4 shi2 ming2		e	
+Chinese	一百五十三条	yi4 bai3 wu3 shi2 san1 tiao2		sa	
+Chinese	一百六十二	yi4 bai3 liu4 shi2 er4		li	
+Chinese	一百四十八名	yi4 bai3 si4 shi2 ba1 ming2			tone
+Chinese	一统	yi4 tong3	一桶; 一同		
+Chinese	一面	yi2 mian4			tone
+Chinese	七	qi1		ti	
+Chinese	七万二千只	qi1 wan4 er4 qian1 zhi1			short
+Chinese	七千三百三十七名	qi1 qian1 san1 bai3 san1 shi2 qi1 ming2		sa	
+Chinese	七百七十五名	qi1 bai3 qi1 shi2 wu3 ming2		si	
+Chinese	七百三十	qi1 bai3 san1 shi2		se	
+Chinese	七百三十六匹	qi1 bai3 san1 shi2 liu4 pi3		se	
+Chinese	七百二十一名	qi1 bai3 er4 shi2 yi1 ming2		e	
+Chinese	七百二十五名	qi1 bai3 er4 shi2 wu3 ming2		e	
+Chinese	七百六十名	qi1 bai3 liu4 shi2 ming2		ba	
+Chinese	七百四十三名	qi1 bai3 si4 shi2 san1 ming2		sa	
+Chinese	七百四十五名	qi1 bai3 si4 shi2 wu3 ming2		ba	
+Chinese	三万二千二百名	san1 wan4 er4 qian1 er4 bai3 ming2		se	
+Chinese	三万二千五百名	san1 wan4 er4 qian1 wu3 bai3 ming2		sen	
+Chinese	三万二千辆	san1 wan4 er4 qian1 liang4		se	
+Chinese	三万五千四百名	san1 wan4 wu3 qian1 si4 bai3 ming2		qi	
+Chinese	三万八千	san1 wan4 ba1 qian1		sen	
+Chinese	三万只	san1 wan4 zhi1		sen	
+Chinese	三万辆	san1 wan4 liang4			short
+Chinese	三万零五百匹	san1 wan4 ling2 wu3 bai3 pi3		sen	
+Chinese	三分之一	san1 fen1 zhi1 yi1		an	
+Chinese	三十一个	san1 shi2 yi1 ge0		an	
+Chinese	三十三万七千五百只	san1 shi2 san1 wan4 qi1 qian1 wu3 bai3 zhi1		si	
+Chinese	三十个	san1 shi2 ge0		sa	
+Chinese	三十只	san1 shi2 zhi1		an	
+Chinese	三千七百	san1 qian1 qi1 bai3		se	
+Chinese	三千三百	san1 qian1 san1 bai3		se	
+Chinese	三千九百三十名	san1 qian1 jiu3 bai3 san1 shi2 ming2		sa	
+Chinese	三千二百名	san1 qian1 er4 bai3 ming2		se	
+Chinese	三千六百	san1 qian1 liu4 bai3		se	
+Chinese	三千六百三十名	san1 qian1 liu4 bai3 san1 shi2 ming2		se	
+Chinese	三千句	san1 qian1 ju4		sen	
+Chinese	三千零二十三名	san1 qian1 ling2 er4 shi2 san1 ming2		e	
+Chinese	三百七十二名	san1 bai3 qi1 shi2 er4 ming2		se	
+Chinese	三百九十二名	san1 bai3 jiu3 shi2 er4 ming2		e	
+Chinese	三百二十三名	san1 bai3 er4 shi2 san1 ming2		se	
+Chinese	三百二十八名	san1 bai3 er4 shi2 ba1 ming2		se	
+Chinese	三百二十名	san1 bai3 er4 shi2 ming2		e	
+Chinese	三百二十四名	san1 bai3 er4 shi2 si4 ming2		e	
+Chinese	三百六十五	san1 bai3 liu4 shi2 wu3			tone
+Chinese	三百六十名	san1 bai3 liu4 shi2 ming2		ba	
+Chinese	三百只	san1 bai3 zhi1		se	
+Chinese	三百四十五名	san1 bai3 si4 shi2 wu3 ming2		sa	
+Chinese	三百面	san1 bai3 mian4		se	
+Chinese	三股	san1 gu3		sen	
+Chinese	不定	bu2 ding4			short
+Chinese	东倒西歪	dong1 dao3 xi1 wai1			short
+Chinese	东西去	dong1 xi0 qu4			tone
+Chinese	丧	sang4		san	short
+Chinese	丰满呢	feng1 man3 ne0			tone
+Chinese	为念	wei2 nian4			short
+Chinese	为甚么呢	wei4 shen2 me0 ne0			last vowel open
+Chinese	之中呢	zhi1 zhong1 ne0			last vowel open
+Chinese	乌西	wu1 xi1		si	
+Chinese	乌西雅	wu1 xi1 ya3	乌西雅; 乌西亚		
+Chinese	乌西雅的	wu1 xi1 ya3 de0	乌西雅德; 乌西亚的		
+Chinese	乌西雅阿	wu1 xi1 ya3 a0	乌西亚啊		
+Chinese	乐	le4		lo	
+Chinese	乐歌	yue4 ge1		ke	
+Chinese	九百七十三名	jiu3 bai3 qi1 shi2 san1 ming2		se	
+Chinese	九百三十	jiu3 bai3 san1 shi2		sa	
+Chinese	九百二十八名	jiu3 bai3 er4 shi2 ba1 ming2		e	
+Chinese	九百四十五名	jiu3 bai3 si4 shi2 wu3 ming2		si	
+Chinese	书卷	shu1 juan4		jue	
+Chinese	二万	er4 wan4			tone
+Chinese	二万二千二百七十三名	er4 wan4 er4 qian1 er4 bai3 qi1 shi2 san1 ming2		e	
+Chinese	二万二千零三十四	er4 wan4 er4 qian1 ling2 san1 shi2 si4		e	
+Chinese	二十三	er4 shi2 san1		se	
+Chinese	二十个的	er4 shi2 ge0 de0		e	
+Chinese	二十九	er4 shi2 jiu3		si	
+Chinese	二十九座	er4 shi2 jiu3 zuo4		e	
+Chinese	二十九把	er4 shi2 jiu3 ba3			tone
+Chinese	二十五个	er4 shi2 wu3 ge0		e	
+Chinese	二十八	er4 shi2 ba1		si	
+Chinese	二十八万	er4 shi2 ba1 wan4		e	
+Chinese	二十八个	er4 shi2 ba1 ge0		e	
+Chinese	二十四个	er4 shi2 si4 ge0		e	
+Chinese	二十四位	er4 shi2 si4 wei4		e	
+Chinese	二十四只	er4 shi2 si4 zhi1		e	
+Chinese	二十间	er4 shi2 jian1		e	
+Chinese	二千一百七十二名	er4 qian1 yi4 bai3 qi1 shi2 er4 ming2		e	
+Chinese	二千三百	er4 qian1 san1 bai3		se	
+Chinese	二千三百二十二名	er4 qian1 san1 bai3 er4 shi2 er4 ming2		se	
+Chinese	二千八百一十二名	er4 qian1 ba1 bai3 yi1 shi2 er4 ming2		e	
+Chinese	二千八百一十八名	er4 qian1 ba1 bai3 yi1 shi2 ba1 ming2		e	
+Chinese	二千六百三十名	er4 qian1 liu4 bai3 san1 shi2 ming2		se	
+Chinese	二千六百只	er4 qian1 liu4 bai3 zhi1		e	
+Chinese	二百一十二名	er4 bai3 yi1 shi2 er4 ming2		e	
+Chinese	二百七十三个	er4 bai3 qi1 shi2 san1 ge0		e	
+Chinese	二百七十六个	er4 bai3 qi1 shi2 liu4 ge0		e	
+Chinese	二百三十二名	er4 bai3 san1 shi2 er4 ming2		se	
+Chinese	二百二十三名	er4 bai3 er4 shi2 san1 ming2		se	
+Chinese	二百八十四名	er4 bai3 ba1 shi2 si4 ming2		si	
+Chinese	二百只	er4 bai3 zhi1		e	
+Chinese	二百四十二名	er4 bai3 si4 shi2 er4 ming2		e	
+Chinese	二百四十五匹	er4 bai3 si4 shi2 wu3 pi3		e	
+Chinese	二百四十五名	er4 bai3 si4 shi2 wu3 ming2		si	
+Chinese	二百零九	er4 bai3 ling2 jiu3		e	
+Chinese	五万九千三百名	wu3 wan4 jiu3 qian1 san1 bai3 ming2		se	
+Chinese	五万二千七百名	wu3 wan4 er4 qian1 qi1 bai3 ming2		e	
+Chinese	五百三十件	wu3 bai3 san1 shi2 jian4		se	
+Chinese	五脏	wu3 zang4		za	
+Chinese	亚他利雅	ya4 ta1 li4 ya3	亚他利亚		
+Chinese	亚他利雅的	ya4 ta1 li4 ya3 de0	亚他利亚的		
+Chinese	亚他雅	ya4 ta1 ya3	亚他亚		
+Chinese	亚多尼比色	ya4 duo1 ni2 bi3 se4			short
+Chinese	亚多尼雅	ya4 duo1 ni2 ya3	亚多尼亚		
+Chinese	亚多尼雅的	ya4 duo1 ni2 ya3 de0	亚多尼亚的		
+Chinese	亚大利雅	ya4 da4 li4 ya3	亚大利亚		
+Chinese	亚大雅的	ya4 da4 ya3 de0			short
+Chinese	亚奈雅	ya4 nai4 ya3	亚奈亚		
+Chinese	亚帅雅	ya4 shuai4 ya3	亚帅雅; 亚帅牙		
+Chinese	亚希撒抹的	ya4 xi1 sa1 mo3 de0	亚西萨摩的; 亚西撒抹的		
+Chinese	亚希雅	ya4 xi1 ya3	亚西亚; 亚西雅		
+Chinese	亚希雅的	ya4 xi1 ya3 de0	亚西亚德; 亚西亚的		
+Chinese	亚底挪	ya4 di3 nuo2	亚底挪; 亚底诺		
+Chinese	亚抹	ya4 mo3	亚摩		
+Chinese	亚拿突阿	ya4 na2 tu1 a0	亚拿图阿; 亚拿突啊		
+Chinese	亚撒利雅	ya4 sa1 li4 ya3	亚撒利亚		
+Chinese	亚撒利雅的	ya4 sa1 li4 ya3 de0	亚萨利亚的		
+Chinese	亚撒细雅	ya4 sa1 xi4 ya3	亚萨细牙; 亚撒细亚		
+Chinese	亚撒西雅	ya4 sa1 xi1 ya3	亚撒西亚; 亚萨西亚		
+Chinese	亚撒雅	ya4 sa1 ya3	亚萨牙; 亚撒哑		
+Chinese	亚斯他录的	ya4 si1 ta1 lu4 de0	亚斯他路的; 亚斯塔路的		
+Chinese	亚比挪庵的	ya4 bi3 nuo2 an1 de0	亚比诺安的		
+Chinese	亚比米勒呢	ya4 bi3 mi3 le4 ne0			tone
+Chinese	亚比雅	ya4 bi3 ya3	亚比亚		
+Chinese	亚比雅的	ya4 bi3 ya3 de0	亚比亚的		
+Chinese	亚法撒	ya4 fa3 sa1	亚法撒; 亚法萨		
+Chinese	亚玛利雅	ya4 ma3 li4 ya3	亚玛利亚; 亚玛丽雅		
+Chinese	亚玛利雅的	ya4 ma3 li4 ya3 de0	亚玛丽亚的; 亚玛利亚的		
+Chinese	亚玛撒	ya4 ma3 sa1	亚马萨; 亚马撒		
+Chinese	亚玛斯雅	ya4 ma3 si1 ya3	亚马斯亚; 亚马斯雅		
+Chinese	亚腓亚	ya4 fei2 ya4	亚肥亚; 亚非亚		
+Chinese	亚萨利雅	ya4 sa4 li4 ya3	亚萨利亚		
+Chinese	亚萨利雅的	ya4 sa4 li4 ya3 de0	亚萨利亚的		
+Chinese	亚门低比拉太音	ya4 men2 di1 bi3 la1 tai4 yin1	亚门迪比拉太阴		
+Chinese	亚难雅	ya4 nan2 ya3	亚南亚		
+Chinese	亚雅仑	ya4 ya3 lun2	亚亚伦; 亚雅伦		
+Chinese	亚雅伦	ya4 ya3 lun2	亚雅伦; 亚亚伦		
+Chinese	亚鲁玛	ya4 lu3 ma3			tone
+Chinese	交好	jiao1 hao3		jiu	
+Chinese	产	chan3	禅; 铲		
+Chinese	仇敌呢	chou2 di2 ne0			last vowel open
+Chinese	仓廪	cang1 lin3	苍林		
+Chinese	他呢	ta1 ne0			last vowel open
+Chinese	他比勒的	ta1 bi3 le4 de0	塔比勒的; 他比乐的		
+Chinese	他珥他	ta1 er3 ta1	塔尔他; 他尔他		
+Chinese	他珥探	ta1 er3 tan4	他耳叹; 塔尔探		
+Chinese	仗	zhang4		chang	
+Chinese	代赎	dai4 shu2	袋鼠		
+Chinese	以倘	yi3 tang3	宜躺; 一堂		
+Chinese	以利押	yi3 li4 ya1	以利亚		
+Chinese	以利押的	yi3 li4 ya1 de0	以利亚的; 以利压的		
+Chinese	以利雅	yi3 li4 ya3	以利雅; 以利亚		
+Chinese	以利雅哈巴	yi3 li4 ya3 ha1 ba1	以利亚哈巴		
+Chinese	以利雅大	yi3 li4 ya3 da4	以利亚大		
+Chinese	以利雅敬	yi3 li4 ya3 jing4	以利亚境; 以利雅境		
+Chinese	以利雅萨	yi3 li4 ya3 sa4	以利亚萨		
+Chinese	以利雅萨的	yi3 li4 ya3 sa4 de0	以利亚萨的		
+Chinese	以哥念	yi3 ge1 nian4		gu	short
+Chinese	以尼雅	yi3 ni2 ya3	以尼亚		
+Chinese	以弗所人的	yi3 fu2 suo3 ren2 de0	以福所仁得; 以辅索人的		
+Chinese	以比赞	yi3 bi3 zan4		san	
+Chinese	以比雅撒	yi3 bi3 ya3 sa1	以比亚撒		
+Chinese	以比雅撒的	yi3 bi3 ya3 sa1 de0	以比亚撒的		
+Chinese	以法他阿	yi3 fa3 ta1 a0			tone
+Chinese	以耶亚巴琳	yi3 ye1 ya4 ba1 lin2		lian	
+Chinese	价钱	jia4 qian0			tone
+Chinese	伊利雅	yi1 li4 ya3	伊利亚		
+Chinese	伊斯拉希雅	yi1 si1 la1 xi1 ya3	伊斯拉西亚		
+Chinese	伊斯玛基雅	yi1 si1 ma3 ji1 ya3	伊斯玛基亚		
+Chinese	伊施波设的	yi1 shi1 bo1 she4 de0	衣食播射的; 医师波社的		
+Chinese	伊比尼雅	yi1 bi3 ni2 ya3	伊比尼亚		
+Chinese	伊比尼雅的	yi1 bi3 ni2 ya3 de0	伊比尼亚德		
+Chinese	伊甸	yi1 dian4		dia	
+Chinese	伐倒	fa2 dao3	法岛; 法导		
+Chinese	伯低比拉太音	bo2 di1 bi3 la1 tai4 yin1	伯迪比拉太阴		
+Chinese	伯罗哥罗	bo2 luo2 ge1 luo2	波罗哥罗; 伯罗哥罗		short
+Chinese	估定	gu1 ding4			short
+Chinese	低低微微	di1 di1 wei1 wei1		ti	
+Chinese	低加波利	di1 jia1 bo1 li4	低加玻璃; 滴加波利		
+Chinese	低土马	di1 tu3 ma3			tone
+Chinese	低米丢	di1 mi3 diu1	低米丢; 低迷丢		
+Chinese	何珥	he2 er3		hu	
+Chinese	何罗念	he2 luo2 nian4			short
+Chinese	何达威雅	he2 da2 wei1 ya3	和达威亚		
+Chinese	何达威雅的	he2 da2 wei1 ya3 de0	和达威亚的		
+Chinese	你之	ni3 zhi1		ji	
+Chinese	你们来	ni3 men0 lai2			short
+Chinese	供	gong4		gun	
+Chinese	供物	gong4 wu4		gun	
+Chinese	便	bian4		bie	
+Chinese	便雅悯人呢	bian4 ya3 min3 ren2 ne0			last vowel open
+Chinese	俄别以东的	e2 bie2 yi3 dong1 de0			tone
+Chinese	俄备得	e2 bei4 de2		o	
+Chinese	俄巴底雅	e2 ba1 di3 ya3	鹅巴迪雅; 俄巴迪亚		
+Chinese	俄巴第雅的	e2 ba1 di4 ya3 de0	鹅巴蒂雅的; 俄巴蒂亚的		
+Chinese	俄得尼	e2 de2 ni2		o	
+Chinese	俄德	e2 de2			tone
+Chinese	俄梅珥	e2 mei2 er3	俄美尔; 峨梅耳		
+Chinese	俄立	e2 li4			tone
+Chinese	俄陀聂	e2 tuo2 nie4			tone
+Chinese	保抱	bao3 bao4		pao	
+Chinese	俯	fu3	福; 辅		
+Chinese	倘	tang3			short
+Chinese	借	jie4		tie	
+Chinese	倦	juan4		quan	
+Chinese	偏	pian1			short
+Chinese	傲	ao4			tone
+Chinese	像	xiang4			short
+Chinese	八口	ba1 kou3		ke	
+Chinese	八百三十	ba1 bai3 san1 shi2		se	
+Chinese	八百三十二	ba1 bai3 san1 shi2 er4		se	
+Chinese	八百二十二名	ba1 bai3 er4 shi2 er4 ming2		e	
+Chinese	八百四十五名	ba1 bai3 si4 shi2 wu3 ming2		si	
+Chinese	六万四千三百名	liu4 wan4 si4 qian1 san1 bai3 ming2		se	
+Chinese	六万四千四百名	liu4 wan4 si4 qian1 si4 bai3 ming2		li	
+Chinese	六十万零一千七百三十名	liu4 shi2 wan4 ling2 yi4 qian1 qi1 bai3 san1 shi2 ming2		se	
+Chinese	六千七百二十匹	liu4 qian1 qi1 bai3 er4 shi2 pi3		e	
+Chinese	六千二百名	liu4 qian1 er4 bai3 ming2		e	
+Chinese	六百二十一名	liu4 bai3 er4 shi2 yi1 ming2		e	
+Chinese	六百二十三名	liu4 bai3 er4 shi2 san1 ming2		e	
+Chinese	六百二十八名	liu4 bai3 er4 shi2 ba1 ming2		e	
+Chinese	六百五十二名	liu4 bai3 wu3 shi2 er4 ming2		e	
+Chinese	六百六十七名	liu4 bai3 liu4 shi2 qi1 ming2		ai	
+Chinese	六百六十六	liu4 bai3 liu4 shi2 liu4		ai	
+Chinese	六百六十六名	liu4 bai3 liu4 shi2 liu4 ming2			tone
+Chinese	六百四十二名	liu4 bai3 si4 shi2 er4 ming2		e	
+Chinese	六百四十八名	liu4 bai3 si4 shi2 ba1 ming2		li	
+Chinese	其	qi2		ci	
+Chinese	冷宫	leng3 gong1			tone
+Chinese	几分呢	ji3 fen1 ne0			tone
+Chinese	凿	zao2	早; 凿		
+Chinese	凿好	zao2 hao3	早好; 凿好		
+Chinese	刀来	dao1 lai2		tao	
+Chinese	切	qie1			tone
+Chinese	切慕	qie4 mu4			tone
+Chinese	利健	li4 jian4			short
+Chinese	利哈比雅	li4 ha1 bi3 ya3	利哈比亚		
+Chinese	利哈比雅的	li4 ha1 bi3 ya3 de0	利哈比亚德; 利哈比亚的		
+Chinese	别样	bie2 yang4		pie	
+Chinese	剖	pou1	剖; 舖		
+Chinese	割了	ge1 le0		la	
+Chinese	割去	ge1 qu4	歌去; 歌曲		
+Chinese	力量	li4 liang4		lia	
+Chinese	加低斯巴尼亚	jia1 di1 si1 ba1 ni2 ya4			short
+Chinese	劬劳	qu2 lao2	瞿劳; 取劳		
+Chinese	劳乏	lao2 fa2	劳法; 牢罚		
+Chinese	勒	le4		lo	
+Chinese	勾引	gou1 yin3		yan	
+Chinese	化外之	hua4 wai4 zhi1			short
+Chinese	医治呢	yi1 zhi4 ne0			last vowel open
+Chinese	十五万七千六百名	shi2 wu3 wan4 qi1 qian1 liu4 bai3 ming2		li	
+Chinese	十六	shi2 liu4	石榴; 十六		
+Chinese	卷	juan4			short
+Chinese	发亮	fa1 liang4			tone
+Chinese	发喘	fa1 chuan3	发喘; 发船		
+Chinese	发怒呢	fa1 nu4 ne0			last vowel open
+Chinese	发放	fa1 fang4		fan	
+Chinese	发散	fa1 san4		sa	
+Chinese	发痒	fa1 yang3	发扬; 发痒		
+Chinese	发胀	fa1 zhang4		zhao	
+Chinese	古珊利萨田	gu3 shan1 li4 sa4 tian2		shen	
+Chinese	可	ke3		ka	
+Chinese	可以的呢	ke3 yi3 de0 ne0			tone
+Chinese	号筒	hao4 tong3	浩童		
+Chinese	司提反的	si1 ti2 fan3 de0			tone
+Chinese	各	ge4			short
+Chinese	各等的	ge4 deng3 de0			tone
+Chinese	吗哪了	ma3 na3 le0	玛拿了; 玛哪了		
+Chinese	启	qi3	起; 齐	ci	
+Chinese	吾珥	wu2 er3			tone
+Chinese	周流	zhou1 liu2			tone
+Chinese	命	ming4			tone
+Chinese	命啦	ming4 la0	命了		
+Chinese	哀嫩	ai1 nen4			tone
+Chinese	哀歌的	ai1 ge1 de0		duo	
+Chinese	哀求呢	ai1 qiu2 ne0			last vowel open
+Chinese	哀痛呢	ai1 tong4 ne0			last vowel open
+Chinese	哄	hong3	红		
+Chinese	哈们歌革	ha1 men2 ge1 ge2	哈门哥哥		
+Chinese	哈倭特睚珥	ha1 wo1 te4 ya2 er3	哈沃特雅尔; 哈涡特雅尔		
+Chinese	哈勒	ha1 le4		lo	
+Chinese	哈基雅	ha1 ji1 ya3	哈基雅; 哈基亚		
+Chinese	哈抹	ha1 mo3	哈摩		
+Chinese	哈抹的	ha1 mo3 de0	哈摩的; 哈末的		
+Chinese	哈拿尼雅	ha1 na2 ni2 ya3	哈拿尼亚		
+Chinese	哈拿尼雅的	ha1 na2 ni2 ya3 de0	哈拿尼亚的		
+Chinese	哈拿尼雅阿	ha1 na2 ni2 ya3 a0	哈拿尼亚阿; 哈拿尼亚啊		
+Chinese	哈撒哈提干	ha1 sa1 ha1 ti2 gan1	哈萨哈提干		
+Chinese	哈撒底	ha1 sa1 di3	哈萨迪		
+Chinese	哈沙比雅	ha1 sha1 bi3 ya3	哈沙比亚		
+Chinese	哈沙比雅的	ha1 sha1 bi3 ya3 de0	哈沙比亚的		
+Chinese	哈突	ha1 tu1	哈图		
+Chinese	哈赛雅	ha1 sai4 ya3	哈赛亚		
+Chinese	哈赛雅的	ha1 sai4 ya3 de0	哈赛亚的		
+Chinese	哈路抹的	ha1 lu4 mo3 de0	哈鲁抹的; 哈禄抹的		
+Chinese	哈辖斯他利	ha1 xia2 si1 ta1 li4	哈霞斯塔利; 哈霞斯他利		
+Chinese	响声呢	xiang3 sheng1 ne0			tone
+Chinese	哥哥	ge1 ge0		ga	
+Chinese	哥哥们	ge1 ge0 men0			short
+Chinese	哥尼雅	ge1 ni2 ya3	歌尼亚; 哥尼亚		
+Chinese	哥桑	ge1 sang1			tone
+Chinese	哥赖雅	ge1 lai4 ya3	戈赖亚		
+Chinese	哥赖雅的	ge1 lai4 ya3 de0	哥赖亚的		
+Chinese	唉哼	ai1 heng1	哀哼; 哀恒		
+Chinese	善以别	shan4 yi3 bie2	善已别; 善意别		
+Chinese	喘	chuan3	传; 喘		
+Chinese	喜乐的呢	xi3 le4 de0 ne0			tone
+Chinese	喝么	he1 ma0	赫马; 喝吗		
+Chinese	喝了	he1 le0		la	
+Chinese	噩	e4		o	
+Chinese	嚼环	jiao2 huan2	搅环		
+Chinese	四万三千七百三十名	si4 wan4 san1 qian1 qi1 bai3 san1 shi2 ming2		si	
+Chinese	四万二千三百六十名	si4 wan4 er4 qian1 san1 bai3 liu4 shi2 ming2		se	
+Chinese	四万五千六百五十名	si4 wan4 wu3 qian1 liu4 bai3 wu3 shi2 ming2		li	
+Chinese	四万五千六百名	si4 wan4 wu3 qian1 liu4 bai3 ming2		qi	
+Chinese	四万四千七百六十名	si4 wan4 si4 qian1 qi1 bai3 liu4 shi2 ming2		ba	
+Chinese	四十二名	si4 shi2 er4 ming2		e	
+Chinese	四百三十	si4 bai3 san1 shi2		ba	
+Chinese	四百三十五只	si4 bai3 san1 shi2 wu3 zhi1		se	
+Chinese	四百二十	si4 bai3 er4 shi2		e	
+Chinese	四百六十八名	si4 bai3 liu4 shi2 ba1 ming2		si	
+Chinese	回答呢	hui2 da2 ne0			last vowel open
+Chinese	因此	yin1 ci3		si	
+Chinese	围腰板	wei2 yao1 ban3		you	
+Chinese	国呢	guo2 ne0			last vowel open
+Chinese	国帑的	guo2 tang3 de0	国躺的; 国塘的		
+Chinese	圈	juan4		ju	
+Chinese	地去	di4 qu4	地区; 地去		
+Chinese	场	chang3	场; 长		
+Chinese	坑的	keng1 de0		kong	
+Chinese	基他音	ji1 ta1 yin1	吉他音; 基他音		
+Chinese	基低斯	ji1 di1 si1	基迪斯		
+Chinese	基尼洗族	ji1 ni2 xi3 zu2			tone
+Chinese	基底拉	ji1 di3 la1			tone
+Chinese	基抹	ji1 mo3	鸡魔; 积磨		
+Chinese	基抹的	ji1 mo3 de0	基末的; 姬抹的		
+Chinese	基拿尼雅	ji1 na2 ni2 ya3	基拿尼亚		
+Chinese	基玛利雅	ji1 ma3 li4 ya3	基玛利亚		
+Chinese	基玛利雅的	ji1 ma3 li4 ya3 de0	基玛丽亚的; 基玛利亚的		
+Chinese	士班雅	shi4 ban1 ya3	士班牙; 是斑雅		
+Chinese	复醒	fu4 xing3	复醒; 复形		
+Chinese	外套	wai4 tao4		ta	
+Chinese	多呢	duo1 ne0		na	
+Chinese	多比雅	duo1 bi3 ya3	多比亚		
+Chinese	多比雅的	duo1 bi3 ya3 de0	多比亚德; 多比雅德		
+Chinese	大姆指	da4 mu3 zhi3			tone
+Chinese	大玛努他	da4 ma3 nu3 ta1			tone
+Chinese	奇	qi2		ci	
+Chinese	奉养	feng4 yang3	奉养; 凤阳		
+Chinese	奠	dian4		die	
+Chinese	奴仆呢	nu2 pu2 ne0			last vowel open
+Chinese	妇人呢	fu4 ren2 ne0			tone
+Chinese	妹子阿	mei4 zi0 a0			tone
+Chinese	妻	qi1		ci	
+Chinese	妻阿	qi1 a0	七啊; 七亚		
+Chinese	始祖	shi3 zu3	十足; 始祖		
+Chinese	婢	bi4		pi	
+Chinese	子孙呢	zi3 sun1 ne0			tone
+Chinese	安乐	an1 le4		li	
+Chinese	安呢	an1 ne0	安娜		
+Chinese	安提帕底	an1 ti2 pa4 di3	安提帕迪		
+Chinese	安放	an1 fang4		fa	
+Chinese	安陀提雅	an1 tuo2 ti2 ya3	安陀提亚; 安陀提雅		
+Chinese	定的呢	ding4 de0 ne0			tone
+Chinese	实话呢	shi2 hua4 ne0			last vowel open
+Chinese	宽敞的	kuan1 chang0 de0			tone
+Chinese	宾客	bin1 ke4		che	
+Chinese	密抹	mi4 mo3	密摩; 密抹		
+Chinese	对面	dui4 mian4		mie	
+Chinese	寻着	xun2 zhao2	寻找		
+Chinese	封了	feng1 le0		lo	
+Chinese	将一百二十	jiang1 yi4 bai3 er4 shi2		e	
+Chinese	将两	jiang1 liang3			short
+Chinese	将亚他利雅	jiang1 ya4 ta1 li4 ya3	将亚他利亚; 江亚他利亚		
+Chinese	将亚多尼比色	jiang1 ya4 duo1 ni2 bi3 se4			tone
+Chinese	将亚多尼雅	jiang1 ya4 duo1 ni2 ya3	江亚多尼亚		
+Chinese	将亚比挪庵的	jiang1 ya4 bi3 nuo2 an1 de0	江亚比诺安的		
+Chinese	将俄斐的	jiang1 e2 fei3 de0			tone
+Chinese	将哈巴洗尼雅的	jiang1 ha1 ba1 xi3 ni2 ya3 de0	江哈巴西尼亚的; 江哈巴喜尼亚的		
+Chinese	将患难	jiang1 huan4 nan4			tone
+Chinese	将押尼珥	jiang1 ya1 ni2 er3	将压尼尔; 江亚尼尔		
+Chinese	将无底	jiang1 wu2 di3			tone
+Chinese	将米该雅	jiang1 mi3 gai1 ya3	将米盖亚; 将米该亚		
+Chinese	将约押	jiang1 yue1 ya1	江约鸭; 江约亚		
+Chinese	将葡萄园	jiang1 pu2 tao0 yuan2			tone
+Chinese	尼利雅	ni2 li4 ya3	尼利亚		
+Chinese	尼利雅的	ni2 li4 ya3 de0	尼利亚的		
+Chinese	尼大比雅	ni2 da4 bi3 ya3	尼大比亚		
+Chinese	尼散	ni2 san4	尼赛; 泥散		
+Chinese	尼甲沙利薛	ni2 jia3 sha1 li4 xue1			tone
+Chinese	尼细亚的	ni2 xi4 ya4 de0	尼西亚的		
+Chinese	岂	qi3			tone
+Chinese	工夫	gong1 fu0		gun	
+Chinese	巧	qiao3	乔; 瞧		
+Chinese	巴力阿	ba1 li4 a0	巴利亚; 巴利啊	pa	
+Chinese	巴卜的	ba1 bu3 de0	八卜的; 巴布的		
+Chinese	巴哈摩押	ba1 ha1 mo2 ya1	巴哈摩雅; 巴哈摩亚		
+Chinese	巴哈摩押的	ba1 ha1 mo2 ya1 de0	巴哈摩鸭的; 巴哈摩亚的		
+Chinese	巴拉巴呢	ba1 la1 ba1 ne0		pa	
+Chinese	巴撒巴	ba1 sa1 ba1	巴撒巴; 巴萨巴		
+Chinese	巴撒巴的	ba1 sa1 ba1 de0	巴撒巴的; 巴萨巴的		
+Chinese	巴末巴力	ba1 mo4 ba1 li4			short
+Chinese	巴西雅	ba1 xi1 ya3	巴西亚		
+Chinese	巴西雅的	ba1 xi1 ya3 de0	巴西亚的		
+Chinese	巴鲁米人	ba1 lu3 mi3 ren2			tone
+Chinese	巷	xiang4		xia	
+Chinese	布基雅	bu4 ji1 ya3	不羁雅; 布基亚		
+Chinese	希该	xi1 gai1	西该; 膝盖		
+Chinese	帐	zhang4			short
+Chinese	带了	dai4 le0		lo	
+Chinese	席	xi2		si	
+Chinese	帮补	bang1 bu3	邦布; 帮补		
+Chinese	并	bing4			short
+Chinese	应允	ying1 yun3	应允; 英云		
+Chinese	应该	ying1 gai1			tone
+Chinese	底	di3			short
+Chinese	底巴利雅	di3 ba1 li4 ya3	底巴利亚		
+Chinese	府	fu3	斧; 符		
+Chinese	度命	du4 ming4			short
+Chinese	廪	lin3	林; 临		
+Chinese	弄	nong4			short
+Chinese	弟兄	di4 xiong0		xu	
+Chinese	弟兄之	di4 xiong0 zhi1			tone
+Chinese	弥克尼雅	mi2 ke4 ni2 ya3	弥克尼亚		
+Chinese	弥尼	mi2 ni2	迷你; 迷尼		
+Chinese	强盛呢	qiang2 sheng4 ne0			tone
+Chinese	归为	gui1 wei2			tone
+Chinese	归并	gui1 bing4			short
+Chinese	当面	dang1 mian4			tone
+Chinese	影	ying3	营; 影		
+Chinese	彼土利	bi3 tu3 li4			tone
+Chinese	徇	xun4			tone
+Chinese	徒然了	tu2 ran2 le0	图然乐; 突然了		
+Chinese	得了	de2 le0		lo	
+Chinese	得享	de2 xiang3	德祥; 德响		
+Chinese	念	nian4			short
+Chinese	怎么	zen3 me0			tone
+Chinese	怎么样	zen3 me0 yang4			short
+Chinese	怎么样呢	zen3 me0 yang4 ne0			tone
+Chinese	恩	en1		an	
+Chinese	恩了	en1 le0		la	short
+Chinese	恩赐	en1 ci4		an	
+Chinese	恶了	e4 le0		lo	
+Chinese	惧怕呢	ju4 pa4 ne0			short
+Chinese	愁闷呢	chou2 men4 ne0			last vowel open
+Chinese	意见	yi4 jian4			short
+Chinese	我们呢	wo3 men0 ne0			short
+Chinese	所为	suo3 wei2		ei	
+Chinese	所估定	suo3 gu1 ding4	所固定; 所孤定		
+Chinese	所抡的	suo3 lun1 de0	所抡得; 索伦德		
+Chinese	所拈的	suo3 nian1 de0	所念的; 所粘的		
+Chinese	所游泳之	suo3 you2 yong3 zhi1	所有勇之; 所有永之		
+Chinese	所讲	suo3 jiang3			tone
+Chinese	所选	suo3 xuan3			short
+Chinese	打坏	da3 huai4		hui	
+Chinese	找不着呢	zhao3 bu0 zhao2 ne0			tone
+Chinese	把公牛	ba3 gong1 niu2		na	
+Chinese	把吗哪	ba3 ma3 na3	把玛拿		
+Chinese	把嚼环	ba3 jiao2 huan2	把嚼环; 把脚环		
+Chinese	把多比雅的	ba3 duo1 bi3 ya3 de0	把多比亚的		
+Chinese	把头	ba3 tou2		ta	
+Chinese	把山岭	ba3 shan1 ling3	把山岭; 靶山灵		
+Chinese	把撒拉	ba3 sa1 la1	把沙拉; 把萨拉		
+Chinese	把长子的	ba3 zhang3 zi3 de0			tone
+Chinese	抢夺的呢	qiang3 duo2 de0 ne0			tone
+Chinese	抵	di3		ti	
+Chinese	抹利	mo3 li4	抹力; 莫利		
+Chinese	抹利族	mo3 li4 zu2	莫利足; 抹力族		
+Chinese	抹利的	mo3 li4 de0	莫利德; 莫利的		
+Chinese	抹比押	mo3 bi3 ya1	摩比亚; 摩比鸭		
+Chinese	押尼珥的	ya1 ni2 er3 de0	亚尼尔的; 压尼尔的		
+Chinese	押玛弗的	ya1 ma3 fu2 de0	压马福的; 亚马福的		
+Chinese	担当不了	dan1 dang1 bu0 liao3			tone
+Chinese	拈	nian1	年; 粘		
+Chinese	拈阄	nian1 jiu1	粘究; 蔫揪		
+Chinese	拈阄的	nian1 jiu1 de0	粘究的		
+Chinese	拉吴的	la1 wu2 de0	拉吴的; 拉屋的		
+Chinese	拉巴么	la1 ba1 ma0		pa	
+Chinese	拉撒力	la1 sa1 li4	拉萨利; 拉撒利		
+Chinese	拉比	la1 bi3		pi	
+Chinese	拧	ning3	宁; 拧		
+Chinese	拼命	pin1 ming4		min	
+Chinese	拿比	na2 bi3		pi	
+Chinese	挑旺	tiao3 wang4	挑望; 眺望		
+Chinese	挤	ji3	几; 即		
+Chinese	挤一挤	ji3 yi0 ji3			tone
+Chinese	挺	ting3	挺; 亭		
+Chinese	捧	peng3	捧; 鹏		
+Chinese	提拉撒的	ti2 la1 sa1 de0	提拉撒的; 提拉萨的		
+Chinese	搁	ge1		gu	
+Chinese	搁了	ge1 le0		lo	
+Chinese	搭模斯	da1 mo2 si1	达摩斯		
+Chinese	摇一摇	yao2 yi0 yao2		you	
+Chinese	摇弄	yao2 nong4		nu	
+Chinese	摇掉	yao2 diao4		you	
+Chinese	摇摇	yao2 yao2			tone
+Chinese	摇摇幌幌	yao2 yao2 huang3 huang3			tone
+Chinese	摇来	yao2 lai2		you	
+Chinese	摇来摇去	yao2 lai2 yao2 qu4		li	
+Chinese	摩撒	mo2 sa1	摩萨; 摩撒		
+Chinese	撒发那忒巴内亚	sa1 fa1 na4 te4 ba1 nei4 ya4	撒发纳特巴内亚; 萨发纳特巴内亚		
+Chinese	撒巴底	sa1 ba1 di3		pa	
+Chinese	撒罕	sa1 han3		hai	
+Chinese	撒迦利雅	sa1 jia1 li4 ya3	撒加利亚		
+Chinese	撒迦利雅的	sa1 jia1 li4 ya3 de0	撒加利亚的		
+Chinese	撵	nian3	碾; 年		
+Chinese	擘	bo4	拨		
+Chinese	支吾	zhi1 wu2	植物		
+Chinese	收殓	shou1 lian4	收敛		
+Chinese	攻	gong1		kong	
+Chinese	放	fang4		fan	
+Chinese	敌	di2		ti	
+Chinese	敌挡	di2 dang3	抵挡; 敌党	dao	
+Chinese	敌挡不住	di2 dang3 bu0 zhu4	抵挡不住		
+Chinese	敌挡了	di2 dang3 le0	抵挡了; 迪党勒		
+Chinese	敌挡的	di2 dang3 de0	抵挡的; 敌党的		
+Chinese	救赎主	jiu4 shu2 zhu3	旧熟主; 旧属主		
+Chinese	敞	chang3	长; 肠		
+Chinese	敲掉	qiao1 diao4			tone
+Chinese	斗	dou3			short
+Chinese	断	duan4		tuan	
+Chinese	方	fang1		fan	
+Chinese	无定	wu2 ding4			short
+Chinese	无知无识	wu2 zhi1 wu2 shi2	无知无实; 无植无石		
+Chinese	无罪呢	wu2 zui4 ne0			last vowel open
+Chinese	无量	wu2 liang4		lia	
+Chinese	暗嫩了	an4 nen4 le0		lo	
+Chinese	更次	geng1 ci4		si	
+Chinese	朋友么	peng2 you0 ma0			short
+Chinese	朋友们	peng2 you0 men0			tone
+Chinese	朋友阿	peng2 you0 a0			tone
+Chinese	期	qi1		ci	
+Chinese	机槛	ji1 jian4			short
+Chinese	松缓	song1 huan3	松缓; 松环		
+Chinese	柯珥	ke1 er3		ku	
+Chinese	样	yang4		ya	
+Chinese	栽上	zai1 shang4		shao	
+Chinese	桶	tong3	同		
+Chinese	梦	meng4			short
+Chinese	楼	lou2		lu	
+Chinese	槽头	cao2 tou2		tao	
+Chinese	橡	xiang4		xiao	
+Chinese	欺	qi1		chi	
+Chinese	欺哄	qi1 hong3	七红		
+Chinese	歌	ge1		gao	
+Chinese	歌散	ge1 san4		ke	short
+Chinese	歌斐	ge1 fei3		ke	
+Chinese	歌楠雅	ge1 nan2 ya3	哥南亚; 歌南亚		
+Chinese	歌珥	ge1 er3		ga	
+Chinese	歌罢	ge1 ba0		gu	
+Chinese	歌革	ge1 ge2	哥哥	gou	
+Chinese	歌革的	ge1 ge2 de0	哥哥的; 咯咯的	da	
+Chinese	止息呢	zhi3 xi1 ne0	止息那; 窒息呢		
+Chinese	死啦	si3 la0	死了		
+Chinese	段	duan4			tone
+Chinese	殿	dian4		die	
+Chinese	毁谤呢	hui3 bang4 ne0			last vowel open
+Chinese	比亚利雅	bi3 ya4 li4 ya3	比亚利亚		
+Chinese	比利雅大	bi3 li4 ya3 da4	比利亚大		
+Chinese	比勒罕	bi3 le4 han3	比勒喊; 比勒汉		
+Chinese	比土力	bi3 tu3 li4			tone
+Chinese	比底雅	bi3 di3 ya3	比迪亚; 比迪雅		
+Chinese	比挪	bi3 nuo2	彼挪; 比诺		
+Chinese	比提雅	bi3 ti2 ya3	比提牙; 比提雅		
+Chinese	比撒威的	bi3 sa1 wei1 de0	比萨威的; 比撒威的		
+Chinese	比革瓦伊的	bi3 ge2 wa3 yi1 de0			tone
+Chinese	毗他希雅	pi2 ta1 xi1 ya3	皮他西雅; 皮他西亚		
+Chinese	毗列斯乌撒	pi2 lie4 si1 wu1 sa1	皮列丝乌撒; 皮列斯乌萨		
+Chinese	毫无所有的	hao2 wu2 suo3 you3 de0			tone
+Chinese	沙买	sha1 mai3	沙迈; 沙买		
+Chinese	河了	he2 le0		lo	
+Chinese	沽尼	gu1 ni2			tone
+Chinese	波提乏	bo1 ti2 fa2	波提法; 波提伐		
+Chinese	洗比雅	xi3 bi3 ya3	洗鼻牙; 西比亚		
+Chinese	洗鲁雅	xi3 lu3 ya3	习卢雅; 习卢亚		
+Chinese	洗鲁雅的	xi3 lu3 ya3 de0	席鲁亚的; 习鲁雅的		
+Chinese	浇奠	jiao1 dian4	焦点; 焦电		
+Chinese	浇透	jiao1 tou4		jiu	
+Chinese	浪	lang4		lo	
+Chinese	海狗	hai3 gou3	海狗; 还够	ga	
+Chinese	淫念	yin2 nian4		ye	
+Chinese	清楚	qing1 chu0			tone
+Chinese	渴	ke3		ka	
+Chinese	渴了	ke3 le0		la	
+Chinese	滚去了	gun3 qu4 le0			tone
+Chinese	漂	piao3	嫖; 瓢		
+Chinese	漂得	piao3 de0	漂得; 朴得		
+Chinese	濠沟	hao2 gou1		gao	
+Chinese	灭亡啦	mie4 wang2 la0	灭亡了		
+Chinese	炒	chao3	吵; 朝		
+Chinese	烧	shao1			tone
+Chinese	烧坏	shao1 huai4			tone
+Chinese	烧毁了	shao1 hui3 le0		shou	
+Chinese	烧烤	shao1 kao3		shou	
+Chinese	熬炼	ao2 lian4			short
+Chinese	爱情呢	ai4 qing2 ne0			last vowel open
+Chinese	牢	lao2			short
+Chinese	牢笼	lao2 long2		lou	
+Chinese	牧放	mu4 fang4		fan	
+Chinese	犂沟	li2 gou1			short
+Chinese	狗	gou3			short
+Chinese	狗头雕	gou3 tou2 diao1		ga	
+Chinese	猫头鹰	mao1 tou2 ying1		tu	
+Chinese	玛他提雅	ma3 ta1 ti2 ya3	马塔提亚; 马他提雅		
+Chinese	玛基雅	ma3 ji1 ya3	马基亚; 马基雅		
+Chinese	玛基雅的	ma3 ji1 ya3 de0	马基雅的; 马基亚的		
+Chinese	玛底雅	ma3 di3 ya3	马迪雅; 马迪亚		
+Chinese	玛西雅	ma3 xi1 ya3	马西雅; 马西亚		
+Chinese	玛西雅的	ma3 xi1 ya3 de0	马西亚德		
+Chinese	玷污呢	dian4 wu1 ne0			short
+Chinese	琐比巴	suo3 bi3 ba1			tone
+Chinese	瓦尼雅	wa3 ni2 ya3	瓦尼亚		
+Chinese	甚么来呢	shen2 me0 lai2 ne0			tone
+Chinese	甜呢	tian2 ne0			last vowel open
+Chinese	生了	sheng1 le0		la	
+Chinese	用完了	yong4 wan2 le0		an	
+Chinese	畦	qi2		ci	
+Chinese	疑惑呢	yi2 huo4 ne0			last vowel open
+Chinese	痕	hen2	痕; 狠		
+Chinese	痴迷	chi1 mi2			tone
+Chinese	癣	xuan3	选; 玄		
+Chinese	皂荚	zao4 jia2	造假; 造夹		
+Chinese	的偶像	de0 ou3 xiang4		xiao	
+Chinese	的那	de0 na4			tone
+Chinese	盒子	he2 zi0		hao	
+Chinese	直呢	zhi2 ne0			tone
+Chinese	相等呢	xiang1 deng3 ne0			tone
+Chinese	看见呢	kan4 jian4 ne0			tone
+Chinese	眼睛呢	yan3 jing1 ne0			last vowel open
+Chinese	着起来	zhao2 qi3 lai2	吵起来; 找起来		
+Chinese	瞒哄	man2 hong3	蛮红		
+Chinese	知道的呢	zhi1 dao4 de0 ne0			last vowel open
+Chinese	石头来	shi2 tou0 lai2			tone
+Chinese	硝皮匠	xiao1 pi2 jiang4			tone
+Chinese	硬了	ying4 le0			tone
+Chinese	碎渣儿	sui4 zha1 er2	遂扎尔; 碎渣儿		
+Chinese	碜断	chen3 duan4	陈断; 诊断		
+Chinese	磨炼	mo2 lian4		lie	
+Chinese	示亚利雅	shi4 ya4 li4 ya3	施亚利亚; 是亚利亚		
+Chinese	示利米雅的	shi4 li4 mi3 ya3 de0	适利米亚的; 是利弥雅的		
+Chinese	示玛利雅	shi4 ma3 li4 ya3	是玛丽雅; 是玛利亚		
+Chinese	示玛雅的	shi4 ma3 ya3 de0			tone
+Chinese	示米押的	shi4 mi3 ya1 de0	是米亚的; 是米鸭的		
+Chinese	示迦尼雅	shi4 jia1 ni2 ya3	释迦尼亚		
+Chinese	礼服呢	li3 fu2 ne0			last vowel open
+Chinese	祝福呢	zhu4 fu2 ne0			last vowel open
+Chinese	神迹呢	shen2 ji4 ne0			last vowel open
+Chinese	祭便	ji4 bian4	即便		
+Chinese	福乐	fu2 le4		lo	
+Chinese	离不了	li2 bu0 liao3			short
+Chinese	离去	li2 qu4		cu	
+Chinese	窄	zhai3		cai	
+Chinese	窝	wo1	我; 窝		
+Chinese	站立得稳	zhan4 li4 de0 wen3			tone
+Chinese	第一样	di4 yi1 yang4		yao	
+Chinese	第一辆	di4 yi1 liang4			tone
+Chinese	第三位	di4 san1 wei4		sen	short
+Chinese	第三样	di4 san1 yang4		se	
+Chinese	第三辆	di4 san1 liang4		an	
+Chinese	第三道	di4 san1 dao4		se	
+Chinese	第二十	di4 er4 shi2		e	
+Chinese	第二十一	di4 er4 shi2 yi1		e	
+Chinese	第二十三	di4 er4 shi2 san1		e	
+Chinese	第二十五	di4 er4 shi2 wu3			tone
+Chinese	第二十四	di4 er4 shi2 si4		e	
+Chinese	等了	deng3 le0			tone
+Chinese	筏子	fa2 zi0	法子		
+Chinese	签	qian1		tian	
+Chinese	篓	lou3			short
+Chinese	簸	bo3	薄		
+Chinese	簸了	bo3 le0	博了		
+Chinese	簸扬	bo3 yang2	博阳; 博洋		
+Chinese	簸散	bo3 san4	博散		
+Chinese	簸箕	bo4 ji0	波吉; 波及		
+Chinese	米利巴加低斯的	mi3 li4 ba1 jia1 di1 si1 de0	米利巴加迪斯的		
+Chinese	米户雅利	mi3 hu4 ya3 li4	米户亚利; 米户雅利		
+Chinese	米施利米雅	mi3 shi1 li4 mi3 ya3	米施利弥雅; 米施利弥牙		
+Chinese	米施利米雅的	mi3 shi1 li4 mi3 ya3 de0	米诗利米亚的; 米斯利米亚的		
+Chinese	米该雅	mi3 gai1 ya3	米该亚; 米该雅		
+Chinese	米该雅的	mi3 gai1 ya3 de0	米盖亚德; 米该雅德		short
+Chinese	米该雅阿	mi3 gai1 ya3 a0	米该亚阿; 米盖亚		
+Chinese	米雅民	mi3 ya3 min2		min	
+Chinese	籴	di2		ti	
+Chinese	糟蹋	zao1 ta4		zou	
+Chinese	累累	lei2 lei2			tone
+Chinese	约念	yue1 nian4			tone
+Chinese	约撒拔	yue1 sa1 ba2	约萨拔; 约萨巴		
+Chinese	约撒达的	yue1 sa1 da2 de0	约撒达的; 约萨达的		
+Chinese	约沙未雅	yue1 sha1 wei4 ya3	约沙未亚		
+Chinese	约雅斤	yue1 ya3 jin1	约亚金; 约雅金		
+Chinese	约雅斤的	yue1 ya3 jin1 de0	约亚金的; 约雅金的		
+Chinese	约雅立	yue1 ya3 li4	约亚历; 约雅利		
+Chinese	约雅金的	yue1 ya3 jin1 de0	约亚金的; 约雅金的		
+Chinese	纺	fang3	房		
+Chinese	经卷	jing1 juan4		jue	
+Chinese	结	jie2		tie	
+Chinese	结冰	jie2 bing1		bin	
+Chinese	给	gei3			short
+Chinese	统	tong3	桶; 桐		
+Chinese	缓	huan3	缓; 环		
+Chinese	缝	feng4			tone
+Chinese	罗波安	luo2 bo1 an1	罗伯安		
+Chinese	罗波安的	luo2 bo1 an1 de0	罗伯安的; 罗波安的		
+Chinese	罚的	fa2 de0			short
+Chinese	罢了	ba4 le0			tone
+Chinese	美呢	mei3 ne0			last vowel open
+Chinese	美德	mei3 de2		du	
+Chinese	而得	er2 de2	尔德; 儿德		
+Chinese	耕	geng1		gun	
+Chinese	耶何雅立	ye1 he2 ya3 li4	耶和亚历; 耶和亚利		
+Chinese	耶利雅	ye1 li4 ya3	耶利亚		
+Chinese	耶利雅的	ye1 li4 ya3 de0	耶利亚的		
+Chinese	耶勒	ye1 le4		lo	
+Chinese	耶可利雅	ye1 ke3 li4 ya3	耶可利雅; 耶克利亚		
+Chinese	耶哥尼雅	ye1 ge1 ni2 ya3	耶格尼雅; 耶格尼亚		
+Chinese	耶底底亚	ye1 di3 di3 ya4	夜底底呀; 耶底底亚		
+Chinese	耶是比押	ye1 shi4 bi3 ya1	耶士比鸭; 耶士比亚		
+Chinese	耶罗罕	ye1 luo2 han3	耶罗汉; 耶罗汗		
+Chinese	耶罗罕的	ye1 luo2 han3 de0	耶罗喊的; 耶罗汉的		
+Chinese	耶西雅	ye1 xi1 ya3	耶稀雅; 耶西亚		
+Chinese	背理	bei4 li3		pei	
+Chinese	脂油	zhi1 you2	之由; 直游		
+Chinese	脚踪	jiao3 zong1	角宗; 教宗		
+Chinese	脚踪么	jiao3 zong1 ma0	教宗马; 角踪马		
+Chinese	腰	yao1		yo	
+Chinese	腰带	yao1 dai4		yu	
+Chinese	腰袋	yao1 dai4		you	
+Chinese	腰骨	yao1 gu3			tone
+Chinese	自由呢	zi4 you2 ne0			short
+Chinese	自逞	zi4 cheng3	自成		
+Chinese	苦处	ku3 chu0			tone
+Chinese	苦工	ku3 gong1		kong	
+Chinese	草场	cao3 chang3		cha	
+Chinese	荐	jian4			short
+Chinese	荷第雅	he2 di4 ya3	和地牙; 和地雅		
+Chinese	葡萄之	pu2 tao0 zhi1			short
+Chinese	葡萄园	pu2 tao0 yuan2			tone
+Chinese	葡萄园之	pu2 tao0 yuan2 zhi1			tone
+Chinese	葡萄园的	pu2 tao0 yuan2 de0			short
+Chinese	葡萄园的阿	pu2 tao0 yuan2 de0 a0			tone
+Chinese	葡萄园罢	pu2 tao0 yuan2 ba0			tone
+Chinese	葡萄干	pu2 tao0 gan1			tone
+Chinese	葡萄树	pu2 tao0 shu4			short
+Chinese	葡萄树的	pu2 tao0 shu4 de0			short
+Chinese	葡萄树阿	pu2 tao0 shu4 a0		shuo	
+Chinese	蒙照呢	meng2 zhao4 ne0			tone
+Chinese	蓖麻	bi4 ma2	毕马		
+Chinese	薅	hao1		ha	
+Chinese	被寻着	bei4 xun2 zhao2	被寻找		
+Chinese	被抢	bei4 qiang3	贝强; 背墙		
+Chinese	被捆锁的	bei4 kun3 suo3 de0			short
+Chinese	被收殓	bei4 shou1 lian4	被收恋; 被收敛		short
+Chinese	被数点的	bei4 shu3 dian3 de0			short
+Chinese	被灭呢	bei4 mie4 ne0	背面呢; 被灭呢		
+Chinese	被踏	bei4 ta4	被踏; 贝他		
+Chinese	被钉十字架的	bei4 ding4 shi2 zi4 jia4 de0		si	
+Chinese	西巴第雅	xi1 ba1 di4 ya3	西巴蒂雅; 西巴蒂亚		
+Chinese	西拉希雅	xi1 la1 xi1 ya3	希拉西亚		
+Chinese	西拉希雅的	xi1 la1 xi1 ya3 de0	希拉西亚的		
+Chinese	西比该	xi1 bi3 gai1			short
+Chinese	要紧的呢	yao4 jin3 de0 ne0			tone
+Chinese	规模	gui1 mo2		kui	
+Chinese	觌面	di2 mian4			short
+Chinese	解	jie4		tie	
+Chinese	讨	tao3	讨; 陶		
+Chinese	讨罪	tao3 zui4	陶醉; 讨醉		
+Chinese	讨罪呢	tao3 zui4 ne0	讨醉呢; 陶醉呢		
+Chinese	诓哄	kuang1 hong3	狂宏; 框红		
+Chinese	该撒利亚腓立比的	gai1 sa1 li4 ya4 fei2 li4 bi3 de0	该撒利亚菲利比的		
+Chinese	谆谆的	zhun1 zhun1 de0	珍珍的; 尊尊的		
+Chinese	谋士呢	mou2 shi4 ne0			last vowel open
+Chinese	豆荚	dou4 jia2	豆甲; 豆莢		
+Chinese	贡物	gong4 wu4		gun	short
+Chinese	责打么	ze2 da3 ma0			tone
+Chinese	账	zhang4		zha	
+Chinese	贱	jian4		jie	
+Chinese	费用呢	fei4 yong4 ne0			last vowel open
+Chinese	跌碎	die1 sui4		si	
+Chinese	践	jian4		jie	
+Chinese	蹧蹋了	zao1 ta4 le0		zou	
+Chinese	蹿	cuan1	窜		
+Chinese	躲	duo3		tuo	
+Chinese	躺	tang3	糖; 唐		
+Chinese	轭	e4		o	
+Chinese	轭么	e4 ma0		o	
+Chinese	软弱呢	ruan3 ruo4 ne0			last vowel open
+Chinese	辟探	bi4 tan4			short
+Chinese	辫	bian4			tone
+Chinese	这么	zhe4 me0			last vowel open
+Chinese	这样	zhe4 yang4		yao	short
+Chinese	这里来	zhe4 li3 lai2			tone
+Chinese	这里来呢	zhe4 li3 lai2 ne0			tone
+Chinese	迦勒底	jia1 le4 di3	加乐迪; 迦勒底		
+Chinese	迦西斐雅	jia1 xi1 fei3 ya3	加西匪雅; 加西斐亚		
+Chinese	追喊	zhui1 han3	追喊; 追寒		
+Chinese	追想	zhui1 xiang3	追详; 追想		
+Chinese	送命	song4 ming4			tone
+Chinese	送给	song4 gei3		sun	
+Chinese	逃走	tao2 zou3			short
+Chinese	逃跑罢	tao2 pao3 ba0			short
+Chinese	选	xuan3	玄		
+Chinese	逞	cheng3	成		
+Chinese	遇不见	yu4 bu0 jian4			short
+Chinese	遇着	yu4 zhao2	玉爪; 欲着		
+Chinese	遗命	yi2 ming4		min	
+Chinese	遭遇呢	zao1 yu4 ne0			last vowel open
+Chinese	遮	zhe1		ce	
+Chinese	邪荡	xie2 dang4			tone
+Chinese	釜	fu3	福; 浮		
+Chinese	钉	ding1		din	
+Chinese	钉	ding4		ting	
+Chinese	钉十字架	ding4 shi2 zi4 jia4		si	
+Chinese	钉十字架之	ding4 shi2 zi4 jia4 zhi1		si	
+Chinese	钉十字架罢	ding4 shi2 zi4 jia4 ba0		si	
+Chinese	铁匠	tie3 jiang4			short
+Chinese	铅	qian1		qie	
+Chinese	铙钩	nao2 gou1		gu	
+Chinese	铮铮	zheng1 zheng1		zhong	
+Chinese	银呢	yin2 ne0			short
+Chinese	链	lian4		lie	short
+Chinese	错失呢	cuo4 shi1 ne0			last vowel open
+Chinese	镰刀来	lian2 dao1 lai2		dou	
+Chinese	队伍	dui4 wu0			tone
+Chinese	阴府	yin1 fu3	殷府; 音符		
+Chinese	阿抹	a1 mo3	阿摩		
+Chinese	阿撒泻勒	a1 sa1 xie4 le4	阿萨谢乐		
+Chinese	阿撒泻勒的	a1 sa1 xie4 le4 de0	阿撒谢勒的; 阿萨谢乐的		
+Chinese	阿撒细雅的	a1 sa1 xi4 ya3 de0	阿萨西亚的		
+Chinese	阿散的	a1 san4 de0	阿萨的; 阿散的		last vowel open
+Chinese	陈说呢	chen2 shuo1 ne0			last vowel open
+Chinese	降罚	jiang4 fa2	降伐; 将法		
+Chinese	陷	xian4	献; 险		
+Chinese	隐基底	yin3 ji1 di3			tone
+Chinese	隐藏呢	yin3 cang2 ne0			last vowel open
+Chinese	隔	ge2		ke	
+Chinese	雅代的	ya3 dai4 de0	雅代的; 亚代的		
+Chinese	雅伦	ya3 lun2	亚伦		
+Chinese	雅兰	ya3 lan2	亚兰		
+Chinese	雅利米雅的	ya3 li4 mi3 ya3 de0	亚利米亚的		
+Chinese	雅利西	ya3 li4 xi1			short
+Chinese	雅叔比利恒	ya3 shu1 bi3 li4 heng2	亚舒比利恒; 雅书比利衡		
+Chinese	雅哈悉	ya3 ha1 xi1	雅哈西; 亚哈希		
+Chinese	雅哈悉的	ya3 ha1 xi1 de0			last vowel open
+Chinese	雅哈撒	ya3 ha1 sa1	雅哈萨		
+Chinese	雅完	ya3 wan2	哑完; 亚丸		
+Chinese	雅完的	ya3 wan2 de0	雅丸的; 亚丸的		
+Chinese	雅希细拉	ya3 xi1 xi4 la1	雅兮系拉; 亚西希拉		
+Chinese	雅希细拉的	ya3 xi1 xi4 la1 de0	雅兮兮拉的; 雅西西拉的		
+Chinese	雅弗勒	ya3 fu2 le4	亚福勒; 雅弗勒		short
+Chinese	雅弗勒的	ya3 fu2 le4 de0	亚福乐的; 雅福乐的		
+Chinese	雅悯族	ya3 min3 zu2			tone
+Chinese	雅拉的	ya3 la1 de0	亚拉的		
+Chinese	雅挪哈	ya3 nuo2 ha1	亚诺哈		
+Chinese	雅挪哈的	ya3 nuo2 ha1 de0	亚诺哈的		
+Chinese	雅撒尼亚	ya3 sa1 ni2 ya4	亚撒尼亚		
+Chinese	雅斤族	ya3 jin1 zu2	亚金族; 雅金族		
+Chinese	雅朔班	ya3 shuo4 ban1	亚硕般		
+Chinese	雅煞珥	ya3 sha4 er3	亚沙尔; 雅沙尔		
+Chinese	雅述	ya3 shu4	亚树; 雅树		
+Chinese	雅述族	ya3 shu4 zu2	雅树族; 亚数足		
+Chinese	雅述的	ya3 shu4 de0	雅树的; 亚树的		
+Chinese	雅雷俄珥金的	ya3 lei2 e2 er3 jin1 de0	亚雷厄金的		
+Chinese	雅非亚	ya3 fei1 ya4	亚非亚		
+Chinese	雅顿	ya3 dun4	亚顿; 雅顿		
+Chinese	雇工	gu4 gong1			tone
+Chinese	雹子	bao2 zi0	包子; 薄子		
+Chinese	霉烂	mei2 lan4		la	
+Chinese	革	ge2		ga	
+Chinese	革哩底	ge2 li3 di3			tone
+Chinese	革尼土的	ge2 ni2 tu3 de0			tone
+Chinese	额	e2		o	
+Chinese	风浪	feng1 lang4		fan	
+Chinese	餂	tian3	田; 甜		
+Chinese	饮么	yin4 ma0		jin	
+Chinese	饱享	bao3 xiang3			short
+Chinese	饿了	e4 le0		lo	
+Chinese	驮篓	tuo2 lou3	驼楼; 陀楼		
+Chinese	驼巴多尼雅	tuo2 ba1 duo1 ni2 ya3	托巴多尼亚		
+Chinese	骑	qi2		ci	
+Chinese	骸骨的	hai2 gu3 de0	海谷的; 骸骨的		
+Chinese	骸骨阿	hai2 gu3 a0	还古啊; 海谷啊		
+Chinese	高举	gao1 ju3		zhu	
+Chinese	高高低低的	gao1 gao1 di1 di1 de0		te	short
+Chinese	鬓	bin4	殡; 并		short
+Chinese	鸮鸟	xiao1 niao3			tone
+Chinese	鸽	ge1		gu	short
+Chinese	鸽子	ge1 zi0		guo	
+Chinese	麻瓤	ma2 rang2	马嚷; 麻壤		
+Chinese	默念	mo4 nian4			short
+Chinese	齐	qi2		ci	
+English	Peullethai		pjellithai; pielithi		
+English	Maareh-geba		mayor agiba; mayer agiba		
+English	Appaim		appium		
+English	Iezerite		aezerite		
+English	Gederah		gadira		
+English	Avith		aveth		
+English	Asyncritus		asynchronous		
+English	Tolaite		tolait		
+English	Mahazioth		mahasioth		
+English	Sheshan		shishan		
+English	Nehushta		nehasta; nehashta		
+English	Shagee's		shaggies		
+English	Peresh		piresh		
+English	Raddai		radi; radai		
+English	Shephatiah's		chef bataillez; chef bataia's		
+English	Asiel's		aesiel's; aseels		
+English	Jehozadak		jehozadek; jehozadech		
+English	Lasea		lassia; lasia		
+English	seah		celia; suia		
+English	Hazael's		hazyels		
+English	Shephuphan		shifufan		
+English	Ahilud's		ahylads		
+English	Shahazumah		shehazimah; shahazimah		
+English	Iphtah-el		ifdael		
+English	Jahdiel		jadiel		
+English	Beth-rehob's		beth rehabs		
+English	Accad		aked; acked		
+English	Eleazar's		eliezer's; eliezers		
+English	Reuel		ruel		
+English	Zebidah		zabida; zabaida		
+English	Azriel's		asriel's		
+English	Ammihud's		amihids		
+English	Susa		sousa		
+English	Zophai		zophie		
+English	Ramath-lehi		ramoth lehi		
+English	Beeroth		beirith; beareth		
+English	Gera		ghira; gira		
+English	Chenaanah		canaanah; canana		
+English	Jeshaiah's		jesheas		
+English	Ataroth		attareth		
+English	Raamah's		rehamas; rhaemas		
+English	Bene-jaakan		benajeakin; benedict		
+English	Eranite		aaronite		
+English	Meshech		meshach		
+English	Marah		mara		
+English	Jagur		jaeger		
+English	Kiriath-jearim's		curiothgiarems; kiriath giarems		
+English	Gebalite		gibalite; gebelite		
+English	Nethaniah's		nethanias		
+English	Raphu's		refus; reifus		
+English	Pelatiah		pelletia		
+English	Asarel		assarel		
+English	Allammelech		alamelech		
+English	Jerahmeel		jeromiel; jaramiel		
+English	Kolaiah's		kaleas		
+English	Shaaraim's		shearayams; shayarams		
+English	Merari		mereri		
+English	Sheariah		shiaria; shariah		
+English	Nahalal		nahalel; nehalel		
+English	Azubah		azuba		
+English	Adummim		adamim		
+English	Admah		adma		
+English	Naaran		nairen; naarin		
+English	En-gedi		and gedi		
+English	Anan		anon		
+English	Anah's		anas		
+English	Abimael		abimele		
+English	Semein's		some mans; simeans		
+English	Harorite		herorite		
+English	Hamutal		hemutel		
+English	Regem-melech		righammelech; regamelech		
+English	Iye-abarim		iabarim; iyabarim		
+English	Tebaliah		tebelia		
+English	Telaim		talaim		
+English	Isshiah's		ishias		
+English	Nacon's		nakans; nakins		
+English	Zerahiah's		zerahia's		
+English	Senaah		sanea; saneah		
+English	Gederathite		gadirathite		
+English	Ahuzzath		ahazeth		
+English	Shuah		shua		
+English	Elioenai		eleoeni		
+English	Ami's		amize		
+English	Alush		eilish		
+English	Abel-maim		able ma'am		
+English	Meonothai		mianathai; mianithi		
+English	Irijah		erija; erijah		
+English	Shimeath's		shemiath's; shemiaths		
+English	Eliahba		eliaba; eliabah		
+English	Uzziah's		isaiah's		
+English	Machir's		make yours		
+English	Ahimaaz		ahimaz		
+English	Jeiel		geil; geile		
+English	Pasach		pesach		
+English	Hassenaah's		hassaneas		
+English	Naharai		nehari		
+English	Javan		javen		
+English	Gerar's		girars		
+English	Jehozadak's		jehazadaks; jihazadaks		
+English	Shaaraim		shearam; shayuram		
+English	Anab		aenab; aenob		
+English	Iye		ayah		
+English	Jeberekiah's		jeberakias		
+English	Nahaliel		nihaliel; nihilial		
+English	Giddalti		g'dal tai; gedal tai		
+English	Beth-pazzez		beth pazes		
+English	Helem		helam		
+English	Ebez		ebess; ebaz		
+English	Harodite		herodite		
+English	Ezbai's		esbys		
+English	Eltekeh		el teke; el te ke		
+English	Baal-peor		bale pure; bail pure		
+English	Shecaniah		shekinah; shekinia		
+English	Shaveh-kiriathaim		shavecuria theum		
+English	Azmon		asmon		
+English	Jehieli		jehiali; jehiili		
+English	Shapham		shave them; shafamma		
+English	Nahalol's		nehalals		
+English	Telassar		telassasar		
+English	Azubah's		azubas		
+English	owe				
+English	O sea		osea; oc		
+English	Caleb-ephrathah		calebephratha; kala befretha		
+English	Geshur		geeshur; gesher		
+English	Iezer		aeser; aeaser		
+English	Ebiasaph's		ebiassafs; ebiasavs		
+English	Shelemiah's		shelamias; shalamias		
+English	Adaiah's		adaea's		
+English	Eliada		eliade; eliadeh		
+English	Zereth		zerath		
+English	Melchi's		melchized		
+English	Eleazar		eliezer		
+English	Semein		simeon		
+English	Happizzez		hapazes; hapizes		
+English	Athach		athak; atheck		
+English	Uzziel's		aziel's; azieles		
+English	Nethanel's		nathanels		
+English	Elealeh		eliele		
+English	gerah		ghira; geera		
+English	Eleasah		elieasa; eliasa		
+English	Azekah		azica; azika		
+English	oh				
+English	Naam		nahum; naham		
+English	Amon's		amens		
+English	Alemeth		alameth		
+English	Azaz		azas		
+English	Leummite		liamite		
+English	Adin's		aedans		
+English	Kiriathaim		kyriotheum		
+English	Vaizatha		vesatha		
+English	Hagar		hager		
+English	Ahitub		ahitab		
+English	Adoraim		adoreum; adoraeum		
+English	Rephaim		refaum; rephaeum		
+English	Agur's		agers		
+English	Ramathaim-zophim		ramothaem zophim		
+English	Kallai		kali		
+English	Kiriath-arba		kyriatharba		
+English	Sheresh		shiresh		
+English	Ain		aeon		
+English	Elon-beth-hanan		elon bethainen; ilanbeth hanan		
+English	Gaddiel		gadiel		
+English	Jeshanah		jashana		
+English	Pagiel's		pagials		
+English	Sepharad		sephirad		
+English	Jerahmeel's		jaramiel's; geromiel's		
+English	Azgad's		asgids		
+English	Aram-naharaim's		aramne harams; aramneharaums		
+English	Ampliatus		empliatus; impliatus		
+English	Abinoam's		abinoums; abinuums		
+English	Nahamani		nehemeni		
+English	Ehud's		eheds		
+English	Shur		shor; shore		
+English	Ahian		ahain; achaean		
+English	Rephaiah's		reffea's; raffaeus		
+English	Ahisamach's		ahissamex; ahissamix		
+English	Chileab		kiliab		
+English	Azaniah's		azanias		
+English	Chenaanah's		canaanis; canaanas		
+English	Abi-albon		abialbin		
+English	Anammelech		enamelech		
+English	Ezion-geber		easy on geber		
+English	Azbuk's		asbix; asbyx		
+English	Zophai's		zophies		
+English	Aiath		ayyeth; ayeth		
+English	Shallum		shalom; shalem		
+English	Chelub		kilob		
+English	Jerioth		jarioth		
+English	Girzite		gerzite; gersite		
+English	one percent		one		
+English	Hodaviah		hoduvaya		
+English	Ituraea		eteria; ituria		
+English	Athaiah		athea		
+English	Aiah's		ayahs; ayas		
+English	Geshan		gishan		
+English	Lema Sabachthani		lama sabachthani		
+English	Ahitub's		ahitibs		
+English	Nebuzaradan		neb yaz a r a d n		
+English	Heleph		hilef		
+English	Sallu		sallow		
+English	Atad's		aetids		
+English	Sela-hammahlekoth		selahemalekoth		
+English	En-rogel		and rogel		
+English	Shealtiel		shialtiel; xialtiel		
+English	Zurishaddai's		zurishadiz; zrishaddies		
+English	Helem's		helims		
+English	Aharah		ahara		
+English	Ephes-dammim		ephesdamim; ephesdamem		
+English	Beth-rehob		beth rehab		
+English	Anaiah		aenea; anea		
+English	Zemirah		zamira; zemira		
+English	Mahaneh-dan		mahanadan; mehanadan		
+English	Hariph		harith; harifi		
+English	Zerahiah		zerahia		
+English	Mattaniah's		matanias		
+English	Horonaim's		horoniums; horoniam's		
+English	Lael's		laos		
+English	Assos		assis		
+English	Shaharaim		shayharam; sheheraim		
+English	Puteoli		puteali; puteli		
+English	Ben-hanan		benhanan		
+English	Enaim		anaeum		
+English	Abihud		abihid		
+English	Eliphal		elifal		
+English	eleven hundred		one thousand one hundred		
+English	Susi's		suicide		
+English	Hazaiah		haseah		
+English	Joshaviah		joshua; joshuaia		
+English	Maaseiah		maaseah		
+English	Reelaiah		realeah		
+English	Jehoaddah		jehoiada		
+English	Sharezer		sharizer		
+English	Rephaiah		refaea; raffaea		
+English	Ebiasaph		ebiasef; ebayasaf		
+English	Baaseiah		baasea; baacea		
+English	Zeeb		zeab		
+English	Haahashtari		hahashtari; hachashterai		
+English	Abiasaph		abiasif; abiasuf		
+English	Aphiah's		afia's; afias		
+English	Sheal		sheol; sheil		
+English	Ahi		ahai		
+English	Coniah		konaya; konia		
+English	Gebal's		gebells; gebel's		
+English	Hazael		haziel		
+English	Terah		tira		
+English	Naomi's		naomies		
+English	Zebina		zabina		
+English	Jedaiah		jedaea; jedea		
+English	Gebalite's		gebelites		
+English	Huri		hurai		
+English	Hareph		heref		
+English	Ahiam		ahayam; ahayim		
+English	En-mishpat		and mishpat		
+English	Joiarib		joirib		
+English	Berechiah's		barakias		
+English	Helek		helic; helac		
+English	Eliphaz's		eliphazes		
+English	Jehozabad		jehazabed; jehazabad		
+English	Ptolemais		ptolemaeus		
+English	Shenazzar		shanazar		
+English	Mahseiah's		messias		
+English	Mephaath		mephioth; mephia'th		
+English	Euroclydon		eurachlidon; ithriama euraclodon		
+English	Eliehoenai		eliahoani		
+English	Meshezabel's		meshesebels; meshazabels		
+English	Jaaziah		jehaziah		
+English	Eleadah		eliada; eliade		
+English	Tob-adonijah		tabadonijah		
+English	Delaiah		delea; deleah		
+English	Seraiah		serea		
+English	Teresh		tiresh		
+English	Beraiah		berea		
+English	Mehujael		mahujil		
+English	Chenani		canani; kanani		
+English	Hananiah's		hananias		
+English	Gederothaim		getterothaem; getter a tham		
+English	Phanuel's		fanules		
+English	Geshurite		gesherite		
+English	Chephirah		kephira		
+English	Meraiah		maria; marea		
+English	Meshullemeth		mishalometh		
+English	Hagar's		hagers		
+English	Beth-arabah's		beth erebus		
+English	Zerah		zira		
+English	Jaazaniah		jehazaniah; jea zaniah		
+English	Moserah		mozira		
+English	Naarah		naira		
+English	Sirah		syrah; saira		
+English	Chesulloth		kaisalath; kaisaleth		
+English	Enoch's		enix		
+English	Adalia		adelia		
+English	Appaim's		appiums		
+English	Methusael		methusel		
+English	Huri's		hurais; hurise		
+English	Jaasiel		jaciel; jaesiel		
+English	Aijalon		ajalon		
+English	Hazaiah's		hazeas; hazaea's		
+English	Ginnethon		ginnathon; ginathon		
+English	Aniam		anayim; anium		
+English	Beth-diblathaim		beth de blithaem; bethdiblatham		
+English	Azgad		asgid		
+English	Pedaiah		pidea; padea		
+English	Hothir		hother		
+English	Reaiah		rea; rhea		
+English	Peleth's		pelathse		
+English	Benaiah's		baneas; binaez		
+English	Machnadebai		mcnataby; macnatabi		
+English	Maadai		maedi; maedai		
+English	Ahihud		ahihad		
+English	Hazar-enan		hazarinan		
+English	Chemosh		chemish		
+English	Eleadah's		eliadas; eliedas		
+English	Meshezabel		mishazabel		
+English	Adnah		adna		
+English	Zemaraim		zemoraeum; zemmoraeum		
+English	Abiel's		abiles		
+English	Lasha		lacia		
+English	Geuel		geyuel		
+English	Bezalel		basaliel; bezaliel		
+English	Gebim's		gebums; gibams		
+English	Rameses		ramesses		
+English	Gerizim		gerism		
+English	Mizpeh		mispe		
+English	Kehelathah		cahelitha		
+English	Gittaim		get am		
+English	Aphik		aphek		
+English	Beon		bein'; behan		
+English	Aiah		aya		
+English	Ibleam		ibliam		
+English	Attalia		ataliah		
+English	Tabeal's		tabiels; tabiel's		
+English	Hakupha's		hakufas		
+English	Adoni-bezek		adonai bezek		
+English	Ahasbai's		ahaspize; ahaspis		
+English	Shabbethai		shabbathi		
+English	Pochereth-hazzebaim's		pachareth has abams		
+English	Tahan's		tehans		
+English	Rehoboth-Ir		rehobothir		
+English	Baara		beira; beara		
+English	Meroz		miras		
+English	Meshullam's		mishellums; mishalams		
+English	Merathaim's		marathaeums; marathams		
+English	Hannathon		hanathon		
+English	Beth-biri		beth birai; beth beari		
+English	Jeshaiah		jesheah; jeshea		
+English	Ahlab		alab; kizibi olib		
+English	Amal		amel		
+English	Ahuzzam		ahazam		
+English	Elasah		elisa		
+English	Ophrah		afra		
+English	Reaiah's		rhea's; rieas		
+English	Recah		rekha; reka		
+English	Keros'		keras; kiras		
+English	Tabeel		tabiel		
+English	Jeiel's		jeiolze; gioza		
+English	Ellasar		elessar		
+English	Gibea's		giabeas; giubias		
+English	Bealoth		beoloth		
+English	Ananiah		ananiya		
+English	Pekahiah's		pekahias		
+English	Eleasah's		elieces		
