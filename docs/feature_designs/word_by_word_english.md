@@ -359,7 +359,8 @@ recorded, because one obvious mistake spoils the recording for learners. So befo
   1915 ([CrossWire's copy](https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/ISBE.zip)), which marks the
   stress of nearly every Bible name.
   - CMUdict's names often follow modern given names, such as Nathanael, so they don't win over the other two.
-  - The maintainer chose some by ear: Siloam (sigh-LOH-um), Aenon (AY-non), and "eye" for the -i that ends a name.
+  - The maintainer chose some by ear: Siloam (sigh-LOH-um), Aenon (AY-non), and "eye" for the -i that ends a name, except
+    in Naomi (nay-OH-mee) and Vashti (VASH-tee).
 - **Chinese:** the app's pinyin is right for most characters, but the 1919 text has names, old words and characters with
   two readings that it misses. All 921,000 characters were checked, in two ways:
   - **Against a dictionary.** Every different word's reading was compared with
@@ -375,8 +376,15 @@ recorded, because one obvious mistake spoils the recording for learners. So befo
     - The dictionary, or a choice of the maintainer, sometimes stays against the reader: 誰 is shéi and 血 is xuè.
       Those places are in [TO_CHECK.md](../../scripts/word-by-word/TO_CHECK.md).
   - **一 and 不** change with the next syllable, so every one was checked against that rule and the reader.
-- **After recording:** each Chinese verse goes through speech recognition, and its pinyin is compared
-  with the app's.
+- **The sound of every Mandarin syllable,** in the verses and in the single words (2026-12-25):
+  - Meta's MMS tells which near syllable each one could be mistaken for. It has habits of its own, and doubts 二 and 三 in
+    the human recording just as often. So a doubt counts when a second check agrees: is the syllable closer to this voice's
+    own clear examples of the right sound, or of the wrong one?
+  - Neither check notices a sound the voice always gets wrong. So 73,000 syllables were compared with the human reader's
+    in the same verses. Kokoro was the clearer of the two (2.4% doubted, against 4.0%), but it alone said 呢 like "na", 塵 like
+    "cheng", 算 like "sun", 仍 like "ren" and sometimes 內 like "nai".
+  - Those sounds now have phonemes of their own (`voices.py`), and a verse that was still unclear is said another way
+    ([`zh-verse-ways.json`](../../scripts/word-by-word/sounds/zh-verse-ways.json)).
 - Everything flagged goes on the review list (see [Checks and review](#checks-and-review)). Its fixes go
   into the pronunciation tables, which every later run uses.
 

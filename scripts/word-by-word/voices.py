@@ -63,6 +63,12 @@ EN_SOUNDS = {w: v[0] for f in ("en-names.json", "en-words.json") for w, v in _ta
 PAIR_WORDS = {"live": "lˈɪv", "use": "jˈuz"}  # pairs are dictionary-form verbs: to live, to use
 PAIR_SOUNDS = _table("en-pair-words.json")["pairs"]
 CLEAREST = _table("en-clearest.json")["words"]  # {word: [phonemes, speed]}
+# Kokoro often says 塵 as "cheng", 算 as "sun" and 仍 as "ren", where a human reader is clear. It says these right.
+ZH_CLEARER = {"ㄔㄣ": "ㄔㄣɲ", "ㄙ万": "ㄙwㄢ", "ㄖㄥ": "ㄖㄜŋ"}
+# At the end of a clause, Kokoro opens a light e to an a: 呢 came out as "na" and 甚麼 as "shen-ma". With these phonemes
+# at this speed, the vowel is where a human reader's is.
+ZH_LIGHT_END = {"ㄋㄜ5": "ㄋㄜəə5", "ㄇㄜ5": "ㄇㄜə5"}
+ZH_LIGHT_END_SPEED = 1.0
 
 
 # ---------------------------------------------------------------- Mandarin sounds
@@ -79,7 +85,8 @@ def _syllable(p):
 
 def _zh_phonemes(ini, fin):
     phones = "_".join(p for pair in zip(ini, fin) for p in pair if p).replace("_eR", "_er").replace("R", "_R")
-    return "".join(ZH_MAP.get(p, "❓") for p in re.sub(r"(?=\d)", "_", phones).split("_"))
+    phonemes = "".join(ZH_MAP.get(p, "❓") for p in re.sub(r"(?=\d)", "_", phones).split("_"))
+    return re.sub("|".join(ZH_CLEARER), lambda m: ZH_CLEARER[m[0]], phonemes)
 
 
 # ---------------------------------------------------------------- sound
@@ -260,16 +267,34 @@ class Reader:
             start = end
         return pieces + [(start, len(ps))]
 
-    def chinese(self, text, words, pinyin, speed, slower=None, length=None):
+    def chinese(self, text, words, pinyin, speed, slower=None, length=None, alone=(), sounds=None):
         """Read a verse: (sound, [(character, start, end)] in seconds). slower: {character's number: its own speed}.
-        length: read it as Kokoro reads a text of this many sounds. Its voice has a slightly different delivery for each."""
+        length: read it as Kokoro reads a text of this many sounds. Its voice has a slightly different delivery for each.
+        alone: the clauses with these characters are read one at a time, not in one go with the rest.
+        sounds: {character's number: its phonemes, instead of the usual ones}."""
         voice = self.zh_voice
         if length:
             pack = self.zh.load_voice(voice)
             voice = pack[length - 1:length].expand_as(pack)
         ps, spans, cuts = self._verse_phonemes(text, words, pinyin)
+        light = {i: ZH_LIGHT_END[ps[a:b]] for i, (_, a, b) in enumerate(spans)
+                 if ps[a:b] in ZH_LIGHT_END and not re.match(r"[/\w]", ps[b:])}
+        slower = {**dict.fromkeys(light, ZH_LIGHT_END_SPEED), **(slower or {})}
+        for i, own_sound in {**light, **(sounds or {})}.items():
+            _, a, b = spans[i]
+            more = len(own_sound) - (b - a)
+            move = lambda x: x + more if x >= b else x
+            ps = ps[:a] + own_sound + ps[b:]
+            spans = [(c, move(x), move(y)) for c, x, y in spans]
+            cuts = [move(x) for x in cuts]
         wavs, times, offset = [], [], 0
-        for a, b in self._pieces(ps, cuts):
+        ends = {0, len(ps)}
+        for i in alone:
+            at = spans[i][1]
+            ends |= {max([x for x in cuts if x <= at], default=0), min([x for x in cuts if x > at], default=len(ps))}
+        pieces = [(x + a, x + b) for x, y in itertools.pairwise(sorted(ends))
+                  for a, b in self._pieces(ps[x:y], [c - x for c in cuts if x < c < y])]
+        for a, b in pieces:
             piece = ps[a:b]
             lead = len(piece) - len(piece.lstrip())
             piece = piece.strip()
@@ -315,6 +340,9 @@ class Reader:
         units = []
         for word, pinyin, slower in [*items, *others]:
             whole, per = self._word(word, pinyin)
+            if re.fullmatch("[ㄋㄇㄌㄉ]ㄜ5", per[-1]):  # a word is cut from a list, where this is enough
+                per = [*per[:-1], per[-1].replace("ㄜ", "ㄜə")]
+                whole = "".join(per)
             little = len(word) == 1 and pinyin[0][-1] in "05"
             units.append((whole, (ZH_LITTLE_SPEED if little else ZH_WORD_SPEED) * slower, [len(p) for p in per]))
         units, spare = units[:len(items)], itertools.cycle(units[::-1])

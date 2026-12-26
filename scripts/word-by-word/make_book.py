@@ -153,8 +153,9 @@ def make_chapter(reader, library, name, verses, out_dir):
             report.append(f"- {x['ref']}: 見上節 (merged into the verse before): English only")
         else:
             way = x["way"] or {}
-            slower = {int(i): speed for i, speed in way.get("slower", {}).items()}
-            wav, times = reader.chinese(x["text"], x["split"], x["pinyin"], voices.ZH_VERSE_SPEED, slower, way.get("length"))
+            slower, sounds = ({int(i): value for i, value in way.get(k, {}).items()} for k in ("slower", "sounds"))
+            wav, times = reader.chinese(x["text"], x["split"], x["pinyin"], voices.ZH_VERSE_SPEED, slower, way.get("length"),
+                                        way.get("alone", ()), sounds)
             start = put(finish(wav))
             silence(GAP["after_zh_verse"])
             blessed_is = bool(x["bsb"] and re.search(r"\bblessed (?:is|are)\b", x["bsb"], re.I))
