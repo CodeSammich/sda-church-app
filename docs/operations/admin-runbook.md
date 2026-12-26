@@ -765,7 +765,8 @@ upload by hand are in
 
 The automatic checks don't use a real phone. **Android audio e2e** runs on an emulator
 (host failover, one chapter change with the screen off, recovery after the connection
-drops), **iOS key screens** checks the key screens on a simulated iPhone and iPad,
+drops), **iOS key screens** checks the key screens on a simulated iPhone, iPad, and
+iPhone Duo,
 and **Android key screens** on Android emulators. So before
 releasing a build to the public, check it by hand on one iPhone and one Android phone,
 installed from TestFlight and from the Play Store's internal testing link. Copy this
@@ -912,7 +913,8 @@ into `main`, and can be run manually on any branch.
 It builds the app once, without signing, for an Apple Silicon Mac, and shares it with
 five runners, one per key-screen group, which run at once. Each launches the app on a
 simulated iPhone, captures its group of the key screens in `test/screens/screens.json`
-(142 screenshots of 63 screens in all, then their 90 iPad shots), and checks their text with
+(142 screenshots of 63 screens in all, then their 90 iPad shots and 15 iPhone Duo shots),
+and checks their text with
 `scripts/check-screens.cjs`. Two of them check that Bible audio plays and that a
 children's lesson opens in Quick Look (#551). If one fails, the group's step summary
 says whether the network was the cause. If it was, run the failed jobs again; if not,
