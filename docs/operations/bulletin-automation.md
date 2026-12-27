@@ -1576,6 +1576,12 @@ the two typed titles, or both numbers, match the hymn found. Otherwise the typed
 title stays, so a number from another hymnal can't print the wrong hymn.
 Parentheses with a verse number, such as `(verses 1, 3)`, print as typed.
 
+Spaces are optional. A number typed right against its title, `436歡樂安息日`,
+prints with a space after it (`spacePrintedHymnNumber_`). The title in
+parentheses can have a plain number too, `436歡樂安息日(383 O Day of Rest and
+Gladness)`, if the title after it is in the hymnal
+(`labelPrintedInnerHymnNumber_`); `(3 verses)` is still a note.
+
 #### Several special music pieces
 
 Pieces separated by semicolons print in the order typed, on two lines at most

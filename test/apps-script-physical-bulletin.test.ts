@@ -3489,6 +3489,30 @@ describe('printed bulletin Apps Script helpers', () => {
     expect(print('436 歡樂安息日 (verses 1, 3)')).toEqual(
       both('436 歡樂安息日 (verses 1, 3)\nAH 383 O Day of Rest and Gladness'),
     );
+
+    // Typed without spaces, or with a plain number beside each title.
+    for (const hymn of [
+      '436歡樂安息日',
+      '436歡樂安息日(O Day of Rest and Gladness)',
+      '436歡樂安息日（383 O Day of Rest and Gladness）',
+      '436 歡樂安息日 (383. O Day of Rest)',
+    ]) {
+      expect(print(hymn)).toEqual(both('436 歡樂安息日\nAH 383 O Day of Rest and Gladness'));
+    }
+    for (const hymn of [
+      '歡樂安息日(O Day of Rest and Gladness)',
+      '第436首歡樂安息日',
+      'AH 383O Day of Rest and Gladness(436欢乐安息日)',
+      '歡樂安息日(383 O Day of Rest and Gladness)',
+    ]) {
+      expect(print(hymn)).toEqual(both('第436首 歡樂安息日\nAH 383 O Day of Rest and Gladness'));
+    }
+    // The number inside is another hymnal's: the title finds the hymn.
+    expect(print('436奇異恩典(73 Amazing Grace)')).toEqual(both('436 奇異恩典\nAH 108 Amazing Grace'));
+    // A plain number with no hymn title after it is a note.
+    expect(print('436歡樂安息日(3 verses)')).toEqual(
+      both('436 歡樂安息日(3 verses)\nAH 383 O Day of Rest and Gladness'),
+    );
   });
 
   it('prints several special music pieces on two lines at most', () => {
