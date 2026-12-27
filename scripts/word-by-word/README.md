@@ -5,7 +5,7 @@ of the Chinese Union Version (CUV), then all its words one at a time with their 
 Berean Standard Bible (BSB). The design is in
 [docs/feature_designs/word_by_word_english.md](../../docs/feature_designs/word_by_word_english.md).
 
-The recordings are about 700 hours and 15 GB, so they aren't in this repository.
+The recordings are 677 hours and 14.6 GB, so they aren't in this repository.
 
 ## What's here
 
@@ -17,6 +17,7 @@ The recordings are about 700 hours and 15 GB, so they aren't in this repository.
 | `sounds/en-pair-words.json` | English words with two sounds, such as "record", settled by their Chinese word. 所念的 takes the entry of 所念 or 念 if it has none of its own |
 | `sounds/en-verse-words.json` | Words of the English verses whose sound depends on the verse, such as "live" and "lead" |
 | `sounds/zh-readings.json` | Mandarin readings that correct the app's pinyin |
+| `sounds/zh-verse-ways.json` | Mandarin verses with a syllable that was harder to make out than in a human reading, and the way they are said instead: that character slower or with other phonemes, its clause by itself, or the voice's delivery for another length of text |
 | `sounds/zh-tones.json` | What each Mandarin tone sounds like in this voice. `tones.py` learned it from the voice itself and uses it to check every word |
 | `readings.py`, `voices.py` | How each character is read, and the two voices |
 | `words.py`, `tones.py`, `syllables.py`, `listener.py` | Say every Chinese word for the whole Bible, check its tones, sounds and length, have speech recognition write it down, and keep the best clip |
@@ -24,7 +25,7 @@ The recordings are about 700 hours and 15 GB, so they aren't in this repository.
 | `check_audio.py`, `make_zips.py` | Check the recordings, and pack them for sharing |
 | `make_app_pinyin.py` | Gives the app's pinyin the same Mandarin readings (`services/BiblePinyinFixes.json`) |
 | [`TO_CHECK.md`](TO_CHECK.md) | What the checks couldn't settle, with its verse: undecided readings, splits and English words |
-| [`to-check-words.tsv`](to-check-words.tsv) | The single words of the recording that a program wasn't sure of |
+| [`to-check-words.tsv`](to-check-words.tsv), [`to-check-verses.tsv`](to-check-verses.tsv) | The single words, and the syllables of the verses, that a program wasn't sure of |
 | [`RULES.md`](RULES.md), `key-terms.json`, `bsb-peoples.txt` | The rules the pairs follow |
 
 The verses themselves come from the app's own files in `assets/bible`.
@@ -60,6 +61,9 @@ python make_zips.py                       # the zip files for sharing
   down. The best clip is kept in `words/`, and every chapter uses it. Words that still aren't right are listed at the end of its output and in [TO_CHECK.md](TO_CHECK.md).
 - **One of the checks may not be used commercially.** `syllables.py` listens with Meta's MMS model (CC BY-NC 4.0). It only
   chooses between clips, and nothing of it is in the recordings.
+- **To get the same clips again,** unpack `cuv-word-by-word-words.zip`, which is shared with the recordings, into `OUT_DIR`
+  first. It holds the chosen clip of every Chinese word. About 2,300 of them came from more tries than `words.py` makes, so
+  without the zip a few words come out less clear.
 - **Remade audio sounds the same,** but the files aren't guaranteed to be identical byte for byte.
 
 ## Correct a mistake

@@ -4,11 +4,11 @@
     python words.py jhn rut    # only these books' words
 
 The Bible has about 24,000 different words. Each is said at least TAKES times, among other words. A clip is good when
-every syllable has the tone it should have (tones.py), none sounds like another syllable (syllables.py), it isn't too
-short to catch, and it doesn't run into the next word. A word without a good clip is said again in other ways, up to
-MOST times. Then a listener that knows Chinese writes the best clip of every word down, twice (listener.py). A word it
-writes down wrong is said again up to AGAIN times, and the clip it hears best is kept. The same clip is used in every
-chapter, so checking these clips checks every word of the recording.
+every syllable has the tone it should have (tones.py), none sounds like another syllable (syllables.py), a light e at its
+end hasn't opened to an a, it isn't too short to catch, and it doesn't run into the next word. A word without a good clip
+is said again in other ways, up to MOST times. Then a listener that knows Chinese writes the best clip of every word down,
+twice (listener.py). A word it writes down wrong is said again up to AGAIN times, and the clip it hears best is kept. The
+same clip is used in every chapter, so checking these clips checks every word of the recording.
 
 It writes to OUT_DIR/words:
 - words.i16, the clips one after another, 24 kHz;
@@ -44,6 +44,10 @@ SHORTEST = {1: 0.36}  # seconds a word of one syllable has to sound; longer word
 EACH = 0.28
 
 
+# The voice opens the vowel of a light word at the end: 呢 becomes "na". A human reader's is at 460 to 690 Hz.
+LIGHT_E, OPEN, OPENED = {"ne0", "me0", "le0", "de0", "zhe0", "ge0"}, 640, 250
+
+
 def word_key(word, pinyin):
     return f"{word} {' '.join(own_tones(word, pinyin))}"
 
@@ -64,6 +68,13 @@ def clearness(pinyin, fits):
     """1 when every syllable sounds like itself, near 0 when one is lost."""
     over = max(fit - (NEAR_LIGHT if p[-1] == "0" else NEAR) for p, (fit, _) in zip(pinyin, fits))
     return min(1.0, max(0.05, 1 - over / LOST))
+
+
+def closed(pinyin, clip):
+    """1 unless a light e at the end has opened towards an a."""
+    if pinyin[-1] not in LIGHT_E:
+        return 1.0
+    return min(1.0, max(0.05, 1 - ((tones.openness(clip, SR, len(clip) / SR - 0.35) or 0) - OPEN) / OPENED))
 
 
 def heard_right(times):
@@ -94,6 +105,7 @@ class Sayer:
             sure = float(min(likely[range(len(t)), [int(x) - 1 for x in t]]))
             enough = shortfall(k, clip)
             score = min(1.0, sure / SURE) * min(1.0, enough) * clearness(k.split()[1:], fits) * (1 if alone else 0.3)
+            score *= closed(k.split()[1:], clip)
             notes = ["".join(str(x + 1) for x in likely.argmax(axis=1)), round(sure, 2), max(fits)[1], round(max(fits)[0], 1)]
             out.append((score, (clip.clip(-1, 1) * 32767).astype(np.int16), sure, notes, r, t))
             if enough < 1:

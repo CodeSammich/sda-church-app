@@ -333,9 +333,9 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
     licensed CC-BY-NC 4.0, for non-commercial use only. So it only checks: this one-off test, the
     [readings](#pronunciation-checks) and the single words. None of its output ships.
   - The timings are bundled with the app, like the others.
-- **Size and time (measured on the whole Bible, 2026-12-24):**
-  - The 1,189 chapters are 702 hours and 15.2 GB, at 48 kbps mono. A middling chapter is 33 minutes; Psalm 119,
-    the longest, is 2 hours 33 minutes.
+- **Size and time (measured on the whole Bible, 2026-12-26):**
+  - The 1,189 chapters are 677 hours and 14.6 GB, at 48 kbps mono. A middling chapter is 32 minutes; Psalm 119,
+    the longest, is 2 hours 28 minutes.
   - It took 6.5 hours on the maintainer's 8 GB graphics card, making two books at a time.
 
 ### Pronunciation checks
@@ -359,7 +359,8 @@ recorded, because one obvious mistake spoils the recording for learners. So befo
   1915 ([CrossWire's copy](https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/ISBE.zip)), which marks the
   stress of nearly every Bible name.
   - CMUdict's names often follow modern given names, such as Nathanael, so they don't win over the other two.
-  - The maintainer chose some by ear: Siloam (sigh-LOH-um), Aenon (AY-non), and "eye" for the -i that ends a name.
+  - The maintainer chose some by ear: Siloam (sigh-LOH-um), Aenon (AY-non), and "eye" for the -i that ends a name, except
+    in Naomi (nay-OH-mee) and Vashti (VASH-tee).
 - **Chinese:** the app's pinyin is right for most characters, but the 1919 text has names, old words and characters with
   two readings that it misses. All 921,000 characters were checked, in two ways:
   - **Against a dictionary.** Every different word's reading was compared with
@@ -378,8 +379,17 @@ recorded, because one obvious mistake spoils the recording for learners. So befo
   - **The app's pinyin** had the same errors, in about 2% of the Bible's characters. It now shows the recordings'
     readings: `scripts/word-by-word/make_app_pinyin.py` finds the words around a character that settle its reading and
     writes them to `services/BiblePinyinFixes.json`, and `test/cuv-1919-text.test.ts` checks every verse in both scripts.
-- **After recording:** each Chinese verse goes through speech recognition, and its pinyin is compared
-  with the app's.
+- **The sound of every Mandarin syllable,** in the verses and in the single words (2026-12-25):
+  - Meta's MMS tells which near syllable each one could be mistaken for. It has habits of its own, and doubts 二 and 三 in
+    the human recording just as often. So a doubt counts when a second check agrees: is the syllable closer to this voice's
+    own clear examples of the right sound, or of the wrong one?
+  - Neither check notices a sound the voice always gets wrong. So 73,000 syllables were compared with the human reader's
+    in the same verses. Kokoro was the clearer of the two (2.4% doubted, against 4.0%), but it alone said 呢 like "na", 塵 like
+    "cheng", 算 like "sun", 仍 like "ren" and sometimes 內 like "nai".
+  - Those sounds now have phonemes of their own (`voices.py`), and a verse that was still unclear is said another way
+    ([`zh-verse-ways.json`](../../scripts/word-by-word/sounds/zh-verse-ways.json)).
+  - In the finished recording, both checks still doubt 9 of the 921,269 syllables of the verses, eight of them barely. They
+    are in [`to-check-verses.tsv`](../../scripts/word-by-word/to-check-verses.tsv).
 - Everything flagged goes on the review list (see [Checks and review](#checks-and-review)). Its fixes go
   into the pronunciation tables, which every later run uses.
 
