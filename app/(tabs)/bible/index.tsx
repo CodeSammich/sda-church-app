@@ -114,12 +114,23 @@ import {
 } from '@/components/BibleAudioOfflineSection';
 import { BibleAudioDownloadTipMarks } from '@/components/BibleAudioDownloadTipMarks';
 import { getBibleAudioNarratorName } from '@/constants/BibleAudioNarrators';
+import { getBibleTextId, getWordByWordEdition } from '@/constants/WordByWordEditions';
+import { WordByWordNote } from '@/components/WordByWordNote';
+import { WordByWordVerse } from '@/components/WordByWordVerse';
+import {
+  fetchChapterWords,
+  fetchChapterWordTimes,
+  getChineseVerseSkip,
+  type VerseWord,
+  type VerseWordTimes,
+} from '@/services/BibleWordByWord';
 import {
   BIBLE_AUDIO_READERS_STORAGE_KEY,
   CUV_AUDIO_READERS,
   getAudioReaderPreferenceKey,
   getBibleAudioNarrator,
   WORDPROJECT_CREDITS,
+  WORD_BY_WORD_READER,
 } from '@/services/BibleAudioSources';
 import {
   fetchVerseStartTimes,
@@ -234,6 +245,7 @@ const BIBLE_AUDIO_READERS_KEY = BIBLE_AUDIO_READERS_STORAGE_KEY;
 const BIBLE_AUDIO_SOURCES_KEY = 'user-bible-audio-sources';
 const BIBLE_SHOW_PINYIN_KEY = 'user-bible-show-pinyin';
 const BIBLE_DUAL_LANGUAGE_KEY = 'user-bible-dual-language';
+const BIBLE_READ_CHINESE_VERSE_KEY = 'user-bible-read-chinese-verse';
 const BIBLE_SUPPORTING_TRANSLATION_KEY = 'user-bible-supporting-translation';
 const SUPERSCRIPT_MARKER_PATTERN = /([⁰¹²³⁴⁵⁶⁷⁸⁹⁺]+)/g;
 
@@ -314,6 +326,10 @@ const uiLabels = {
     audioLanguage: 'Audio language',
     mandarin: 'Mandarin',
     cantonese: 'Cantonese',
+    wordByWord: 'Word by word',
+    readChineseVerse: 'Read the Chinese verse first',
+    readChineseVerseHelp:
+      'Turn this off to hear only the words, each with its English, and then the English verse. A chapter’s first verse is always read.',
     cantoneseAudioCredit: 'Cantonese audio: WordProject (wordproject.org)',
     spanishAudioCredit: 'Spanish audio: WordProject (wordproject.org)',
     chooseNarrator: 'Choose narrator',
@@ -351,6 +367,11 @@ const uiLabels = {
     requestTranslationPrompt: 'Which Bible translation or language would you like in the app?\n\n',
     dualLanguage: 'Dual-language reading',
     dualLanguageHelp: 'Show a supporting translation beneath each verse.',
+    dualLanguageAlways:
+      'Always on in this Bible, which has the English verse under each one. Your setting for the other Bibles stays the same.',
+    wordByWordEditions: 'Word by word, for learning English (machine translated)',
+    wordByWordNote:
+      'The computer adds English to each word.\nFor learning English only; not a Bible translation.',
     primaryTranslation: 'Primary',
     primaryTranslationHelp: 'Larger text and the default audio.',
     supportingTranslation: 'Supporting',
@@ -399,6 +420,9 @@ const uiLabels = {
     audioLanguage: '朗讀語言',
     mandarin: '國語',
     cantonese: '粵語',
+    wordByWord: '逐字',
+    readChineseVerse: '先讀中文經文',
+    readChineseVerseHelp: '關閉後，只讀每個詞和它的英文，再讀英文經文。每章第一節一律先讀中文。',
     cantoneseAudioCredit: '粵語錄音：WordProject (wordproject.org)',
     spanishAudioCredit: '西班牙語錄音：WordProject (wordproject.org)',
     chooseNarrator: '選擇朗讀者',
@@ -434,6 +458,10 @@ const uiLabels = {
     requestTranslationPrompt: '您希望 App 加入哪個聖經譯本或語言？\n\n',
     dualLanguage: '雙語閱讀',
     dualLanguageHelp: '在每節經文下方顯示輔助譯本。',
+    dualLanguageAlways: '此版本每節經文下方都有英文經文，所以一律開啟。其他譯本的設定不變。',
+    wordByWordEditions: '逐字對照，學習英文用（機器翻譯）',
+    // Broken by hand, so its two lines centre well.
+    wordByWordNote: '電腦為每個詞配上英文，\n僅供學習英文，不是聖經譯本。',
     primaryTranslation: '主要譯本',
     primaryTranslationHelp: '較大字體和預設有聲書。',
     supportingTranslation: '輔助譯本',
@@ -482,6 +510,9 @@ const uiLabels = {
     audioLanguage: '朗读语言',
     mandarin: '国语',
     cantonese: '粤语',
+    wordByWord: '逐字',
+    readChineseVerse: '先读中文经文',
+    readChineseVerseHelp: '关闭后，只读每个词和它的英文，再读英文经文。每章第一节一律先读中文。',
     cantoneseAudioCredit: '粤语录音：WordProject (wordproject.org)',
     spanishAudioCredit: '西班牙语录音：WordProject (wordproject.org)',
     chooseNarrator: '选择朗读者',
@@ -517,6 +548,9 @@ const uiLabels = {
     requestTranslationPrompt: '您希望 App 加入哪个圣经译本或语言？\n\n',
     dualLanguage: '双语阅读',
     dualLanguageHelp: '在每节经文下方显示辅助译本。',
+    dualLanguageAlways: '此版本每节经文下方都有英文经文，所以始终开启。其他译本的设置不变。',
+    wordByWordEditions: '逐字对照，学习英文用（机器翻译）',
+    wordByWordNote: '电脑为每个词配上英文，\n仅供学习英文，不是圣经译本。',
     primaryTranslation: '主要译本',
     primaryTranslationHelp: '较大字体和默认有声书。',
     supportingTranslation: '辅助译本',
@@ -567,6 +601,10 @@ const uiLabels = {
     audioLanguage: 'Idioma del audio',
     mandarin: 'Mandarín',
     cantonese: 'Cantonés',
+    wordByWord: 'Palabra por palabra',
+    readChineseVerse: 'Leer primero el versículo en chino',
+    readChineseVerseHelp:
+      'Desactívelo para oír solo las palabras, cada una con su inglés, y luego el versículo en inglés. El primer versículo del capítulo siempre se lee.',
     cantoneseAudioCredit: 'Audio en cantonés: WordProject (wordproject.org)',
     spanishAudioCredit: 'Audio en español: WordProject (wordproject.org)',
     chooseNarrator: 'Elegir narrador',
@@ -604,6 +642,11 @@ const uiLabels = {
     requestTranslationPrompt: '¿Qué traducción o idioma de la Biblia le gustaría en la app?\n\n',
     dualLanguage: 'Lectura bilingüe',
     dualLanguageHelp: 'Muestra una traducción de apoyo debajo de cada versículo.',
+    dualLanguageAlways:
+      'Siempre activada en esta Biblia, que lleva el versículo en inglés debajo de cada uno. El ajuste de las demás Biblias no cambia.',
+    wordByWordEditions: 'Palabra por palabra, para aprender inglés (traducción automática)',
+    wordByWordNote:
+      'La computadora añade el inglés a cada palabra.\nSolo para aprender inglés; no es una traducción de la Biblia.',
     primaryTranslation: 'Principal',
     primaryTranslationHelp: 'Texto más grande y audio predeterminado.',
     supportingTranslation: 'De apoyo',
@@ -756,6 +799,8 @@ export default function BibleScreen() {
   const getTranslationLabel = (
     translation: (typeof BibleService.SUPPORTED_TRANSLATIONS)[number],
   ) => {
+    const wordByWord = getWordByWordEdition(translation.id);
+    if (wordByWord) return wordByWord.names[language] ?? wordByWord.names.en;
     if (translation.id === 'cmn_cuv') {
       if (language === 'zh') return 'CUV (和合本繁體)';
       if (language === 'zh-cn') return 'CUV (和合本繁体)';
@@ -790,6 +835,7 @@ export default function BibleScreen() {
   // Whether the reader's own following made the last scroll. That moves the
   // text, not the tab bar and audio controls, which stay under the finger.
   const followScrolled = useRef(false);
+  const lastVerseSkipRef = useRef(0);
   const followResumeTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // Selection state
@@ -812,9 +858,19 @@ export default function BibleScreen() {
   const [dualLanguageEnabled, setDualLanguageEnabled] = useState(true);
   const [book, setBook] = useState<BibleService.TranslationBook | null>(null);
   const [chapterNum, setChapterNum] = useState(1);
+  // A word-by-word edition always has its own second Bible under each verse
+  // (#935), which its recording reads too. The reader's dual-language choices
+  // stay as they are for the other Bibles.
+  const wordByWordEdition = getWordByWordEdition(supportedTranslation.id);
+  const chosenSupportingTranslation = wordByWordEdition
+    ? (BibleService.SUPPORTED_TRANSLATIONS.find(
+        ({ id }) => id === wordByWordEdition.verseTranslationId,
+      ) ?? selectedSupportingTranslation)
+    : selectedSupportingTranslation;
+  const isDualLanguage = !!wordByWordEdition || dualLanguageEnabled;
   const supportingTranslation =
-    dualLanguageEnabled && selectedSupportingTranslation.id !== supportedTranslation.id
-      ? selectedSupportingTranslation
+    isDualLanguage && chosenSupportingTranslation.id !== supportedTranslation.id
+      ? chosenSupportingTranslation
       : null;
 
   // Persistence state
@@ -841,6 +897,8 @@ export default function BibleScreen() {
     );
     return getVerseNumberColumnWidth(longestVerse, textScale, osFontScale);
   }, [chapterData, osFontScale, textScale]);
+  // Each verse's words, in a word-by-word edition (#935), loaded with its chapter.
+  const [chapterWords, setChapterWords] = useState<VerseWord[][] | null>(null);
   const [supportingChapterData, setSupportingChapterData] =
     useState<BibleService.TranslationBookChapter | null>(null);
   const supportingChapterLoadAttemptRef = useRef(0);
@@ -851,6 +909,8 @@ export default function BibleScreen() {
     Record<string, string>
   >({});
   const [showPinyin, setShowPinyin] = useState(false);
+  // Whether a word-by-word recording reads each verse in Chinese before its words (#935).
+  const [readsChineseVerse, setReadsChineseVerse] = useState(true);
   const [loading, setLoading] = useState(false);
   const [chapterReloadToken, setChapterReloadToken] = useState(0);
   const chapterLoadAttemptRef = useRef(0);
@@ -920,6 +980,7 @@ export default function BibleScreen() {
           savedShowPinyin,
           savedSupportingTranslationId,
           savedDualLanguage,
+          savedReadChineseVerse,
         ] = await Promise.all([
           AsyncStorage.getItem(BIBLE_TRANS_KEY),
           AsyncStorage.getItem(BIBLE_BOOK_KEY),
@@ -930,6 +991,7 @@ export default function BibleScreen() {
           AsyncStorage.getItem(BIBLE_SHOW_PINYIN_KEY),
           AsyncStorage.getItem(BIBLE_SUPPORTING_TRANSLATION_KEY),
           AsyncStorage.getItem(BIBLE_DUAL_LANGUAGE_KEY),
+          AsyncStorage.getItem(BIBLE_READ_CHINESE_VERSE_KEY),
         ]);
 
         if (savedTransId) {
@@ -972,6 +1034,7 @@ export default function BibleScreen() {
         if (savedDualLanguage !== null) {
           setDualLanguageEnabled(savedDualLanguage !== 'false');
         }
+        setReadsChineseVerse(savedReadChineseVerse !== 'false');
         setSavedVerses(storedVerses);
       } catch (e) {
         console.error('Failed to load Bible selection:', e);
@@ -1020,6 +1083,13 @@ export default function BibleScreen() {
       console.error('Failed to save Bible pinyin preference:', e),
     );
   }, [isPersistenceLoaded, showPinyin]);
+
+  useEffect(() => {
+    if (!isPersistenceLoaded) return;
+    AsyncStorage.setItem(BIBLE_READ_CHINESE_VERSE_KEY, String(readsChineseVerse)).catch((e) =>
+      console.error('Failed to save whether the Chinese verse is read:', e),
+    );
+  }, [isPersistenceLoaded, readsChineseVerse]);
 
   useEffect(() => {
     if (!isPersistenceLoaded) return;
@@ -1339,7 +1409,7 @@ export default function BibleScreen() {
     traditional: string;
     simplified: string;
   }) =>
-    supportedTranslation.id === 'cmn_cu1' ? reader.simplified : reader.traditional;
+    getBibleTextId(supportedTranslation.id) === 'cmn_cu1' ? reader.simplified : reader.traditional;
   const wordProjectCredit = selectedAudioReader
     ? WORDPROJECT_CREDITS[selectedAudioReader]
     : undefined;
@@ -1456,6 +1526,8 @@ export default function BibleScreen() {
   const [audioVerseTimes, setAudioVerseTimes] = useState<{
     key: string;
     times: VerseStartTimes | null;
+    /** When each word is said, in a word-by-word recording (#935). */
+    words: (VerseWordTimes | null)[] | null;
   } | null>(null);
   const audioVerseTimesKey =
     book && selectedAudioReader
@@ -1465,8 +1537,15 @@ export default function BibleScreen() {
     if (!book || !selectedAudioReader || !audioVerseTimesKey) return;
     let cancelled = false;
     fetchVerseStartTimes(supportedTranslation.id, selectedAudioReader, book.id, chapterNum)
-      .then((times) => {
-        if (!cancelled) setAudioVerseTimes({ key: audioVerseTimesKey, times });
+      .then(async (times) => {
+        const words = await fetchChapterWordTimes(
+          supportedTranslation.id,
+          getBibleAudioNarrator(supportedTranslation.id, selectedAudioReader),
+          book.id,
+          chapterNum,
+          times,
+        );
+        if (!cancelled) setAudioVerseTimes({ key: audioVerseTimesKey, times, words });
       })
       .catch((error) => console.warn('Bible audio verse times failed to load', error));
     return () => {
@@ -1507,6 +1586,9 @@ export default function BibleScreen() {
   useEffect(() => {
     if (book) audioResume.follow({ bookId: book.id, chapter: chapterNum });
   }, [book?.id, chapterNum]);
+  // Whether sound is coming out, so the word being said can be counted on
+  // between the player's reports (#935).
+  const isAudioAudible = isPlaying && !audioStatus.isBuffering && scrubPositionMillis === null;
   // The page redraws when this verse changes, not each time the position does.
   const readingVerse = useFromAudioPosition(audioPosition, (audioPositionMillis) =>
     isThisChapterAudioLoaded &&
@@ -1541,6 +1623,22 @@ export default function BibleScreen() {
               viewportHeight - dockViewportLayout.visibleHeight,
             ),
       animated,
+    });
+  };
+  // A word-by-word verse can be taller than the screen, so the reader also
+  // follows the word being said, whenever it's out of view (#935).
+  const followReadingWord = (verse: number, y: number, height: number) => {
+    const layout = verseLayouts.current[verse];
+    if (!layout || !followsReadingVerse.current || isSelectionActive) return;
+    const visibleBottom = viewportHeight - dockViewportLayout.visibleHeight;
+    const wordTop = layout.y + y;
+    const onScreen = wordTop - readerScrollY.current;
+    if (onScreen >= headerHeight && onScreen + height <= visibleBottom) return;
+    forgetPendingScrolls();
+    followScrolled.current = true;
+    scrollRef.current?.scrollTo({
+      y: getCenteredVerseScrollY(wordTop, height, headerHeight, visibleBottom),
+      animated: true,
     });
   };
   useEffect(() => {
@@ -1671,6 +1769,24 @@ export default function BibleScreen() {
     }
     if (!isScrubbingRef.current) {
       setAudioPositionMillis(seekController.pendingPositionMillis ?? positionMillis);
+    }
+    // Leaves out a word-by-word recording's verses in Chinese, if the listener
+    // turned them off (#935).
+    if (!readsChineseVerse && currentPlayerStatus.playing && isThisChapterAudioLoaded) {
+      const times = audioVerseTimes?.key === audioVerseTimesKey ? audioVerseTimes : null;
+      const skipTo =
+        times?.times && times.words && !isScrubbingRef.current && !seekController.isSeeking
+          ? getChineseVerseSkip(times.times, times.words, currentPlayerStatus.currentTime)
+          : null;
+      // Not again for a report from before the jump.
+      if (skipTo !== null && Date.now() - lastVerseSkipRef.current > 1_500) {
+        lastVerseSkipRef.current = Date.now();
+        logForAudioE2e(`skipping a Chinese verse, ${currentPlayerStatus.currentTime} to ${skipTo} s`);
+        audioPlayer
+          .seekTo(skipTo)
+          .then(() => setAudioPositionMillis(skipTo * 1000))
+          .catch((error) => console.warn('Skipping a Chinese verse failed:', error));
+      }
     }
     // `replace()` can finish loading after the original play request. Native
     // players need one explicit play request at that point, but only for a
@@ -2394,12 +2510,16 @@ export default function BibleScreen() {
         setLoading(true);
         setChapterData(null); // Clear old content immediately
         try {
-          const data = await loadBibleChapterWithRetry(
-            supportedTranslation.id,
-            book.id,
-            chapterNum,
-          );
+          const [data, words] = await Promise.all([
+            loadBibleChapterWithRetry(supportedTranslation.id, book.id, chapterNum),
+            // Without its words, a word-by-word chapter still shows its verses.
+            fetchChapterWords(supportedTranslation.id, book.id, chapterNum).catch((error) => {
+              console.warn('Word-by-word English failed to load', error);
+              return null;
+            }),
+          ]);
           if (!cancelled && attempt === chapterLoadAttemptRef.current) {
+            setChapterWords(words);
             setChapterData(data);
           }
         } catch (e) {
@@ -3404,6 +3524,8 @@ export default function BibleScreen() {
   const selectedPrimaryVerseText =
     selectedVerseTexts?.primaryText ||
     (selectedVerseNum ? getVersePlainText(selectedVerseNum) : '');
+  const selectedVerseWords =
+    selectedVerseNum && selectedPrimaryVerseText ? chapterWords?.[selectedVerseNum - 1] : undefined;
   const showSelectedPrimaryPinyin =
     showPinyin &&
     !!selectedPrimaryVerseText &&
@@ -3559,6 +3681,11 @@ export default function BibleScreen() {
         const isSaved = isVerseSaved(content.number);
         const isBeingRead = content.number === readingVerse;
         const supportingVerse = supportingVerses.get(content.number);
+        const verseWords = chapterWords?.[content.number - 1];
+        const verseWordTimes =
+          audioVerseTimes?.key === audioVerseTimesKey
+            ? audioVerseTimes.words?.[content.number - 1]
+            : undefined;
         const primaryVerseText = BibleService.renderVerseToPlainText(
           supportedTranslation.id,
           content,
@@ -3795,7 +3922,41 @@ export default function BibleScreen() {
                 </Text>
               </View>
               <View style={ReaderStyles.verseBody}>
-                {showRubyPinyin ? (
+                {verseWords ? (
+                  <WordByWordVerse
+                    bold={isSelected}
+                    fallback={
+                      <View style={[ReaderStyles.primaryVerseBlock, ReaderStyles.primaryVerseContainer]}>
+                        {verseElements}
+                      </View>
+                    }
+                    number={content.number}
+                    onWordRead={(y, height) => followReadingWord(content.number, y, height)}
+                    reading={
+                      isBeingRead && verseWordTimes
+                        ? { position: audioPosition, times: verseWordTimes, audible: isAudioAudible }
+                        : null
+                    }
+                    rightAlignedLines={primaryVerseText
+                      .split('\n')
+                      .map((line) =>
+                        BibleService.isSelahMarker(supportedTranslation.id, line),
+                      )}
+                    showPinyin={showPinyin}
+                    text={primaryVerseText}
+                    textScale={textScale}
+                    words={verseWords}
+                  >
+                    {supportingVerseText && supportingTranslation ? (
+                      <View
+                        accessible
+                        accessibilityLabel={`${getTranslationLabel(supportingTranslation)}: ${supportingVerseText}`}
+                      >
+                        {supportingVerseElements}
+                      </View>
+                    ) : null}
+                  </WordByWordVerse>
+                ) : showRubyPinyin ? (
                   <PinyinRubyText
                     bold={isSelected}
                     numberColor={
@@ -3825,7 +3986,8 @@ export default function BibleScreen() {
                     {verseElements}
                   </View>
                 )}
-                {supportingVerse &&
+                {!verseWords &&
+                  supportingVerse &&
                   supportingTranslation &&
                   supportingVerseText &&
                   (showSupportingRubyPinyin ? (
@@ -3871,7 +4033,9 @@ export default function BibleScreen() {
     sheetType === 'translation'
       ? BibleService.SUPPORTED_TRANSLATIONS.filter(
           (translation) =>
-            translationSelectionRole === 'primary' || translation.id !== supportedTranslation.id,
+            translationSelectionRole === 'primary' ||
+            // A word-by-word edition is two Bibles already, so it's never the second.
+            (translation.id !== supportedTranslation.id && !getWordByWordEdition(translation.id)),
         )
       : sheetType === 'verse'
         ? Array.from({ length: chapterData?.numberOfVerses || 0 }, (_, i) => i + 1)
@@ -3882,7 +4046,7 @@ export default function BibleScreen() {
       item.id ===
         (translationSelectionRole === 'primary'
           ? supportedTranslation.id
-          : selectedSupportingTranslation.id)) ||
+          : chosenSupportingTranslation.id)) ||
     (sheetType === 'chapter' && item === chapterNum);
 
   // Every Bible sheet's title row: centred, at the Bible's own text size.
@@ -4271,9 +4435,11 @@ export default function BibleScreen() {
             bibleTranslationItems: [
               supportedTranslation,
               ...(supportingTranslation ? [supportingTranslation] : []),
-            ].map((translation) => ({
+            ].map((translation, index) => ({
               badge: BibleService.getBibleTranslationLanguageBadge(translation.lang),
-              label: translation.shortName,
+              // A word-by-word edition's name is long, and its English verse is
+              // part of it, so EN alone leaves room for the name in large text.
+              label: wordByWordEdition && index > 0 ? '' : translation.shortName,
             })),
             bibleTranslationAccessibilityLabel: supportingTranslation
               ? `${labels.primaryTranslation}: ${getTranslationLabel(
@@ -4315,6 +4481,11 @@ export default function BibleScreen() {
           <ActivityIndicator style={ReaderStyles.loader} color={theme.colors.primary} />
         ) : (
           <>
+            {wordByWordEdition && chapterData && (
+              <View style={ReaderStyles.wordByWordNoteBlock}>
+                <WordByWordNote style={ReaderStyles.wordByWordNote} text={labels.wordByWordNote} />
+              </View>
+            )}
             <Fragment key={getChapterLoadKey(chapterData)}>
               {chapterData?.chapter.content.map((c, i) => renderContent(c, i))}
             </Fragment>
@@ -4864,6 +5035,18 @@ export default function BibleScreen() {
             );
           })}
 
+          {wordByWordEdition && selectedAudioReader === WORD_BY_WORD_READER && (
+            <SwitchRow
+              label={labels.readChineseVerse}
+              description={labels.readChineseVerseHelp}
+              value={readsChineseVerse}
+              onValueChange={setReadsChineseVerse}
+              style={styles.pinyinPreferenceRow}
+              labelStyle={styles.pressRowText}
+              descriptionStyle={styles.pinyinPreferenceHelp}
+            />
+          )}
+
 {/* Opened by the tip, the popup scrolls to Listen offline, below
               however many narrators there are. */}
           <View
@@ -5178,7 +5361,24 @@ export default function BibleScreen() {
                     {getTranslationLabel(supportedTranslation)}
                   </Text>
                 )}
-                {showSelectedPrimaryPinyin ? (
+                {selectedVerseWords ? (
+                  <WordByWordVerse
+                    fallback={
+                      <Text style={[ReaderStyles.detailText, { fontWeight: '500' }]}>
+                        {renderPopupVerseText(selectedPrimaryVerseText)}
+                      </Text>
+                    }
+                    rightAlignedLines={selectedPrimaryVerseText
+                      .split('\n')
+                      .map((line) =>
+                        BibleService.isSelahMarker(supportedTranslation.id, line),
+                      )}
+                    showPinyin={showPinyin}
+                    text={selectedPrimaryVerseText}
+                    textScale={textScale}
+                    words={selectedVerseWords}
+                  />
+                ) : showSelectedPrimaryPinyin ? (
                   <PinyinRubyText
                     numberColor={theme.colors.onSurface}
                     pinyinColor={theme.colors.tertiary}
@@ -5454,10 +5654,10 @@ export default function BibleScreen() {
                       {(['primary', 'supporting'] as const).map((role) => {
                         const isPrimary = role === 'primary';
                         const isActive = translationSelectionRole === role;
-                        const disabled = !isPrimary && !dualLanguageEnabled;
+                        const disabled = !isPrimary && (!!wordByWordEdition || !dualLanguageEnabled);
                         const roleTranslation = isPrimary
                           ? supportedTranslation
-                          : selectedSupportingTranslation;
+                          : chosenSupportingTranslation;
                         return (
                           <TouchableOpacity
                             key={role}
@@ -5499,7 +5699,7 @@ export default function BibleScreen() {
                                 { color: theme.colors.onSurfaceVariant },
                               ]}
                             >
-                              {roleTranslation.name}
+                              {roleTranslation.shortName}
                             </Text>
                           </TouchableOpacity>
                         );
@@ -5526,8 +5726,11 @@ export default function BibleScreen() {
                     {/* A tap on the words turns each on or off too (#798). */}
                     <SwitchRow
                       label={labels.dualLanguage}
-                      description={labels.dualLanguageHelp}
-                      value={dualLanguageEnabled}
+                      description={
+                        wordByWordEdition ? labels.dualLanguageAlways : labels.dualLanguageHelp
+                      }
+                      disabled={!!wordByWordEdition}
+                      value={isDualLanguage}
                       onValueChange={(enabled) => {
                         setDualLanguageEnabled(enabled);
                         if (!enabled) setTranslationSelectionRole('primary');
@@ -5580,8 +5783,12 @@ export default function BibleScreen() {
                       );
                 const itemLabel = formatTwoLanguageName(itemName);
                 const isSelectedItem = isCurrentSelection(item);
+                const startsWordByWord =
+                  typeof item === 'object' &&
+                  item.id ===
+                    BibleService.SUPPORTED_TRANSLATIONS.find(({ id }) => getWordByWordEdition(id))?.id;
 
-                return (
+                const row = (
                   <TouchableOpacity
                     accessibilityRole="button"
                     accessibilityLabel={itemLabel}
@@ -5619,10 +5826,16 @@ export default function BibleScreen() {
                             translation.id === selectedSupportingTranslation.id &&
                             translation.id !== supportedTranslation.id
                           ) {
-                            setSelectedSupportingTranslation(supportedTranslation);
+                            // The Bible just left, or the one a word-by-word
+                            // edition is made from.
+                            setSelectedSupportingTranslation(
+                              BibleService.SUPPORTED_TRANSLATIONS.find(
+                                ({ id }) => id === getBibleTextId(supportedTranslation.id),
+                              ) ?? supportedTranslation,
+                            );
                           }
                           setSupportedTranslation(translation);
-                          if (dualLanguageEnabled) {
+                          if (dualLanguageEnabled && !getWordByWordEdition(translation.id)) {
                             setTranslationSelectionRole('supporting');
                             return;
                           }
@@ -5691,6 +5904,22 @@ export default function BibleScreen() {
                       />
                     )}
                   </TouchableOpacity>
+                );
+                // The word-by-word editions have a section of their own, whose
+                // heading says how their English is made and what it's for (#935).
+                return startsWordByWord ? (
+                  <View>
+                    <Divider />
+                    <Text
+                      accessibilityRole="header"
+                      style={[styles.translationSectionTitle, { color: theme.colors.onSurfaceVariant }]}
+                    >
+                      {labels.wordByWordEditions}
+                    </Text>
+                    {row}
+                  </View>
+                ) : (
+                  row
                 );
               }}
             />
@@ -6070,6 +6299,14 @@ const createStyles = (textScale: TextScale, uiTextScale: TextScale) =>
       paddingBottom: 12,
       fontSize: scaleTypographyMetric(12, uiTextScale),
       lineHeight: scaleTypographyMetric(17, uiTextScale),
+    },
+    translationSectionTitle: {
+      paddingHorizontal: 16,
+      paddingTop: 14,
+      paddingBottom: 2,
+      fontSize: scaleTypographyMetric(14, uiTextScale),
+      lineHeight: scaleTypographyMetric(20, uiTextScale),
+      fontWeight: '700',
     },
     audioSettingsSectionTitle: {
       paddingHorizontal: 16,

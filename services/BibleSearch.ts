@@ -1,3 +1,4 @@
+import { getBibleTextId } from '@/constants/WordByWordEditions';
 import { traditionalToSimplified } from './BiblePinyinService';
 import { readTranslationVerseTexts, type BibleVerseText } from './BibleService';
 
@@ -94,7 +95,9 @@ const buildSearchable = async (translationId: string): Promise<SearchableTransla
 };
 
 /** Reads a translation for search, once; later calls share the same copy. */
-export const loadSearchableTranslation = (translationId: string): Promise<SearchableTranslation> => {
+export const loadSearchableTranslation = (searchedId: string): Promise<SearchableTranslation> => {
+  // A word-by-word edition has its Bible's text, so they share a copy.
+  const translationId = getBibleTextId(searchedId);
   let request = searchable.get(translationId);
   if (!request) {
     request = buildSearchable(translationId);

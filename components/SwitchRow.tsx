@@ -16,6 +16,8 @@ type SwitchRowProps = Readonly<{
   /** A line under the label about what the setting does, which a screen reader hears as the hint. */
   description?: string;
   value: boolean;
+  /** Shows the setting where it can't be changed. The description says why. */
+  disabled?: boolean;
   onValueChange: (value: boolean) => void;
   style?: StyleProp<ViewStyle>;
   labelStyle?: StyleProp<TextStyle>;
@@ -33,6 +35,7 @@ export function SwitchRow({
   label,
   description,
   value,
+  disabled,
   onValueChange,
   style,
   labelStyle,
@@ -43,6 +46,8 @@ export function SwitchRow({
     <Pressable
       accessibilityRole="switch"
       accessibilityState={{ checked: value }}
+      // Pressable tells a screen reader too.
+      disabled={disabled}
       accessibilityLabel={label}
       accessibilityHint={description}
       onPress={() => onValueChange(!value)}
@@ -50,7 +55,7 @@ export function SwitchRow({
         styles.row,
         style,
         { opacity: pressed ? 0.78 : 1 },
-        Platform.OS === 'web' ? styles.webPressable : null,
+        Platform.OS === 'web' && !disabled ? styles.webPressable : null,
       ]}
     >
       <View style={styles.copy}>
@@ -61,12 +66,14 @@ export function SwitchRow({
           </Text>
         ) : null}
       </View>
-      <MenuCardSwitchVisual
-        active={value}
-        activeColor={theme.colors.primary}
-        inactiveColor={theme.colors.outline}
-        thumbColor={theme.colors.onPrimary}
-      />
+      <View style={disabled ? styles.disabledSwitch : null}>
+        <MenuCardSwitchVisual
+          active={value}
+          activeColor={theme.colors.primary}
+          inactiveColor={theme.colors.outline}
+          thumbColor={theme.colors.onPrimary}
+        />
+      </View>
     </Pressable>
   );
 }
@@ -74,5 +81,6 @@ export function SwitchRow({
 const styles = StyleSheet.create({
   row: { alignItems: 'center', flexDirection: 'row', gap: 12 },
   copy: { flex: 1, minWidth: 0 },
+  disabledSwitch: { opacity: 0.5 },
   webPressable: { cursor: 'pointer' },
 });

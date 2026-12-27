@@ -138,11 +138,21 @@ app's language: in Traditional Chinese, "公有領域（1919）。經文取自 W
 (`getTranslationAttribution` in `services/BibleService.ts`, #807).
 `scripts/build-cuv-1919.mjs` rebuilds it.
 
+### Word-by-word English for the Chinese Union Version
+
+The word-by-word editions (`cmn_cuv_eng`, `cmn_cu1_eng`, #935) put English under each word of the 1919 text above,
+with the BSB's verse under each verse. The word pairs are this project's own work, made with an AI model from those
+two public-domain texts. The recording is made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0):
+the app ships none of the model, only when each word is said. Both are under this repository's license. The app labels
+the English as machine translated, for learning English only. See
+[Word-by-Word English](feature_designs/word_by_word_english.md#sources-and-licences).
+
 ### Audio Power permission scope
 
 The permission covers **only Audio Power's own Chinese Union Version narration**. That
-is all the app uses from Audio Power: its audio sources are limited to the `cmn_cuv`
-and `cmn_cu1` translations in `services/BibleAudioSources.ts`. The quoted permission
+is all the app uses from Audio Power: its audio sources are limited to the Chinese Union
+Version (`cmn_cuv`, `cmn_cu1`, and their word-by-word editions, which have the same text)
+in `services/BibleAudioSources.ts`. The quoted permission
 and its limits are recorded as text in
 [issue #134](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/134#issuecomment-5851783677).
 
