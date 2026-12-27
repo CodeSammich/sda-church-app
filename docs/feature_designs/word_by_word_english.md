@@ -376,6 +376,9 @@ recorded, because one obvious mistake spoils the recording for learners. So befo
     - The dictionary, or a choice of the maintainer, sometimes stays against the reader: 誰 is shéi and 血 is xuè.
       Those places are in [TO_CHECK.md](../../scripts/word-by-word/TO_CHECK.md).
   - **一 and 不** change with the next syllable, so every one was checked against that rule and the reader.
+  - **The app's pinyin** had the same errors, in about 2% of the Bible's characters. It now shows the recordings'
+    readings: `scripts/word-by-word/make_app_pinyin.py` finds the words around a character that settle its reading and
+    writes them to `services/BiblePinyinFixes.json`, and `test/cuv-1919-text.test.ts` checks every verse in both scripts.
 - **The sound of every Mandarin syllable,** in the verses and in the single words (2026-12-25):
   - Meta's MMS tells which near syllable each one could be mistaken for. It has habits of its own, and doubts 二 and 三 in
     the human recording just as often. So a doubt counts when a second check agrees: is the syllable closer to this voice's

@@ -23,6 +23,7 @@ The recordings are 677 hours and 14.6 GB, so they aren't in this repository.
 | `words.py`, `tones.py`, `syllables.py`, `listener.py` | Say every Chinese word for the whole Bible, check its tones, sounds and length, have speech recognition write it down, and keep the best clip |
 | `make_book.py`, `make_bible.py` | Make a chapter, and the whole Bible |
 | `check_audio.py`, `make_zips.py` | Check the recordings, and pack them for sharing |
+| `make_app_pinyin.py` | Gives the app's pinyin the same Mandarin readings (`services/BiblePinyinFixes.json`) |
 | [`TO_CHECK.md`](TO_CHECK.md) | What the checks couldn't settle, with its verse: undecided readings, splits and English words |
 | [`to-check-words.tsv`](to-check-words.tsv), [`to-check-verses.tsv`](to-check-verses.tsv) | The single words, and the syllables of the verses, that a program wasn't sure of |
 | [`RULES.md`](RULES.md), `key-terms.json`, `bsb-peoples.txt` | The rules the pairs follow |
@@ -75,7 +76,8 @@ python make_zips.py                       # the zip files for sharing
      the parts), or the verse's `readings` in `pairs/` when only that verse is wrong;
    - a typo in the Chinese: `scripts/cuv-1919-corrections.json`, then rebuild the text with
      `scripts/build-cuv-1919.mjs`, and change the pairs to match.
-2. Run `npx jest test/word-by-word-pairs.test.ts`. It fails if the pairs and the app's text differ.
+2. Run `npx jest test/word-by-word-pairs.test.ts`. It fails if the pairs and the app's text differ. For a Mandarin
+   reading or the Chinese text, also run `python3 make_app_pinyin.py` (about a minute), so the app's pinyin says the same.
 3. Run `make_bible.py` again, with the old recordings still in place. It remakes only the chapters the fix touches.
    Changing `make_book.py` or `voices.py` remakes every chapter. If the change is to how a Chinese word is said, move the
    `words` folder away first, so those are said again too.

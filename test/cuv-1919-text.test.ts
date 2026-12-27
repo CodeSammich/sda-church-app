@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -185,8 +186,13 @@ describe('1919 Chinese Union Version text', () => {
     // 著 is zhù only where it means famous (著名) or writing (著書); elsewhere it's
     // zhe, as in 穿著 and 按著名 (by name), which the converter misreads.
     const zhu: string[] = [];
+    // The readings are those of the word-by-word recordings, in both scripts. If
+    // this fails, run scripts/word-by-word/make_app_pinyin.py.
+    const recorded = JSON.parse(readFileSync('test/fixtures/bible-pinyin.json', 'utf8'));
     for (const script of SCRIPTS) {
-      for (const { ref, parts } of ALL[script]) {
+      const readings = new Map(BOOKS.map((book) => [book, createHash('sha256')]));
+      for (const { ref, book, parts } of ALL[script]) {
+        const syllables: string[] = [];
         for (const part of parts) {
           const shown = normalizeFetchBibleText(typeof part === 'string' ? part : part.contents);
           const tokens = getBiblePinyinLines(shown).flat();
@@ -196,8 +202,12 @@ describe('1919 Chinese Union Version text', () => {
           expect([ref, problems]).toEqual([ref, []]);
           expect(tokens.map((t) => `${t.prefix ?? ''}${t.text}${t.suffix ?? ''}`).join('')).toBe(shown.replace(/\n/g, ''));
           if (tokens.some((t) => t.text === '著' && t.pinyin === 'zhù')) zhu.push(`${script} ${ref}`);
+          if (typeof part === 'string') syllables.push(...tokens.flatMap((t) => t.pinyin ?? []));
         }
+        readings.get(book)?.update(`${syllables.join(' ')}\n`);
       }
+      const shown = Object.fromEntries([...readings].map(([book, hash]) => [book, hash.digest('hex').slice(0, 16)]));
+      expect([script, shown]).toEqual([script, recorded]);
     }
     const famousOrWriting = ['1ch 8:28', '1ch 9:34', '1ch 12:30', 'ecc 12:12', 'amo 6:1'];
     expect(zhu.sort()).toEqual(SCRIPTS.flatMap((script) => famousOrWriting.map((ref) => `${script} ${ref}`)).sort());
