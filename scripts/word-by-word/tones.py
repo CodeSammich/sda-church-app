@@ -33,6 +33,21 @@ def pitch(wav, sr):
     return line
 
 
+def openness(wav, sr, start=0.0, end=None):
+    """How open the vowel is that a syllable ends with, in Hz (its first formant): about 460 for e, 800 for a. None when
+    there is too little of it. start and end: the syllable's seconds in the sound."""
+    end = len(wav) / sr if end is None else end
+    sound = parselmouth.Sound(np.asarray(wav[int(max(0, start - 0.03) * sr):int((end + 0.03) * sr)], np.float64), sr)
+    if sound.duration < 0.09:
+        return None
+    track = sound.to_pitch(STEP, 60, 350)
+    voiced = track.xs()[track.selected_array["frequency"] > 0]
+    if len(voiced) < 8:
+        return None
+    formants = sound.to_formant_burg(STEP, 5, 5000, 0.025)
+    return float(np.nanmedian([formants.get_value_at_time(1, t) for t in voiced[len(voiced) // 2:-2]]))
+
+
 def features(line, seconds, starts, tones, pinyin):
     """One row for each syllable. starts: the seconds where the syllables start and the last one ends."""
     voiced, at = ~np.isnan(line), np.arange(len(line)) * STEP

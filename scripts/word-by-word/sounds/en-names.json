@@ -9841,10 +9841,10 @@
    "Oxford and Ford differ on the sound"
   ],
   "Naomi": [
-   "nAˈOmˌI",
+   "nAˈOmi",
    "nay-OH-mee",
    false,
-   "dictionaries stress the first syllable; everyday American is nay-OH-mee; final -i rule"
+   "chosen by the maintainer, the everyday American sound; not the final -i rule"
   ],
   "Naphath": [
    "nˈæfæθ",
@@ -13651,10 +13651,10 @@
    ""
   ],
   "Vashti": [
-   "vˈæʃtˌI",
+   "vˈæʃti",
    "VASH-tee",
    true,
-   "final -i rule"
+   "chosen by the maintainer; not the final -i rule"
   ],
   "Vophsi": [
    "vˈɑfsˌI",
