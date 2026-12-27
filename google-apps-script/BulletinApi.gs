@@ -1712,10 +1712,16 @@ function splitHymnCell_(value) {
 // filed whole as before, and a number still finds its twin in the hymnal
 // lookup. Parentheses hold only the other language's title: a note in them,
 // such as "Amazing Grace (合唱)", would be read as the title (the staff rule
-// in docs/operations/bulletin-automation.md).
-function splitBilingualHymnTitle_(text) {
+// in docs/operations/bulletin-automation.md). With `allowNumber`, as the printed
+// bulletin asks (resolvePrintedTwoLanguageHymn_), a hymn number may come with
+// either title, such as "436 歡樂安息日 (O Day of Rest and Gladness)"; any other
+// digit in the parentheses, such as "(verses 1, 3)", is still a note.
+function splitBilingualHymnTitle_(text, allowNumber) {
   var match = /^(.+?)\s*[(（]([^()（）]+)[)）]$/.exec(String(text).trim());
-  if (!match || /\d/.test(text) || /TBD|待定|尚未確定|尚未确定/i.test(text)) {
+  if (!match || /TBD|待定|尚未確定|尚未确定/i.test(text)) {
+    return null;
+  }
+  if (/\d/.test(allowNumber ? match[2].replace(/^\s*(?:(?:SD)?AH|第)\s*\d+/i, '') : text)) {
     return null;
   }
   var outer = match[1].trim();

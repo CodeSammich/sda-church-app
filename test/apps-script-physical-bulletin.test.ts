@@ -3445,6 +3445,100 @@ describe('printed bulletin Apps Script helpers', () => {
     expect(output.blank).toBe('');
   });
 
+  it('prints a hymn typed with its other title in parentheses on two lines, without them', () => {
+    const context = loadAppsScript({}) as Record<string, unknown>;
+    const print = (hymn: string) => {
+      context.testHymn = hymn;
+      return JSON.parse(
+        runInContext(
+          `JSON.stringify({
+            sabbathSchool: getPrintedSabbathSchoolHymnLines_([testHymn])[0],
+            service: formatHymnForPrint_({ english: '', chinese: testHymn }),
+          })`,
+          context,
+        ) as string,
+      );
+    };
+    const both = (text: string) => ({ sabbathSchool: text, service: text });
+
+    // Found by its number: the hymnal's own number and title replace them.
+    expect(print('436 歡樂安息日(O Day of Rest and Gladness )')).toEqual(
+      both('436 歡樂安息日\nAH 383 O Day of Rest and Gladness'),
+    );
+    expect(print("45 上主慈爱无边 (There's a Wideness)")).toEqual(
+      both('45 上主慈爱无边\nAH 114 There’s a Wideness'),
+    );
+    expect(print('436 歡樂安息日 (AH 383 O Day of Rest)')).toEqual(
+      both('436 歡樂安息日\nAH 383 O Day of Rest and Gladness'),
+    );
+    // Found by its title, with either language outside.
+    expect(print('与主同行(O let me walk with Thee)')).toEqual(
+      both('第365首 與主同行\nAH 554 O Let Me Walk With Thee'),
+    );
+    expect(print('Onward, Christian Soldiers (基督精兵)')).toEqual(
+      both('第333首 基督精兵\nAH 612 Onward, Christian Soldiers!'),
+    );
+    // In neither hymnal: both titles as typed.
+    expect(print('每日的恩典 (Grace for Every Day)')).toEqual(
+      both('每日的恩典\nGrace for Every Day'),
+    );
+    // A number from another hymnal can't swap in the wrong hymn: the typed
+    // title stays, with its own number.
+    expect(print('436 奇異恩典 (Amazing Grace)')).toEqual(both('436 奇異恩典\nAH 108 Amazing Grace'));
+    // A note about the verses isn't a title.
+    expect(print('436 歡樂安息日 (verses 1, 3)')).toEqual(
+      both('436 歡樂安息日 (verses 1, 3)\nAH 383 O Day of Rest and Gladness'),
+    );
+  });
+
+  it('prints several special music pieces on two lines at most', () => {
+    const context = loadAppsScript({}) as Record<string, unknown>;
+    const print = (title: string, width = 170) => {
+      Object.assign(context, { testTitle: title, testWidth: width });
+      return runInContext('formatSpecialMusicTitleForPrint_(testTitle, testWidth)', context) as string;
+    };
+
+    // Between two pieces, where the longer line is shortest.
+    expect(print('你的信實廣大; Blessed Assurance; 安穩在耶穌手中')).toBe(
+      '你的信實廣大; Blessed Assurance;\n安穩在耶穌手中',
+    );
+    // One line is enough, so it goes on its language's line as one piece does.
+    expect(print('平安夜；普世歡騰')).toBe('平安夜; 普世歡騰\n—');
+    expect(print('Silent Night; It Is Well')).toBe('—\nSilent Night; It Is Well');
+    // Each with both titles: Chinese over English.
+    expect(print('平安夜 (Silent Night); 普世歡騰 (Joy to the World)')).toBe(
+      '平安夜; 普世歡騰\nSilent Night; Joy to the World',
+    );
+    // Only a break inside a piece fits it all.
+    expect(print('Hosanna; O Come, O Come, Emmanuel, and Ransom Israel; Amen')).toBe(
+      'Hosanna; O Come, O Come, Emmanuel,\nand Ransom Israel; Amen',
+    );
+    // Too long for two lines.
+    expect(
+      print('Silent Night, Holy Night; We Three Kings of Orient Are; O Come, All Ye Faithful; The First Noel'),
+    ).toBe('Silent Night, Holy Night; We Three\nKings of Orient Are; O Come, All Ye...');
+    // As typed, or not known yet.
+    expect(print('平安夜; 普世歡騰\nSilent Night; Joy to the World')).toBe(
+      '平安夜; 普世歡騰\nSilent Night; Joy to the World',
+    );
+    expect(print('Silent Night; TBD')).toBe('尚未確定\nTBD');
+
+    // Any mix of hymns, in Queens' column and Brooklyn's: never a third line,
+    // and never a line too wide for the cell.
+    const titles = [
+      '平安夜', 'Silent Night', '安穩在耶穌手中', 'We Three Kings of Orient Are', '我心堅定於你，我要歌唱讚美',
+      'O Come, O Come, Emmanuel', '普世歡騰 (Joy to the World)', 'WWWWWWWWWWWWWWWWWWWWWWWWWWWW',
+    ];
+    for (const width of [160, 170]) {
+      for (const a of titles) for (const b of titles) for (const c of titles) {
+        const lines = print(`${a}; ${b}; ${c}`, width).split('\n');
+        context.testLines = lines;
+        const widest = runInContext('Math.max.apply(null, testLines.map(getPrintedLineWidth_))', context) as number;
+        expect([a, b, c, lines.length, widest <= width - 4]).toEqual([a, b, c, 2, true]);
+      }
+    }
+  });
+
   it('puts what to do above a PERMISSION_DENIED error in the dialog (#751)', () => {
     const context = loadAppsScript({});
     const html = runInContext(`buildPrintedBulletinPromptHtml_('2026-11-21')`, context) as string;

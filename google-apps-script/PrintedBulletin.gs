@@ -2184,7 +2184,9 @@ function formatSabbathSchoolLessonForPrint_(lesson) {
 // typed "第413首 教會根基"; otherwise the hymn once, on one line, as typed or
 // with its number and title, never repeated where the translation would go. A
 // bare number is a Chinese hymnal number, and prints as 第N首. The other side
-// gets its number and title from resolvePrintedHymnText_ (#619).
+// gets its number and title from resolvePrintedHymnText_ (#619). A title typed
+// in parentheses goes on its own line, without them
+// (resolvePrintedTwoLanguageHymn_).
 function getPrintedSabbathSchoolHymnLines_(hymns) {
   var lines = [];
   (hymns || []).forEach(function (value) {
@@ -2193,9 +2195,11 @@ function getPrintedSabbathSchoolHymnLines_(hymns) {
       return;
     }
     var isEnglish = /[A-Za-z]/.test(entry) && !/[\u3400-\u9fff]/.test(entry);
-    var resolved = isEnglish
-      ? resolvePrintedHymnText_(entry, '')
-      : resolvePrintedHymnText_('', /^\d+$/.test(entry) ? '第' + entry + '首' : entry);
+    var resolved =
+      resolvePrintedTwoLanguageHymn_(entry) ||
+      (isEnglish
+        ? resolvePrintedHymnText_(entry, '')
+        : resolvePrintedHymnText_('', /^\d+$/.test(entry) ? '第' + entry + '首' : entry));
     var english = resolved.english;
     var chinese = resolved.chinese;
     // Both languages on their own lines: on one, a long title wrapped mid-word.
@@ -3790,12 +3794,15 @@ function appendHalfSpacer_(cell) {
   styleText_(paragraph.editAsText(), 1.5, false);
 }
 
+// A program table's columns, in points, unless a layout changes them.
+var PRINTED_PROGRAM_COLUMN_WIDTHS = Object.freeze([105, 160, 95]);
+
 // A layout can widen a column (options.columnWidths), add room under each row
 // (options.rowPaddingBottom), and add room between numbered hymns
 // (options.numberedListGap), as Queens does (PRINTED_QUEENS_LAYOUT).
 function appendProgramTable_(cell, rows, options) {
   options = options || {};
-  var columnWidths = options.columnWidths || [105, 160, 95];
+  var columnWidths = options.columnWidths || PRINTED_PROGRAM_COLUMN_WIDTHS;
   var rowPaddingBottom =
     typeof options.rowPaddingBottom === 'number' ? options.rowPaddingBottom : 0.5;
   // A numbered list's lines each become a paragraph, so each can be indented.
@@ -3918,7 +3925,7 @@ function estimatePrintedTextWidth_(text, size) {
 // sits in a one-cell table that draws only the outer box. `columnWidths` are
 // the program table's around it, if a layout changes them.
 function appendSermonRow_(cell, row, columnWidths) {
-  columnWidths = columnWidths || [105, 160, 95];
+  columnWidths = columnWidths || PRINTED_PROGRAM_COLUMN_WIDTHS;
   var box = cell.appendTable([['']]);
   box.setBorderWidth(0.5);
   box.setBorderColor('#000000');
@@ -4171,11 +4178,17 @@ function physicalTbdText_(traditionalChinese) {
 function formatHymnForPrint_(hymn) {
   hymn = hymn || {};
   // A bare number is a Chinese hymnal number, printed as 第N首.
+  var englishInput = String(hymn.english || '').trim();
   var chineseInput = String(hymn.chinese || '').trim();
-  var resolved = resolvePrintedHymnText_(
-    hymn.english,
-    /^\d+$/.test(chineseInput) ? '第' + chineseInput + '首' : chineseInput,
-  );
+  // A numbered hymn with its other title in parentheses comes as one side.
+  var resolved =
+    (englishInput && chineseInput
+      ? null
+      : resolvePrintedTwoLanguageHymn_(englishInput || chineseInput)) ||
+    resolvePrintedHymnText_(
+      englishInput,
+      /^\d+$/.test(chineseInput) ? '第' + chineseInput + '首' : chineseInput,
+    );
   var english = resolved.english;
   var chinese = resolved.chinese;
   if (isPhysicalTbd_(english) || isPhysicalTbd_(chinese)) {
@@ -4287,13 +4300,130 @@ function printedOneLanguageText_(value) {
   return /[\u3400-\u9fff]/.test(text) ? text + '\n—' : '—\n' + text;
 }
 
+// A program column's side padding, two points each side, and two to spare.
+var PRINTED_MUSIC_LINE_MARGIN = 6;
+
 // The Special Music row's piece. One typed in both languages, "中文 (English)"
 // or "English (中文)", goes Chinese over English, as a two-language hymn cell
 // does (splitBilingualHymnTitle_); anything else as printedOneLanguageText_
-// places it (#751).
-function formatSpecialMusicTitleForPrint_(value) {
-  var sides = splitBilingualHymnTitle_(String(value === null || typeof value === 'undefined' ? '' : value));
-  return sides ? printedBilingualText_(sides.english, sides.chinese) : printedOneLanguageText_(value);
+// places it (#751). Several, separated by semicolons, take two lines at most
+// (formatPrintedMusicList_); a cell with its own line breaks prints as typed.
+// `width` is the column's, in points.
+function formatSpecialMusicTitleForPrint_(value, width) {
+  var text = String(value === null || typeof value === 'undefined' ? '' : value).trim();
+  var pieces = splitHymnCell_(text);
+  if (pieces.length > 1 && !/\n/.test(text) && !isPhysicalTbd_(text)) {
+    return formatPrintedMusicList_(pieces, width - PRINTED_MUSIC_LINE_MARGIN);
+  }
+  var sides = splitBilingualHymnTitle_(text);
+  return sides ? printedBilingualText_(sides.english, sides.chinese) : printedOneLanguageText_(text);
+}
+
+// Several special music pieces, in the order typed, on two lines `room` points
+// wide. If each has both titles, "中文 (English)", the Chinese ones go over the
+// English ones. Otherwise a list too long for one line breaks between two
+// pieces, where its longer line is shortest, or inside a piece if that's the
+// only way to fit. What two lines can't hold is cut off with "...".
+function formatPrintedMusicList_(pieces, room) {
+  var sides = pieces.map(function (piece) {
+    return splitBilingualHymnTitle_(piece);
+  });
+  if (sides.every(Boolean)) {
+    var titles = function (language) {
+      return sides
+        .map(function (side) {
+          return side[language];
+        })
+        .join('; ');
+    };
+    return printedBilingualText_(
+      cutPrintedLine_(titles('english'), room),
+      cutPrintedLine_(titles('chinese'), room),
+    );
+  }
+
+  var list = pieces.join('; ');
+  if (getPrintedLineWidth_(list) <= room) {
+    return printedOneLanguageText_(list);
+  }
+  var best = null;
+  for (var count = 1; count < pieces.length; count += 1) {
+    var lines = [pieces.slice(0, count).join('; ') + ';', pieces.slice(count).join('; ')];
+    var widest = Math.max(getPrintedLineWidth_(lines[0]), getPrintedLineWidth_(lines[1]));
+    if (widest <= room && (!best || widest < best.widest)) {
+      best = { widest: widest, text: lines.join('\n') };
+    }
+  }
+  if (best) {
+    return best.text;
+  }
+  var first = takePrintedLine_(list, room);
+  return first.trim() + '\n' + cutPrintedLine_(list.slice(first.length).trim(), room);
+}
+
+// A line's width in points, from Times New Roman's own letter widths:
+// estimatePrintedTextWidth_ can be a character or more short, enough for a line
+// it says fits to wrap onto a third. Chinese is one em.
+function getPrintedLineWidth_(text) {
+  var thousandths = 0;
+  Array.from(String(text || '')).forEach(function (character) {
+    if (isPrintedCjkCharacter_(character)) {
+      thousandths += 1000;
+    } else if (/[‘’]/.test(character)) {
+      thousandths += 333;
+    } else if (character === '—') {
+      thousandths += 1000;
+    } else {
+      thousandths += PRINTED_LATIN_WIDTHS_[character.charCodeAt(0) - 32] || 500;
+    }
+  });
+  return (thousandths * PRINTED_BULLETIN_TYPE.bodySize) / 1000;
+}
+
+// Times New Roman's width for each character from the space to "~", in
+// thousandths of an em.
+var PRINTED_LATIN_WIDTHS_ = [
+  250, 333, 408, 500, 500, 833, 778, 180, 333, 333, 500, 564, 250, 333, 250, 278,
+  500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 278, 278, 564, 564, 564, 444,
+  921, 722, 667, 667, 722, 611, 556, 722, 722, 333, 389, 722, 611, 889, 722, 722,
+  556, 722, 667, 556, 611, 722, 722, 944, 722, 722, 611, 333, 278, 333, 469, 500,
+  333, 444, 500, 444, 500, 444, 333, 500, 500, 278, 278, 500, 278, 778, 500, 500,
+  500, 500, 333, 389, 278, 500, 500, 722, 500, 500, 444, 480, 200, 480, 541,
+];
+
+// As much of the start of `text` as fits on one line, up to a place where a
+// line can break: a space, or beside a Chinese character, but not before
+// closing punctuation or after an opening bracket.
+function takePrintedLine_(text, room) {
+  var characters = Array.from(text);
+  var line = '';
+  var taken = '';
+  for (var index = 0; index < characters.length; index += 1) {
+    line += characters[index];
+    if (getPrintedLineWidth_(line.trim()) > room) {
+      return taken || characters.slice(0, Math.max(1, index)).join('');
+    }
+    var next = characters[index + 1] || ' ';
+    if (
+      /\s/.test(characters[index] + next) ||
+      ((isPrintedCjkCharacter_(characters[index]) || isPrintedCjkCharacter_(next)) &&
+        !/[;:,.!?)\]'"’”；：，。、！？）」』》〉]/.test(next) &&
+        !/[(\['"‘“（「『《〈]/.test(characters[index]))
+    ) {
+      taken = line;
+    }
+  }
+  return text;
+}
+
+// `text` if it fits on one line, or as much as does, with "..." after it.
+function cutPrintedLine_(text, room) {
+  if (getPrintedLineWidth_(text) <= room) {
+    return text;
+  }
+  return (
+    takePrintedLine_(text, room - getPrintedLineWidth_('...')).replace(/[\s;,，、(（]+$/, '') + '...'
+  );
 }
 
 function printValue_(value) {
