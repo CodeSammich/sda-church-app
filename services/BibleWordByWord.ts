@@ -191,3 +191,37 @@ export const getWordAtAudioTime = (
     until: next === -1 ? null : steps[next][0],
   };
 };
+
+// Measured on 584 verses across the Bible: the recording is silent for 1.7
+// seconds before a verse is read in Chinese, and at least 1.0 before its first
+// word is said by itself. The player reports about once a second, so a report
+// always falls in the first silence, even with the screen locked, when finer
+// timers don't run. Jumping takes about half a second.
+const SILENCE_BEFORE_VERSE = 1.7;
+const SILENCE_BEFORE_WORDS = 1;
+const JUMP_TIME = 0.5;
+
+/**
+ * For a reader who leaves out the verses in Chinese and hears only their words
+ * and the English verse: where to jump to from `seconds`, or null to play on. It
+ * jumps only from one silence into the next, never while something is being
+ * said, and keeps the pause about as long. A chapter's first verse has no
+ * silence before it, so it's always read.
+ */
+export const getChineseVerseSkip = (
+  verseStarts: readonly (number | null)[],
+  words: readonly (VerseWordTimes | null)[],
+  seconds: number,
+): number | null => {
+  for (let index = 1; index < words.length; index += 1) {
+    const start = verseStarts[index];
+    const verse = words[index];
+    // Some verses are only in the English, with no Chinese verse to leave out.
+    if (start === null || start === undefined || !verse?.read.length || !verse.said.length) continue;
+    if (seconds > start) continue;
+    if (seconds < start - SILENCE_BEFORE_VERSE + 0.1) return null;
+    const pauseLeft = start - seconds - JUMP_TIME;
+    return verse.said[0] - Math.min(SILENCE_BEFORE_WORDS - 0.1, Math.max(0.3, pauseLeft));
+  }
+  return null;
+};

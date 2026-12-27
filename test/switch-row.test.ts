@@ -76,5 +76,5 @@ it("draws every on/off setting as a SwitchRow, whose words turn it on or off (#7
   );
   expect(alone.map((file) => file.slice(root.length + 1))).toEqual([]);
   const bible = readFileSync(join(root, 'app/(tabs)/bible/index.tsx'), 'utf8');
-  expect(bible.match(/<SwitchRow\b/g)).toHaveLength(2);
+  expect(bible.match(/<SwitchRow\b/g)).toHaveLength(3);
 });

@@ -30,6 +30,7 @@ import { searchBible } from '@/services/BibleSearch';
 import {
   fetchChapterWords,
   fetchChapterWordTimes,
+  getChineseVerseSkip,
   getWordAtAudioTime,
   getWordBlockLines,
   type VerseWordTimes,
@@ -262,5 +263,26 @@ describe('the word being read', () => {
       const other = await renderHook(() => useWordBeingRead(null));
       expect(other.result.current).toBeNull();
     });
+  });
+
+  it('can leave out the verse in Chinese, jumping only from silence into silence', async () => {
+    const starts = (await fetchVerseStartTimes('cmn_cuv_eng', WORD_BY_WORD_READER, 'JHN', 3))!;
+    const words = (await wordTimesOf('JHN', 3))!;
+    const [start, next] = [starts[15]!, starts[16]!];
+    const firstWord = words[15]!.said[0];
+    // In the 1.7 seconds before the verse. A report comes about once a second.
+    for (const before of [1.5, 1, 0.5, 0]) {
+      const target = getChineseVerseSkip(starts, words, start - before)!;
+      expect(firstWord - target).toBeGreaterThan(0.29);
+      expect(firstWord - target).toBeLessThan(0.91);
+      expect(getChineseVerseSkip(starts, words, target)).toBeNull();
+    }
+    // Never while the verse, its words or its English are being said, even
+    // after a listener drags the progress bar there.
+    for (let seconds = start + 0.1; seconds < next - 1.7; seconds += 0.1) {
+      expect(getChineseVerseSkip(starts, words, seconds)).toBeNull();
+    }
+    // Nothing is silent before a chapter's first verse.
+    expect(getChineseVerseSkip(starts, words, 0)).toBeNull();
   });
 });

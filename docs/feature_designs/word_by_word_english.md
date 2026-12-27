@@ -5,8 +5,7 @@ Last reviewed: 2026-12-27
 Status: **Approved; the word pairs, the recordings and the app's reader are made.** Tracks #935. The pairs for
 all 66 books, and the scripts that record them, are in
 [`scripts/word-by-word/`](../../scripts/word-by-word/README.md). The recordings play in the app once they're hosted (see
-[Hosting](#hosting)). The bilingual review and the pastor's approval of the chapter note are still to come; see
-[Plan](#plan).
+[Hosting](#hosting)). The bilingual review is still to come; see [Plan](#plan).
 
 ## Purpose
 
@@ -89,6 +88,17 @@ editions share all their audio.
 - **The page follows the word** when a verse is taller than the screen.
 - **The player reports its place only about once a second,** too seldom for words, so between reports the app counts on by
   itself (`hooks/useWordBeingRead.ts`). Only the verse being read is redrawn.
+- **"Read the Chinese verse first"** (先讀中文經文), in the audio settings, is on at first. Turned off, each verse starts
+  with its words, which saves about a sixth of the time.
+  - **On at first,** because it tells a person who only listens what the verse says, before a minute of single words.
+  - **The app skips it; the recording doesn't change.** It jumps from the 1.7 seconds of silence before the verse into the
+    silence before its first word, never while something is being said (`getChineseVerseSkip` in
+    `services/BibleWordByWord.ts`). A report from the player always falls in that silence, so it works with the screen
+    locked too.
+  - **A chapter's first verse is always read:** nothing is silent before it.
+- **Turned down (2026-12-27):** saying only words new to the chapter, because repetition is how words are learned; and
+  saying only the English of each word, because loose English words in Chinese order teach neither the words nor the
+  sentence.
 - **Not built:** previous verse, next verse and repeat verse buttons.
 - **Until the recording is hosted,** and for any chapter it lacks, the editions play the CUV's Mandarin and Cantonese
   recordings, which read the same text. Afterwards those stay in the audio settings, for listening without the English.
@@ -508,14 +518,15 @@ of asking.
   chapter is reassembled and its timings rewritten, and the changed chapter files are uploaded again.
   - Each chapter file is listed with a hash in a per-book manifest, so phones download again only the
     chapters that changed.
-- **Doctrinal entries** also go on the pastor's key-term list.
+- **Doctrinal entries** also go on the key-term list.
 
 **People:**
 
 - **A bilingual member** reviews a random sample of verses plus the review queue. With no errors in 300
   random verses, the true error rate is under about 1% at 95% confidence (the rule of three, 3/300).
-- **The pastor** approves only the faith wording: the chapter note and the key-term list.
-- **The maintainer** approves the picker labels and other UI wording.
+- **The maintainer** approved the key-term list (2026-12-22), and approves the chapter note, the picker labels and other
+  UI wording. The note says how the page is made, not what the church believes, so it doesn't need the pastor
+  (2026-12-27).
 
 ## Plan
 
@@ -525,8 +536,8 @@ of asking.
    - the pronunciation checks, then the audio and timings for all of John, made in one unattended run;
    - a review sheet for the bilingual reader;
    - the review list of judgment calls, gone through one by one, with the affected verses regenerated.
-   - **Exit:** the maintainer has listened to it, the pastor has approved the note and the key terms, and
-     the reviewer's error rate is acceptable. The rest of the Bible waits for this.
+   - **Exit:** the maintainer has listened to it and approved the note and the key terms, and the
+     reviewer's error rate is acceptable. The rest of the Bible waits for this.
 2. **John in the app, for testers:**
    - the picker section, the reader layout, the player and downloads;
    - key-screen shots and text checks.

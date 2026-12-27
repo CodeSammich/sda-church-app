@@ -120,6 +120,7 @@ import { WordByWordVerse } from '@/components/WordByWordVerse';
 import {
   fetchChapterWords,
   fetchChapterWordTimes,
+  getChineseVerseSkip,
   type VerseWord,
   type VerseWordTimes,
 } from '@/services/BibleWordByWord';
@@ -129,6 +130,7 @@ import {
   getAudioReaderPreferenceKey,
   getBibleAudioNarrator,
   WORDPROJECT_CREDITS,
+  WORD_BY_WORD_READER,
 } from '@/services/BibleAudioSources';
 import {
   fetchVerseStartTimes,
@@ -243,6 +245,7 @@ const BIBLE_AUDIO_READERS_KEY = BIBLE_AUDIO_READERS_STORAGE_KEY;
 const BIBLE_AUDIO_SOURCES_KEY = 'user-bible-audio-sources';
 const BIBLE_SHOW_PINYIN_KEY = 'user-bible-show-pinyin';
 const BIBLE_DUAL_LANGUAGE_KEY = 'user-bible-dual-language';
+const BIBLE_READ_CHINESE_VERSE_KEY = 'user-bible-read-chinese-verse';
 const BIBLE_SUPPORTING_TRANSLATION_KEY = 'user-bible-supporting-translation';
 const SUPERSCRIPT_MARKER_PATTERN = /([⁰¹²³⁴⁵⁶⁷⁸⁹⁺]+)/g;
 
@@ -324,6 +327,9 @@ const uiLabels = {
     mandarin: 'Mandarin',
     cantonese: 'Cantonese',
     wordByWord: 'Word by word',
+    readChineseVerse: 'Read the Chinese verse first',
+    readChineseVerseHelp:
+      'Turn this off to hear only the words, each with its English, and then the English verse. A chapter’s first verse is always read.',
     cantoneseAudioCredit: 'Cantonese audio: WordProject (wordproject.org)',
     spanishAudioCredit: 'Spanish audio: WordProject (wordproject.org)',
     chooseNarrator: 'Choose narrator',
@@ -415,6 +421,8 @@ const uiLabels = {
     mandarin: '國語',
     cantonese: '粵語',
     wordByWord: '逐字',
+    readChineseVerse: '先讀中文經文',
+    readChineseVerseHelp: '關閉後，只讀每個詞和它的英文，再讀英文經文。每章第一節一律先讀中文。',
     cantoneseAudioCredit: '粵語錄音：WordProject (wordproject.org)',
     spanishAudioCredit: '西班牙語錄音：WordProject (wordproject.org)',
     chooseNarrator: '選擇朗讀者',
@@ -503,6 +511,8 @@ const uiLabels = {
     mandarin: '国语',
     cantonese: '粤语',
     wordByWord: '逐字',
+    readChineseVerse: '先读中文经文',
+    readChineseVerseHelp: '关闭后，只读每个词和它的英文，再读英文经文。每章第一节一律先读中文。',
     cantoneseAudioCredit: '粤语录音：WordProject (wordproject.org)',
     spanishAudioCredit: '西班牙语录音：WordProject (wordproject.org)',
     chooseNarrator: '选择朗读者',
@@ -592,6 +602,9 @@ const uiLabels = {
     mandarin: 'Mandarín',
     cantonese: 'Cantonés',
     wordByWord: 'Palabra por palabra',
+    readChineseVerse: 'Leer primero el versículo en chino',
+    readChineseVerseHelp:
+      'Desactívelo para oír solo las palabras, cada una con su inglés, y luego el versículo en inglés. El primer versículo del capítulo siempre se lee.',
     cantoneseAudioCredit: 'Audio en cantonés: WordProject (wordproject.org)',
     spanishAudioCredit: 'Audio en español: WordProject (wordproject.org)',
     chooseNarrator: 'Elegir narrador',
@@ -822,6 +835,7 @@ export default function BibleScreen() {
   // Whether the reader's own following made the last scroll. That moves the
   // text, not the tab bar and audio controls, which stay under the finger.
   const followScrolled = useRef(false);
+  const lastVerseSkipRef = useRef(0);
   const followResumeTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // Selection state
@@ -895,6 +909,8 @@ export default function BibleScreen() {
     Record<string, string>
   >({});
   const [showPinyin, setShowPinyin] = useState(false);
+  // Whether a word-by-word recording reads each verse in Chinese before its words (#935).
+  const [readsChineseVerse, setReadsChineseVerse] = useState(true);
   const [loading, setLoading] = useState(false);
   const [chapterReloadToken, setChapterReloadToken] = useState(0);
   const chapterLoadAttemptRef = useRef(0);
@@ -964,6 +980,7 @@ export default function BibleScreen() {
           savedShowPinyin,
           savedSupportingTranslationId,
           savedDualLanguage,
+          savedReadChineseVerse,
         ] = await Promise.all([
           AsyncStorage.getItem(BIBLE_TRANS_KEY),
           AsyncStorage.getItem(BIBLE_BOOK_KEY),
@@ -974,6 +991,7 @@ export default function BibleScreen() {
           AsyncStorage.getItem(BIBLE_SHOW_PINYIN_KEY),
           AsyncStorage.getItem(BIBLE_SUPPORTING_TRANSLATION_KEY),
           AsyncStorage.getItem(BIBLE_DUAL_LANGUAGE_KEY),
+          AsyncStorage.getItem(BIBLE_READ_CHINESE_VERSE_KEY),
         ]);
 
         if (savedTransId) {
@@ -1016,6 +1034,7 @@ export default function BibleScreen() {
         if (savedDualLanguage !== null) {
           setDualLanguageEnabled(savedDualLanguage !== 'false');
         }
+        setReadsChineseVerse(savedReadChineseVerse !== 'false');
         setSavedVerses(storedVerses);
       } catch (e) {
         console.error('Failed to load Bible selection:', e);
@@ -1064,6 +1083,13 @@ export default function BibleScreen() {
       console.error('Failed to save Bible pinyin preference:', e),
     );
   }, [isPersistenceLoaded, showPinyin]);
+
+  useEffect(() => {
+    if (!isPersistenceLoaded) return;
+    AsyncStorage.setItem(BIBLE_READ_CHINESE_VERSE_KEY, String(readsChineseVerse)).catch((e) =>
+      console.error('Failed to save whether the Chinese verse is read:', e),
+    );
+  }, [isPersistenceLoaded, readsChineseVerse]);
 
   useEffect(() => {
     if (!isPersistenceLoaded) return;
@@ -1743,6 +1769,24 @@ export default function BibleScreen() {
     }
     if (!isScrubbingRef.current) {
       setAudioPositionMillis(seekController.pendingPositionMillis ?? positionMillis);
+    }
+    // Leaves out a word-by-word recording's verses in Chinese, if the listener
+    // turned them off (#935).
+    if (!readsChineseVerse && currentPlayerStatus.playing && isThisChapterAudioLoaded) {
+      const times = audioVerseTimes?.key === audioVerseTimesKey ? audioVerseTimes : null;
+      const skipTo =
+        times?.times && times.words && !isScrubbingRef.current && !seekController.isSeeking
+          ? getChineseVerseSkip(times.times, times.words, currentPlayerStatus.currentTime)
+          : null;
+      // Not again for a report from before the jump.
+      if (skipTo !== null && Date.now() - lastVerseSkipRef.current > 1_500) {
+        lastVerseSkipRef.current = Date.now();
+        logForAudioE2e(`skipping a Chinese verse, ${currentPlayerStatus.currentTime} to ${skipTo} s`);
+        audioPlayer
+          .seekTo(skipTo)
+          .then(() => setAudioPositionMillis(skipTo * 1000))
+          .catch((error) => console.warn('Skipping a Chinese verse failed:', error));
+      }
     }
     // `replace()` can finish loading after the original play request. Native
     // players need one explicit play request at that point, but only for a
@@ -4990,6 +5034,18 @@ export default function BibleScreen() {
               </TouchableOpacity>
             );
           })}
+
+          {wordByWordEdition && selectedAudioReader === WORD_BY_WORD_READER && (
+            <SwitchRow
+              label={labels.readChineseVerse}
+              description={labels.readChineseVerseHelp}
+              value={readsChineseVerse}
+              onValueChange={setReadsChineseVerse}
+              style={styles.pinyinPreferenceRow}
+              labelStyle={styles.pressRowText}
+              descriptionStyle={styles.pinyinPreferenceHelp}
+            />
+          )}
 
 {/* Opened by the tip, the popup scrolls to Listen offline, below
               however many narrators there are. */}
