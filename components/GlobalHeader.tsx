@@ -538,7 +538,7 @@ export const GlobalHeader = (props: any) => {
                                 {item.badge}
                               </Text>
                             </View>
-                            {withNames && (
+                            {withNames && !!item.label && (
                               <Text
                                 maxFontSizeMultiplier={HEADER_MAX_FONT_SCALE}
                                 numberOfLines={1}

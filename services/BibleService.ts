@@ -18,6 +18,7 @@ import {
   hasChurchHostedAudio,
   type TranslationBookChapterAudioLinks,
 } from './BibleAudioSources';
+import { getBibleTextId } from '@/constants/WordByWordEditions';
 import { BIBLE_BOOK_ABBREVIATIONS } from './BibleBookAbbreviations';
 import { readBundledBibleFile, type BundledBibleCollection } from './BundledBible';
 
@@ -240,6 +241,10 @@ export const SUPPORTED_TRANSLATIONS = [
   { id: 'cmn_cuv', name: 'CUV', shortName: 'CUV', lang: 'zh' },
   { id: 'cmn_cu1', name: 'CUVS', shortName: 'CUVS', lang: 'zh-cn' },
   { id: 'spa_r09', name: 'RVR09', shortName: 'RVR09', lang: 'es' },
+  // The word-by-word study editions (constants/WordByWordEditions.ts), which
+  // the picker lists last, under a heading of their own.
+  { id: 'cmn_cuv_eng', name: 'CUV', shortName: 'CUV逐字', lang: 'zh' },
+  { id: 'cmn_cu1_eng', name: 'CUVS', shortName: 'CUVS逐字', lang: 'zh-cn' },
 ];
 
 /**
@@ -769,6 +774,9 @@ const FETCH_BIBLE_TRANSLATED_EDITIONS: Record<
   },
 };
 
+const translatedEditionFor = (translationId: string): FetchBibleTranslatedEdition | undefined =>
+  FETCH_BIBLE_TRANSLATED_EDITIONS[getBibleTextId(translationId)];
+
 /**
  * The credit at the end of a chapter, in the app's language (#807): a
  * Chinese reader saw it in English. The bundled editions carry it in each
@@ -777,7 +785,7 @@ const FETCH_BIBLE_TRANSLATED_EDITIONS: Record<
 export const getTranslationAttribution = (
   translation: Pick<Translation, 'id' | 'attribution'>,
   language: SupportedLanguage,
-) => FETCH_BIBLE_TRANSLATED_EDITIONS[translation.id]?.attribution[language] ?? translation.attribution;
+) => translatedEditionFor(translation.id)?.attribution[language] ?? translation.attribution;
 
 /**
  * HelloAO translations that ship with the app, built by
@@ -797,7 +805,7 @@ interface BundledHelloaoBook {
 }
 
 const bundledCollectionFor = (translation: string) =>
-  FETCH_BIBLE_TRANSLATED_EDITIONS[translation]?.bundled ?? BUNDLED_HELLOAO_TRANSLATIONS[translation];
+  translatedEditionFor(translation)?.bundled ?? BUNDLED_HELLOAO_TRANSLATIONS[translation];
 
 /** One verse's words, for search. */
 export interface BibleVerseText {
@@ -836,7 +844,7 @@ const helloaoVerseText = (content: ChapterVerse['content']) =>
  * Node, against over two seconds for the BSB's 1,189 chapters.
  */
 export async function readTranslationVerseTexts(translationId: string): Promise<BibleVerseText[]> {
-  const edition = FETCH_BIBLE_TRANSLATED_EDITIONS[translationId];
+  const edition = translatedEditionFor(translationId);
   const helloao = BUNDLED_HELLOAO_TRANSLATIONS[translationId];
   if (!edition && !helloao) {
     throw new Error(`No Bible text ships with the app for ${translationId}`);
@@ -944,7 +952,7 @@ export async function fetchBooks(translation: string): Promise<TranslationBook[]
  * @param text - The text string to check.
  */
 export function isSelahMarker(translationId: string, text: string): boolean {
-  const pattern = SELAH_PATTERNS[translationId] || SELAH_PATTERNS.default;
+  const pattern = SELAH_PATTERNS[getBibleTextId(translationId)] || SELAH_PATTERNS.default;
   return pattern.test(text);
 }
 
@@ -1387,7 +1395,7 @@ export async function fetchChapter(
   options: { signal?: AbortSignal } = {},
 ): Promise<TranslationBookChapter> {
   try {
-    const fetchBibleEdition = FETCH_BIBLE_TRANSLATED_EDITIONS[translation];
+    const fetchBibleEdition = translatedEditionFor(translation);
     if (fetchBibleEdition) {
       return await fetchChapterFromFetchBible(
         translation,
@@ -1475,7 +1483,7 @@ export async function fetchOriginalLanguageVerse(
   }
 
   const data = await request;
-  const refs = ORIGINAL_VERSE_NUMBERING[translationId ?? '']?.[`${normalizedBook} ${chapter}:${verse}`];
+  const refs = ORIGINAL_VERSE_NUMBERING[getBibleTextId(translationId ?? '')]?.[`${normalizedBook} ${chapter}:${verse}`];
   const verseParts = (refs ?? [[chapter, verse]]).map(
     ([originalChapter, originalVerse]) => data.contents?.[originalChapter]?.[originalVerse],
   );

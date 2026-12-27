@@ -611,6 +611,18 @@ export const createReaderStyles = (textScale: TextScale) => {
     lineHeight: scriptureLineHeight(15, 23),
     marginTop: 3,
   },
+  // Above a word-by-word chapter: how its English is made, and what it's for (#935).
+  wordByWordNoteBlock: {
+    marginBottom: 14,
+    // Even on both sides of the screen: the page's own margins aren't.
+    marginLeft: enlargedReadingLayout ? 8 : 20,
+    marginRight: 4,
+  },
+  wordByWordNote: {
+    fontSize: scaleTypographyMetric(14, textScale),
+    lineHeight: scriptureLineHeight(14, 21),
+    textAlign: 'center',
+  },
   inlineHeading: {
     fontWeight: '700',
     fontSize: scaleTypographyMetric(14, textScale),

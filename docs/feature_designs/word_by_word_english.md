@@ -1,10 +1,11 @@
 # Word-by-Word English (逐字英文): Design
 
-Last reviewed: 2026-12-24
+Last reviewed: 2026-12-27
 
-Status: **Approved; the word pairs and recordings are made, and the app part isn't built.** Tracks #935. The
-pairs for all 66 books, and the scripts that record them, are in
-[`scripts/word-by-word/`](../../scripts/word-by-word/README.md). Next come the bilingual review and the app; see
+Status: **Approved; the word pairs, the recordings and the app's reader are made.** Tracks #935. The pairs for
+all 66 books, and the scripts that record them, are in
+[`scripts/word-by-word/`](../../scripts/word-by-word/README.md). The recordings play in the app once they're hosted (see
+[Hosting](#hosting)). The bilingual review and the pastor's approval of the chapter note are still to come; see
 [Plan](#plan).
 
 ## Purpose
@@ -32,12 +33,13 @@ There's a new section below the main list of translations:
 
 | | Traditional UI | Simplified UI | English UI | Spanish UI |
 |---|---|---|---|---|
-| Section heading | 機器翻譯（僅供學習英文） | 机器翻译（仅供学习英文） | Machine translated (for learning English only) | Traducción automática (solo para aprender inglés) |
+| Section heading | 逐字對照，學習英文用（機器翻譯） | 逐字对照，学习英文用（机器翻译） | Word by word, for learning English (machine translated) | Palabra por palabra, para aprender inglés (traducción automática) |
 | Traditional edition | CUV (繁體・逐字英文) | CUV (繁体・逐字英文) | CUV (English word by word) | CUV (inglés palabra por palabra) |
 | Simplified edition | CUVS (簡體・逐字英文) | CUVS (简体・逐字英文) | CUVS (English word by word) | CUVS (inglés palabra por palabra) |
 
-- **The heading** says how the text is made and what it's for. The word "only" keeps it from being read
-  as a Bible.
+- **The heading** says what the text is, what it's for, and how it's made, in that order (changed on
+  2026-12-27). It says "word by word", not "translation", for the whole: these editions aren't a Bible translation, and
+  the note on every chapter says so.
 - **The entries** follow the picker's existing `NAME (description)` labels (`getTranslationLabel` in
   `app/(tabs)/bible/index.tsx`). They name the script in words, 繁體/簡體, because older members know those
   better than the codes.
@@ -47,10 +49,16 @@ There's a new section below the main list of translations:
 
 - **Words:** each CUV word shows its English underneath, wrapped in lines as the pinyin lines are
   (`getBiblePinyinLines` in `services/BiblePinyinService.ts`).
+- **The English verse (BSB)** is always under the words, because the recording reads it too. The reader's
+  dual-language setting isn't changed: it goes on working for the other Bibles, and in the settings it shows here as on,
+  with a line that says why. The maintainer asked for this on 2026-12-27.
+- **The header** says "CUV逐字 + EN". The name is long, so the BSB's own name is left to the picker, or neither would
+  fit in large text.
+- **Each word's English is centred under its characters,** not under the punctuation after them.
 - **Grammar words** (的, 了, 著) are shown joined to the word before them when English has one word for both
   (神的 "God's", 殺了 "killed"), and with their own English when it doesn't. So every character has English.
 - **Pinyin:** the pinyin toggle still works, which also helps English-speaking young people learn Chinese.
-- **Chapter note:** the top of each chapter carries one line:
+- **Chapter note:** the top of each chapter carries a note, broken into two centred lines after its first clause:
   - Traditional: 電腦為每個詞配上英文，僅供學習英文，不是聖經譯本。
   - Simplified: 电脑为每个词配上英文，仅供学习英文，不是圣经译本。
   - English: "The computer adds English to each word. For learning English only; not a Bible translation."
@@ -72,10 +80,18 @@ Each chapter is **one audio file**, like the app's other recordings, and each ve
    and keeps it unless they find it confusing.
 
 It plays in the app's existing chapter player, so the lock screen, progress bar, verse highlighting and
-offline downloads work as they do for other narrators. While the Chinese verse is read, a highlight moves
-across its characters. During the pairs, the word being said is highlighted. Controls are play/pause,
-previous verse, next verse and repeat verse, with no settings. Spoken Chinese is the same in both
-scripts, so the two editions share all their audio.
+offline downloads work as they do for other narrators. Spoken Chinese is the same in both scripts, so the two
+editions share all their audio.
+
+- **The word being said is marked,** three times in each verse: as the Chinese verse is read, as each word is said with its
+  English, and then the whole English verse while it's read. The mark moves word by word, not character by character:
+  the words are what the reader sees, and single characters go by in a third of a second.
+- **The page follows the word** when a verse is taller than the screen.
+- **The player reports its place only about once a second,** too seldom for words, so between reports the app counts on by
+  itself (`hooks/useWordBeingRead.ts`). Only the verse being read is redrawn.
+- **Not built:** previous verse, next verse and repeat verse buttons.
+- **Until the recording is hosted,** and for any chapter it lacks, the editions play the CUV's Mandarin and Cantonese
+  recordings, which read the same text. Afterwards those stay in the audio settings, for listening without the English.
 
 ## Data
 
@@ -222,8 +238,13 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
 - **Only the Traditional data is made.** The Simplified edition's Chinese comes from the app's converter
   (`traditionalToSimplified` and `BibleSimplifiedFixes.json`), the same way CUVS is made. Word
   boundaries and English stay identical.
-- **Bundled with the app,** like the Bible texts, so the words work offline from the start. The text
-  data is 13 MB for the whole Bible before compression. Only the audio downloads.
+- **Bundled with the app,** like the Bible texts, so the words work offline from the start. Only the audio downloads.
+  - `scripts/build-word-by-word-edition.mjs` packs the pairs into `assets/bible/word-by-word/`: 4 MB for the
+    whole Bible, 1.2 MB compressed. A word is its English and how many characters it has, such as `2so much that`, so one file
+    serves both scripts. Run it again after changing the pairs.
+  - The app lays the words over the Bible text it already has (`services/BibleWordByWord.ts`). If they ever didn't fit a
+    verse, it would show the verse without them, never English under the wrong characters.
+    `test/bible-word-by-word.test.ts` checks that they fit every verse, in both scripts.
 
 ### How it's made
 
@@ -332,7 +353,8 @@ Example, John 3:16 (CUV: 神愛世人、甚至將他的獨生子賜給他們、�
     [MMS_FA](https://docs.pytorch.org/audio/2.8.0/generated/torchaudio.pipelines.MMS_FA.html)), is
     licensed CC-BY-NC 4.0, for non-commercial use only. So it only checks: this one-off test, the
     [readings](#pronunciation-checks) and the single words. None of its output ships.
-  - The timings are bundled with the app, like the others.
+  - The timings are bundled with the app, like the others. The same script packs them, to a tenth of a second: 3 MB,
+    1.1 MB compressed. The character times aren't needed: the app marks whole words.
 - **Size and time (measured on the whole Bible, 2026-12-26):**
   - The 1,189 chapters are 677 hours and 14.6 GB, at 48 kbps mono. A middling chapter is 32 minutes; Psalm 119,
     the longest, is 2 hours 28 minutes.

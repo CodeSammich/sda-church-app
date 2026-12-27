@@ -5,13 +5,14 @@ import { createElement } from 'react';
 import { SwitchRow } from '@/components/SwitchRow';
 import { renderWithPreferences } from './helpers/render-preferences';
 
-const renderRow = (value: boolean, onValueChange = jest.fn()) =>
+const renderRow = (value: boolean, onValueChange = jest.fn(), disabled?: boolean) =>
   renderWithPreferences(
     createElement(SwitchRow, {
       label: '雙語閱讀',
       description: '在每節經文下方顯示輔助譯本。',
       value,
       onValueChange,
+      disabled,
     }),
   );
 
@@ -46,6 +47,14 @@ describe('a setting that is on or off (#798)', () => {
 
     const offView = await renderRow(false);
     expect(offView.getByRole('switch').props.accessibilityState).toEqual({ checked: false });
+  });
+
+  it('can show a setting that is always on here (#935), which a tap leaves alone', async () => {
+    const onValueChange = jest.fn();
+    const view = await renderRow(true, onValueChange, true);
+    await fireEvent.press(view.getByText('雙語閱讀'));
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(view.getByRole('switch').props.accessibilityState).toMatchObject({ checked: true, disabled: true });
   });
 });
 

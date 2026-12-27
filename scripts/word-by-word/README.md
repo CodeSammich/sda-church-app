@@ -78,6 +78,8 @@ python make_zips.py                       # the zip files for sharing
      `scripts/build-cuv-1919.mjs`, and change the pairs to match.
 2. Run `npx jest test/word-by-word-pairs.test.ts`. It fails if the pairs and the app's text differ. For a Mandarin
    reading or the Chinese text, also run `python3 make_app_pinyin.py` (about a minute), so the app's pinyin says the same.
+   Then run `node scripts/build-word-by-word-edition.mjs` from the repository's root, which puts the corrected words in the
+   app. After recording a chapter again, give it the folder with the new timings too.
 3. Run `make_bible.py` again, with the old recordings still in place. It remakes only the chapters the fix touches.
    Changing `make_book.py` or `voices.py` remakes every chapter. If the change is to how a Chinese word is said, move the
    `words` folder away first, so those are said again too.
