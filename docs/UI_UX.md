@@ -655,7 +655,8 @@ simple, blended colors.
     staying. The children's lesson's Quick Look failed while its sheet still slid
     away, so the lesson opened in the browser instead (#867). `AppSheet`'s `onClosed`
     says when a sheet has gone, and `useAfterSheetCloses` (`hooks/useAfterSheetCloses.ts`)
-    waits for it. If the sheet never says so, it goes on after 600 ms anyway.
+    waits for it. If the sheet never says so, it goes on after 3.5 seconds anyway. It
+    can't be much sooner: a sheet closed while still opening opens all the way first.
 - **Dialogs:** Every popup is the app's own, never the system's alert (`Alert.alert`),
   which on Android looks unlike the rest of the app. A dialog is centred, with the shared
   corners and canvas (`getPopupSurfaceStyle`), and at most 65% of the screen tall at any

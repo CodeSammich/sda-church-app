@@ -1,4 +1,4 @@
-import { AppSheet, SHEET_REOPEN_GAP_MS } from '@/components/AppSheet';
+import { AppSheet, SHEET_REOPEN_GAP_MS, STILL_OPENING_FALLBACK_MS } from '@/components/AppSheet';
 import { getRevealOffset } from '@/components/PopupScrollView';
 import {
   ANDROID_DRAG_HANDLE_HEIGHT,
@@ -256,12 +256,57 @@ describe('AppSheet (#867)', () => {
     it("after a fallback when it never does", async () => {
       const onClosed = jest.fn();
       const screen = await renderWithPreferences(createElement(ClosingSheet, { onClosed }));
+      await act(async () => (getSheetHosts(screen)[0].props.onDidAppear as () => void)());
       await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
       await act(() => jest.advanceTimersByTimeAsync(500));
       expect(onClosed).not.toHaveBeenCalled();
       await act(() => jest.advanceTimersByTimeAsync(1500));
       expect(onClosed).toHaveBeenCalledTimes(1);
       expect(getSheetHosts(screen)).toHaveLength(0);
+    });
+
+    it('however long it takes to go, when closed while still opening', async () => {
+      const onClosed = jest.fn();
+      const screen = await renderWithPreferences(createElement(ClosingSheet, { onClosed }));
+      // iOS finishes opening it, and only then closes it.
+      await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+      const [sheet] = getSheetHosts(screen);
+      await act(() => jest.advanceTimersByTimeAsync(2000));
+      expect(onClosed).not.toHaveBeenCalled();
+      expect(getSheetHosts(screen)).toHaveLength(1);
+
+      await act(async () => (sheet.props.onDidDisappear as () => void)());
+      expect(onClosed).toHaveBeenCalledTimes(1);
+      await act(() => jest.advanceTimersByTimeAsync(STILL_OPENING_FALLBACK_MS));
+      expect(onClosed).toHaveBeenCalledTimes(1);
+    });
+
+    it('at once, when closed before it ever opened', async () => {
+      const onClosed = jest.fn();
+      let show: (visible: boolean) => void = () => {};
+      function Reopened() {
+        const [visible, setVisible] = useState(true);
+        show = setVisible;
+        return createElement(AppSheet, {
+          children: createElement(Text, null, 'Finding this week’s lesson…'),
+          closeLabel: 'Close',
+          onClosed,
+          onDismiss: () => setVisible(false),
+          testID: 'test-sheet',
+          title: 'Junior (ages 10–12)',
+          visible,
+        });
+      }
+      const screen = await renderWithPreferences(createElement(Reopened));
+      await act(async () => show(false));
+      await act(async () => (getSheetHosts(screen)[0].props.onDidDisappear as () => void)());
+      expect(onClosed).toHaveBeenCalledTimes(1);
+
+      // Asked for again too soon after closing (#905), it waits, and is closed.
+      await act(async () => show(true));
+      expect(getSheetHosts(screen)).toHaveLength(0);
+      await act(async () => show(false));
+      expect(onClosed).toHaveBeenCalledTimes(2);
     });
 
     it('on the web, once hidden', async () => {
@@ -300,6 +345,7 @@ describe('a sheet the phone closes opens again (#888)', () => {
       });
     }
     const screen = await renderWithPreferences(createElement(Lists));
+    await act(async () => (getSheetHosts(screen)[0].props.onDidAppear as () => void)());
     const closeByPhone = () => (getSheetHosts(screen)[0].props.onNativeDismiss as () => void)();
     return { closeByPhone, mounted, openBooks: () => openBooks(), screen };
   };
