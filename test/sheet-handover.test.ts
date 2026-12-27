@@ -7,7 +7,7 @@ import { renderWithPreferences } from './helpers/render-preferences';
 // What each update React makes sends the native sheet. `sheet` numbers the
 // native sheets, in the order they're made.
 const mockSent: { sheet: number; isOpen: boolean; detents: number[] }[] = [];
-type SheetEvents = Record<'onNativeDismiss' | 'onDidDisappear', () => void> & {
+type SheetEvents = Record<'onNativeDismiss' | 'onDidAppear' | 'onDidDisappear', () => void> & {
   onDetentChanged: (event: { nativeEvent: { index: number } }) => void;
 };
 const mockNative: { sheets: number; events: SheetEvents | null } = {
@@ -71,6 +71,7 @@ describe('a sheet that follows another opens at its own size', () => {
     await renderWithPreferences(createElement(Lists));
     await act(async () => open(first));
     await act(() => jest.advanceTimersByTimeAsync(500));
+    await act(async () => mockNative.events?.onDidAppear());
     // Back: Android closes the sheet itself, then says so, and that it has gone.
     const back = () => {
       mockNative.events?.onNativeDismiss();
