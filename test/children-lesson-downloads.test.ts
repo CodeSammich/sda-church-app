@@ -439,6 +439,24 @@ describe("a tap on a children's lesson", () => {
       expect(openURL).not.toHaveBeenCalled();
     });
 
+    it("open the website, when there's no PDF yet, only when the popup says it has closed", async () => {
+      // The answer comes while the popup is still opening. iOS opens it all the
+      // way before closing it: opened after 0.6 seconds, the website was over
+      // the popup, and iOS closed both.
+      find.mockResolvedValue({ url: WEBSITE });
+      const { result } = await renderHook(() => useChildrenLessonOpener('en'));
+      await act(async () => {
+        void result.current.open('junior', TITLE);
+      });
+      expect(result.current.dialog).toBeNull();
+      await advance(2000);
+      expect(openURL).not.toHaveBeenCalled();
+
+      await act(async () => result.current.onSheetClosed());
+      expect(openURL).toHaveBeenCalledTimes(1);
+      expect(openURL).toHaveBeenCalledWith(WEBSITE, expect.anything(), expect.anything());
+    });
+
     it('still open the lesson in the browser when the viewer fails', async () => {
       const { preview, result } = await tapUntilThePopupCloses();
       preview.mockRejectedValue(new Error('Quick Look could not open'));

@@ -1,7 +1,13 @@
+import { STILL_OPENING_FALLBACK_MS } from '@/components/AppSheet';
 import { useCallback, useEffect, useRef } from 'react';
 
-/** How long to wait for a sheet to say it has closed before going on anyway. */
-export const SHEET_CLOSED_FALLBACK_MS = 600;
+/**
+ * How long to wait for a sheet to say it has closed before going on anyway:
+ * longer than AppSheet's own fallbacks, so the sheet always says so first. At
+ * 0.6 seconds, a sheet closed while it was still opening hadn't gone yet: the
+ * children's lesson website opened over it, and iOS closed both.
+ */
+export const SHEET_CLOSED_FALLBACK_MS = STILL_OPENING_FALLBACK_MS + 500;
 
 /**
  * Waits for a sheet to finish closing before something native opens in its
