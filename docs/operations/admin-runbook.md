@@ -413,6 +413,7 @@ stop working.
 | `https://app.nyccsda.org/support.html` | `public/support.html` | The App Store's Support URL |
 | `https://app.nyccsda.org/download` | `public/download.html` | QR codes and download links (#237) |
 | `https://app.nyccsda.org/library/sabbath_encouragement.pdf` | `public/library/sabbath_encouragement.pdf` | The app's Library |
+| `https://app.nyccsda.org/library/sabbath_encouragement_english.pdf` | `public/library/sabbath_encouragement_english.pdf` | The app's Sabbath Encouragement reading page |
 | `https://app.nyccsda.org/` | The browser build of the app | Testing and demos; not an officially supported product |
 
 **How it's published:** every merge to `main` runs **Deploy Website and Tag**, which
