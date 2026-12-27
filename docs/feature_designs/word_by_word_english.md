@@ -4,7 +4,7 @@ Last reviewed: 2026-12-27
 
 Status: **Approved; the word pairs, the recordings and the app's reader are made.** Tracks #935. The pairs for
 all 66 books, and the scripts that record them, are in
-[`scripts/word-by-word/`](../../scripts/word-by-word/README.md). The recordings play in the app once they're hosted (see
+[`scripts/word-by-word/`](../../scripts/word-by-word/README.md). The recordings play in the app from the church's library (see
 [Hosting](#hosting)). The bilingual review is still to come; see [Plan](#plan).
 
 ## Purpose
@@ -100,8 +100,8 @@ editions share all their audio.
   saying only the English of each word, because loose English words in Chinese order teach neither the words nor the
   sentence.
 - **Not built:** previous verse, next verse and repeat verse buttons.
-- **Until the recording is hosted,** and for any chapter it lacks, the editions play the CUV's Mandarin and Cantonese
-  recordings, which read the same text. Afterwards those stay in the audio settings, for listening without the English.
+- **A chapter whose recording isn't hosted** plays the CUV's Mandarin and Cantonese
+  recordings, which read the same text. Those also stay in the audio settings, for listening without the English.
 
 ## Data
 
@@ -430,10 +430,9 @@ recorded, because one obvious mistake spoils the recording for learners. So befo
 - **HelloAO first, if they accept it.** HelloAO already hosts the church's CUV recordings and verse times
   ([HelloAO issue #112](https://github.com/HelloAOLab/bible-api/issues/112#issuecomment-6858082592)), and
   the app plays HelloAO first.
-  - After the pilot, ask whether they'd host the chapter files and timings, and the word pairs as a
-    dataset, with John 3 as the example.
-  - Asking is the maintainer's call.
-- **nyccsda.org as the church's copy:** the first host until HelloAO says yes, and the fallback after.
+  - The maintainer asked on 2026-12-27 ([HelloAO issue #201](https://github.com/HelloAOLab/bible-api/issues/201)).
+- **The church's library on Adventist Connect:** the first host until HelloAO says yes, and the fallback after. All
+  1,189 chapters are there; see [Adventist Connect media hosting](../operations/adventist-connect-media.md).
   - The maintainer uploads the files.
   - Each batch is prepared in the maintainer's research folder, one folder per book.
   - The files never go in this repository; only their timings do. The pairs, the pronunciation tables and

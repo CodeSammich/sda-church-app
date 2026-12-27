@@ -13,6 +13,7 @@
     "extract:cuv-adventist-manifest": "node scripts/extract-cuv-adventist-audio-manifest.mjs",
     "extract:cantonese-adventist-manifest": "node scripts/extract-wordproject-audio-manifest.mjs cantonese",
     "extract:rv1909-adventist-manifest": "node scripts/extract-wordproject-audio-manifest.mjs rv1909",
+    "extract:word-by-word-manifest": "node scripts/extract-wordproject-audio-manifest.mjs word-by-word",
     "sync-version": "node public/sync-version.js",
     "generate:qr": "node scripts/generate-qr.mjs",
     "test": "jest --runInBand",

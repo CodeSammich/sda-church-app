@@ -219,7 +219,12 @@ export const getCuvChapterAudioLinks = (
 /** The word-by-word recording's name (#935): the computer voices that read it. */
 export const WORD_BY_WORD_READER = 'Kokoro (AI)';
 
-/** Where a chapter's word-by-word recording plays from. Empty when it isn't hosted. */
+/**
+ * Where a chapter's word-by-word recording plays from: the church's copy, by
+ * its file name in the recording's release, such as `jhn-03.mp3`. Empty for a
+ * chapter that isn't hosted, which plays the CUV's other recordings of the same
+ * text.
+ */
 export const getWordByWordChapterUrls = (bookId: string, chapter: number): string[] => {
   const url = WORD_BY_WORD_AUDIO_URLS[`${bookId.toLowerCase()}-${String(chapter).padStart(2, '0')}.mp3`];
   return url ? [url] : [];
