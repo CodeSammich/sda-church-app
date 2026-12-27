@@ -684,21 +684,22 @@ describe('the Queens Sabbath School and worship tables after a test print (#706)
     expect(box?.widths).toEqual([360]);
   });
 
-  it('fits a hymn and its bracketed translation on one line, and every label in the narrower label column', () => {
+  it("fits each of a hymn's two titles on one line, and every label in the narrower label column", () => {
     const data = bulletin();
     Object.assign(data.queens as Record<string, unknown>, {
-      sabbathSchoolHymns: ['Standing on the Promises (站在應許)', 'Trust and Obey (信而順從)', 'Amazing Grace (奇異恩典)'],
+      sabbathSchoolHymns: ['436 歡樂安息日 (O Day of Rest and Gladness)', 'Trust and Obey (信而順從)', 'Amazing Grace (奇異恩典)'],
     });
     const tables = renderTables(data, 'regular', 'queens');
     const study = tableWith(tables, '安息日學主席\nSS Chair');
     const hymns = study.rows.find((row) => textOf(row[0]) === '開會詩歌\nOpening Hymns')![1].children as FakeParagraph[];
-    const [first] = hymns;
+    const [chinese, english] = hymns;
 
-    // 161.1 points: wider than the shared column's 156 points of room, which
-    // wrapped it, and within the wider one's 166.
-    expect(first.text).toBe('1. Standing on the Promises (站在應許)');
-    expect(printedWidth(first.text)).toBeGreaterThan(room(160));
-    expect(first.indentFirstLine + printedWidth(first.text)).toBeLessThanOrEqual(room(study.widths[1]));
+    // 158.0 points with its indent: wider than the shared column's 156 points
+    // of room, which wrapped it, and within the wider one's 166.
+    expect([chinese.text, english.text]).toEqual(['1. 436 歡樂安息日', 'AH 383 O Day of Rest and Gladness']);
+    const indent = english.indentStart - chinese.indentFirstLine;
+    expect(indent + printedWidth(english.text)).toBeGreaterThan(room(160));
+    expect(english.indentStart + printedWidth(english.text)).toBeLessThanOrEqual(room(study.widths[1]));
 
     // Each label line fits the 95-point label column on one line with 1.5
     // points to spare. The widest are Hymn of Response (76.7 points) in

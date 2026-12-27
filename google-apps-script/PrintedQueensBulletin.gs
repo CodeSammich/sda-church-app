@@ -16,8 +16,8 @@
  */
 var PRINTED_QUEENS_LAYOUT = Object.freeze({
   // The Sabbath School's middle column is 10 points (one Chinese character)
-  // wider, and its label column that much narrower, so a hymn with its
-  // translation in brackets fits on one line.
+  // wider, and its label column that much narrower, so more hymn titles fit on
+  // one line.
   studyColumnWidths: Object.freeze([95, 170, 95]),
   // Two points more under each Sabbath School row, so each label's Chinese
   // and English lines read as one item.
@@ -141,7 +141,11 @@ function appendWorshipPanel_(cell, bulletin, includeClosingRows) {
     ],
     [printedBilingualText_('Pastoral Prayer', '牧者禱告'), '', printValue_(location.chairPastoralPrayer)],
     [printedBilingualText_('Tithe & Offering', '十一奉獻'), formatPhysicalOfferingValue_(bulletin.tithePurpose), printValue_(location.offeringPrayer)],
-    [printedBilingualText_('Special Music', '特別音樂'), formatSpecialMusicTitleForPrint_(location.specialMusicTitle), printValue_(location.specialMusic)],
+    [
+      printedBilingualText_('Special Music', '特別音樂'),
+      formatSpecialMusicTitleForPrint_(location.specialMusicTitle, PRINTED_QUEENS_LAYOUT.worshipColumnWidths[1]),
+      printValue_(location.specialMusic),
+    ],
   ];
   var worshipRowsAfterSermon = [
     [printedBilingualText_('Hymn of Response', '回應詩'), formatHymnForPrint_(location.hymnOfResponse), printedBilingualText_('Congregation', '會眾')],

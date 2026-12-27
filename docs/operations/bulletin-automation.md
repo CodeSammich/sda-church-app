@@ -316,8 +316,9 @@ Rules:
   (Praise to the Lord)` is filed whole, as before. **Use parentheses only for the
   other language's title.** A note in them, such as `Amazing Grace (合唱)` or
   `奇異恩典 (Piano)`, would be read as the title: 合唱 prints where the Chinese
-  title goes, which is easy to spot and fix in the cell. The Sabbath School cells
-  aren't split this way.
+  title goes, which is easy to spot and fix in the cell. The app shows a Sabbath
+  School cell, or a numbered hymn, as typed; the printed bulletin splits those too.
+  See [Hymns with both titles in one cell](#hymns-with-both-titles-in-one-cell).
 - Left blank, `Hymn of Praise` is the week's pick from a short list of 22
   well-known praise hymns that are in both the English and the Chinese hymnal,
   such as `AH 73 Holy, Holy, Holy` (#948, `WEEKLY_HYMN_OF_PRAISE_NUMBERS` and
@@ -369,7 +370,9 @@ Rules:
   piece shows with `TBD` for its performer. A piece typed in both languages,
   `中文 (English)` or `English (中文)`, prints Chinese over English, split as
   the hymn cells are (#751); the app shows it as typed. The same rule applies:
-  use parentheses only for the other language's title.
+  use parentheses only for the other language's title. Separate several pieces
+  with semicolons (`;` or `；`): they print on
+  [two lines at most](#several-special-music-pieces).
 - The week's Sabbath School lesson needs no column. Both bulletins read its
   title from the Adventech lesson catalog: the adult lesson whose week (Sabbath
   to Friday) ends the day before that Sabbath, since the class discusses the
@@ -1554,6 +1557,36 @@ English on the second, with `—` on the other, as in the offering and name
 cells (`printedOneLanguageText_`). So `It Is Well with My Soul` sits beside
 `Special Music`, not `特別音樂`. A single Sabbath School hymn follows the same
 rule; numbered ones don't.
+
+#### Hymns with both titles in one cell
+
+A hymn typed with its other title in parentheses prints as two lines without
+them, in the Sabbath School rows and the worship rows
+(`resolvePrintedTwoLanguageHymn_`):
+
+| Typed | Prints |
+| --- | --- |
+| `436 歡樂安息日 (O Day of Rest and Gladness)` | `436 歡樂安息日` over `AH 383 O Day of Rest and Gladness` |
+| `与主同行 (O let me walk with Thee)` | `第365首 與主同行` over `AH 554 O Let Me Walk With Thee` |
+| `每日的恩典 (Grace for Every Day)`, in neither hymnal | `每日的恩典` over `Grace for Every Day` |
+| `436 奇異恩典 (Amazing Grace)`, a number from another hymnal | `436 奇異恩典` over `AH 108 Amazing Grace` |
+
+The hymnal's number and title replace the ones in parentheses only when one of
+the two typed titles, or both numbers, match the hymn found. Otherwise the typed
+title stays, so a number from another hymnal can't print the wrong hymn.
+Parentheses with a verse number, such as `(verses 1, 3)`, print as typed.
+
+#### Several special music pieces
+
+Pieces separated by semicolons print in the order typed, on two lines at most
+(`formatPrintedMusicList_`). A list that fits on one line follows the
+one-language rule above. A longer one breaks between two pieces, where its longer
+line is shortest, such as `你的信實廣大; Blessed Assurance;` over
+`安穩在耶穌手中`; if no such break fits, it breaks inside a piece. What two
+lines can't hold is cut off with `...`. If every piece has both titles, the
+Chinese ones go over the English ones. The widths are Times New Roman's own
+(`PRINTED_LATIN_WIDTHS_`), so another font set in `PRINTED_BULLETIN_LATIN_FONT`
+can still wrap. A cell with its own line break prints as typed.
 
 The sermon row sits in a thin (0.5-point) box, so it stands out at a glance. A
 Docs border belongs to a whole table and would also rule between the cells, so

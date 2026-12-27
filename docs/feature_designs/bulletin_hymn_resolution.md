@@ -119,7 +119,9 @@ Each Sabbath School hymn has a single cell in the weekly sheet, typed in either
 language. `toBulletinHymnText()` turns it into a `BulletinHymnText`: Chinese text or a
 bare number goes in `chinese` (a Chinese hymnal number), anything else in Latin letters
 in `english`. From there it takes the same path as every other bulletin hymn. The
-printed bulletin reads a cell the same way (`formatSabbathSchoolHymnsForPrint_`). A cell
+printed bulletin reads a cell the same way (`formatSabbathSchoolHymnsForPrint_`), except
+that it splits a title in parentheses onto its own line, which the app shows as typed (see
+[Hymns with both titles in one cell](../operations/bulletin-automation.md#hymns-with-both-titles-in-one-cell)). A cell
 with several hymns separated by semicolons outside parentheses reaches the app as one
 entry each (`splitHymnCell_` in `BulletinApi.gs`).
 

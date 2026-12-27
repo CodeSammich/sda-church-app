@@ -8,7 +8,9 @@
  * fills only the missing side, with the other hymnal's number and title, such
  * as "AH 73 Holy, Holy, Holy" for "第2首 聖哉真神", and never copies English
  * into the Chinese field. A hymn typed by title alone, such as "holy holy
- * holy", is found by its title too (findPrintedHymnByTitle_).
+ * holy", is found by its title too (findPrintedHymnByTitle_). A hymn typed with
+ * its other title in parentheses prints as two lines, without them
+ * (resolvePrintedTwoLanguageHymn_).
  */
 
 // The generated data, or empty data if HymnalData.gs is missing, so a hymn
@@ -144,4 +146,61 @@ function resolvePrintedHymnText_(english, chinese) {
   }
 
   return { english: resolvedEnglish, chinese: resolvedChinese };
+}
+
+// Whether `title`, as typed, is that number's in the hymnal, in Traditional or
+// Simplified.
+function isPrintedHymnTitle_(language, number, title) {
+  var numbers = getPrintedHymnTitleIndex_()[language][normalizePrintedHymnTitle_(title)] || [];
+  return numbers.indexOf(number) !== -1;
+}
+
+// "436 歡樂安息日", "第436首 歡樂安息日" or "AH 383 O Day of Rest and Gladness"
+// without its number.
+function removePrintedHymnNumber_(text) {
+  return String(text || "").replace(/^\s*(?:(?:SD)?AH|第)?\s*\d+\s*首?/i, "").trim();
+}
+
+/**
+ * A hymn typed in one cell with its other title in parentheses, such as
+ * "436 歡樂安息日 (O Day of Rest and Gladness)", as its two sides, without the
+ * parentheses; null for anything else.
+ *
+ * The title outside them is looked up as if typed alone, and the hymnal's
+ * number and title replace the one inside. If neither typed title is that
+ * hymn's, the number may be from another hymnal, so the typed title stays, with
+ * its own number if its hymnal has it. It stays too when nothing is found.
+ */
+function resolvePrintedTwoLanguageHymn_(text) {
+  var sides = splitBilingualHymnTitle_(text, true);
+  if (!sides) return null;
+
+  var outside = String(text).trim().indexOf(sides.chinese) === 0 ? "chinese" : "english";
+  var inside = outside === "chinese" ? "english" : "chinese";
+  var lookUp = function (language) {
+    return language === "english"
+      ? resolvePrintedHymnText_(sides.english, "")
+      : resolvePrintedHymnText_("", sides.chinese);
+  };
+
+  var resolved = lookUp(outside);
+  if (resolved[inside]) {
+    var typedNumber = getPrintedHymnNumber_(sides[outside]);
+    var foundNumber = getPrintedHymnNumber_(resolved[inside]);
+    var typedTitle = normalizePrintedHymnTitle_(removePrintedHymnNumber_(sides[inside]));
+    var foundTitle = normalizePrintedHymnTitle_(removePrintedHymnNumber_(resolved[inside]));
+    if (
+      // With no number typed, it was found by its title.
+      !typedNumber ||
+      isPrintedHymnTitle_(outside, typedNumber, removePrintedHymnNumber_(sides[outside])) ||
+      getPrintedHymnNumber_(sides[inside]) === foundNumber ||
+      isPrintedHymnTitle_(inside, foundNumber, typedTitle) ||
+      // Part of the title, such as "Joyful, Joyful".
+      (typedTitle && foundTitle.indexOf(typedTitle) !== -1)
+    ) {
+      return resolved;
+    }
+  }
+  resolved[inside] = lookUp(inside)[inside];
+  return resolved;
 }
