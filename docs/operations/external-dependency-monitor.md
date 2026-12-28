@@ -21,7 +21,7 @@ layers instead:
 
 This means the 1,189-file audio collections (Mandarin and Cantonese CUV, and Spanish
 RV1909) each receive three sampled media requests per host per daily run, not 1,189
-requests. HelloAO's copies of the two Chinese recordings, which the app plays first
+requests, and so does the word-by-word recording ([#935](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/935)). HelloAO's copies of the two Chinese recordings, which the app plays first
 ([#749](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/749)),
 share three samples a day between them, its copy of the Spanish one, played first
 too ([#770](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/770)), gets three, and the English narrators' recordings get three

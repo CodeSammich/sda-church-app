@@ -269,6 +269,19 @@ for (const [label, prefix, manifestPath, salt] of [
     }));
 }
 
+// The word-by-word recording (#935) plays from the church's copy. A chapter that fails plays the CUV's other recordings.
+const wordByWordEntries = [
+  ...(await readFile('constants/WordByWordAudioManifest.ts', 'utf8')).matchAll(
+    /"([1-3a-z][a-z]{2}-\d{2,3}\.mp3)": "(https:\/\/[^"]+)"/g,
+  ),
+].map(([, filename, url]) => ({ filename, url }));
+await record('daily word-by-word audio samples', 'Adventist Connect', (warn) => {
+  if (!wordByWordEntries.length) throw new Error('no word-by-word chapters in the manifest');
+  return spotCheck(wordByWordEntries, 31, ({ url }) => probe(url, { binary: true }), warn, {
+    label: ({ filename }) => filename,
+  });
+});
+
 let audioPowerUrls = [];
 await record('published CUV catalog contains 1,189 recordings', 'Audio Power', async () => {
   const html = await getText('https://theaudiopower.org/translations/cuv/');

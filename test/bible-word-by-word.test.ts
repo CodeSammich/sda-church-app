@@ -169,10 +169,13 @@ describe('the word-by-word recording', () => {
     expect(getBibleAudioNarrator('cmn_cuv', WORD_BY_WORD_READER)).toBeNull();
     const cuv = getChurchHostedAudioLinks('cmn_cuv', 'JHN', 3);
     const links = getChurchHostedAudioLinks('cmn_cuv_eng', 'JHN', 3);
-    // Until it's hosted, the editions play the CUV's own.
     expect(links).toMatchObject(cuv);
-    const withIts = { ...cuv, [WORD_BY_WORD_READER]: ['https://example.org/jhn-03.mp3'] };
-    expect(getOrderedBibleAudioReaders('cmn_cuv_eng', withIts)[0][0]).toBe(WORD_BY_WORD_READER);
+    expect(getOrderedBibleAudioReaders('cmn_cuv_eng', links)[0]).toEqual([
+      WORD_BY_WORD_READER,
+      [expect.stringMatching(/\/jhn-03\.mp3$/)],
+    ]);
+    // A chapter without its recording plays the CUV's Mandarin first.
+    expect(getOrderedBibleAudioReaders('cmn_cuv_eng', cuv)[0][0]).not.toBe(WORD_BY_WORD_READER);
   });
 
   it('keeps its own narrator choice, shared by both scripts', () => {

@@ -92,6 +92,25 @@ describe('Bible audio web player', () => {
     expect(document.querySelector('audio[data-bible-audio-player]')).toBeNull();
   });
 
+  // The Bible page shows pause, the time and the verse being read from it.
+  it('gives the time and whether it is playing in its current status', async () => {
+    const { result } = await renderHook(() => useBibleAudioPlayer());
+    const player = result.current;
+    const media = document.querySelector<HTMLAudioElement>('audio[data-bible-audio-player]')!;
+    await act(() => {
+      player.replace({ uri: 'https://audio.example/chapter.mp3' });
+      player.play();
+      media.dispatchEvent(new Event('playing'));
+      media.currentTime = 12.5;
+      media.dispatchEvent(new Event('timeupdate'));
+    });
+    expect(player.currentStatus).toMatchObject({ playing: true, currentTime: 12.5 });
+    expect(player.currentStatus).toMatchObject(player.getStatus());
+
+    await act(() => media.dispatchEvent(new Event('pause')));
+    expect(player.currentStatus).toMatchObject({ playing: false, currentTime: 12.5 });
+  });
+
   it('maps headset next/previous gestures to chapter navigation', async () => {
     const onNext = jest.fn();
     const onPrevious = jest.fn();

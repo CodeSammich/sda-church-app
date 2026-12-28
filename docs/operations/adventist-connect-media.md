@@ -16,6 +16,11 @@ The Mandarin, Cantonese and Spanish copies here back up HelloAO's ([#749](https:
 recording, ask HelloAO to host it first ([#241](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/241)). Uploading one here instead is only
 a short-term step, if a launch is an emergency, until HelloAO has it.
 
+**The word-by-word recording ([#935](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/935)) plays from here for now.** It's the church's own, so no one
+else has it yet. Its files are also a public release in
+[public-media-backups](https://github.com/New-York-Chinese-Seventh-day-Adventist/public-media-backups/releases/tag/cuv-english-word-by-word),
+for HelloAO or anyone else to use. Once HelloAO hosts it, its copy goes first.
+
 Every `https://assets.adventistconnect.org/newyork2/...` URL in the code points to
 this library. The church's site is `newyorkchineseny.adventistchurch.org`, and files
 are uploaded through its WordPress media library.
@@ -36,6 +41,7 @@ are uploaded through its WordPress media library.
 | Mandarin CUV Bible audio, one MP3 per chapter | [`constants/CuvAdventistAudioManifest.ts`](../../constants/CuvAdventistAudioManifest.ts) | 1,189 | 939 MB total; median 0.73 MB, largest 3.7 MB |
 | Cantonese CUV Bible audio, one MP3 per chapter | [`constants/CantoneseAdventistAudioManifest.ts`](../../constants/CantoneseAdventistAudioManifest.ts) | 1,189 | 792 MB total; median 0.58 MB, largest 3.4 MB |
 | Spanish RV1909 Bible audio, one MP3 per chapter | [`constants/Rv1909AdventistAudioManifest.ts`](../../constants/Rv1909AdventistAudioManifest.ts) | 1,189 | 861 MB total; median 0.65 MB, largest 3.9 MB |
+| Word-by-word CUV audio, one MP3 per chapter | [`constants/WordByWordAudioManifest.ts`](../../constants/WordByWordAudioManifest.ts) | 1,189 | 14.6 GB total; median 11.6 MB, largest 53.2 MB (Psalm 119) |
 | Church, staff, and fellowship photos | [`constants/ExternalLinks.ts`](../../constants/ExternalLinks.ts) | 5 | 3.0 MB total, 2.3 MB of it one PNG |
 | Hymnal number lookup charts | [`features/hymnal/HymnalNumberMappings.json`](../../features/hymnal/HymnalNumberMappings.json) | 2 | 1.1 MB total |
 
@@ -48,6 +54,10 @@ The Cantonese files are mostly 16 kbps mono MP3 (11 kHz), about **7.2 MB per hou
 1 and 2 Samuel and 1 Kings are 32 to 40 kbps. The whole Bible is about 100 hours. The
 Spanish files are mostly 24 kbps mono MP3 (22.05 kHz), like the Mandarin ones; a few
 chapters are 32 to 128 kbps. The whole Bible is about 77 hours.
+
+The word-by-word files are 48 kbps mono MP3 (24 kHz), about **21.6 MB per hour**. A
+chapter lasts far longer than in the other recordings, since every word is said in both
+languages: the whole Bible is about 677 hours.
 
 The Mandarin recordings come from Audio Power, with its owner's permission, and the
 Cantonese and Spanish ones from WordProject, uploaded unchanged apart from the file
@@ -189,6 +199,17 @@ For WordProject's recordings, Cantonese and Spanish:
    the site's public media list, so no HAR is needed, and it refuses to write an
    incomplete manifest.
 
+For the word-by-word recording:
+
+1. Unzip the numbered zips from its [release](https://github.com/New-York-Chinese-Seventh-day-Adventist/public-media-backups/releases/tag/cuv-english-word-by-word).
+   Keep the file names, such as `jhn-03.mp3`. The largest file, Psalm 119, is 53 MB; the
+   media library takes up to 150 MB.
+2. Upload whole books, as above. A book that isn't there plays the CUV's other recordings.
+3. Run `npm run extract:word-by-word-manifest`. It refuses a book with a chapter missing.
+
+Each file's `etag` header is its MD5, so an upload can be checked against the original
+without downloading it.
+
 WordPress puts an upload timestamp in each URL, so re-uploading a file changes its
 URL and the manifest must be regenerated. Re-uploading John 3 also changes the
 [status page](status-page.md#changing-the-checks)'s check for that recording:
@@ -224,6 +245,11 @@ table is that worst case.
 Even the last row is modest bandwidth for a CDN. What matters is who pays for it and
 under which terms.
 
+The word-by-word recording isn't in that table: every listener streams it from here until
+HelloAO has a copy, at twice the Mandarin's bytes an hour. If the whole congregation row
+listened to it, that would be about 1.4 GB a day, or 43 GB a month. It can't be downloaded
+to listen offline yet.
+
 Downloads to listen offline (#556) add to this once per member and narrator: about
 0.9 GB for a whole Bible in Mandarin, Cantonese, or Spanish (0.79 to 0.94 GB), and
 18 to 25 MB for a book like John. If 200 members each downloaded a whole Bible, that's
@@ -240,12 +266,12 @@ accounts that regularly exceed that. It publishes no per-bucket request-rate lim
 Because Cloudflare caches for a year, Wasabi sees roughly one fetch per file per
 Cloudflare data center, plus refetches after files are evicted. Congregants are
 mostly served from a few New York-area data centers, so a full cache fill costs about
-2.6 GB per data center (0.94 GB Mandarin, 0.79 GB Cantonese, 0.86 GB Spanish), and
-most chapters are rarely played. Origin egress should
-stay in the **single-digit gigabytes per month no matter how many people listen**.
+17.2 GB per data center (0.94 GB Mandarin, 0.79 GB Cantonese, 0.86 GB Spanish, 14.6 GB
+word by word), but most chapters are rarely played. Origin egress should
+stay in the **low tens of gigabytes per month at most, no matter how many people listen**.
 
 The ratio applies to Adventist Connect's whole account, which holds media for many
-church sites. The church's roughly 2.6 GB is a very small part of it. **Wasabi is not
+church sites. The church's roughly 17.2 GB is a small part of it. **Wasabi is not
 the constraint.**
 
 ### Cloudflare (Adventist Connect's CDN)
