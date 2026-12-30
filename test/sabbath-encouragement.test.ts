@@ -27,7 +27,7 @@ const loadAppsScript = () => {
   runInContext(
     readFileSync(join(process.cwd(), 'google-apps-script/SabbathEncouragement.gs'), 'utf8') +
       '\nthis.exported = { pages: SABBATH_ENCOURAGEMENT_PAGES, pageNumber: getSabbathEncouragementPageNumber_, ' +
-      'normalize: normalizeSabbathEncouragementText_, toTraditional: toPrintedTraditionalChinese_ };',
+      'normalize: normalizeSabbathEncouragementText_, toTraditional: toPrintedTraditionalChinese_, quote: quoteSabbathBsbText_ };',
     context,
   );
   return context.exported as {
@@ -35,6 +35,7 @@ const loadAppsScript = () => {
     pageNumber: (date: string) => number;
     normalize: (text: string) => string;
     toTraditional: (text: string) => string;
+    quote: (text: string) => string;
   };
 };
 
@@ -167,6 +168,31 @@ describe('Sabbath Encouragement in the app (#936)', () => {
     });
     const reading18 = getSabbathEncouragementPage(18).paragraphs.map(({ english }) => english);
     expect(reading18).toContainEqual(expect.stringMatching(/^At the very beginning of the fourth commandment/));
+  });
+
+  it('pairs every quotation mark around and inside the Bible verses', () => {
+    // Each as the BSB has it, starting or ending partway through someone's words.
+    const cases = [
+      ['God is Spirit.', '“God is Spirit.”'],
+      // Said from an earlier verse on: the extra mark at the end goes.
+      ['you are to keep your Sabbath.”', '“you are to keep your Sabbath.”'],
+      ['He rested and was refreshed.’”', '“He rested and was refreshed.”'],
+      // Said on into the next verse.
+      ['Then Jesus declared, “The Sabbath was made for man.', '“Then Jesus declared, “The Sabbath was made for man.””'],
+      ['“Tell the Israelites, ‘Surely you must', '““Tell the Israelites, ‘Surely you must’””'],
+      // Said from an earlier verse, and finished partway through this one.
+      ['your father Jacob.” For the mouth', '““your father Jacob.” For the mouth”'],
+      // Already in pairs, with an apostrophe that isn't a quotation mark.
+      ['He said, “It is the LORD’s, and the Israelites’ too.”', '“He said, “It is the LORD’s, and the Israelites’ too.””'],
+    ];
+    for (const [verses, quoted] of cases) expect(appsScript.quote(verses)).toBe(quoted);
+
+    const verses = SABBATH_ENCOURAGEMENT_PAGES.flatMap(({ paragraphs }) => paragraphs)
+      .map(({ english }) => english)
+      .filter((english) => english.endsWith(', BSB)'));
+    expect(verses.length).toBeGreaterThan(70);
+    const marks = (text: string, mark: string) => text.split(mark).length;
+    expect(verses.filter((text) => marks(text, '“') !== marks(text, '”'))).toEqual([]);
   });
 
   it('serves an English PDF built from the same text', () => {

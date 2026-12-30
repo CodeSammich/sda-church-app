@@ -31,18 +31,6 @@ const englishHash = (pages) =>
 const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // Titles are in *asterisks*, as on the reading page.
 const toHtml = (text) => escapeHtml(text).replace(/\*([^*]+)\*/g, '<i>$1</i>');
-const count = (text, mark) => text.split(mark).length - 1;
-
-// An indented verse doesn't need the quotation marks around it, only its own.
-const withoutOuterQuotes = (verse) => {
-  let text = verse.trim();
-  while (text.endsWith('”') && count(text, '”') > count(text, '“')) text = text.slice(0, -1);
-  if (count(text, '“') > count(text, '”')) {
-    const lastSingle = text.lastIndexOf('‘');
-    text += lastSingle >= 0 && !text.slice(lastSingle).includes('’') ? '’”' : '”';
-  }
-  return text;
-};
 
 const describe = ({ english, heading, englishSource, references = [] }) => {
   if (heading) return `<h2>${toHtml(english)}</h2>`;
@@ -53,9 +41,12 @@ const describe = ({ english, heading, englishSource, references = [] }) => {
     return `<p>${toHtml(words)} <span class="source">— ${toHtml(source)} [${escapeHtml(codes)}]</span></p>`;
   }
   if (englishSource === 'pending') return `<p>${toHtml(english)} <span class="source">(machine translation)</span></p>`;
-  const [, verse, reference] = english.match(/^“([^]*)”\s*\((.*), BSB\)$/) || [];
-  if (!verse) throw new Error(`Not a Bible quotation: ${english}`);
-  return `<p class="bible">${toHtml(withoutOuterQuotes(verse))} <span class="source">(${reference}, BSB)</span></p>`;
+  const [, quotation, reference] = english.match(/^(“[^]*”)\s*\((.*), BSB\)$/) || [];
+  if (!quotation) throw new Error(`Not a Bible quotation: ${english}`);
+  // An indented verse doesn't need the quotation marks around it, only its own.
+  // A paragraph of two quotations keeps them, to show where each one ends.
+  const verse = quotation.includes(', BSB)') ? quotation : quotation.slice(1, -1).trim();
+  return `<p class="bible">${toHtml(verse)} <span class="source">(${reference}, BSB)</span></p>`;
 };
 
 const describeBook = (pages) => {
