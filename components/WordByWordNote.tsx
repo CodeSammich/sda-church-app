@@ -18,7 +18,7 @@ type WordByWordNoteProps = Readonly<{
 export function WordByWordNote({ text, style }: WordByWordNoteProps) {
   const theme = useAppTheme();
   return (
-    <View accessible accessibilityLabel={text.replace('\n', ' ')}>
+    <View accessible accessibilityLabel={text.replace(/\n/g, ' ')}>
       {text.split('\n').map((line) => (
         <View key={line} style={styles.line}>
           {(line.match(/[^，]+，?/gu) ?? []).map((clause) => (
