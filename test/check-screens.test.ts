@@ -868,6 +868,27 @@ describe("the lesson open in Quick Look, its title read with the iPad's dropdown
     expect(checkShot(ipad, [retitled('Beginner (ages 1-3) vv'), ...pageIpad])).toEqual([titleRule]);
     expect(checkShot(ipad, [retitled('Beginner (ages 1-3) Students'), ...pageIpad])).toEqual([titleRule]);
   });
+
+  it("passes the lesson's website, whose own menu says Students and Teachers, but not our page beneath", () => {
+    // What Vision read on release PR #999's run 52838102327, when the week's
+    // lesson had no PDF yet.
+    const website = [
+      at('beginner.aliveinjesus.info', [0.426, 0.043, 0.148, 0.019]),
+      at('Beginner', [0.132, 0.118, 0.061, 0.022]),
+      at('Students', [0.453, 0.122, 0.045, 0.012]),
+      at('Teachers', [0.519, 0.122, 0.044, 0.012]),
+      at('Media', [0.584, 0.122, 0.028, 0.012]),
+    ];
+    expect(checkShot(ipad, website)).toEqual([]);
+    for (const [text, rule] of [
+      ["This Week's Mission Video", "^This Week.s Mission Video$"],
+      ['All Adult Lessons', '^All Adult Lessons$'],
+    ]) {
+      expect(checkShot(ipad, [...website, at(text, [0.12, 0.5, 0.2, 0.015])])).toEqual([
+        `"${text}" matches /${rule}/, which must not show`,
+      ]);
+    }
+  });
 });
 
 describe('the saved verses, full screen on purpose (#750)', () => {
