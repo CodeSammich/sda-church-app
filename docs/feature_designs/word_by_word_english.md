@@ -585,7 +585,9 @@ of asking.
     rule of 2026-12-21;
   - Joab is said "JOE-AB", with both parts strong;
   - copying mistakes found in the CUV text are corrected in the app too (#979), and the translators' note in
-    John 20:27 is removed.
+    John 20:27 is removed. On 2026-12-30 the maintainer chose strictly the 1919 words for Genesis 40:7 and 47:19 and
+    2 Chronicles 1:17, and made that note a footnote. The recording still says the later words in those three verses
+    (see [What the checks couldn't settle](../../scripts/word-by-word/TO_CHECK.md#three-verses-to-record-again)).
 - **2026-12-24, after listening to Romans 13 and 16 in the second recording (maintainer):**
   - 的 always joins the word before it, and the other supporting characters join the word they lean on. "That" for
     的, "which" for 所, "take" for 把 and "is it?" for 麼 are gone. Chinese and English standards were compared first

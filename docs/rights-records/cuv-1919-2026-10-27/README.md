@@ -93,26 +93,37 @@ so it isn't used. The Simplified text is the Traditional text converted with
      的 as one, so it was missed), 百姓 for 百性 (Jer 4:22), 仆倒 for 仆到 (Ezek 32:20),
      禾秸 for 禾楷 (1 Cor 3:12), 侮慢 for 悔慢 (2 Cor 11:20), and 就是 with its pause mark
      back in front of it (Matt 13:39).
-   - **Four verses correct a mistake every 1919 copy has,** or a mark only Wikisource can
-     vouch for: 你們 for 他們 (Gen 40:7, Joseph speaking to the two officials), 買我們和我們的地
-     for 買我們的我們的地 (Gen 47:19), 六百 for 七百 (2 Chr 1:17, as in 1 Kings 10:29 and the
-     Hebrew), and a misplaced pause mark in Numbers 4:9. The maintainer chose the corrected
-     words over the 1919 ones.
-   - **The translators' note in John 20:27** (摸原文作看), printed in the middle of the verse,
-     was removed on the maintainer's decision.
+   - **Numbers 4:9** drops a pause mark that WordProject and Wikisource have out of place.
+     open-bibles, which modernizes the punctuation, has none there.
+   - **Three verses keep the 1919 words, with the later ones in a footnote.** All three
+     digital 1919 copies agree, and only the later editions differ: 他們 (later 你們, Gen
+     40:7), 買我們的我們的地 (later 買我們和我們的地, Gen 47:19), and 七百 (later 六百, as in 1
+     Kings 10:29 and the Hebrew, 2 Chr 1:17). The footnotes name 新標點和合本. #979 had
+     put the later words in the text. The maintainer chose strictly 1919 on December 30,
+     2026, before that was released.
+   - **The translators' note in John 20:27** (摸原文作看), which the copies print in the middle
+     of the verse in （）, is a footnote, like the notes they print in 〔〕.
+   - **All 15 say so in a footnote of this edition's own,** which starts 本電子版註 ("note of
+     this digital edition"), so nobody takes a correction for the 1919 text or the
+     translators' own note. The other 502 corrections, from steps 2 to 8, have none.
+
+   **No printed 1919 Bible was checked.** "Every copy" here means the digital ones. A scan
+   of the Mandarin 1919 edition would settle whether the three verses above, and the
+   mistakes corrected, are in print.
 
    Places where the modern editions differ but the 1919 words make sense stay as they are,
    such as 通報的 in Jeremiah 51:31 (modern 跑報的) and 慈悲的婦人 in Lamentations 4:10 (慈心的).
 
-After all this, of the 31,104 verses, 30,168 match both copies word for word, 711
+After all this, of the 31,104 verses, 30,171 match both copies word for word, 712
 match Wikisource alone (mostly where open-bibles modernizes a spelling), and 188 match
 open-bibles alone (mostly where Wikisource has a slip of its own, such as 但 for 僅 in
-Joshua 17:14 or an extra 所 in John 8:5). The other 37 are the four
-corrected past both copies in step 9, and 33 merged verses and verse divisions above, whose
-words match a copy across the verses involved.
+Joshua 17:14 or an extra 所 in John 8:5). The other 33 are the merged
+verses and verse divisions above, whose words match a copy across the verses involved.
+This edition's own footnotes aren't counted.
 
 All 517 fixes are in `scripts/cuv-1919-corrections.json`, each with its reason
-(`wording`, `punctuation`, `rare-character`, `title`, or `verse-division`) and the exact
+(`wording`, `punctuation`, `rare-character`, `title`, `verse-division`, `note`, or
+`later-edition`) and the exact
 WordProject text it replaces. The build fails if WordProject's copy changes under one.
 
 ## Checks that run with the tests
@@ -126,8 +137,7 @@ in `scripts/cuv-1919-fold.cjs`: Han characters, with older and newer forms of a 
 counted as one, and the merged-verse notes 見上節 and 併於上節 counted as the same. It
 checks that:
 
-- every verse has the wording of Wikisource or open-bibles, apart from the few corrected
-  past both in step 9, which the test lists. A copying error in the app's
+- every verse has the wording of Wikisource or open-bibles. A copying error in the app's
   text would have to be the same error, in the same verse, in a copy made separately;
 - wherever the two copies agree with each other, the app agrees too, apart from merged
   verses and the places they divide verses differently;
