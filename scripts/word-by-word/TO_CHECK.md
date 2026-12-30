@@ -125,6 +125,21 @@ These are whole in one verse and divided in another on purpose, because the mean
 
 ## Recording
 
+### Three verses to record again
+
+The recording was made before these verses went back to the 1919 words (2026-12-30), so it says the later ones, which the
+app gives in a footnote:
+
+| Verse | The app shows | The recording says |
+|---|---|---|
+| Genesis 40:7 | 他們 "they" | 你們 "you" |
+| Genesis 47:19 | 買我們的我們的地 | 買我們和我們的地 |
+| 2 Chronicles 1:17 | 七百 "seven hundred" | 六百 "six hundred" |
+
+Genesis 47:19 has one word fewer than the recording. In `assets/bible/word-by-word/cuv-en-times/gen.biblejson`, 我們的 covers
+the time of its 我們 and 和. Running `make_bible.py` again remakes these three chapters, since their pairs changed. Then host
+them, and build the app's files with their new timings.
+
 ### Single words
 
 [`to-check-words.tsv`](to-check-words.tsv) lists every single word of the recording that a program wasn't sure of: 928

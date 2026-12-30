@@ -156,7 +156,7 @@ describe('1919 Chinese Union Version text', () => {
   it('makes each note inside a verse a footnote, and keeps the verses printed in 〔〕', () => {
     for (const script of SCRIPTS) {
       const notes = ALL[script].flatMap(({ parts }) => notesOf(parts));
-      expect(notes).toHaveLength(1012);
+      expect(notes).toHaveLength(1027);
       expect(notes.every((note) => note && !/[〔〕]/u.test(note))).toBe(true);
     }
     expect(ALL.hans.map(({ parts }) => notesOf(parts).length)).toEqual(ALL.hant.map(({ parts }) => notesOf(parts).length));
@@ -170,6 +170,45 @@ describe('1919 Chinese Union Version text', () => {
     expect(bracketed).toHaveLength(12);
     expect(bracketed).toEqual(expect.arrayContaining(['exo 16:36', 'mat 18:11', 'jhn 5:4', 'act 8:37']));
     expect(verse('hant', 'mat 18:11')).toBe('〔人子來為要拯救失喪的人〕');
+  });
+
+  it('says in a footnote of its own where this edition departs from its digital source, or later ones from it', () => {
+    // docs/rights-records/cuv-1919-2026-10-27/README.md, step 9.
+    const ours = (script: 'hant' | 'hans') =>
+      Object.fromEntries(
+        ALL[script].flatMap(({ ref, parts }) =>
+          notesOf(parts).flatMap((note) => (/本[電电]子版[註注]：/u.test(note) ? [[ref, note]] : [])),
+        ),
+      );
+    const source = '本電子版註：所據電子文本';
+    expect(ours('hant')).toEqual({
+      'gen 40:7': '本電子版註：新標點和合本作你們',
+      'gen 41:10': `${source}作府佈的，今改為府內的`,
+      'gen 43:19': `${source}作挨進，今改為挨近`,
+      'gen 45:6': `${source}作還在五年，今改為還有五年`,
+      'gen 45:10': `${source}作你我兒子，今改為你的兒子`,
+      'gen 47:19': '本電子版註：新標點和合本作買我們和我們的地',
+      'num 4:9': `${source}的頓號位置有誤，今改正`,
+      '1sa 30:14': `${source}作迦勒的的，今改為迦勒地的`,
+      '2ch 1:17': '本電子版註：新標點和合本作六百',
+      'jer 4:22': `${source}作百性，今改為百姓`,
+      'ezk 32:20': `${source}作仆到，今改為仆倒`,
+      'mat 13:39': `${source}的頓號位置有誤，今改正`,
+      'jhn 20:27': '摸原文作看（本電子版註：所據電子文本將此註印在經文中）',
+      '1co 3:12': `${source}作禾楷，今改為禾秸`,
+      '2co 11:20': `${source}作悔慢，今改為侮慢`,
+    });
+    expect(Object.keys(ours('hans'))).toEqual(Object.keys(ours('hant')));
+    expect(ours('hans')['gen 40:7']).toBe('本电子版注：新标点和合本作你们');
+    // Where the 1919 copies agree and only later editions differ, the verse keeps the 1919 words.
+    for (const [ref, words] of [
+      ['gen 40:7', '他們今日為甚麼面帶愁容'],
+      ['gen 47:19', '買我們的我們的地'],
+      ['2ch 1:17', '每輛價銀七百舍客勒'],
+      ['jhn 20:27', '摸我的手'],
+    ]) {
+      expect(verse('hant', ref)).toContain(words);
+    }
   });
 
   it('shows Psalm titles as headings and puts a Selah ending a verse on its own line', () => {

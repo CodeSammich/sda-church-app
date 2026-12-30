@@ -23,6 +23,9 @@ for learning English. Always say so, and never call it a Bible translation or a 
 Bible version; the Chinese is the Chinese Union Version's own text. Its recording
 can't be downloaded yet, so don't say it works offline.
 
+**About the Chinese Union Version's corrections (#979):** the mistakes were in the digital
+copy the app's text comes from. Never say the Chinese Union Version itself was corrected.
+
 **Only what members notice is listed.** Not listed:
 - The printed bulletin's changes (#993, #995) and the staff wording (#970) are for
   staff, and go live with the Apps Script deploy, not with the app.
@@ -39,7 +42,7 @@ sabático; Explore's card in Chinese calls it 安息日勉言. The Library is �
 
 The two stores' texts differ in one line: **only the App Store** mentions the
 children's lessons (#990), a problem on iPhone and iPad. Google Play's limit is 500
-characters: en-US 429, zh-TW 150, zh-CN 150, es-US 443 (zh-HK as zh-TW, es-419 as
+characters: en-US 479, zh-TW 160, zh-CN 158, es-US 492 (zh-HK as zh-TW, es-419 as
 es-US).
 
 ### App Store: 2.1.0
@@ -52,7 +55,7 @@ language.
 ```text
 • Sabbath Encouragement: 52 weekly readings in Chinese and English, in the Library. Hide the text to practice reciting it. Brooklyn's Weekly Bulletin shows each week's reading.
 • Bible: the Chinese Union Version with English under every word, for learning English (machine translated), read aloud by computer voices.
-• Bible: corrected pinyin, and 15 verses corrected in the Chinese Union Version.
+• Bible: corrected pinyin, and typing mistakes fixed in the app's copy of the Chinese Union Version, each explained in a footnote.
 • Sabbath School: a children's lesson with no PDF yet now opens its website every time.
 • Other fixes and improvements.
 ```
@@ -62,7 +65,7 @@ language.
 ```text
 • 安息日勉励：精选书库新增每周一篇、共52篇的读本，中英对照，可隐藏文字练习背诵。布鲁克林的周报会显示当周的读本。
 • 圣经：和合本新增“逐字英文”，每个中文词下方配有英文，供学习英文使用（机器翻译），并有电脑语音朗读。
-• 圣经：更正拼音，并更正和合本15节经文的文字错误。
+• 圣经：更正拼音，并更正本应用所用和合本电子文本的错字，附脚注说明。
 • 安息日学：儿童课程尚无 PDF 时，现在每次都会打开课程网站。
 • 其他修复与改进。
 ```
@@ -72,7 +75,7 @@ language.
 ```text
 • 安息日勉勵：精選書庫新增每週一篇、共52篇的讀本，中英對照，可隱藏文字練習背誦。布魯克林的週報會顯示當週的讀本。
 • 聖經：和合本新增「逐字英文」，每個中文詞下方配有英文，供學習英文使用（機器翻譯），並有電腦語音朗讀。
-• 聖經：更正拼音，並更正和合本15節經文的文字錯誤。
+• 聖經：更正拼音，並更正本應用程式所用和合本電子文本的錯字，附腳注說明。
 • 安息日學：兒童課程尚無 PDF 時，現在每次都會開啟課程網站。
 • 其他修正與改進。
 ```
@@ -82,7 +85,7 @@ language.
 ```text
 • Ánimo sabático: 52 lecturas semanales en chino e inglés, en la Biblioteca. Oculta el texto para practicar de memoria. El Boletín Semanal de Brooklyn muestra la de cada semana.
 • Biblia: la Chinese Union Version con el inglés debajo de cada palabra, para aprender inglés (traducción automática), leída por voces de computadora.
-• Biblia: pinyin corregido y 15 versículos corregidos en la Chinese Union Version.
+• Biblia: pinyin corregido, y errores de digitación corregidos en la copia de la Chinese Union Version de la App, con notas al pie.
 • Escuela Sabática: una lección infantil que aún no tiene PDF ahora abre siempre su sitio web.
 • Otras correcciones y mejoras.
 ```
@@ -102,42 +105,42 @@ Paste it into the Play Console's release notes as it is, tags included.
 <en-US>
 • Sabbath Encouragement: 52 weekly readings in Chinese and English, in the Library. Hide the text to practice reciting it. Brooklyn's Weekly Bulletin shows each week's reading.
 • Bible: the Chinese Union Version with English under every word, for learning English (machine translated), read aloud by computer voices.
-• Bible: corrected pinyin, and 15 verses corrected in the Chinese Union Version.
+• Bible: corrected pinyin, and typing mistakes fixed in the app's copy of the Chinese Union Version, each explained in a footnote.
 • Other fixes and improvements.
 </en-US>
 
 <zh-TW>
 • 安息日勉勵：精選書庫新增每週一篇、共52篇的讀本，中英對照，可隱藏文字練習背誦。布魯克林的週報會顯示當週的讀本。
 • 聖經：和合本新增「逐字英文」，每個中文詞下方配有英文，供學習英文使用（機器翻譯），並有電腦語音朗讀。
-• 聖經：更正拼音，並更正和合本15節經文的文字錯誤。
+• 聖經：更正拼音，並更正本應用程式所用和合本電子文本的錯字，附腳注說明。
 • 其他修正與改進。
 </zh-TW>
 
 <zh-HK>
 • 安息日勉勵：精選書庫新增每週一篇、共52篇的讀本，中英對照，可隱藏文字練習背誦。布魯克林的週報會顯示當週的讀本。
 • 聖經：和合本新增「逐字英文」，每個中文詞下方配有英文，供學習英文使用（機器翻譯），並有電腦語音朗讀。
-• 聖經：更正拼音，並更正和合本15節經文的文字錯誤。
+• 聖經：更正拼音，並更正本應用程式所用和合本電子文本的錯字，附腳注說明。
 • 其他修正與改進。
 </zh-HK>
 
 <zh-CN>
 • 安息日勉励：精选书库新增每周一篇、共52篇的读本，中英对照，可隐藏文字练习背诵。布鲁克林的周报会显示当周的读本。
 • 圣经：和合本新增“逐字英文”，每个中文词下方配有英文，供学习英文使用（机器翻译），并有电脑语音朗读。
-• 圣经：更正拼音，并更正和合本15节经文的文字错误。
+• 圣经：更正拼音，并更正本应用所用和合本电子文本的错字，附脚注说明。
 • 其他修复与改进。
 </zh-CN>
 
 <es-US>
 • Ánimo sabático: 52 lecturas semanales en chino e inglés, en la Biblioteca. Oculta el texto para practicar de memoria. El Boletín Semanal de Brooklyn muestra la de cada semana.
 • Biblia: la Chinese Union Version con el inglés debajo de cada palabra, para aprender inglés (traducción automática), leída por voces de computadora.
-• Biblia: pinyin corregido y 15 versículos corregidos en la Chinese Union Version.
+• Biblia: pinyin corregido, y errores de digitación corregidos en la copia de la Chinese Union Version de la App, con notas al pie.
 • Otras correcciones y mejoras.
 </es-US>
 
 <es-419>
 • Ánimo sabático: 52 lecturas semanales en chino e inglés, en la Biblioteca. Oculta el texto para practicar de memoria. El Boletín Semanal de Brooklyn muestra la de cada semana.
 • Biblia: la Chinese Union Version con el inglés debajo de cada palabra, para aprender inglés (traducción automática), leída por voces de computadora.
-• Biblia: pinyin corregido y 15 versículos corregidos en la Chinese Union Version.
+• Biblia: pinyin corregido, y errores de digitación corregidos en la copia de la Chinese Union Version de la App, con notas al pie.
 • Otras correcciones y mejoras.
 </es-419>
 ```
