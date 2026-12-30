@@ -8,6 +8,140 @@ Each store and language has its own block of plain text, with no Markdown inside
 GitHub's **Copy** button on a block copies exactly what goes into the store. The notes
 stay outside the blocks.
 
+## 2.1.0 store submission: 2.0.1 → 2.1.0
+
+These blocks are for members on 2.0.1. Before pasting, check that each store's public
+version is 2.0.1; if one is older, its text needs 2.0.1's changes too, from the
+section below.
+
+**Before submitting, check on a real iPhone through TestFlight** that a chapter of the
+word-by-word Bible keeps playing with **Read the Chinese verse first** turned off and
+the screen locked. Its jumps were tested on Android and the web, not on iOS.
+
+**About the word-by-word Bible (#994, #996):** its English is machine translated and
+for learning English. Always say so, and never call it a Bible translation or a new
+Bible version; the Chinese is the Chinese Union Version's own text. Its recording
+can't be downloaded yet, so don't say it works offline.
+
+**Only what members notice is listed.** Not listed:
+- The printed bulletin's changes (#993, #995) and the staff wording (#970) are for
+  staff, and go live with the Apps Script deploy, not with the app.
+- The website's Bible play button (#996) never affected the phone apps.
+- In Chinese, Explore's Sabbath Encouragement card takes the place of In-depth Bible
+  Study (深入研經), which opened the SDA Bible app (#978).
+- The rest is behind the scenes: package updates (#967, #987) and the monitors and
+  build checks (#972, #974, #975).
+
+The names are the app's own. Sabbath Encouragement is 安息日勉勵, 安息日勉励 and Ánimo
+sabático; Explore's card in Chinese calls it 安息日勉言. The Library is 精選書庫,
+精选书库 and Biblioteca. The word-by-word Bible is in Reader languages (閱讀語言,
+阅读语言, Idiomas de lectura), as CUV and CUVS (逐字英文).
+
+The two stores' texts differ in one line: **only the App Store** mentions the
+children's lessons (#990), a problem on iPhone and iPad. Google Play's limit is 500
+characters: en-US 429, zh-TW 150, zh-CN 150, es-US 443 (zh-HK as zh-TW, es-419 as
+es-US).
+
+### App Store: 2.1.0
+
+Paste each block into App Store Connect's **What's New in This Version** for that
+language.
+
+#### 2.1.0 · App Store · English (U.S.)
+
+```text
+• Sabbath Encouragement: 52 weekly readings in Chinese and English, in the Library. Hide the text to practice reciting it. Brooklyn's Weekly Bulletin shows each week's reading.
+• Bible: the Chinese Union Version with English under every word, for learning English (machine translated), read aloud by computer voices.
+• Bible: corrected pinyin, and 15 verses corrected in the Chinese Union Version.
+• Sabbath School: a children's lesson with no PDF yet now opens its website every time.
+• Other fixes and improvements.
+```
+
+#### 2.1.0 · App Store · Chinese (Simplified)
+
+```text
+• 安息日勉励：精选书库新增每周一篇、共52篇的读本，中英对照，可隐藏文字练习背诵。布鲁克林的周报会显示当周的读本。
+• 圣经：和合本新增“逐字英文”，每个中文词下方配有英文，供学习英文使用（机器翻译），并有电脑语音朗读。
+• 圣经：更正拼音，并更正和合本15节经文的文字错误。
+• 安息日学：儿童课程尚无 PDF 时，现在每次都会打开课程网站。
+• 其他修复与改进。
+```
+
+#### 2.1.0 · App Store · Chinese (Traditional)
+
+```text
+• 安息日勉勵：精選書庫新增每週一篇、共52篇的讀本，中英對照，可隱藏文字練習背誦。布魯克林的週報會顯示當週的讀本。
+• 聖經：和合本新增「逐字英文」，每個中文詞下方配有英文，供學習英文使用（機器翻譯），並有電腦語音朗讀。
+• 聖經：更正拼音，並更正和合本15節經文的文字錯誤。
+• 安息日學：兒童課程尚無 PDF 時，現在每次都會開啟課程網站。
+• 其他修正與改進。
+```
+
+#### 2.1.0 · App Store · Spanish (Mexico), and the same text for Spanish (Spain)
+
+```text
+• Ánimo sabático: 52 lecturas semanales en chino e inglés, en la Biblioteca. Oculta el texto para practicar de memoria. El Boletín Semanal de Brooklyn muestra la de cada semana.
+• Biblia: la Chinese Union Version con el inglés debajo de cada palabra, para aprender inglés (traducción automática), leída por voces de computadora.
+• Biblia: pinyin corregido y 15 versículos corregidos en la Chinese Union Version.
+• Escuela Sabática: una lección infantil que aún no tiene PDF ahora abre siempre su sitio web.
+• Otras correcciones y mejoras.
+```
+
+### Google Play (production): 2.1.0
+
+Promoting the internal testing build to production copies the testers' notes, the
+release PR's title; replace them with these. Keep Play's language tags: `en-US`;
+`zh-TW` and `zh-HK` (Traditional, the same text); `zh-CN` (Simplified); `es-US` and
+`es-419` (Spanish, the same text).
+
+#### 2.1.0 · Google Play · all languages (paste as one block)
+
+Paste it into the Play Console's release notes as it is, tags included.
+
+```text
+<en-US>
+• Sabbath Encouragement: 52 weekly readings in Chinese and English, in the Library. Hide the text to practice reciting it. Brooklyn's Weekly Bulletin shows each week's reading.
+• Bible: the Chinese Union Version with English under every word, for learning English (machine translated), read aloud by computer voices.
+• Bible: corrected pinyin, and 15 verses corrected in the Chinese Union Version.
+• Other fixes and improvements.
+</en-US>
+
+<zh-TW>
+• 安息日勉勵：精選書庫新增每週一篇、共52篇的讀本，中英對照，可隱藏文字練習背誦。布魯克林的週報會顯示當週的讀本。
+• 聖經：和合本新增「逐字英文」，每個中文詞下方配有英文，供學習英文使用（機器翻譯），並有電腦語音朗讀。
+• 聖經：更正拼音，並更正和合本15節經文的文字錯誤。
+• 其他修正與改進。
+</zh-TW>
+
+<zh-HK>
+• 安息日勉勵：精選書庫新增每週一篇、共52篇的讀本，中英對照，可隱藏文字練習背誦。布魯克林的週報會顯示當週的讀本。
+• 聖經：和合本新增「逐字英文」，每個中文詞下方配有英文，供學習英文使用（機器翻譯），並有電腦語音朗讀。
+• 聖經：更正拼音，並更正和合本15節經文的文字錯誤。
+• 其他修正與改進。
+</zh-HK>
+
+<zh-CN>
+• 安息日勉励：精选书库新增每周一篇、共52篇的读本，中英对照，可隐藏文字练习背诵。布鲁克林的周报会显示当周的读本。
+• 圣经：和合本新增“逐字英文”，每个中文词下方配有英文，供学习英文使用（机器翻译），并有电脑语音朗读。
+• 圣经：更正拼音，并更正和合本15节经文的文字错误。
+• 其他修复与改进。
+</zh-CN>
+
+<es-US>
+• Ánimo sabático: 52 lecturas semanales en chino e inglés, en la Biblioteca. Oculta el texto para practicar de memoria. El Boletín Semanal de Brooklyn muestra la de cada semana.
+• Biblia: la Chinese Union Version con el inglés debajo de cada palabra, para aprender inglés (traducción automática), leída por voces de computadora.
+• Biblia: pinyin corregido y 15 versículos corregidos en la Chinese Union Version.
+• Otras correcciones y mejoras.
+</es-US>
+
+<es-419>
+• Ánimo sabático: 52 lecturas semanales en chino e inglés, en la Biblioteca. Oculta el texto para practicar de memoria. El Boletín Semanal de Brooklyn muestra la de cada semana.
+• Biblia: la Chinese Union Version con el inglés debajo de cada palabra, para aprender inglés (traducción automática), leída por voces de computadora.
+• Biblia: pinyin corregido y 15 versículos corregidos en la Chinese Union Version.
+• Otras correcciones y mejoras.
+</es-419>
+```
+
 ## 2.0.1 store submission: 2.0.0 → 2.0.1
 
 These blocks are for members on 2.0.0. Before pasting, check that each store's public
