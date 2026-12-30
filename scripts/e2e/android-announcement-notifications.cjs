@@ -286,7 +286,7 @@ const runCase = async (pkg, testCase, out, work) => {
   shell(`input tap ${target.x} ${target.y}`);
   const opened = await waitFor(() => uiDump().includes(testCase.expect.body.split('\n')[0]), { seconds: 30 });
   screenshot(out, `${testCase.name}-tapped`);
-  if (!shell('dumpsys activity activities').match(new RegExp(`topResumedActivity=.*${pkg.replace(/\./g, '\\.')}`))) {
+  if (!shell('dumpsys activity activities').match(new RegExp(`topResumedActivity=.*${pkg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`))) {
     throw new Error('A tap did not open the app.');
   }
   if (!opened) throw new Error('A tap opened the app, but not the bulletin with the announcements.');

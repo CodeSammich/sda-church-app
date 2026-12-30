@@ -128,6 +128,17 @@ const download = (code) => {
   return path;
 };
 
+/** Takes out tags until none is left, so no piece of one can join into another. */
+const withoutTags = (html) => {
+  let text = html;
+  let previous;
+  do {
+    previous = text;
+    text = text.replace(/<[^>]+>/g, '');
+  } while (text !== previous);
+  return text;
+};
+
 const decodeEntities = (text) =>
   text
     .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
@@ -164,7 +175,7 @@ const readBook = (code) => {
       const pages = [...body.matchAll(/<span[^>]*class="pagebreak"[^>]*>\[(\d+)\]<\/span>/g)];
       const startPage = page;
       const text = decodeEntities(
-        body.replace(/<span[^>]*class="pagebreak"[^>]*>[^<]*<\/span>/g, ' ').replace(/<[^>]+>/g, ''),
+        withoutTags(body.replace(/<span[^>]*class="pagebreak"[^>]*>[^<]*<\/span>/g, ' ')),
       )
         .replace(/\s+/g, ' ')
         .trim();
