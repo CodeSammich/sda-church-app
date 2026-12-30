@@ -177,7 +177,7 @@ var SABBATH_BIBLE_BOOKS_ = Object.freeze({
 function getSabbathEncouragementEnglishText_(date) {
   var pageNumber = getSabbathEncouragementPageNumber_(date);
   var cache = CacheService.getScriptCache();
-  var cacheKey = "sabbath-encouragement-en-v2-bsb-" + pageNumber;
+  var cacheKey = "sabbath-encouragement-en-v3-bsb-" + pageNumber;
   var cached = cache.get(cacheKey);
   if (cached) {
     return cached;
@@ -239,7 +239,7 @@ function translateSabbathEncouragementParagraph_(paragraph) {
   if (allReferences.length && protectedReferenceCount < allReferences.length) {
     var completeBsb = getSabbathBsbText_(allReferences);
     return completeBsb
-      ? '“' + completeBsb + '” (' + formatSabbathBibleReferences_(allReferences) + ', BSB)'
+      ? quoteSabbathBsbText_(completeBsb) + ' (' + formatSabbathBibleReferences_(allReferences) + ', BSB)'
       : SABBATH_ENCOURAGEMENT_UNAVAILABLE.bibleText + ': ' + formatSabbathBibleReferences_(allReferences) + ']';
   }
 
@@ -257,7 +257,7 @@ function translateSabbathEncouragementParagraph_(paragraph) {
   replacements.forEach(function (replacement) {
     var bsb = getSabbathBsbText_(replacement.references);
     var replacementText = bsb
-      ? '“' + bsb + '” (' + formatSabbathBibleReferences_(replacement.references) + ', BSB)'
+      ? quoteSabbathBsbText_(bsb) + ' (' + formatSabbathBibleReferences_(replacement.references) + ', BSB)'
       : SABBATH_ENCOURAGEMENT_UNAVAILABLE.bibleText + ': ' + formatSabbathBibleReferences_(replacement.references) + ']';
     if (translated.indexOf(replacement.token) >= 0) {
       translated = translated.split(replacement.token).join(replacementText);
@@ -269,7 +269,7 @@ function translateSabbathEncouragementParagraph_(paragraph) {
   if (!replacements.length && allReferences.length) {
     var directBsb = getSabbathBsbText_(allReferences);
     if (directBsb) {
-      translated += '\n\nBSB: “' + directBsb + '” (' + formatSabbathBibleReferences_(allReferences) + ', BSB)';
+      translated += '\n\nBSB: ' + quoteSabbathBsbText_(directBsb) + ' (' + formatSabbathBibleReferences_(allReferences) + ', BSB)';
     }
   }
   return translated;
@@ -369,6 +369,39 @@ function getSabbathBsbText_(references) {
       return '';
     }
   }).filter(Boolean).join(' ');
+}
+
+// Verses in quotation marks. Verses can start or end partway through what
+// someone says, which leaves one of the BSB's own marks without its pair, as in
+// keep your Sabbath.”” Only marks change, never a word: an extra closing mark at
+// the end goes, since ours closes the quotation there, and any other mark gets
+// the pair it lacks.
+function quoteSabbathBsbText_(text) {
+  var pairs = { '“': '”', '‘': '’' };
+  var verses = String(text || '').trim();
+  var open = [];
+  var missingOpen = '';
+  for (var index = 0; index < verses.length; index += 1) {
+    var mark = verses.charAt(index);
+    if (pairs[mark]) {
+      open.push(mark);
+      continue;
+    }
+    // An apostrophe follows a letter, as in Israelites’, and a closing single
+    // mark follows punctuation, as the BSB puts it inside.
+    if (mark !== '”' && (mark !== '’' || /[A-Za-z]/.test(verses.charAt(index - 1)))) {
+      continue;
+    }
+    if (open.length && pairs[open[open.length - 1]] === mark) {
+      open.pop();
+    } else if (/^[”’\s]*$/.test(verses.slice(index))) {
+      verses = verses.slice(0, index).trim();
+    } else {
+      missingOpen = (mark === '”' ? '“' : '‘') + missingOpen;
+    }
+  }
+  var missingClose = open.reverse().map(function (mark) { return pairs[mark]; }).join('');
+  return '“' + missingOpen + verses + missingClose + '”';
 }
 
 // The Encouragement as the page prints it, in both languages.
