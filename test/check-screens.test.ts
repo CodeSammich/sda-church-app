@@ -165,6 +165,23 @@ describe('popup shots (#372)', () => {
     expect(checkShot(android, [line('1Corinthians', 0.53), ...rest])).toEqual(['no line matches /15:5\\b/']);
   });
 
+  it('count words RapidOCR read without the space between them, on any screen (#935)', () => {
+    const bulletin = planChecks(loadConfig(), 'android').find(
+      (candidate: { name: string }) => candidate.name === 'bulletin-default',
+    );
+    // What it read on release PR #999's first run with the word-by-word screens.
+    const read = ['WeeklyBulletin', 'This Week', 'Next Week', 'Updated 8:09 PM', 'Thanksgiving Sabbath: fellowship'].map(
+      (text, index) => line(text, 0.19 + index * 0.08),
+    );
+    const rules = (lines: unknown[]) => checkShot(bulletin, lines).filter((problem: string) => problem.includes('/'));
+    expect(rules(read)).toEqual([]);
+    expect(rules(read.slice(1))).toEqual(['no line matches /^Weekly Bulletin$/']);
+    // A line that must not show still can't, with its space or without.
+    for (const withheld of ['Mary C.', 'MaryC.']) {
+      expect(rules([...read, line(withheld, 0.7)])).toEqual([`"${withheld}" matches /^Mary C\\.$/, which must not show`]);
+    }
+  });
+
   it("don't take the iPad's book pill for the verse sheet's title, and find its hymns' heading by its clef (#870)", () => {
     const ipad = (name: string) => planChecks(loadConfig(), 'ipad').find((candidate: { name: string }) => candidate.name === name);
     // The page shows around the form sheet (run 46204108412).

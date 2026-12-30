@@ -223,12 +223,12 @@
     {
       "name": "bible-word-by-word",
       "group": "bible-text",
-      "$comment": "The CUV with English under each word (#935). Dual-language reading is off and the CUVS is its second Bible, yet the BSB must show under each verse, because it's part of the edition. The words' English is small and close together, so the text reader may join or split it: the rules ask only for the BSB's words and one long word.",
+      "$comment": "The CUV with English under each word (#935). Dual-language reading is off and the CUVS is its second Bible, yet the BSB must show under each verse, because it's part of the edition. The words' English is small and close together, so the text reader may join or split it: the rules ask only for one long word and the BSB verse's first words, which start its line however the verse wraps: on an Android phone it wraps between named and Nicodemus.",
       "path": "bible?bookId=JHN&chapter=3&translationId=cmn_cuv_eng",
       "settings": { "dualLanguage": false, "supportingTranslation": "cmn_cu1", "pinyin": false },
       "variants": ["zh", "large"],
       "ipadVariants": ["landscape-zh"],
-      "mustShowLines": ["Pharisee", "named Nicodemus"],
+      "mustShowLines": ["Pharisee", "\\bNow there was\\b"],
       "variantRules": {
         "zh": { "mustShowLines": ["^約翰福音"] }
       }
