@@ -32,12 +32,13 @@ There's a new section below the main list of translations:
 
 | | Traditional UI | Simplified UI | English UI | Spanish UI |
 |---|---|---|---|---|
-| Section heading | 機器翻譯 | 机器翻译 | Machine Translated | Traducción automática |
+| Section heading | 逐字機器翻譯 | 逐字机器翻译 | Machine-Translated Words | Palabras traducidas automáticamente |
 | Traditional edition | CUV/BSB (繁體・英文學習版) | CUV/BSB (繁体・英文学习版) | CUV/BSB (Learn English) | CUV/BSB (aprender inglés) |
 | Simplified edition | CUVS/BSB (簡體・英文學習版) | CUVS/BSB (简体・英文学习版) | CUVS/BSB (Learn English) | CUVS/BSB (aprender inglés) |
 
-- **The heading** says how the words' English is made (the maintainer's wording, 2026-12-30). It isn't about the CUV or
-  the BSB, which people translated: the note on every chapter says a computer matched the English to each word.
+- **The heading** says how the words' English is made (the maintainer's wording, 2026-12-30). It says "words" because the
+  CUV and the BSB themselves were translated by people: the note on every chapter says a computer matched the English to
+  each word.
 - **The entries** name both Bibles on the page, then what the edition is for. They follow the picker's existing `NAME (description)` labels (`getTranslationLabel` in
   `app/(tabs)/bible/index.tsx`). They name the script in words, 繁體/簡體, because older members know those
   better than the codes.

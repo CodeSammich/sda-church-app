@@ -38,7 +38,7 @@ copy the app's text comes from. Never say the Chinese Union Version itself was c
 The names are the app's own. Sabbath Encouragement is 安息日勉勵, 安息日勉励 and Ánimo
 sabático; Explore's card in Chinese calls it 安息日勉言. The Library is 精選書庫,
 精选书库 and Biblioteca. The word-by-word Bible is in Reader languages (閱讀語言,
-阅读语言, Idiomas de lectura), as CUV/BSB and CUVS/BSB, under Machine Translated.
+阅读语言, Idiomas de lectura), as CUV/BSB and CUVS/BSB, under Machine-Translated Words.
 
 The two stores' texts differ in one line: **only the App Store** mentions the
 children's lessons (#990), a problem on iPhone and iPad. Google Play's limit is 500
