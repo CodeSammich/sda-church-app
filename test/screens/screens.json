@@ -413,11 +413,11 @@
     {
       "name": "offline-bible-audio-narrator",
       "group": "bible-reading",
-      "$comment": "Offline Bible Audio's narrator popup, which lists every narrator to download with what's on the phone, by popup=narrator in the preview build (#324). A key-screen build has nothing downloaded. Its iPad shot checked the popup's width: when it was new, it had a percentage width, which on iOS fills 90% of an iPad. Since #867 it's a sheet, which the system sizes. In the bible-text group, the compiling runner's, since the bible-reading group's phones are at their time limit.",
+      "$comment": "Offline Bible Audio's narrator popup, which lists every narrator to download with what's on the phone, by popup=narrator in the preview build (#324). The word-by-word recording (#935) must be among them. The last, Spanish, is below the iPad sheet's fold. A key-screen build has nothing downloaded. Its iPad shot checked the popup's width: when it was new, it had a percentage width, which on iOS fills 90% of an iPad. Since #867 it's a sheet, which the system sizes. In the bible-text group, the compiling runner's, since the bible-reading group's phones are at their time limit.",
       "path": "you/audio-downloads?narrator=souer&popup=narrator",
       "variants": ["default"],
       "ipadVariants": ["landscape"],
-      "mustShowLines": ["^Narrator\\b", "^Nothing downloaded$", "^Mandarin and English\\b", "^Spanish\\b"]
+      "mustShowLines": ["^Narrator\\b", "^Nothing downloaded$", "^Mandarin and English\\b"]
     },
     {
       "name": "bible-audio-download-tip",
