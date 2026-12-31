@@ -656,9 +656,9 @@ export default function WeeklyBulletinScreen() {
   // The key-screen capture can't tap or cut the network, so its build reads
   // the path for a bulletin that couldn't load (state=load-failed), or for the
   // worship program (section=program, #456) or the announcements
-  // (section=announcements, #562) scrolled into view, or Brooklyn's Sabbath
-  // Encouragement (section=encouragement, #936), or the sheet the Hymn of
-  // Praise opens (popup=hymn, #757).
+  // (section=announcements, #562) or the Sabbath Encouragement
+  // (section=encouragement, #936) scrolled into view, or the sheet the Hymn
+  // of Praise opens (popup=hymn, #757).
   const { state: paramState, section: paramSection, popup: paramPopup } = useLocalSearchParams();
   const screenshotState = getScreenshotState(paramState, ['load-failed'] as const);
   const screenshotPopup = getScreenshotPopup(paramPopup, ['hymn'] as const);
@@ -709,9 +709,7 @@ export default function WeeklyBulletinScreen() {
     };
   }, [language, lessonKey, selectedDate]);
   const lesson = lessons[lessonKey];
-  const [selectedLocation, setSelectedLocation] = useState<BulletinLocationTab>(
-    screenshotSection === 'encouragement' ? 'brooklyn' : 'queens',
-  );
+  const [selectedLocation, setSelectedLocation] = useState<BulletinLocationTab>('queens');
   const [sheetHymn, setSheetHymn] = useState<BulletinHymnPresentation | null>(null);
   const [hymnSheetOpen, setHymnSheetOpen] = useState(false);
   const thisWeeksPraiseHymn = weeks[0].bulletin?.queens.hymnOfPraise;
@@ -731,12 +729,7 @@ export default function WeeklyBulletinScreen() {
     let active = true;
     void AsyncStorage.getItem(BULLETIN_LOCATION_STORAGE_KEY)
       .then((storedLocation) => {
-        // A key-screen shot of Brooklyn's Encouragement stays on Brooklyn.
-        if (
-          active &&
-          screenshotSection !== 'encouragement' &&
-          (storedLocation === 'queens' || storedLocation === 'brooklyn')
-        ) {
+        if (active && (storedLocation === 'queens' || storedLocation === 'brooklyn')) {
           setSelectedLocation(storedLocation);
         }
       })
@@ -1367,10 +1360,10 @@ export default function WeeklyBulletinScreen() {
     );
   };
 
-  // Brooklyn's Sabbath Encouragement, the reading its printed bulletin
-  // carries on a page of its own (#936): the reading's title and opening lines
-  // here, in the reader's language, and a row that opens the whole reading,
-  // as a hymn's row opens the hymnal.
+  // The week's Sabbath Encouragement (#936), for both locations, though only
+  // Brooklyn's printed bulletin carries it: the reading's title and opening
+  // lines here, in the reader's language, and a row that opens the whole
+  // reading, as a hymn's row opens the hymnal.
   const renderEncouragement = (date: string) => {
     const page = getSabbathEncouragementPage(getSabbathEncouragementPageNumber(date));
     const appLanguage = language as SupportedLanguage;
@@ -1573,7 +1566,7 @@ export default function WeeklyBulletinScreen() {
         )}
 
         {renderSabbathSchool(location, isQueens)}
-        {!isQueens && renderEncouragement(date)}
+        {renderEncouragement(date)}
         {renderProgram(location, isQueens, tithePurpose)}
         {renderRoster(location, isQueens)}
       </Card.Content>

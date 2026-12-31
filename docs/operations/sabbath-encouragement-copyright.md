@@ -129,7 +129,8 @@ treats every source the same way:
 ## What the app shows (#936)
 
 The app has a reader for all 52 pages: the Library's *Sabbath Encouragement* entry opens it for
-readers in every app language. Brooklyn's Sabbath Encouragement row in the bulletin opens that Sabbath's page.
+readers in every app language. The app's Weekly Bulletin shows the start of that Sabbath's page, for Queens and
+Brooklyn, and opens the rest. Only Brooklyn's printed bulletin carries it.
 The Flushing Fellowship's Thursday row on the Fellowships page opens the coming Sabbath's page,
 which the fellowship studies and memorizes in place of its testimony time. The reader shows
 Chinese, English, or both, and its Practice switch hides each paragraph until it's tapped.

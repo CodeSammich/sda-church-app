@@ -789,7 +789,7 @@
     {
       "name": "bulletin-encouragement",
       "group": "home",
-      "$comment": "Brooklyn's Sabbath Encouragement in the bulletin (#936), opened on Brooklyn and scrolled to by section=encouragement, in a key-screens build only. It is the reading the printed Brooklyn bulletin carries that Sabbath, so the reading changes every week: its title is checked only for its Chinese numbering, 二十、 and so on, which must come without the PDF's space after 、. Under it are its opening lines in Traditional, cut off at eight, then the row that opens the whole reading, 閱讀全文, with its icon and › (OCR may read either as part of the line). One Chinese shot only: the reader's own page has the English one.",
+      "$comment": "The Sabbath Encouragement in the Queens bulletin (#936), scrolled to by section=encouragement, in a key-screens build only. Brooklyn's has the same section. It is the reading the printed Brooklyn bulletin carries that Sabbath, so the reading changes every week: its title is checked only for its Chinese numbering, 二十、 and so on, which must come without the PDF's space after 、. Under it are its opening lines in Traditional, cut off at eight, then the row that opens the whole reading, 閱讀全文, with its icon and › (OCR may read either as part of the line). One Chinese shot only: the reader's own page has the English one.",
       "path": "home/bulletin?section=encouragement",
       "variants": ["zh"],
       "ipadVariants": ["landscape-zh"],

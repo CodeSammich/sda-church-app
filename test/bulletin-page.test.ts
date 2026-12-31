@@ -149,6 +149,7 @@ describe('rows that open something (#757)', () => {
       'Hymn 348, The Church Has One Foundation',
       'Hymn 690, Dismiss Us, Lord, With Blessing',
       'Read Lesson 9: A Made-Up Lesson on the Sabbath School website',
+      expect.stringMatching(/^Read this Sabbath’s Encouragement: \d+\. /),
     ]);
     for (const button of ['Open hymn', 'Read now', 'Read lesson', 'Search YouTube']) {
       expect(screen.queryByText(button)).toBeNull();
@@ -177,6 +178,7 @@ describe('rows that open something (#757)', () => {
       'Hymn 12, Joyful, Joyful, We Adore Thee',
       'Hymn 684, Hear Our Prayer, O Lord',
       'Hymn 690, Dismiss Us, Lord, With Blessing',
+      expect.stringMatching(/^Read this Sabbath’s Encouragement: \d+\. /),
     ]);
   });
 
@@ -618,22 +620,24 @@ describe('the floating title, once the page scrolls (#837)', () => {
   });
 });
 
-describe("Brooklyn's Sabbath Encouragement (#936)", () => {
+describe('the Sabbath Encouragement in the bulletin (#936)', () => {
   it.each([
-    ['en', 'Read the whole reading', /^\d+\. /],
-    ['zh', '閱讀全文', /^[一二三四五六七八九十]+、\S/],
-  ] as const)('shows the reading for that Sabbath in %s and opens all of it', async (language, read, title) => {
+    ['en', 'Read the whole reading', /^\d+\. /, 'Queens', 'Brooklyn'],
+    ['zh', '閱讀全文', /^[一二三四五六七八九十]+、\S/, '皇后區', '布魯克林'],
+  ] as const)('shows Queens and Brooklyn the reading for that Sabbath in %s, and opens all of it', async (language, read, title, ...locations) => {
     await openBulletin(language);
-    expect(screen.queryByText(read)).toBeNull();
-    await fireEvent.press(screen.getByText(language === 'en' ? 'Brooklyn' : '布魯克林'));
-    await settle();
-    await fireEvent.press(screen.getByText(read));
-    const [[{ pathname, params }]] = (router.push as jest.Mock).mock.calls.slice(-1);
-    expect(pathname).toBe('/home/sabbath-encouragement');
-    expect(params).toEqual({ date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), backTo: '/home/bulletin' });
-    const page = getSabbathEncouragementPage(getSabbathEncouragementPageNumber(params.date));
-    const shown = getSabbathEncouragementTitle(page, language);
-    expect(shown).toMatch(title);
-    expect(screen.getByText(shown)).toBeTruthy();
+    for (const location of locations) {
+      await fireEvent.press(screen.getAllByText(location)[0]);
+      await settle();
+      await fireEvent.press(screen.getByText(read));
+      const [[{ pathname, params }]] = (router.push as jest.Mock).mock.calls.slice(-1);
+      expect(pathname).toBe('/home/sabbath-encouragement');
+      expect(params).toEqual({ date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), backTo: '/home/bulletin' });
+      const page = getSabbathEncouragementPage(getSabbathEncouragementPageNumber(params.date));
+      const shown = getSabbathEncouragementTitle(page, language);
+      expect(shown).toMatch(title);
+      expect(screen.getByText(shown)).toBeTruthy();
+    }
+    expect(router.push).toHaveBeenCalledTimes(2);
   });
 });

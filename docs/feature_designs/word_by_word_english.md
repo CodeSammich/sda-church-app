@@ -32,17 +32,16 @@ There's a new section below the main list of translations:
 
 | | Traditional UI | Simplified UI | English UI | Spanish UI |
 |---|---|---|---|---|
-| Section heading | 逐字對照，學習英文用（機器翻譯） | 逐字对照，学习英文用（机器翻译） | Word by word, for learning English (machine translated) | Palabra por palabra, para aprender inglés (traducción automática) |
-| Traditional edition | CUV (繁體・逐字英文) | CUV (繁体・逐字英文) | CUV (English word by word) | CUV (inglés palabra por palabra) |
-| Simplified edition | CUVS (簡體・逐字英文) | CUVS (简体・逐字英文) | CUVS (English word by word) | CUVS (inglés palabra por palabra) |
+| Section heading | 機器翻譯 | 机器翻译 | Machine Translated | Traducción automática |
+| Traditional edition | CUV/BSB (繁體・英文學習版) | CUV/BSB (繁体・英文学习版) | CUV/BSB (Learn English) | CUV/BSB (aprender inglés) |
+| Simplified edition | CUVS/BSB (簡體・英文學習版) | CUVS/BSB (简体・英文学习版) | CUVS/BSB (Learn English) | CUVS/BSB (aprender inglés) |
 
-- **The heading** says what the text is, what it's for, and how it's made, in that order (changed on
-  2026-12-27). It says "word by word", not "translation", for the whole: these editions aren't a Bible translation, and
-  the note on every chapter says so.
-- **The entries** follow the picker's existing `NAME (description)` labels (`getTranslationLabel` in
+- **The heading** says how the words' English is made (the maintainer's wording, 2026-12-30). It isn't about the CUV or
+  the BSB, which people translated: the note on every chapter says a computer matched the English to each word.
+- **The entries** name both Bibles on the page, then what the edition is for. They follow the picker's existing `NAME (description)` labels (`getTranslationLabel` in
   `app/(tabs)/bible/index.tsx`). They name the script in words, 繁體/簡體, because older members know those
   better than the codes.
-- **Later editions** for other language pairs go under the same heading, named `<code> (<script>・逐字<language>)`.
+- **Later editions** for other language pairs go under the same heading, named `<code>/<code> (<script>・<language>學習版)`.
 
 ### Reader
 

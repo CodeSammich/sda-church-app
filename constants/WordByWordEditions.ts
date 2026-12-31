@@ -37,20 +37,20 @@ export const WORD_BY_WORD_EDITIONS: Readonly<Record<string, WordByWordEdition>> 
     ...CUV_ENGLISH,
     textOf: 'cmn_cuv',
     names: {
-      en: 'CUV (English word by word)',
-      zh: 'CUV (繁體・逐字英文)',
-      'zh-cn': 'CUV (繁体・逐字英文)',
-      es: 'CUV (inglés palabra por palabra)',
+      en: 'CUV/BSB (Learn English)',
+      zh: 'CUV/BSB (繁體・英文學習版)',
+      'zh-cn': 'CUV/BSB (繁体・英文学习版)',
+      es: 'CUV/BSB (aprender inglés)',
     },
   },
   cmn_cu1_eng: {
     ...CUV_ENGLISH,
     textOf: 'cmn_cu1',
     names: {
-      en: 'CUVS (English word by word)',
-      zh: 'CUVS (簡體・逐字英文)',
-      'zh-cn': 'CUVS (简体・逐字英文)',
-      es: 'CUVS (inglés palabra por palabra)',
+      en: 'CUVS/BSB (Learn English)',
+      zh: 'CUVS/BSB (簡體・英文學習版)',
+      'zh-cn': 'CUVS/BSB (简体・英文学习版)',
+      es: 'CUVS/BSB (aprender inglés)',
     },
   },
 };

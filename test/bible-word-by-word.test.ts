@@ -66,6 +66,12 @@ const shown = (lines: ReturnType<typeof getWordBlockLines>) =>
   );
 
 describe('word-by-word editions', () => {
+  it('are named in the picker for both Bibles on their page, in every language', () => {
+    expect(WORD_BY_WORD_EDITIONS.cmn_cuv_eng.names.en).toBe('CUV/BSB (Learn English)');
+    for (const name of Object.values(WORD_BY_WORD_EDITIONS.cmn_cuv_eng.names)) expect(name).toMatch(/^CUV\/BSB \(.+\)$/);
+    for (const name of Object.values(WORD_BY_WORD_EDITIONS.cmn_cu1_eng.names)) expect(name).toMatch(/^CUVS\/BSB \(.+\)$/);
+  });
+
   it('are in the picker after every Bible, each made from a Bible the app has', () => {
     const ids = SUPPORTED_TRANSLATIONS.map(({ id }) => id);
     expect(ids.slice(-EDITIONS.length)).toEqual(EDITIONS);

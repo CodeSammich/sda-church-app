@@ -369,7 +369,7 @@ const uiLabels = {
     dualLanguageHelp: 'Show a supporting translation beneath each verse.',
     dualLanguageAlways:
       'Always on in this Bible, which has the English verse under each one. Your setting for the other Bibles stays the same.',
-    wordByWordEditions: 'Word by word, for learning English (machine translated)',
+    wordByWordEditions: 'Machine Translated',
     wordByWordNote:
       'The computer adds English to each word.\nFor learning English only; not a Bible translation.',
     primaryTranslation: 'Primary',
@@ -459,7 +459,7 @@ const uiLabels = {
     dualLanguage: '雙語閱讀',
     dualLanguageHelp: '在每節經文下方顯示輔助譯本。',
     dualLanguageAlways: '此版本每節經文下方都有英文經文，所以一律開啟。其他譯本的設定不變。',
-    wordByWordEditions: '逐字對照，學習英文用（機器翻譯）',
+    wordByWordEditions: '機器翻譯',
     // Broken by hand, so its two lines centre well.
     wordByWordNote: '電腦為每個詞配上英文，\n僅供學習英文，不是聖經譯本。',
     primaryTranslation: '主要譯本',
@@ -549,7 +549,7 @@ const uiLabels = {
     dualLanguage: '双语阅读',
     dualLanguageHelp: '在每节经文下方显示辅助译本。',
     dualLanguageAlways: '此版本每节经文下方都有英文经文，所以始终开启。其他译本的设置不变。',
-    wordByWordEditions: '逐字对照，学习英文用（机器翻译）',
+    wordByWordEditions: '机器翻译',
     wordByWordNote: '电脑为每个词配上英文，\n仅供学习英文，不是圣经译本。',
     primaryTranslation: '主要译本',
     primaryTranslationHelp: '较大字体和默认有声书。',
@@ -644,7 +644,7 @@ const uiLabels = {
     dualLanguageHelp: 'Muestra una traducción de apoyo debajo de cada versículo.',
     dualLanguageAlways:
       'Siempre activada en esta Biblia, que lleva el versículo en inglés debajo de cada uno. El ajuste de las demás Biblias no cambia.',
-    wordByWordEditions: 'Palabra por palabra, para aprender inglés (traducción automática)',
+    wordByWordEditions: 'Traducción automática',
     wordByWordNote:
       'La computadora añade el inglés a cada palabra.\nSolo para aprender inglés; no es una traducción de la Biblia.',
     primaryTranslation: 'Principal',
@@ -5906,7 +5906,7 @@ export default function BibleScreen() {
                   </TouchableOpacity>
                 );
                 // The word-by-word editions have a section of their own, whose
-                // heading says how their English is made and what it's for (#935).
+                // heading says how their English is made (#935).
                 return startsWordByWord ? (
                   <View>
                     <Divider />
