@@ -141,7 +141,9 @@ ordinary traffic for that platform; at wide adoption, terabytes a month could dr
 attention under Cloudflare's CDN terms. Since the Chinese and Spanish recordings play
 from HelloAO first, it carries their listening only while HelloAO fails, or for a
 listener who chose the church's copy in the audio settings. The word-by-word recording
-([#935](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/935)) plays from it until HelloAO has a copy.
+([#935](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/935)) plays from it until HelloAO has a copy,
+and downloads from it too: 380 MB for John, and 14.6 GB for a whole Bible, so a few whole-Bible downloads in a month
+would outweigh all the other listening above.
 
 ### Internet Archive
 

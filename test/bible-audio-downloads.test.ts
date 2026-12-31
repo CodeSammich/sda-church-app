@@ -21,7 +21,13 @@ import {
   stopBibleAudioDownload,
 } from '@/services/BibleAudioDownloads';
 import { withDownloadedCopy } from '@/services/BibleAudioService';
-import { BIBLE_AUDIO_BOOKS, CANTONESE_CUV_READER, RV1909_READER } from '@/services/BibleAudioSources';
+import {
+  BIBLE_AUDIO_BOOKS,
+  CANTONESE_CUV_READER,
+  getWordByWordChapterUrls,
+  RV1909_READER,
+  WORD_BY_WORD_READER,
+} from '@/services/BibleAudioSources';
 import { File } from 'expo-file-system';
 import { AppState } from 'react-native';
 import { chapterBytes, mockChapterFile } from './helpers/bible-audio-chapter-files';
@@ -148,6 +154,20 @@ describe('Bible audio downloads', () => {
     }
   });
 
+  it("download the word-by-word recording from the church's copy it streams from, for both its editions (#935)", () => {
+    for (const [bookId, chapters] of BIBLE_AUDIO_BOOKS) {
+      for (let chapter = 1; chapter <= chapters; chapter += 1) {
+        const urls = getBibleAudioDownloadUrls('cuv-word-by-word', bookId, chapter);
+        expect([bookId, chapter, urls]).toEqual([bookId, chapter, getWordByWordChapterUrls(bookId, chapter)]);
+        expect(urls).toHaveLength(1);
+      }
+    }
+    expect(getBibleAudioDownloadUrls('cuv-word-by-word', 'JHN', 22)).toEqual([]);
+    for (const edition of ['cmn_cuv_eng', 'cmn_cu1_eng']) {
+      expect(getDownloadableBibleAudioNarrator(edition, WORD_BY_WORD_READER)).toBe('cuv-word-by-word');
+    }
+  });
+
   it('download the English narrators from the same HelloAO links the reader streams', () => {
     const folder = join(process.cwd(), 'assets/bible/bsb');
     let checked = 0;
@@ -165,7 +185,15 @@ describe('Bible audio downloads', () => {
   });
 
   it('know every book\'s size for every narrator, and the church copies\' from the files themselves', () => {
-    expect(BIBLE_AUDIO_DOWNLOAD_NARRATORS).toEqual(['souer', 'hays', 'david', 'cuv-mandarin', 'cuv-cantonese', 'rv1909']);
+    expect(BIBLE_AUDIO_DOWNLOAD_NARRATORS).toEqual([
+      'souer',
+      'hays',
+      'david',
+      'cuv-word-by-word',
+      'cuv-mandarin',
+      'cuv-cantonese',
+      'rv1909',
+    ]);
     for (const narrator of BIBLE_AUDIO_DOWNLOAD_NARRATORS) {
       expect(Object.keys(SIZES[narrator])).toEqual(BIBLE_AUDIO_BOOKS.map(([bookId]) => bookId));
       expect(Object.values(SIZES[narrator]).every((bytes) => bytes > 100_000)).toBe(true);

@@ -417,7 +417,7 @@
       "path": "you/audio-downloads?narrator=souer&popup=narrator",
       "variants": ["default"],
       "ipadVariants": ["landscape"],
-      "mustShowLines": ["^Narrator\\b", "^Nothing downloaded$"]
+      "mustShowLines": ["^Narrator\\b", "^Nothing downloaded$", "^Mandarin and English\\b", "^Spanish\\b"]
     },
     {
       "name": "bible-audio-download-tip",

@@ -21,7 +21,8 @@ the screen locked. Its jumps were tested on Android and the web, not on iOS.
 **About the word-by-word Bible (#994, #996):** its English is machine translated and
 for learning English. Always say so, and never call it a Bible translation or a new
 Bible version; the Chinese is the Chinese Union Version's own text. Its recording
-can't be downloaded yet, so don't say it works offline.
+can be downloaded in Offline Bible Audio like the others, but it's big: 14.6 GB for the
+whole Bible, and 380 MB for John.
 
 **About the Chinese Union Version's corrections (#979):** the mistakes were in the digital
 copy the app's text comes from. Never say the Chinese Union Version itself was corrected.

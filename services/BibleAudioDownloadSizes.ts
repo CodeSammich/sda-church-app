@@ -28,7 +28,7 @@ const SIZES: Readonly<Record<string, Readonly<Record<string, readonly number[]>>
 export const CHAPTER_SIZE_TOLERANCE = 0.02;
 /** For a chapter whose size isn't known: the shortest recording is 60 KB. */
 export const MIN_UNKNOWN_CHAPTER_BYTES = 20_000;
-/** For a chapter whose size isn't known: the longest, David's Psalm 119, is 22 MB. */
+/** For a chapter whose size isn't known: the longest, the word-by-word Psalm 119, is 53 MB. */
 export const MAX_UNKNOWN_CHAPTER_BYTES = 60_000_000;
 
 /** The narrators whose sizes are known: those a member can download. */

@@ -69,8 +69,11 @@ describe('Bible audio chapter sizes', () => {
       expect([narrator, Object.keys(books)]).toEqual([narrator, BIBLE_AUDIO_BOOKS.map(([bookId]) => bookId)]);
       for (const [bookId, chapters] of BIBLE_AUDIO_BOOKS) {
         expect([narrator, bookId, books[bookId].length]).toEqual([narrator, bookId, chapters]);
-        // The shortest recording is 60 KB, the longest 22 MB.
-        expect(books[bookId].every((bytes) => Number.isInteger(bytes) && bytes > 50_000 && bytes < 25_000_000)).toBe(true);
+        // The shortest recording is 60 KB, and the longest 22 MB, or 53 MB for
+        // the word-by-word one, which must stay under the phone's downloaders'
+        // own limit of 60 MB (MAX_UNKNOWN_CHAPTER_BYTES).
+        const longest = narrator === 'cuv-word-by-word' ? 55_000_000 : 25_000_000;
+        expect(books[bookId].every((bytes) => Number.isInteger(bytes) && bytes > 50_000 && bytes < longest)).toBe(true);
       }
     }
     expect(getBibleAudioBookBytes('cuv-mandarin', 'JUD')).toBe(SIZES['cuv-mandarin'].JUD[0]);

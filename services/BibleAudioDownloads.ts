@@ -9,6 +9,7 @@ import {
   getBibleAudioNarrator,
   getCantoneseCuvChapterUrls,
   getRv1909ChapterLinks,
+  getWordByWordChapterUrls,
 } from '@/services/BibleAudioSources';
 import {
   BIBLE_AUDIO_SIZED_NARRATORS,
@@ -126,8 +127,9 @@ const covers = (request: BibleAudioDownloadScope, scope: BibleAudioDownloadScope
  * Where a narrator's chapter downloads from, in the order tried, as for
  * streaming. Mandarin, Cantonese and Spanish come from HelloAO first, then the
  * church's copy, and for Mandarin its two other mirrors, all the same file
- * (#749, #770). The English ones come from HelloAO. HelloAO's terms say
- * "Cache, store and download without expiry".
+ * (#749, #770). The word-by-word recording comes from the church's copy alone
+ * (#935), and the English ones from HelloAO. HelloAO's terms say "Cache, store
+ * and download without expiry".
  */
 export const getBibleAudioDownloadUrls = (narrator: string, bookId: string, chapter: number): string[] => {
   const chapters = CHAPTERS.get(bookId);
@@ -138,6 +140,8 @@ export const getBibleAudioDownloadUrls = (narrator: string, bookId: string, chap
       return list(Object.values(getAudioPowerCuvChapterLinks(bookId, chapter))[0]);
     case 'cuv-cantonese':
       return getCantoneseCuvChapterUrls(bookId, chapter);
+    case 'cuv-word-by-word':
+      return getWordByWordChapterUrls(bookId, chapter);
     case 'rv1909':
       return list(Object.values(getRv1909ChapterLinks(bookId, chapter))[0]);
     default:

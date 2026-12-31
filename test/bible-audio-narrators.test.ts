@@ -59,7 +59,15 @@ describe('Bible audio narrators', () => {
     const positions = BIBLE_AUDIO_NARRATOR_ORDER.map((narrator) => picker.indexOf(translationOf[narrator]));
     expect(positions.every((position) => position >= 0)).toBe(true);
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
-    expect(BIBLE_AUDIO_DOWNLOAD_NARRATORS).toEqual(['souer', 'hays', 'david', 'cuv-mandarin', 'cuv-cantonese', 'rv1909']);
+    expect(BIBLE_AUDIO_DOWNLOAD_NARRATORS).toEqual([
+      'souer',
+      'hays',
+      'david',
+      'cuv-word-by-word',
+      'cuv-mandarin',
+      'cuv-cantonese',
+      'rv1909',
+    ]);
   });
 
   it('use the same names in the Bible audio settings and Offline Bible Audio', () => {
