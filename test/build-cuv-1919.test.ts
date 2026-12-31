@@ -110,7 +110,7 @@ describe('scripts/build-cuv-1919.mjs', () => {
 
   it('keeps a reviewed reason and the original text in every correction', () => {
     const corrections = JSON.parse(readFileSync(join(process.cwd(), 'scripts/cuv-1919-corrections.json'), 'utf8'));
-    const reasons = new Set(['wording', 'rare-character', 'punctuation', 'verse-division', 'title']);
+    const reasons = new Set(['wording', 'rare-character', 'punctuation', 'verse-division', 'title', 'note', 'later-edition']);
     for (const correction of corrections) {
       expect(correction.ref).toMatch(/^[1-3]?[a-z]{2,3} \d+:\d+$/);
       expect(reasons.has(correction.why)).toBe(true);
@@ -119,6 +119,13 @@ describe('scripts/build-cuv-1919.mjs', () => {
       if (Array.isArray(correction.to)) {
         expect(correction.why).toBe('verse-division');
         expect(correction.to.join('')).toBe(correction.from.replace('(1:15)', ''));
+      }
+      // These only add a footnote of this edition's own: the verse keeps every word.
+      if (['note', 'later-edition'].includes(correction.why)) {
+        const without = correction.to
+          .replace(/〔本電子版註：[^〕]*〕/u, '')
+          .replace(/〔([^〕]*)（本電子版註：[^〕]*）〕/u, '（$1）');
+        expect(without).toBe(correction.from);
       }
     }
   });

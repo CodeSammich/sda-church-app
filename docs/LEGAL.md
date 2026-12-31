@@ -126,7 +126,7 @@ glyph. Every verse was compared with [Wikisource's transcription of the 1919
 text](https://zh.wikisource.org/wiki/聖經_(和合本)). Where the two disagreed on
 wording, the 1988 text, which keeps the 1919 wording almost everywhere, decided which
 copy had the error; none of its text is used. A fourth copy, open-bibles', then checked
-the result. The 502 reviewed fixes are in `scripts/cuv-1919-corrections.json`, and
+the result. The 517 reviewed fixes are in `scripts/cuv-1919-corrections.json`, and
 `test/cuv-1919-witnesses.test.ts` checks every verse against Wikisource and open-bibles
 on every test run. The method and results are in
 [`docs/rights-records/cuv-1919-2026-10-27/`](rights-records/cuv-1919-2026-10-27/README.md).
@@ -138,11 +138,21 @@ app's language: in Traditional Chinese, "公有領域（1919）。經文取自 W
 (`getTranslationAttribution` in `services/BibleService.ts`, #807).
 `scripts/build-cuv-1919.mjs` rebuilds it.
 
+### Word-by-word English for the Chinese Union Version
+
+The word-by-word editions (`cmn_cuv_eng`, `cmn_cu1_eng`, #935) put English under each word of the 1919 text above,
+with the BSB's verse under each verse. The word pairs are this project's own work, made with an AI model from those
+two public-domain texts. The recording is made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0):
+the app ships none of the model, only when each word is said. Both are under this repository's license. The app labels
+the English as machine translated, for learning English only. See
+[Word-by-Word English](feature_designs/word_by_word_english.md#sources-and-licences).
+
 ### Audio Power permission scope
 
 The permission covers **only Audio Power's own Chinese Union Version narration**. That
-is all the app uses from Audio Power: its audio sources are limited to the `cmn_cuv`
-and `cmn_cu1` translations in `services/BibleAudioSources.ts`. The quoted permission
+is all the app uses from Audio Power: its audio sources are limited to the Chinese Union
+Version (`cmn_cuv`, `cmn_cu1`, and their word-by-word editions, which have the same text)
+in `services/BibleAudioSources.ts`. The quoted permission
 and its limits are recorded as text in
 [issue #134](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/134#issuecomment-5851783677).
 
@@ -399,6 +409,7 @@ share or export a file. What each source allows:
 | --- | --- | --- |
 | Mandarin (Chinese Union Version) | Audio Power, from HelloAO's and the church's copies | Its owner approved the church app's use, download, and self-hosting of the recordings ([#134](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/134#issuecomment-5274730608)), and HelloAO's terms allow downloads. HelloAO's copy comes first, then the church's, then the Internet Archive's and Audio Power's, which are the same files. |
 | Cantonese (Chinese Union Version) | WordProject, from HelloAO's and the church's copies | Its book pages invite downloading a whole book (see [WordProject Cantonese audio](#wordproject-cantonese-audio)). HelloAO's copy comes first, then the church's, never WordProject's servers, and the files are kept exactly as hosted. |
+| Mandarin and English, word by word | The church's own recording, from its copy | The church made it with computer voices from public-domain texts (see above), so it needs no one's permission ([#935](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/935)). |
 | Spanish (Reina-Valera 1909) | WordProject, from HelloAO's and the church's copies | As for Cantonese: HelloAO's copy comes first, then the church's ([#770](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/770)). |
 | English (BSB): Souer, Hays, and David | HelloAO | HelloAO's [terms](https://bible.helloao.org/docs/): "Cache, store and download without expiry", and "AO Lab adds no restrictions". Gilbert's recordings, on openbible.com, aren't offered. |
 | Anything from Bible Brain later ([#241](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/241)) | Faith Comes By Hearing | Only content from its `/download` endpoint may be offered offline (see [Bible Brain API license](#bible-brain-api-license-faith-comes-by-hearing-planned-not-in-use)). |
@@ -486,7 +497,7 @@ is linked, not copied.
 | **Internet Archive** (`archive.org`) | Links to five scans: Richard Sibbes, *The Bruised Reed* (1630), in the 1838 London edition by Pickering, which also contains *A Fountain Sealed* and *A Description of Christ* (`archive.org/details/bwb_C0-AVW-616`); Andrew Murray, *Abide in Christ* (1882), in the 1895 Revell edition (Chicago, New York, Toronto), microfilmed from the National Library of Canada's copy (`archive.org/details/cihm_11323`); Jesse Lyman Hurlbut, *Story of the Bible Told for Young and Old* (1904), in the 1905 Philadelphia edition by H. W. B. Conrad, a Library of Congress copyright-deposit copy (`archive.org/details/mothersstoryofbi00hurl`); Mrs. Howard Taylor, *Pastor Hsi: One of China's Christians*, the 1903 first edition (London, Morgan & Scott and the China Inland Mission), from Cornell (`archive.org/details/cu31924023085875`); and Dr. and Mrs. Howard Taylor, *Hudson Taylor in Early Years: The Growth of a Soul*, the 1911 London edition by Morgan & Scott, from Princeton (`archive.org/details/hudsontaylorinea00unse_0`) | Sibbes and Murray checked 2026-09-27, the other three 2026-10-01, under [Internet Archive sources](#internet-archive-sources). The scanned title pages read 1838, 1895, 1905 (with the 1904 copyright), 1903, and 1911. The only later material is the 1838 editor's preface and the publishers' own lists of books from the same years. All five scans are openly downloadable rather than lend-only. The Library of Congress states it is unaware of any copyright restrictions on the Hurlbut copy, and Cornell states there are no known U.S. restrictions on its *Pastor Hsi*. Don't substitute these records: `abideinchristtho0000murr` (a 2013 reprint catalogued as 1880), Hurlbut's 1932 and later revisions (lend-only and still copyrighted), the later abridged *Pastor Hsi* editions, and `hudsontaylorin00tayl` (a 1912 New York printing catalogued as 1911 London). |
 | **Christian Classics Ethereal Library** (`ccel.org`) | For English and Spanish readers, *The Kneeling Christian* by "An Unknown Christian" (`www.ccel.org/ccel/unknown/kneeling.html`), one of the Chinese Union Mission books above, in English | Its first printing is undated, and no library record of it was found (searched 2026-11-10). The only date in its text is August 1921, when it quotes Thomas Edison, and its author began publishing in 1921; it was his second book, written "sometime between the 1920s and the early 1930s" ([Wikipedia](https://en.wikipedia.org/wiki/The_Kneeling_Christian)). So it's almost certainly from the 1920s, and works published before 1931 are [public domain in the U.S.](https://guides.library.cornell.edu/copyright/publicdomain) as of 2026, but that isn't confirmed. The maintainer chose to link it anyway (#703): the app only links to CCEL's copy and never copies the text, and CCEL's record names no edition. A dated record of a printing before 1931 would confirm it; if the first printing turns out to be 1931 or later, take the link out. |
 | **HathiTrust** (`babel.hathitrust.org`) | For Chinese readers (Traditional and Simplified), 天路歷程 in place of the English *The Pilgrim's Progress*: the 1869 Mandarin (官話) edition of William C. Burns's translation of Part 1, Shanghai, American Presbyterian Mission Press (美華書館), printed in traditional characters, from the University of California's copy (`babel.hathitrust.org/cgi/pt?id=uc1.b3399258`) | Checked 2026-10-01. The scanned title page reads 同治八年 / 耶穌降世一千八百六十九年 (1869), so both the original and the translation are public domain in the U.S. HathiTrust's record (catalog 006287510) shows the volume as public domain (`pd`) and in full view, and the [external dependency monitor](operations/external-dependency-monitor.md) rechecks that daily. The app only links to HathiTrust's page viewer. Burns's 1853 classical (文理) version and later Chinese translations, such as the 1936 聖遊記, were not used. |
-| **The church's own copy** (`app.nyccsda.org/library/`) | *Sabbath Encouragement* (安息日勉言), the Chinese PDF the Brooklyn bulletin also uses, from `public/library/` | A compilation of Bible verses and Ellen G. White quotations, edited and shared freely by churches in China, who treat it as free of copyright. That comes secondhand, through the pastor ([#248](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/248#issuecomment-5852167793)); see [Sabbath Encouragement](operations/sabbath-encouragement-copyright.md). |
+| **The church's own copy** (`app.nyccsda.org/library/`) | *Sabbath Encouragement* (安息日勉言), the Chinese PDF the Brooklyn bulletin also uses, and an English PDF of the same readings, from `public/library/` | A compilation of Bible verses and Ellen G. White quotations, edited and shared freely by churches in China, who treat it as free of copyright. That comes secondhand, through the pastor ([#248](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/248#issuecomment-5852167793)); see [Sabbath Encouragement](operations/sabbath-encouragement-copyright.md). |
 
 Each source falls back to the app's own original, text-free cover art if its
 thumbnail can't load. That art was generated for this app without using the official

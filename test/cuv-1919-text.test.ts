@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -103,6 +104,22 @@ describe('1919 Chinese Union Version text', () => {
     expect(notesOf(partsOf('hant', 'pro 31:8'))).toEqual(['或作不能自辯的']);
     expect(verse('hant', 'job 39:19')).toContain('挓挲的騌');
     expect(verse('hant', 'exo 20:20').endsWith('不至犯罪。')).toBe(true);
+    // Copying mistakes that Wikisource shares, found against the modern editions.
+    for (const [ref, right, simplified] of [
+      ['gen 41:10', '護衛長府內的監裡', '护卫长府内的监里'],
+      ['gen 43:19', '挨近約瑟的家宰', '挨近约瑟的家宰'],
+      ['gen 45:6', '還有五年不能耕種', '还有五年不能耕种'],
+      ['gen 45:10', '你和你的兒子', '你和你的儿子'],
+      ['1sa 30:14', '迦勒地的南方', '迦勒地的南方'],
+      ['jer 4:22', '我的百姓愚頑', '我的百姓愚顽'],
+      ['ezk 32:20', '仆倒', '仆倒'],
+      ['mat 13:39', '收割的時候、就是世界的末了．收割的人、就是天使。', '收割的时候、就是世界的末了．收割的人、就是天使。'],
+      ['1co 3:12', '禾秸', '禾秸'],
+      ['2co 11:20', '侮慢你們', '侮慢你们'],
+    ]) {
+      expect(verse('hant', ref)).toContain(right);
+      expect(verse('hans', ref)).toContain(simplified);
+    }
     // WordProject wrote 撒都該 (Sadducees) into Old Testament names 220 times.
     for (const { ref, book, parts } of ALL.hant) {
       if (OLD_TESTAMENT.includes(book)) expect([ref, textOf(parts).includes('撒都該')]).toEqual([ref, false]);
@@ -139,7 +156,7 @@ describe('1919 Chinese Union Version text', () => {
   it('makes each note inside a verse a footnote, and keeps the verses printed in 〔〕', () => {
     for (const script of SCRIPTS) {
       const notes = ALL[script].flatMap(({ parts }) => notesOf(parts));
-      expect(notes).toHaveLength(1012);
+      expect(notes).toHaveLength(1027);
       expect(notes.every((note) => note && !/[〔〕]/u.test(note))).toBe(true);
     }
     expect(ALL.hans.map(({ parts }) => notesOf(parts).length)).toEqual(ALL.hant.map(({ parts }) => notesOf(parts).length));
@@ -153,6 +170,45 @@ describe('1919 Chinese Union Version text', () => {
     expect(bracketed).toHaveLength(12);
     expect(bracketed).toEqual(expect.arrayContaining(['exo 16:36', 'mat 18:11', 'jhn 5:4', 'act 8:37']));
     expect(verse('hant', 'mat 18:11')).toBe('〔人子來為要拯救失喪的人〕');
+  });
+
+  it('says in a footnote of its own where this edition departs from its digital source, or later ones from it', () => {
+    // docs/rights-records/cuv-1919-2026-10-27/README.md, step 9.
+    const ours = (script: 'hant' | 'hans') =>
+      Object.fromEntries(
+        ALL[script].flatMap(({ ref, parts }) =>
+          notesOf(parts).flatMap((note) => (/本[電电]子版[註注]：/u.test(note) ? [[ref, note]] : [])),
+        ),
+      );
+    const source = '本電子版註：所據電子文本';
+    expect(ours('hant')).toEqual({
+      'gen 40:7': '本電子版註：新標點和合本作你們',
+      'gen 41:10': `${source}作府佈的，今改為府內的`,
+      'gen 43:19': `${source}作挨進，今改為挨近`,
+      'gen 45:6': `${source}作還在五年，今改為還有五年`,
+      'gen 45:10': `${source}作你我兒子，今改為你的兒子`,
+      'gen 47:19': '本電子版註：新標點和合本作買我們和我們的地',
+      'num 4:9': `${source}的頓號位置有誤，今改正`,
+      '1sa 30:14': `${source}作迦勒的的，今改為迦勒地的`,
+      '2ch 1:17': '本電子版註：新標點和合本作六百',
+      'jer 4:22': `${source}作百性，今改為百姓`,
+      'ezk 32:20': `${source}作仆到，今改為仆倒`,
+      'mat 13:39': `${source}的頓號位置有誤，今改正`,
+      'jhn 20:27': '摸原文作看（本電子版註：所據電子文本將此註印在經文中）',
+      '1co 3:12': `${source}作禾楷，今改為禾秸`,
+      '2co 11:20': `${source}作悔慢，今改為侮慢`,
+    });
+    expect(Object.keys(ours('hans'))).toEqual(Object.keys(ours('hant')));
+    expect(ours('hans')['gen 40:7']).toBe('本电子版注：新标点和合本作你们');
+    // Where the 1919 copies agree and only later editions differ, the verse keeps the 1919 words.
+    for (const [ref, words] of [
+      ['gen 40:7', '他們今日為甚麼面帶愁容'],
+      ['gen 47:19', '買我們的我們的地'],
+      ['2ch 1:17', '每輛價銀七百舍客勒'],
+      ['jhn 20:27', '摸我的手'],
+    ]) {
+      expect(verse('hant', ref)).toContain(words);
+    }
   });
 
   it('shows Psalm titles as headings and puts a Selah ending a verse on its own line', () => {
@@ -169,8 +225,13 @@ describe('1919 Chinese Union Version text', () => {
     // 著 is zhù only where it means famous (著名) or writing (著書); elsewhere it's
     // zhe, as in 穿著 and 按著名 (by name), which the converter misreads.
     const zhu: string[] = [];
+    // The readings are those of the word-by-word recordings, in both scripts. If
+    // this fails, run scripts/word-by-word/make_app_pinyin.py.
+    const recorded = JSON.parse(readFileSync('test/fixtures/bible-pinyin.json', 'utf8'));
     for (const script of SCRIPTS) {
-      for (const { ref, parts } of ALL[script]) {
+      const readings = new Map(BOOKS.map((book) => [book, createHash('sha256')]));
+      for (const { ref, book, parts } of ALL[script]) {
+        const syllables: string[] = [];
         for (const part of parts) {
           const shown = normalizeFetchBibleText(typeof part === 'string' ? part : part.contents);
           const tokens = getBiblePinyinLines(shown).flat();
@@ -180,8 +241,12 @@ describe('1919 Chinese Union Version text', () => {
           expect([ref, problems]).toEqual([ref, []]);
           expect(tokens.map((t) => `${t.prefix ?? ''}${t.text}${t.suffix ?? ''}`).join('')).toBe(shown.replace(/\n/g, ''));
           if (tokens.some((t) => t.text === '著' && t.pinyin === 'zhù')) zhu.push(`${script} ${ref}`);
+          if (typeof part === 'string') syllables.push(...tokens.flatMap((t) => t.pinyin ?? []));
         }
+        readings.get(book)?.update(`${syllables.join(' ')}\n`);
       }
+      const shown = Object.fromEntries([...readings].map(([book, hash]) => [book, hash.digest('hex').slice(0, 16)]));
+      expect([script, shown]).toEqual([script, recorded]);
     }
     const famousOrWriting = ['1ch 8:28', '1ch 9:34', '1ch 12:30', 'ecc 12:12', 'amo 6:1'];
     expect(zhu.sort()).toEqual(SCRIPTS.flatMap((script) => famousOrWriting.map((ref) => `${script} ${ref}`)).sort());

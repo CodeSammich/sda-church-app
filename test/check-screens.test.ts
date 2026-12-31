@@ -165,6 +165,23 @@ describe('popup shots (#372)', () => {
     expect(checkShot(android, [line('1Corinthians', 0.53), ...rest])).toEqual(['no line matches /15:5\\b/']);
   });
 
+  it('count words RapidOCR read without the space between them, on any screen (#935)', () => {
+    const bulletin = planChecks(loadConfig(), 'android').find(
+      (candidate: { name: string }) => candidate.name === 'bulletin-default',
+    );
+    // What it read on release PR #999's first run with the word-by-word screens.
+    const read = ['WeeklyBulletin', 'This Week', 'Next Week', 'Updated 8:09 PM', 'Thanksgiving Sabbath: fellowship'].map(
+      (text, index) => line(text, 0.19 + index * 0.08),
+    );
+    const rules = (lines: unknown[]) => checkShot(bulletin, lines).filter((problem: string) => problem.includes('/'));
+    expect(rules(read)).toEqual([]);
+    expect(rules(read.slice(1))).toEqual(['no line matches /^Weekly Bulletin$/']);
+    // A line that must not show still can't, with its space or without.
+    for (const withheld of ['Mary C.', 'MaryC.']) {
+      expect(rules([...read, line(withheld, 0.7)])).toEqual([`"${withheld}" matches /^Mary C\\.$/, which must not show`]);
+    }
+  });
+
   it("don't take the iPad's book pill for the verse sheet's title, and find its hymns' heading by its clef (#870)", () => {
     const ipad = (name: string) => planChecks(loadConfig(), 'ipad').find((candidate: { name: string }) => candidate.name === name);
     // The page shows around the form sheet (run 46204108412).
@@ -265,7 +282,7 @@ describe('the bugs fixed in 0.42.0', () => {
     expect(checkShot(shot('explore-zh'), englishTabs)).toEqual([
       'tab labels missing: 首頁, 聖經, 探索',
       'no line matches /^精選書庫/',
-      'no line matches /^深入研經/',
+      'no line matches /^安息日勉言/',
     ]);
   });
 
@@ -850,6 +867,27 @@ describe("the lesson open in Quick Look, its title read with the iPad's dropdown
     expect(checkShot(ipad, [retitled('Kindergarten (ages 4-6) v'), ...pageIpad])).toEqual([titleRule]);
     expect(checkShot(ipad, [retitled('Beginner (ages 1-3) vv'), ...pageIpad])).toEqual([titleRule]);
     expect(checkShot(ipad, [retitled('Beginner (ages 1-3) Students'), ...pageIpad])).toEqual([titleRule]);
+  });
+
+  it("passes the lesson's website, whose own menu says Students and Teachers, but not our page beneath", () => {
+    // What Vision read on release PR #999's run 52838102327, when the week's
+    // lesson had no PDF yet.
+    const website = [
+      at('beginner.aliveinjesus.info', [0.426, 0.043, 0.148, 0.019]),
+      at('Beginner', [0.132, 0.118, 0.061, 0.022]),
+      at('Students', [0.453, 0.122, 0.045, 0.012]),
+      at('Teachers', [0.519, 0.122, 0.044, 0.012]),
+      at('Media', [0.584, 0.122, 0.028, 0.012]),
+    ];
+    expect(checkShot(ipad, website)).toEqual([]);
+    for (const [text, rule] of [
+      ["This Week's Mission Video", "^This Week.s Mission Video$"],
+      ['All Adult Lessons', '^All Adult Lessons$'],
+    ]) {
+      expect(checkShot(ipad, [...website, at(text, [0.12, 0.5, 0.2, 0.015])])).toEqual([
+        `"${text}" matches /${rule}/, which must not show`,
+      ]);
+    }
   });
 });
 

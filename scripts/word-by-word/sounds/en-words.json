@@ -1,0 +1,1093 @@
+{
+ "about": "Names and words set by hand, in Kokoro's phonemes, because its dictionary lacks them or gets them wrong. Stress was checked against American dictionaries (CMUdict, then Dictionary.com), and names in neither by ear.",
+ "words": {
+  "breathed": [
+   "bɹˈiðd",
+   "breathe + d, not breath + ed"
+  ],
+  "Pharaoh": [
+   "fˈɛɹˌO",
+   "FAIR-oh"
+  ],
+  "Elimelech": [
+   "ᵻlˈɪməlɛk",
+   "Hebrew ch = k"
+  ],
+  "Chilion": [
+   "kˈɪliən",
+   "Hebrew ch = k"
+  ],
+  "Pilate": [
+   "pˈIlət",
+   "PIE-lut"
+  ],
+  "Caiaphas": [
+   "kˈAəfəs",
+   "KAY-uh-fus"
+  ],
+  "Judea": [
+   "ʤudˈiə",
+   "joo-DEE-uh"
+  ],
+  "Judean": [
+   "ʤudˈiən",
+   "joo-DEE-un"
+  ],
+  "Nathanael": [
+   "nəθˈænjəl",
+   "nuh-THAN-yul"
+  ],
+  "Capernaum": [
+   "kəpˈɜɹniəm",
+   "kuh-PUR-nee-um"
+  ],
+  "Arimathea": [
+   "ˌɛɹəməθˈAə",
+   "air-uh-muh-THAY-uh (Dictionary.com ˌær ə məˈθeɪ ə)"
+  ],
+  "Cephas": [
+   "sˈifəs",
+   "SEE-fus"
+  ],
+  "Ephraim": [
+   "ˈifɹiəm",
+   "EE-free-um"
+  ],
+  "Malchus": [
+   "mˈælkəs",
+   "MAL-kus"
+  ],
+  "Sychar": [
+   "sˈIkɑɹ",
+   "SIGH-kar"
+  ],
+  "Barabbas": [
+   "bəɹˈæbəs",
+   "buh-RAB-us"
+  ],
+  "Lazarus": [
+   "lˈæzəɹəs",
+   "LAZ-uh-rus"
+  ],
+  "Tiberias": [
+   "tIbˈɪɹiəs",
+   "tie-BEER-ee-us"
+  ],
+  "Salim": [
+   "sˈAlɪm",
+   "SAY-lim"
+  ],
+  "Aenon": [
+   "ˈAnɑn",
+   "AY-non (in no American dictionary; maintainer's ear, 2026-12-21; EE-nun is the older classical reading)"
+  ],
+  "Rabboni": [
+   "ɹæbˈɑni",
+   "ra-BON-nee (in no American dictionary; maintainer's ear, 2026-12-21)"
+  ],
+  "Bethsaida": [
+   "bɛθsˈAədə",
+   "beth-SAY-uh-duh"
+  ],
+  "Gabbatha": [
+   "ɡˈæbəθə",
+   "GAB-uh-thuh"
+  ],
+  "Clopas": [
+   "klˈOpəs",
+   "KLOH-pus"
+  ],
+  "Zebedee": [
+   "zˈɛbədi",
+   "ZEB-uh-dee"
+  ],
+  "Simon": [
+   "sˈImən",
+   "espeak ok"
+  ],
+  "Martha": [
+   "mˈɑɹθə",
+   "espeak ok"
+  ],
+  "Iscariot": [
+   "ɪskˈɛɹiət",
+   "espeak ok"
+  ],
+  "Nicodemus": [
+   "nˌɪkədˈiməs",
+   "espeak ok"
+  ],
+  "Praetorium": [
+   "pɹitˈɔɹiəm",
+   "espeak ok"
+  ],
+  "Kidron": [
+   "kˈɪdɹən",
+   "espeak ok"
+  ],
+  "testified": [
+   "tˈɛstᵻfˌId",
+   "espeak ok"
+  ],
+  "crucified": [
+   "kɹˈusᵻfˌId",
+   "espeak ok"
+  ],
+  "denied": [
+   "dᵻnˈId",
+   "espeak ok"
+  ],
+  "sanctified": [
+   "sˈæŋktᵻfˌId",
+   "espeak ok"
+  ],
+  "hometown": [
+   "hˈOmtˌWn",
+   "espeak ok"
+  ],
+  "withdrew": [
+   "wɪθdɹˈu",
+   "espeak ok"
+  ],
+  "underway": [
+   "ˌʌndəɹwˈA",
+   "espeak ok"
+  ],
+  "withheld": [
+   "wɪθhˈɛld",
+   "espeak said wɪð-; th as in with"
+  ],
+  "Magdalene": [
+   "mˈæɡdəlˌin",
+   "MAG-duh-leen (Dictionary.com ˈmæg dəˌlin; CMUdict)"
+  ],
+  "Siloam": [
+   "sIlˈOəm",
+   "sigh-LOH-um (Dictionary.com sɪˈloʊ əm, saɪ-: the second variant, maintainer's choice)"
+  ],
+  "Jehoshaphat": [
+   "ʤəhˈɑʃəfˌæt",
+   "juh-HOSH-uh-fat (Kokoro's dictionary says -HOSS-)"
+  ],
+  "showbread": [
+   "ʃˈObɹˌɛd",
+   "SHOW-bred"
+  ],
+  "lifespan": [
+   "lˈIfspˌæn",
+   "LIFE-span"
+  ],
+  "daric": [
+   "dˈɛɹɪk",
+   "DAIR-ik"
+  ],
+  "eave": [
+   "ˈiv",
+   "EEV"
+  ],
+  "handbreadth": [
+   "hˈændbɹˌɛdθ",
+   "HAND-bredth"
+  ],
+  "mina": [
+   "mˈInə",
+   "MY-nuh"
+  ],
+  "seah": [
+   "sˈiə",
+   "SEE-uh"
+  ],
+  "bronzeworker": [
+   "bɹˈɑnzwˌɜɹkəɹ",
+   "BRONZ-wur-ker"
+  ],
+  "menservant": [
+   "mˈænsˌɜɹvənt",
+   "MAN-sur-vunt"
+  ],
+  "winepress": [
+   "wˈInpɹˌɛs",
+   "WINE-press"
+  ],
+  "fishhook": [
+   "fˈɪʃhˌʊk",
+   "FISH-hook"
+  ],
+  "freewill": [
+   "fɹˈiwˌɪl",
+   "FREE-will"
+  ],
+  "facedown": [
+   "fˌAsdˈWn",
+   "face-DOWN"
+  ],
+  "sparrowhawk": [
+   "spˈɛɹOhˌɔk",
+   "SPAIR-oh-hawk"
+  ],
+  "firstfruit": [
+   "fˈɜɹstfɹˌut",
+   "FURST-froot"
+  ],
+  "firstfruits": [
+   "fˈɜɹstfɹˌuts",
+   "FURST-froots"
+  ],
+  "multicolor": [
+   "mˈʌltikˌʌləɹ",
+   "MUL-tee-kul-er"
+  ],
+  "entrail": [
+   "ˈɛntɹˌAl",
+   "EN-trail"
+  ],
+  "gerah": [
+   "ɡˈɪɹə",
+   "GEER-uh"
+  ],
+  "onycha": [
+   "ˈɑnɪkə",
+   "ON-ih-kuh"
+  ],
+  "beka": [
+   "bˈikə",
+   "BEE-kuh (ISBE)"
+  ],
+  "boxwood": [
+   "bˈɑkswˌʊd",
+   "BOX-wood"
+  ],
+  "brier": [
+   "bɹˈIəɹ",
+   "BRY-er"
+  ],
+  "brokenhearted": [
+   "bɹˌOkənhˈɑɹtᵻd",
+   "broh-ken-HAR-ted"
+  ],
+  "metalsmith": [
+   "mˈɛtᵊlsmˌɪθ",
+   "MET-ul-smith"
+  ],
+  "koum": [
+   "kˈum",
+   "KOOM"
+  ],
+  "Bath-shua": [
+   "bˌæθʃˈuə",
+   "bath-SHOO-uh"
+  ],
+  "Beth-millo": [
+   "bˌɛθmˈɪlO",
+   "beth-MIL-oh"
+  ],
+  "El-berith": [
+   "ˌɛlbˈɪɹɪθ",
+   "el-BEER-ith (ISBE)"
+  ],
+  "Gibeath-haaraloth": [
+   "ɡˌɪbiəθhəˈɑɹəlˌɑθ",
+   "GIB-ee-uth-huh-AR-uh-loth"
+  ],
+  "Harosheth-hagoyim": [
+   "həɹˌOʃɛθhəɡˈYɪm",
+   "huh-ROH-sheth-huh-GOY-im"
+  ],
+  "Huram-abi": [
+   "hjˌʊɹəmˈɑbˌI",
+   "HYOOR-um-AH-by"
+  ],
+  "Meribah-kadesh": [
+   "mˌɛɹɪbəkˈAdɛʃ",
+   "MEHR-ih-buh-KAY-desh"
+  ],
+  "Metheg-ammah": [
+   "mˌiθɛɡˈæmə",
+   "MEE-theg-AM-uh"
+  ],
+  "Naphath-dor": [
+   "nˌAfəθdˈɔɹ",
+   "NAY-futh-DOR"
+  ],
+  "Naphoth-dor": [
+   "nˌAfɑθdˈɔɹ",
+   "NAY-foth-DOR"
+  ],
+  "Nebo-sarsekim": [
+   "nˌibOsˈɑɹsəkɪm",
+   "NEE-boh-SAR-suh-kim"
+  ],
+  "Ramoth-gilead": [
+   "ɹˌAmɑθɡˈɪliəd",
+   "RAY-moth-GIL-ee-ud"
+  ],
+  "Atroth-shophan": [
+   "ˌætɹɑθʃˈOfæn",
+   "AT-roth-SHOH-fan"
+  ],
+  "Pahath-Moab": [
+   "pˌAhæθmˈOæb",
+   "PAY-hath-MOH-ab"
+  ],
+  "lema": [
+   "lˈɑmə",
+   "LAH-muh"
+  ],
+  "sabachthani": [
+   "səbˌɑktˈɑni",
+   "suh-bahk-TAH-nee"
+  ],
+  "Sabachthani": [
+   "səbˌɑktˈɑni",
+   "suh-bahk-TAH-nee"
+  ],
+  "gerahs": [
+   "ɡˈɪɹəz",
+   "GEER-uhz"
+  ],
+  "seahs": [
+   "sˈiəz",
+   "SEE-uhz"
+  ],
+  "minas": [
+   "mˈInəz",
+   "MY-nuhz"
+  ],
+  "multiplied": [
+   "mˈʌltəplˌId",
+   "MUL-tuh-plyd"
+  ],
+  "copied": [
+   "kˈɑpid",
+   "KOP-eed"
+  ],
+  "muddied": [
+   "mˈʌdid",
+   "MUD-eed"
+  ],
+  "overfed": [
+   "ˌOvəɹfˈɛd",
+   "oh-ver-FED"
+  ],
+  "yokefellow": [
+   "jˈOkfˌɛlO",
+   "YOKE-fel-oh"
+  ],
+  "almug": [
+   "ˈælmʌɡ",
+   "AL-mug"
+  ],
+  "simplehearted": [
+   "sˈɪmpəlhˌɑɹtᵻd",
+   "SIM-pul-har-ted"
+  ],
+  "lethech": [
+   "lˈiθɛk",
+   "LEE-thek (ISBE)"
+  ],
+  "conjury": [
+   "kˈʌnʤəɹi",
+   "KUN-jer-ee"
+  ],
+  "conjurers": [
+   "kˈʌnʤəɹəɹz",
+   "KUN-jer-erz"
+  ],
+  "Joab": [
+   "ʤˈO ˈæb",
+   "JOE-AB, both strong, \"ab\" as in abdomen (maintainer, 2026-12-23)"
+  ],
+  "Atroth-beth-joab": [
+   "ˌætɹɑθbˌɛθʤˈO ˈæb",
+   "as Joab"
+  ],
+  "Abel-maim": [
+   "ˌAbᵊlmˈAəm",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Achar": [
+   "ˈAkɑɹ",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Adar": [
+   "ˈAdɑɹ",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Ahi": [
+   "ˈAhˌI",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Akan": [
+   "ˈAkən",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Amal": [
+   "ˈAməl",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Amok": [
+   "ˈAmɑk",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Anna": [
+   "ˈænə",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Annas": [
+   "ˈænəs",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Ara": [
+   "ˈɛɹə",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Arad": [
+   "ˈɛɹæd",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Archites": [
+   "ˈɑɹkˌIts",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Balak": [
+   "bˈAlæk",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Bamah": [
+   "bˈAmə",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Bani": [
+   "bˈAnˌI",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Bedad": [
+   "bˈidæd",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Beer": [
+   "bˈiəɹ",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Bela": [
+   "bˈilə",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Bered": [
+   "bˈɪɹɛd",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Bernice": [
+   "bəɹnˈisi",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Beth-car": [
+   "bˌɛθkˈɑɹ",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Beth-dagon": [
+   "bˌɛθdˈAɡɑn",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Beth-eden": [
+   "bˌɛθˈidᵊn",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Beth-eked": [
+   "bˌɛθˈikɛd",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Beth-haram": [
+   "bˌɛθhˈɛɹəm",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Beth-shan": [
+   "bˌɛθʃˈæn",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Caleb": [
+   "kˈAləb",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Carmel": [
+   "kˈɑɹməl",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Chesed": [
+   "kˈisɛd",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Chios": [
+   "kˈIɑs",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Doeg": [
+   "dˈOɛɡ",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Emites": [
+   "ˈimˌIts",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Gaddi": [
+   "ɡˈædˌI",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Gadi": [
+   "ɡˈAdˌI",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Gera": [
+   "ɡˈɪɹə",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Goshen": [
+   "ɡˈOʃən",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Gunite": [
+   "ɡˈunˌIt",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Haggai": [
+   "hˈæɡˌI",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Haman": [
+   "hˈAmən",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Hanes": [
+   "hˈAniz",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Heman": [
+   "hˈimən",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Heres": [
+   "hˈɪɹɛz",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Jared": [
+   "ʤˈɛɹəd",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Javan": [
+   "ʤˈAvən",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Jephthah": [
+   "ʤˈɛfθə",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Jered": [
+   "ʤˈɪɹɛd",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Job": [
+   "ʤˈOb",
+   "JOBE, not the word job"
+  ],
+  "Joed": [
+   "ʤˈOɛd",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Kinah": [
+   "kˈInə",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Kir-heres": [
+   "kˌɪɹhˈɪɹɛz",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Kishon": [
+   "kˈIʃɑn",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Laban": [
+   "lˈAbən",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Lotan": [
+   "lˈOtæn",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Magog": [
+   "mˈAɡɑɡ",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Medan": [
+   "mˈidæn",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Mered": [
+   "mˈɪɹɛd",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Meres": [
+   "mˈɪɹɛz",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Meshech": [
+   "mˈiʃɛk",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Nisan": [
+   "nˈIsæn",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Pallu": [
+   "pˈælu",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Peres": [
+   "pˈɛɹɛs",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Pinon": [
+   "pˈInɑn",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Pur": [
+   "pˈʊɹ",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Rehoboth-Ir": [
+   "ɹəhˌObəθˈɪɹ",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Sala": [
+   "sˈAlə",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Salmon": [
+   "sˈælmən",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Salome": [
+   "səlˈOmi",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Sarid": [
+   "sˈɛɹɪd",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Sered": [
+   "sˈɪɹɛd",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Shamir": [
+   "ʃˈAmɪɹ",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Sharezer": [
+   "ʃəɹˈizəɹ",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Shema": [
+   "ʃˈimə",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Shemed": [
+   "ʃˈimɛd",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Sivan": [
+   "sˈIvæn",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Succoth": [
+   "sˈʌkəθ",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Tammuz": [
+   "tˈæmʌz",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Tema": [
+   "tˈimə",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Teman": [
+   "tˈimæn",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Temanite": [
+   "tˈimənˌIt",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Temanites": [
+   "tˈimənˌIts",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Timon": [
+   "tˈImɑn",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Unni": [
+   "ˈʌnˌI",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Zered": [
+   "zˈɪɹɛd",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "content": [
+   "kəntˈɛnt",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "wound": [
+   "wˈund",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "pervert": [
+   "pəɹvˈɜɹt",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "crooked": [
+   "kɹˈʊkᵻd",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "toiled": [
+   "tˈYld",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "nursed": [
+   "nˈɜɹst",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "raced": [
+   "ɹˈAst",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "stomachs": [
+   "stˈʌməks",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "mouths": [
+   "mˈWðz",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "wanting": [
+   "wˈɑntɪŋ",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "resent": [
+   "ɹəzˈɛnt",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "resented": [
+   "ɹəzˈɛntᵻd",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "increases": [
+   "ɪnkɹˈisᵻz",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "revert": [
+   "ɹəvˈɜɹt",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "recoil": [
+   "ɹikˈYl",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "recoils": [
+   "ɹikˈYlz",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "cursed": [
+   "kˈɜɹst",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "MENE": [
+   "mˈini",
+   "was spelled out by letters"
+  ],
+  "TEKEL": [
+   "tˈikəl",
+   "was spelled out by letters"
+  ],
+  "PARSIN": [
+   "pˈɑɹsɪn",
+   "was spelled out by letters"
+  ],
+  "PERES": [
+   "pˈɛɹɛs",
+   "was spelled out by letters"
+  ],
+  "routed": [
+   "ɹˈWTᵻd",
+   "was read as rooted"
+  ],
+  "residing": [
+   "ɹᵻzˈIdɪŋ",
+   "was heard as reciting"
+  ],
+  "threshing": [
+   "θɹˈɛʃɪŋ",
+   "was heard as thrashing"
+  ],
+  "bowed": [
+   "bˈWd",
+   "bent down, not the bow of a violin"
+  ],
+  "bases": [
+   "bˈAsᵻz",
+   "more than one base"
+  ],
+  "axes": [
+   "ˈæksᵻz",
+   "tools, not lines"
+  ],
+  "houses": [
+   "hˈWzᵻz",
+   "HOW-ziz"
+  ],
+  "Houses": [
+   "hˈWzᵻz",
+   "HOW-ziz"
+  ],
+  "foreknew": [
+   "fɔɹnˈu",
+   "for-NEW"
+  ],
+  "wormwood": [
+   "wˈɜɹmwʊd",
+   "WURM-wood"
+  ],
+  "Wormwood": [
+   "wˈɜɹmwʊd",
+   "WURM-wood"
+  ],
+  "drawing": [
+   "dɹˈɔɪŋ",
+   "two syllables"
+  ],
+  "withdrawing": [
+   "wɪðdɹˈɔɪŋ",
+   "with-DRAW-ing"
+  ],
+  "gnawing": [
+   "nˈɔɪŋ",
+   "two syllables"
+  ],
+  "distributing": [
+   "dəstɹˈɪbjəTɪŋ",
+   "stress on the second syllable"
+  ],
+  "catch": [
+   "kˈæʧ",
+   "not ketch"
+  ],
+  "Catch": [
+   "kˈæʧ",
+   "not ketch"
+  ],
+  "catches": [
+   "kˈæʧᵻz",
+   "not ketches"
+  ],
+  "issue": [
+   "ˈɪʃu",
+   "ISH-oo"
+  ],
+  "issued": [
+   "ˈɪʃud",
+   "ISH-ood"
+  ],
+  "issues": [
+   "ˈɪʃuz",
+   "ISH-ooz"
+  ],
+  "issuance": [
+   "ˈɪʃuəns",
+   "ISH-oo-uns"
+  ],
+  "masquerading": [
+   "mˌæskəɹˈAdɪŋ",
+   "mask-uh-RAY-ding"
+  ],
+  "aqueduct": [
+   "ˈækwədˌʌkt",
+   "AK-wuh-dukt"
+  ],
+  "inquiry": [
+   "ɪnkwˈIəɹi",
+   "in-KWY-ree"
+  ],
+  "exported": [
+   "ɛkspˈɔɹTᵻd",
+   "a verb"
+  ],
+  "ill-tempered": [
+   "ˌɪltˈɛmpəɹd",
+   "ill-TEM-perd"
+  ],
+  "bestower": [
+   "bəstˈOəɹ",
+   "bestow + er"
+  ],
+  "brokenness": [
+   "bɹˈOkənnəs",
+   "BROH-kun-ness"
+  ],
+  "salve": [
+   "sˈæv",
+   "silent l"
+  ],
+  "manslayer": [
+   "mˈænslˌAəɹ",
+   "MAN-slay-er"
+  ],
+  "Polish": [
+   "pˈɑlɪʃ",
+   "to shine, not the people of Poland"
+  ],
+  "Wanting": [
+   "wˈɑntɪŋ",
+   "Kokoro's dictionary has it wrong"
+  ],
+  "Cursed": [
+   "kˈɜɹsᵻd",
+   "CURS-id"
+  ],
+  "Isn’t": [
+   "ˈɪzᵊnt",
+   "n’t was dropped in one verse"
+  ],
+  "isn’t": [
+   "ˈɪzᵊnt",
+   "n’t was dropped in one verse"
+  ],
+  "Aren’t": [
+   "ˈɑɹnt",
+   "n’t was dropped in one verse"
+  ],
+  "aren’t": [
+   "ˈɑɹnt",
+   "n’t was dropped in one verse"
+  ],
+  "ragged": [
+   "ɹˈæɡᵻd",
+   "two syllables; it was read as one"
+  ],
+  "prayer": [
+   "pɹˈɛɹ",
+   "one syllable; \"PRAY-er\" is a person who prays"
+  ],
+  "prayers": [
+   "pɹˈɛɹz",
+   "as prayer"
+  ],
+  "prophesied": [
+   "pɹˈɑfəsˌId",
+   "ends \"side\", not \"seed\""
+  ],
+  "prophesying": [
+   "pɹˈɑfəsˌIɪŋ",
+   "\"sigh-ing\", not \"see-ing\""
+  ],
+  "transfer": [
+   "tɹænsfˈɜɹ",
+   "the verb"
+  ],
+  "transferred": [
+   "tɹænsfˈɜɹd",
+   "the verb"
+  ],
+  "awhile": [
+   "əwˈIl",
+   "w alone, like Kokoro's when and which"
+  ],
+  "elsewhere": [
+   "ˈɛlswˌɛɹ",
+   "w alone, like Kokoro's when and which"
+  ],
+  "meanwhile": [
+   "mˈinwˌIl",
+   "w alone, like Kokoro's when and which"
+  ],
+  "Meanwhile": [
+   "mˈinwˌIl",
+   "w alone, like Kokoro's when and which"
+  ],
+  "nowhere": [
+   "nˈOwˌɛɹ",
+   "w alone, like Kokoro's when and which"
+  ],
+  "overwhelm": [
+   "ˌOvəɹwˈɛlm",
+   "w alone, like Kokoro's when and which"
+  ],
+  "overwhelmed": [
+   "ˌOvəɹwˈɛlmd",
+   "w alone, like Kokoro's when and which"
+  ],
+  "Overwhelmed": [
+   "ˌOvəɹwˈɛlmd",
+   "w alone, like Kokoro's when and which"
+  ],
+  "overwhelming": [
+   "ˌOvəɹwˈɛlmɪŋ",
+   "w alone, like Kokoro's when and which"
+  ],
+  "overwhelms": [
+   "ˌOvəɹwˈɛlmz",
+   "w alone, like Kokoro's when and which"
+  ],
+  "somewhat": [
+   "sˈʌmwˌʌt",
+   "w alone, like Kokoro's when and which"
+  ],
+  "somewhere": [
+   "sˈʌmwˌɛɹ",
+   "w alone, like Kokoro's when and which"
+  ],
+  "worthwhile": [
+   "wˌɜɹθwˈIl",
+   "w alone, like Kokoro's when and which"
+  ],
+  "Sinai": [
+   "sˈInˌI",
+   "light stress, or the voice swallows the vowel"
+  ],
+  "Cushite": [
+   "kˈʊʃˌIt",
+   "light stress, or the voice swallows the vowel"
+  ],
+  "Cushites": [
+   "kˈʊʃˌIts",
+   "light stress, or the voice swallows the vowel"
+  ],
+  "thirty-eight": [
+   "θˈɜɹTiˌAt",
+   "light stress, or the voice swallows the vowel"
+  ],
+  "midwives": [
+   "mˈɪdwˌIvz",
+   "light stress, or the voice swallows the vowel"
+  ],
+  "circulate": [
+   "sˈɜɹkjəlˌAt",
+   "light stress, or the voice swallows the vowel"
+  ],
+  "emit": [
+   "imˈɪt",
+   "ee-MIT; with a weak first vowel it was heard as \"omit\""
+  ],
+  "emits": [
+   "imˈɪts",
+   "ee-MIT; with a weak first vowel it was heard as \"omit\""
+  ],
+  "emitted": [
+   "imˈɪTᵻd",
+   "ee-MIT; with a weak first vowel it was heard as \"omit\""
+  ],
+  "emitting": [
+   "imˈɪTɪŋ",
+   "ee-MIT; with a weak first vowel it was heard as \"omit\""
+  ]
+ }
+}

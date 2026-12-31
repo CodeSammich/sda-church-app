@@ -144,6 +144,10 @@ const lastIosLargeHeights = new Map<string, number>();
 
 // How long a closing sheet's content stays, if the sheet never says it's gone.
 const UNMOUNT_FALLBACK_MS = 1000;
+// The same for a sheet closed before it said it had finished opening. iOS opens
+// it all the way first, and only then closes it, which takes about a second on
+// an iPhone, and longer on a slow one.
+export const STILL_OPENING_FALLBACK_MS = 3000;
 // How long a sheet's layout must stay still before it's measured.
 const SETTLE_MS = 80;
 // The least time from a sheet closing to its opening again (#905). The
@@ -204,6 +208,8 @@ function NativeSheet(props: AppSheetProps) {
   const held = useRef(false);
   // Open, or still closing: not yet said to have closed.
   const presented = useRef(false);
+  // Said to have finished opening.
+  const appeared = useRef(false);
   const measured = useRef({ ...NOTHING_MEASURED });
   const [measureTick, setMeasureTick] = useState(0);
 
@@ -243,6 +249,7 @@ function NativeSheet(props: AppSheetProps) {
     if (!visible) return;
     setMounted(true);
     presented.current = true;
+    appeared.current = false;
     held.current = false;
     measured.current = { ...NOTHING_MEASURED };
     setDetents(initialDetents());
@@ -260,9 +267,15 @@ function NativeSheet(props: AppSheetProps) {
   useEffect(() => {
     if (visible || !mounted) return;
     lastClosed.current = Date.now();
-    const timer = setTimeout(closed, UNMOUNT_FALLBACK_MS);
+    const timer = setTimeout(closed, appeared.current ? UNMOUNT_FALLBACK_MS : STILL_OPENING_FALLBACK_MS);
     return () => clearTimeout(timer);
   }, [closed, mounted, visible]);
+  // Closed again while it waited to open: nothing showed, so it has closed.
+  const wasAsked = useRef(props.visible);
+  useEffect(() => {
+    if (wasAsked.current && !props.visible && !presented.current) onClosedRef.current?.();
+    wasAsked.current = props.visible;
+  }, [props.visible]);
   // Waiting: opens once the last native sheet has gone and the gap has passed.
   useEffect(() => {
     if (!waiting || mounted) return;
@@ -396,6 +409,9 @@ function NativeSheet(props: AppSheetProps) {
         onDismiss();
       }}
       onDetentChanged={(event) => setDetentIndex(Math.max(0, event.nativeEvent.index))}
+      onDidAppear={() => {
+        appeared.current = true;
+      }}
       onDidDisappear={() => {
         if (!visible) closed();
       }}

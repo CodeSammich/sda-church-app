@@ -73,6 +73,7 @@ Per-use costs, *measured*:
 | CUV audio, one hour | ~10.8 MB | 24 kbps mono; whole Bible 939 MB / ~87 hours |
 | Cantonese CUV audio, one hour | ~7.2 MB | Mostly 16 kbps mono; whole Bible 792 MB / ~100 hours |
 | Spanish RV1909 audio, one hour | ~11 MB | Mostly 24 kbps mono; whole Bible 861 MB / ~77 hours |
+| Word-by-word CUV audio, one hour | ~21.6 MB | 48 kbps mono; whole Bible 14.6 GB / ~677 hours |
 | BSB English audio, one chapter | ~4.4 MB (John 3, Souer) | Much larger than the Chinese recordings |
 | Bible text in the app | ~26 MB, about 6.8 MB compressed: the four translations and the Hebrew and Greek | No request: it ships with the app |
 | Bulletin API | < 1 KB to a few KB | About 2 s cached, 3.5 to 4.7 s when it reads the sheet ([measured 2026-11-08](#bulletin-api-apps-script)) |
@@ -139,7 +140,10 @@ it would carry about 22 GB of audio a month if all listening went through it, wh
 ordinary traffic for that platform; at wide adoption, terabytes a month could draw
 attention under Cloudflare's CDN terms. Since the Chinese and Spanish recordings play
 from HelloAO first, it carries their listening only while HelloAO fails, or for a
-listener who chose the church's copy in the audio settings.
+listener who chose the church's copy in the audio settings. The word-by-word recording
+([#935](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/935)) plays from it until HelloAO has a copy,
+and downloads from it too: 380 MB for John, and 14.6 GB for a whole Bible, so a few whole-Bible downloads in a month
+would outweigh all the other listening above.
 
 ### Internet Archive
 

@@ -29,10 +29,15 @@ const readCopy = (name: string): Copy =>
 
 const BOOKS: string[] = readBook('hant', 'books').map((book: { id: string }) => book.id.toLowerCase());
 
+// The app's own notes (本電子版註) aren't in the 1919 text, so they don't count here.
+const translatorsNote = (contents: string) => {
+  const note = contents.replace(/（?本[電电]子版[註注]：.*$/u, '');
+  return note && `〔${note}〕`;
+};
 // A verse as the copies print it, with its notes in 〔〕. Psalm titles are
 // headings, which the copies keep apart from the verses.
 const verseText = (parts: Part[]) =>
-  parts.map((part) => (typeof part === 'string' ? part : part.type === 'note' ? `〔${part.contents}〕` : '')).join('');
+  parts.map((part) => (typeof part === 'string' ? part : part.type === 'note' ? translatorsNote(part.contents) : '')).join('');
 
 const versesOf = (script: string): Verse[] =>
   BOOKS.flatMap((book) =>
@@ -100,6 +105,16 @@ const dividedDifferently = (ref: string) =>
     return book === position(from).book && at >= position(from).at && at <= position(to).at;
   });
 
+// A mark Wikisource has out of place, where open-bibles, which modernizes the
+// punctuation, has none (docs/rights-records/cuv-1919-2026-10-27/README.md, step
+// 9). The value is what Wikisource has and what the app has instead.
+const CORRECTED_PAST_THE_COPIES: Record<string, [wrong: string, right: string]> = {
+  'num 4:9': ['燈臺和燈臺、上所用的', '燈臺和燈臺上所用的'],
+};
+// The translators' note the copies print in the verse, in （）. The app makes it a
+// footnote, as it does the notes they print in 〔〕.
+const NOTE_IN_THE_VERSE = 'jhn 20:27';
+
 const matchesACopy = ({ ref, text }: Verse) =>
   Object.values(COPIES).some((copy) => foldTraditional(copy[ref] ?? '') === foldTraditional(text));
 
@@ -110,7 +125,7 @@ const besideMergedVerse = (index: number) =>
 describe('the 1919 Chinese Union Version against other copies of the 1919 text', () => {
   it('has every verse in the wording of Wikisource or open-bibles', () => {
     const differences = TRADITIONAL.flatMap((verse, index) => {
-      if (matchesACopy(verse) || dividedDifferently(verse.ref)) return [];
+      if (matchesACopy(verse) || dividedDifferently(verse.ref) || verse.ref in CORRECTED_PAST_THE_COPIES) return [];
       // Where 1919 translates two verses as one, the copies put the words in
       // the first verse or the second, so compare the pair.
       for (const [from, to] of [
@@ -142,7 +157,7 @@ describe('the 1919 Chinese Union Version against other copies of the 1919 text',
   it('agrees with both copies wherever the two agree with each other', () => {
     const outvoted = TRADITIONAL.flatMap((verse, index) => {
       const [a, b] = Object.values(COPIES).map((copy) => copy[verse.ref]);
-      if (a === undefined || b === undefined || dividedDifferently(verse.ref)) return [];
+      if (a === undefined || b === undefined || dividedDifferently(verse.ref) || verse.ref in CORRECTED_PAST_THE_COPIES) return [];
       const agreed = foldTraditional(a);
       return agreed === foldTraditional(b) && agreed !== foldTraditional(verse.text) && !besideMergedVerse(index)
         ? [verse.ref]
@@ -150,6 +165,15 @@ describe('the 1919 Chinese Union Version against other copies of the 1919 text',
     });
     // Apart from merged verses, where the app puts the words in the other verse.
     expect(outvoted).toEqual([]);
+  });
+
+  it.each(Object.entries(CORRECTED_PAST_THE_COPIES))('changes only the mistake in %s', (ref, [wrong, right]) => {
+    const text = TRADITIONAL.find((verse) => verse.ref === ref)?.text ?? '';
+    expect(text.split(right)).toHaveLength(2);
+    // Put back, the mistake gives Wikisource's verse again: its words and its punctuation.
+    const before = text.replace(right, wrong);
+    expect(foldTraditional(before)).toBe(foldTraditional(COPIES.Wikisource[ref]));
+    expect(punctuation(before)).toBe(punctuation(COPIES.Wikisource[ref]));
   });
 });
 
@@ -161,6 +185,11 @@ describe('the 1919 punctuation', () => {
   it("matches Wikisource's in every verse", () => {
     const differences = TRADITIONAL.flatMap((verse, index) => {
       if (punctuation(wikisource[verse.ref] ?? '') === punctuation(verse.text)) return [];
+      if (verse.ref in CORRECTED_PAST_THE_COPIES) return [];
+      if (verse.ref === NOTE_IN_THE_VERSE) {
+        expect(punctuation(verse.text.replace('〔', '（').replace('〕', '）'))).toBe(punctuation(wikisource[verse.ref]));
+        return [];
+      }
       // Merged verses and the places the copies divide verses differently, as
       // for the wording.
       const range = DIVIDED_DIFFERENTLY.find(([from, to]) => {

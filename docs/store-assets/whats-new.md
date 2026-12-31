@@ -8,6 +8,248 @@ Each store and language has its own block of plain text, with no Markdown inside
 GitHub's **Copy** button on a block copies exactly what goes into the store. The notes
 stay outside the blocks.
 
+## 2.1.0 store submission: 2.0.1 → 2.1.0
+
+These blocks are for members on 2.0.1. Before pasting, check that each store's public
+version is 2.0.1; if one is older, its text needs 2.0.1's changes too, from the
+section below.
+
+**Before submitting, check on a real iPhone through TestFlight** that a chapter of the
+word-by-word Bible keeps playing with **Read the Chinese verse first** turned off and
+the screen locked. Its jumps were tested on Android and the web, not on iOS.
+
+**About the word-by-word Bible (#994, #996):** its English is machine translated and
+for learning English. Always say so, and never call it a Bible translation or a new
+Bible version; the Chinese is the Chinese Union Version's own text. Its recording
+can be downloaded in Offline Bible Audio like the others, but it's big: 14.6 GB for the
+whole Bible, and 380 MB for John.
+
+**About the Chinese Union Version's corrections (#979):** the mistakes were in the digital
+copy the app's text comes from. Never say the Chinese Union Version itself was corrected.
+
+**Only what members notice is listed.** Not listed:
+- The printed bulletin's changes (#993, #995) and the staff wording (#970) are for
+  staff, and go live with the Apps Script deploy, not with the app.
+- The website's Bible play button (#996) never affected the phone apps.
+- In Chinese, Explore's Sabbath Encouragement card takes the place of In-depth Bible
+  Study (深入研經), which opened the SDA Bible app (#978).
+- The rest is behind the scenes: package updates (#967, #987) and the monitors and
+  build checks (#972, #974, #975).
+
+The names are the app's own. Sabbath Encouragement is 安息日勉勵, 安息日勉励 and Ánimo
+sabático; Explore's card in Chinese calls it 安息日勉言. The Library is 精選書庫,
+精选书库 and Biblioteca. The word-by-word Bible is in Reader languages (閱讀語言,
+阅读语言, Idiomas de lectura), as CUV/BSB and CUVS/BSB, under Machine-Translated Words.
+
+The two stores' texts differ in one line: **only the App Store** mentions the
+children's lessons (#990), a problem on iPhone and iPad. Google Play's limit is 500
+characters: en-US 472, zh-TW 157, zh-CN 155, es-US 480 (zh-HK as zh-TW, es-419 as
+es-US).
+
+### App Store: 2.1.0
+
+Paste each block into App Store Connect's **What's New in This Version** for that
+language.
+
+#### 2.1.0 · App Store · English (U.S.)
+
+```text
+• Sabbath Encouragement: 52 weekly readings in Chinese and English, in the Library. Hide the text to practice reciting it. The Weekly Bulletin shows each week's reading.
+• Bible: the Chinese Union Version with English under every word, for learning English (machine translated), read aloud by computer voices.
+• Bible: corrected pinyin, and typing mistakes fixed in the app's copy of the Chinese Union Version, each explained in a footnote.
+• Sabbath School: a children's lesson with no PDF yet now opens its website every time.
+• Other fixes and improvements.
+```
+
+#### 2.1.0 · App Store · Chinese (Simplified)
+
+```text
+• 安息日勉励：精选书库新增每周一篇、共52篇的读本，中英对照，可隐藏文字练习背诵。每周周报会显示当周的读本。
+• 圣经：和合本新增“逐字英文”，每个中文词下方配有英文，供学习英文使用（机器翻译），并有电脑语音朗读。
+• 圣经：更正拼音，并更正本应用所用和合本电子文本的错字，附脚注说明。
+• 安息日学：儿童课程尚无 PDF 时，现在每次都会打开课程网站。
+• 其他修复与改进。
+```
+
+#### 2.1.0 · App Store · Chinese (Traditional)
+
+```text
+• 安息日勉勵：精選書庫新增每週一篇、共52篇的讀本，中英對照，可隱藏文字練習背誦。每週週報會顯示當週的讀本。
+• 聖經：和合本新增「逐字英文」，每個中文詞下方配有英文，供學習英文使用（機器翻譯），並有電腦語音朗讀。
+• 聖經：更正拼音，並更正本應用程式所用和合本電子文本的錯字，附腳注說明。
+• 安息日學：兒童課程尚無 PDF 時，現在每次都會開啟課程網站。
+• 其他修正與改進。
+```
+
+#### 2.1.0 · App Store · Spanish (Mexico), and the same text for Spanish (Spain)
+
+```text
+• Ánimo sabático: 52 lecturas semanales en chino e inglés, en la Biblioteca. Oculta el texto para practicar de memoria. El Boletín Semanal muestra la de cada semana.
+• Biblia: la Chinese Union Version con el inglés debajo de cada palabra, para aprender inglés (traducción automática), leída por voces de computadora.
+• Biblia: pinyin corregido, y errores de digitación corregidos en la copia de la Chinese Union Version de la App, con notas al pie.
+• Escuela Sabática: una lección infantil que aún no tiene PDF ahora abre siempre su sitio web.
+• Otras correcciones y mejoras.
+```
+
+### Google Play (production): 2.1.0
+
+Promoting the internal testing build to production copies the testers' notes, the
+release PR's title; replace them with these. Keep Play's language tags: `en-US`;
+`zh-TW` and `zh-HK` (Traditional, the same text); `zh-CN` (Simplified); `es-US` and
+`es-419` (Spanish, the same text).
+
+#### 2.1.0 · Google Play · all languages (paste as one block)
+
+Paste it into the Play Console's release notes as it is, tags included.
+
+```text
+<en-US>
+• Sabbath Encouragement: 52 weekly readings in Chinese and English, in the Library. Hide the text to practice reciting it. The Weekly Bulletin shows each week's reading.
+• Bible: the Chinese Union Version with English under every word, for learning English (machine translated), read aloud by computer voices.
+• Bible: corrected pinyin, and typing mistakes fixed in the app's copy of the Chinese Union Version, each explained in a footnote.
+• Other fixes and improvements.
+</en-US>
+
+<zh-TW>
+• 安息日勉勵：精選書庫新增每週一篇、共52篇的讀本，中英對照，可隱藏文字練習背誦。每週週報會顯示當週的讀本。
+• 聖經：和合本新增「逐字英文」，每個中文詞下方配有英文，供學習英文使用（機器翻譯），並有電腦語音朗讀。
+• 聖經：更正拼音，並更正本應用程式所用和合本電子文本的錯字，附腳注說明。
+• 其他修正與改進。
+</zh-TW>
+
+<zh-HK>
+• 安息日勉勵：精選書庫新增每週一篇、共52篇的讀本，中英對照，可隱藏文字練習背誦。每週週報會顯示當週的讀本。
+• 聖經：和合本新增「逐字英文」，每個中文詞下方配有英文，供學習英文使用（機器翻譯），並有電腦語音朗讀。
+• 聖經：更正拼音，並更正本應用程式所用和合本電子文本的錯字，附腳注說明。
+• 其他修正與改進。
+</zh-HK>
+
+<zh-CN>
+• 安息日勉励：精选书库新增每周一篇、共52篇的读本，中英对照，可隐藏文字练习背诵。每周周报会显示当周的读本。
+• 圣经：和合本新增“逐字英文”，每个中文词下方配有英文，供学习英文使用（机器翻译），并有电脑语音朗读。
+• 圣经：更正拼音，并更正本应用所用和合本电子文本的错字，附脚注说明。
+• 其他修复与改进。
+</zh-CN>
+
+<es-US>
+• Ánimo sabático: 52 lecturas semanales en chino e inglés, en la Biblioteca. Oculta el texto para practicar de memoria. El Boletín Semanal muestra la de cada semana.
+• Biblia: la Chinese Union Version con el inglés debajo de cada palabra, para aprender inglés (traducción automática), leída por voces de computadora.
+• Biblia: pinyin corregido, y errores de digitación corregidos en la copia de la Chinese Union Version de la App, con notas al pie.
+• Otras correcciones y mejoras.
+</es-US>
+
+<es-419>
+• Ánimo sabático: 52 lecturas semanales en chino e inglés, en la Biblioteca. Oculta el texto para practicar de memoria. El Boletín Semanal muestra la de cada semana.
+• Biblia: la Chinese Union Version con el inglés debajo de cada palabra, para aprender inglés (traducción automática), leída por voces de computadora.
+• Biblia: pinyin corregido, y errores de digitación corregidos en la copia de la Chinese Union Version de la App, con notas al pie.
+• Otras correcciones y mejoras.
+</es-419>
+```
+
+## 2.0.1 store submission: 2.0.0 → 2.0.1
+
+These blocks are for members on 2.0.0. Before pasting, check that each store's public
+version is 2.0.0; if one is older, its text needs 2.0.0's changes too, from the
+section below.
+
+**Only what members notice is listed.** The rest of 2.0.1 is for staff or behind the
+scenes: the printed bulletin and its Apps Script (the automatic weekly Word draft
+(#954), Weekly Data rows a year ahead (#953), announcements in regular weight
+(#952), and the staff script project (#955, #957)), the app's new bulletin address
+(#958), and the build workflows (#931, #959, #939). The Hymn of Praise from a list
+of well-known hymns (#951) shows in the app's bulletin too, but it comes from the
+bulletin's Apps Script, so every app version gets it once it's deployed, not with
+2.0.1.
+
+The names are the app's own. Notify me is 通知我 and Notificarme; the Announcements
+box is 報告事項, 报告事项 and Anuncios; Announcement notifications is 報告事項通知,
+报告事项通知 and Notificaciones de anuncios.
+
+The two stores get the same text. **Only the English and Spanish texts** mention popup
+titles (#961): the fix keeps a long word from breaking at large text sizes, and
+Chinese titles have no such words.
+
+### App Store
+
+Paste each block into App Store Connect's **What's New in This Version** for that
+language.
+
+#### App Store · English (U.S.)
+
+```text
+• Weekly Bulletin: the Notify me switch in the Announcements box turns on Announcement notifications, the church's announcements every Friday at 9 am.
+• At large text sizes, sheet and popup titles keep their words whole.
+• Other fixes and improvements.
+```
+
+#### App Store · Chinese (Simplified)
+
+```text
+• 周报：“报告事项”方框中的“通知我”开关可开启“报告事项通知”，每周五上午9点收到教会的报告事项。
+• 其他修复与改进。
+```
+
+#### App Store · Chinese (Traditional)
+
+```text
+• 週報：「報告事項」方框中的「通知我」開關可開啟「報告事項通知」，每週五上午9時收到教會的報告事項。
+• 其他修正與改進。
+```
+
+#### App Store · Spanish (Mexico), and the same text for Spanish (Spain)
+
+```text
+• Boletín Semanal: el interruptor Notificarme del recuadro Anuncios activa Notificaciones de anuncios, con los anuncios de la iglesia cada viernes a las 9 a. m.
+• Con texto grande, los títulos de paneles y ventanas emergentes quedan con sus palabras enteras.
+• Otras correcciones y mejoras.
+```
+
+### Google Play (production), at most 500 characters each
+
+Promoting the internal testing build to production copies the testers' notes, the
+release PR's title; replace them with these. Keep Play's language tags: `en-US`;
+`zh-TW` and `zh-HK` (Traditional, the same text); `zh-CN` (Simplified); `es-US` and
+`es-419` (Spanish, the same text).
+
+#### Google Play · all languages (paste as one block)
+
+Paste it into the Play Console's release notes as it is, tags included.
+
+```text
+<en-US>
+• Weekly Bulletin: the Notify me switch in the Announcements box turns on Announcement notifications, the church's announcements every Friday at 9 am.
+• At large text sizes, sheet and popup titles keep their words whole.
+• Other fixes and improvements.
+</en-US>
+
+<zh-TW>
+• 週報：「報告事項」方框中的「通知我」開關可開啟「報告事項通知」，每週五上午9時收到教會的報告事項。
+• 其他修正與改進。
+</zh-TW>
+
+<zh-HK>
+• 週報：「報告事項」方框中的「通知我」開關可開啟「報告事項通知」，每週五上午9時收到教會的報告事項。
+• 其他修正與改進。
+</zh-HK>
+
+<zh-CN>
+• 周报：“报告事项”方框中的“通知我”开关可开启“报告事项通知”，每周五上午9点收到教会的报告事项。
+• 其他修复与改进。
+</zh-CN>
+
+<es-US>
+• Boletín Semanal: el interruptor Notificarme del recuadro Anuncios activa Notificaciones de anuncios, con los anuncios de la iglesia cada viernes a las 9 a. m.
+• Con texto grande, los títulos de paneles y ventanas emergentes quedan con sus palabras enteras.
+• Otras correcciones y mejoras.
+</es-US>
+
+<es-419>
+• Boletín Semanal: el interruptor Notificarme del recuadro Anuncios activa Notificaciones de anuncios, con los anuncios de la iglesia cada viernes a las 9 a. m.
+• Con texto grande, los títulos de paneles y ventanas emergentes quedan con sus palabras enteras.
+• Otras correcciones y mejoras.
+</es-419>
+```
+
 ## 2.0.0 store submission: everything since 1.9.0
 
 1.9.1, 1.9.2 and 1.10.0 never reached the stores (1.9.1 and 1.9.2 went to testers only),

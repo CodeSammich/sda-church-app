@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import BIBLE_AUDIO_DOWNLOAD_SIZES from '@/constants/BibleAudioDownloadSizes.json';
 import { BULLETIN_API_BASE_URL } from '@/constants/ExternalLinks';
+import { EGW_BOOKS, getEgwCoverUrlsForLanguage } from '@/features/library/EgwBookCatalog';
 import {
   getAudioPowerCuvChapterLinks,
   getCantoneseCuvChapterUrls,
@@ -52,6 +53,14 @@ describe('status page checks', () => {
     expect(check('HelloAO, Bible text')).toBe(`${base}/${english}/JHN/3.simple.json`);
     // The script asks for the chapter's simple JSON.
     expect(script).toContain("'.simple.json'");
+  });
+
+  it('checks EGW Writings at a cover the Library loads', () => {
+    const stepsToChrist = EGW_BOOKS.find((work) =>
+      work.editions.some((edition) => edition.language === 'en' && edition.bookId === 108),
+    );
+    expect(stepsToChrist).toBeDefined();
+    expect(getEgwCoverUrlsForLanguage(stepsToChrist!, 'en')).toContain(check('EGW Writings'));
   });
 
   it("checks John 3 at each of the app's Mandarin sources, in the app's order", () => {

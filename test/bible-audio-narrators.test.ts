@@ -5,6 +5,7 @@ import {
   getBibleAudioNarratorName,
 } from '@/constants/BibleAudioNarrators';
 import { BIBLE_AUDIO_DOWNLOAD_NARRATORS } from '@/services/BibleAudioDownloads';
+import { getBibleTextId } from '@/constants/WordByWordEditions';
 import { SUPPORTED_TRANSLATIONS } from '@/services/BibleService';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -48,6 +49,8 @@ describe('Bible audio narrators', () => {
       hays: 'BSB',
       david: 'BSB',
       gilbert: 'BSB',
+      // Made from the CUV, and offered with its recordings.
+      'cuv-word-by-word': getBibleTextId('cmn_cuv_eng'),
       'cuv-mandarin': 'cmn_cuv',
       'cuv-cantonese': 'cmn_cuv',
       rv1909: 'spa_r09',
@@ -56,7 +59,15 @@ describe('Bible audio narrators', () => {
     const positions = BIBLE_AUDIO_NARRATOR_ORDER.map((narrator) => picker.indexOf(translationOf[narrator]));
     expect(positions.every((position) => position >= 0)).toBe(true);
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
-    expect(BIBLE_AUDIO_DOWNLOAD_NARRATORS).toEqual(['souer', 'hays', 'david', 'cuv-mandarin', 'cuv-cantonese', 'rv1909']);
+    expect(BIBLE_AUDIO_DOWNLOAD_NARRATORS).toEqual([
+      'souer',
+      'hays',
+      'david',
+      'cuv-word-by-word',
+      'cuv-mandarin',
+      'cuv-cantonese',
+      'rv1909',
+    ]);
   });
 
   it('use the same names in the Bible audio settings and Offline Bible Audio', () => {

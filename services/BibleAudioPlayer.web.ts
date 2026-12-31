@@ -66,9 +66,13 @@ class BibleAudioPlayerWeb {
       }
     | undefined;
 
-  get currentStatus() {
+  // Everything the phones' players report: the Bible page takes the time and
+  // whether it's playing from here, not only from the status it's sent.
+  get currentStatus(): BibleAudioStatus {
     const media = this.media;
     return {
+      ...this.status,
+      currentTime: media?.currentTime || 0,
       duration: this.safeDuration(media?.duration || 0),
       isLoaded: !!media && media.readyState >= HTMLMediaElement.HAVE_METADATA,
     };

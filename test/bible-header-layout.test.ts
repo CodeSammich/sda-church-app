@@ -58,7 +58,7 @@ describe("the Bible header's controls", () => {
     expect(header).not.toContain('name="translate"');
     expect(header).toMatch(/translationLanguageBadge: \{[^}]*minHeight: 26,[^}]*minWidth: 30,/);
     // Without names, nothing is left to cut short, so no "…" either.
-    expect(header).toMatch(/\{withNames && \(\s*<Text/);
+    expect(header).toMatch(/\{withNames && !!item\.label && \(\s*<Text/);
     expect(header).not.toMatch(/translationChip: \{[^}]*maxWidth: 240/);
     // The names are blue, or gold in the dark theme, like the Bible card's
     // pills, both in the list of translations and when one stands alone.

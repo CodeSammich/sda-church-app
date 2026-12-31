@@ -316,8 +316,9 @@ Rules:
   (Praise to the Lord)` is filed whole, as before. **Use parentheses only for the
   other language's title.** A note in them, such as `Amazing Grace (合唱)` or
   `奇異恩典 (Piano)`, would be read as the title: 合唱 prints where the Chinese
-  title goes, which is easy to spot and fix in the cell. The Sabbath School cells
-  aren't split this way.
+  title goes, which is easy to spot and fix in the cell. The app shows a Sabbath
+  School cell, or a numbered hymn, as typed; the printed bulletin splits those too.
+  See [Hymns with both titles in one cell](#hymns-with-both-titles-in-one-cell).
 - Left blank, `Hymn of Praise` is the week's pick from a short list of 22
   well-known praise hymns that are in both the English and the Chinese hymnal,
   such as `AH 73 Holy, Holy, Holy` (#948, `WEEKLY_HYMN_OF_PRAISE_NUMBERS` and
@@ -369,7 +370,9 @@ Rules:
   piece shows with `TBD` for its performer. A piece typed in both languages,
   `中文 (English)` or `English (中文)`, prints Chinese over English, split as
   the hymn cells are (#751); the app shows it as typed. The same rule applies:
-  use parentheses only for the other language's title.
+  use parentheses only for the other language's title. Separate several pieces
+  with semicolons (`;` or `；`): they print on
+  [two lines at most](#several-special-music-pieces).
 - The week's Sabbath School lesson needs no column. Both bulletins read its
   title from the Adventech lesson catalog: the adult lesson whose week (Sabbath
   to Friday) ends the day before that Sabbath, since the class discusses the
@@ -1555,6 +1558,42 @@ cells (`printedOneLanguageText_`). So `It Is Well with My Soul` sits beside
 `Special Music`, not `特別音樂`. A single Sabbath School hymn follows the same
 rule; numbered ones don't.
 
+#### Hymns with both titles in one cell
+
+A hymn typed with its other title in parentheses prints as two lines without
+them, in the Sabbath School rows and the worship rows
+(`resolvePrintedTwoLanguageHymn_`):
+
+| Typed | Prints |
+| --- | --- |
+| `436 歡樂安息日 (O Day of Rest and Gladness)` | `436 歡樂安息日` over `AH 383 O Day of Rest and Gladness` |
+| `与主同行 (O let me walk with Thee)` | `第365首 與主同行` over `AH 554 O Let Me Walk With Thee` |
+| `每日的恩典 (Grace for Every Day)`, in neither hymnal | `每日的恩典` over `Grace for Every Day` |
+| `436 奇異恩典 (Amazing Grace)`, a number from another hymnal | `436 奇異恩典` over `AH 108 Amazing Grace` |
+
+The hymnal's number and title replace the ones in parentheses only when one of
+the two typed titles, or both numbers, match the hymn found. Otherwise the typed
+title stays, so a number from another hymnal can't print the wrong hymn.
+Parentheses with a verse number, such as `(verses 1, 3)`, print as typed.
+
+Spaces are optional. A number typed right against its title, `436歡樂安息日`,
+prints with a space after it (`spacePrintedHymnNumber_`). The title in
+parentheses can have a plain number too, `436歡樂安息日(383 O Day of Rest and
+Gladness)`, if the title after it is in the hymnal
+(`labelPrintedInnerHymnNumber_`); `(3 verses)` is still a note.
+
+#### Several special music pieces
+
+Pieces separated by semicolons print in the order typed, on two lines at most
+(`formatPrintedMusicList_`). A list that fits on one line follows the
+one-language rule above. A longer one breaks between two pieces, where its longer
+line is shortest, such as `你的信實廣大; Blessed Assurance;` over
+`安穩在耶穌手中`; if no such break fits, it breaks inside a piece. What two
+lines can't hold is cut off with `...`. If every piece has both titles, the
+Chinese ones go over the English ones. The widths are Times New Roman's own
+(`PRINTED_LATIN_WIDTHS_`), so another font set in `PRINTED_BULLETIN_LATIN_FONT`
+can still wrap. A cell with its own line break prints as typed.
+
 The sermon row sits in a thin (0.5-point) box, so it stands out at a glance. A
 Docs border belongs to a whole table and would also rule between the cells, so
 the row is a table inside a one-cell table that draws only the outer box, with
@@ -1848,25 +1887,48 @@ lists its permissions, so operators approve only what the menus and edits use.
 `test/apps-script-staff-project.test.ts` fails when the code starts using a service
 that isn't accounted for there.
 
+**Who can change the sheet's script.** A script bound to a spreadsheet has the same
+owners, editors, and viewers as the spreadsheet
+([Google's guide](https://developers.google.com/apps-script/guides/bound)), so
+everyone who can edit the bulletin sheet can also change its own script. That's an
+accepted trade-off: the script bound to the sheet is what gives it the **Printed
+Bulletin** menu and its dialogs. So give edit access only to people trusted with the
+bulletin itself, and view or comment access to everyone else. Each deploy from
+`main` compares both projects with git and writes `main`'s code back
+([Apps Script edited outside git](admin-runbook.md#apps-script-edited-outside-git)).
+If the sheet's menus ever behave strangely, an admin runs the deploy by hand from
+`main` and approves it.
+
+Google asks each person to approve the script's permissions the first time they use
+it, and again only after an update starts using a new service
+([Google's guide](https://developers.google.com/apps-script/guides/services/authorization)).
+Tell the people who make bulletins: **if a bulletin menu asks for Google permissions
+you didn't expect, stop and tell IT.** The **Create Word Doc…** dialog says so too, at
+its foot.
+
 **One-time setup, in one sitting.** Before approving the first deploy with both
 secrets set:
 
-1. In the staff project's **Project Settings → Script Properties**, add every
-   Script Property the sheet's script has except the weekly records (names ending in
-   a date, such as `PHYSICAL_BULLETIN_DOC_ID_…`, `PHYSICAL_BULLETIN_PDF_ID_…` and
-   `PHYSICAL_BULLETIN_AUTO_…`), the dialog's old `PRINTED_ANNOUNCEMENTS_…` and
-   `PRINTED_BIBLE_VERSE_…` entries, and `SCHEDULE_NAME_CHECK_TRIGGER`. Copy the
-   names exactly, and never paste the values anywhere else. The settings are
-   `PRINTED_BULLETIN_LATIN_FONT`, `PRINTED_BULLETIN_CJK_FONT`,
-   `PRINTED_BULLETIN_CJK_FALLBACK_FONT`, `PRINTED_BULLETIN_WORD_LINE_HEIGHT`,
-   `PHYSICAL_BULLETIN_FOLDER_ID`, `PHYSICAL_BULLETIN_QUEENS_FOLDER_ID`,
-   `PHYSICAL_BULLETIN_BROOKLYN_FOLDER_ID`, `PHYSICAL_BULLETIN_ADMIN_EMAILS`,
+1. In the staff project's **Project Settings → Script Properties**, add the two
+   settings it needs:
+   - `BULLETIN_SPREADSHEET_ID`: the ID in the bulletin sheet's address. Without it,
+     nothing in the staff project can find the sheet.
+   - `PHYSICAL_BULLETIN_ADMIN_EMAILS`: the address of the account that will run
+     `setUpStaffTriggers`, and of any other bulletin admin, separated by commas. It
+     only decides who may run the setup functions; the menus don't use it.
+
+   Everything else is optional. Each of these overrides a built-in default, so copy
+   one only if the sheet's script has it set: `PRINTED_BULLETIN_LATIN_FONT`,
+   `PRINTED_BULLETIN_CJK_FONT`, `PRINTED_BULLETIN_CJK_FALLBACK_FONT`,
+   `PRINTED_BULLETIN_WORD_LINE_HEIGHT`, `PHYSICAL_BULLETIN_FOLDER_ID`,
+   `PHYSICAL_BULLETIN_QUEENS_FOLDER_ID`, `PHYSICAL_BULLETIN_BROOKLYN_FOLDER_ID`,
    `CHURCH_SKETCH_IMAGE_FILE_ID`, `LAST_SUPPER_IMAGE_FILE_ID`, `SDA_LOGO_IMAGE_FILE_ID`,
    `ZELLE_QR_IMAGE_FILE_ID`, `MOBILE_APP_QR_IMAGE_FILE_ID`,
-   `PRINTED_BULLETIN_QR_FOLDER_ID`, `BROOKLYN_BULLETIN_COVER_IMAGE_FILE_ID` if set, and
-   any #855 automatic-draft setting the sheet's script has, but not
-   `PRINTED_BULLETIN_AUTO_INSTALLED`, which the install sets. Then add
-   `BULLETIN_SPREADSHEET_ID`: the ID in the bulletin sheet's address.
+   `PRINTED_BULLETIN_QR_FOLDER_ID`, `BROOKLYN_BULLETIN_COVER_IMAGE_FILE_ID`, and #855's
+   automatic-draft settings. Don't copy the weekly records (names ending in a date),
+   the dialog's old `PRINTED_ANNOUNCEMENTS_…` and `PRINTED_BIBLE_VERSE_…` entries,
+   `SCHEDULE_NAME_CHECK_TRIGGER`, or `PRINTED_BULLETIN_AUTO_INSTALLED`. Copy names
+   exactly, and never paste the values anywhere else.
 2. Make sure everyone who edits the bulletin sheet can at least view the staff
    project, as the shared drive's Viewers or through a Viewer share of the file. A
    sheet editor who can't read the library loses the menus and the edit checks.
@@ -1876,7 +1938,9 @@ Then approve the deploy. Right after it, as the account that created the staff w
 app deployment:
 
 1. In the staff project's editor, run `authorizeStaffProject` and approve the
-   permissions. It names the sheet it found and any setting not yet copied. **Until
+   permissions. It names the sheet it found, says whether this account can run
+   `setUpStaffTriggers`, and lists the optional settings that are set and those
+   using the built-in default. **Until
    then, the new web app answers "authorization required".** Apps that still use
    the old address aren't affected.
 2. Run `setUpStaffTriggers`. It needs that account on

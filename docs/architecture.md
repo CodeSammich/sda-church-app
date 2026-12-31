@@ -329,6 +329,7 @@ on them directly; see [Third-party APIs and websites](#third-party-apis-and-webs
 | Mandarin CUV Bible audio (1,189 MP3s) | Adventist Connect, after HelloAO's copy | Google Drive backup; the app plays HelloAO's copy first, then this one, then the Internet Archive's, then Audio Power's ([#749](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/749)) |
 | Cantonese CUV Bible audio (1,189 MP3s) | Adventist Connect, after HelloAO's copy | Google Drive backup; the app plays HelloAO's copy first, then this one ([#749](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/749)), and never WordProject's servers, which its terms don't allow without its approval |
 | Spanish RV1909 Bible audio (1,189 MP3s) | Adventist Connect, after HelloAO's copy | Google Drive backup; the app plays HelloAO's copy first, then this one ([#770](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/770)), and never WordProject's servers, for the same reason |
+| Word-by-word CUV Bible audio (1,189 MP3s) | Adventist Connect ([#935](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/935)) | [Public release](https://github.com/New-York-Chinese-Seventh-day-Adventist/public-media-backups/releases/tag/cuv-english-word-by-word), a private one, and a Google Drive backup; it can also be [made again](../scripts/word-by-word/README.md) |
 | Church photos and hymnal lookup charts | Adventist Connect | Google Drive backup |
 | Bulletin cover art, logo, QR codes | Google Drive | See [Files not in this repository](#files-not-in-this-repository) |
 
@@ -475,7 +476,7 @@ source), the Mandarin, Cantonese and Spanish recordings, played from HelloAO fir
 ([#749](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/749), [#770](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/770)), the verses the printed bulletins fetch, Sabbath Encouragement's
 included, and the list Today's Verse is chosen from, which ships with the app ([#858](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/858)). Each new language starts from what HelloAO has ([#241](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/241)). The church's
 copies on Adventist Connect are the Mandarin, Cantonese and Spanish recordings'
-fallback. Hosting a new
+fallback, and the word-by-word recording's only source for now. Hosting a new
 recording there instead is only a short-term step, if a launch is an emergency; see
 [Adventist Connect media hosting](operations/adventist-connect-media.md).
 
@@ -493,7 +494,7 @@ recording there instead is only a short-term step, if a launch is an emergency; 
 | Sabbath School | Alive in Jesus | `aliveinjesus.info` | Children's age-group websites, opened when this week's lesson isn't found; Babies resources | Link |
 | Sabbath School | Adventist Mission | `adventistmission.org` | The Mission Spotlight page with this week's mission video, in Spanish for Spanish readers and in English otherwise | Link |
 | Sabbath School | YouTube (CHTV 希望電視台) | `youtube.com` | For Chinese readers, the channel's feed, to find the week's Mandarin mission video (聖工剪影), which opens in YouTube | Feed and link |
-| Library | Chinese Union Mission | `read.sdabible.org`, `api.sdabible.org`, `cms.sdabible.site`, App Store | For Chinese readers: Ellen G. White's Chinese editions and 14 other Chinese books, opened in the Mission's online reader (link), with their cover thumbnails (in app); the Explore tab's In-depth Bible Study card, which opens the SDA Bible app's App Store page on iPhone and iPad and the online reader elsewhere (link) | In app and link |
+| Library | Chinese Union Mission | `read.sdabible.org`, `api.sdabible.org`, `cms.sdabible.site` | For Chinese readers: Ellen G. White's Chinese editions and 14 other Chinese books, opened in the Mission's online reader (link), with their cover thumbnails (in app) | In app and link |
 | Library | EGW Writings | `a.egwwritings.org`, `text.egwwritings.org` | Book covers (in app); reading in English and Spanish (link) | In app and link |
 | Library | Project Gutenberg | `gutenberg.org` | Public-domain Christian classics | Link |
 | Library | Internet Archive | `archive.org` | Scans of public-domain books, such as *The Bruised Reed* and *Pastor Hsi* | Link |

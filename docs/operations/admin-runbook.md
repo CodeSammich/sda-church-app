@@ -35,6 +35,7 @@ does and what still needs a person.
 - [Issue priorities](#issue-priorities)
 - [Updating pastors and elders](#updating-pastors-and-elders)
 - [Bible audio emulator test](#bible-audio-emulator-test)
+- [Announcement notice emulator test](#announcement-notice-emulator-test)
 - [Credentials that need attention](#credentials-that-need-attention)
 - [Actions event policy for `pull_request_target`](#actions-event-policy-for-pull_request_target)
 
@@ -363,11 +364,12 @@ The bulletin spreadsheet's own script holds only the menus, which call the staff
 project ([The staff project and the sheet's own script](bulletin-automation.md#the-staff-project-and-the-sheets-own-script-784)).
 Google lets everyone who can edit the spreadsheet open **Extensions → Apps Script**
 and change that script, and has no setting that keeps a spreadsheet editor out of it.
-So:
+That's an accepted trade-off, since the bound script is what gives the sheet its
+menu. So:
 
 - **Keep the editor list short.** Give edit access to the spreadsheet only to the
-  people who plan the roster and make bulletins; everyone else gets view or comment
-  access. Check the list in **Share** at each [yearly checkup](#yearly-checkup) and
+  people trusted with the bulletin itself, who plan the roster and make bulletins;
+  everyone else gets view or comment access. Check the list in **Share** at each [yearly checkup](#yearly-checkup) and
   when someone leaves a role.
 - **Change code only through a pull request.** A hand edit in the Apps Script editor
   lasts only until the next deploy, which replaces the whole project with `main`.
@@ -377,6 +379,15 @@ So:
   run's summary. The deploy still goes ahead, which puts `main`'s code back. A warning
   also appears when an earlier deploy was rejected, since the live code is then
   older than the last release.
+- **Redeploy if the menus behave strangely.** Run **Deploy Bulletin Apps Script** by
+  hand from `main` and approve it
+  ([Deploying the bulletin Apps Script](#deploying-the-bulletin-apps-script)). It
+  writes `main`'s code back to both projects.
+- **Tell the people who make bulletins:** if a bulletin menu asks for Google
+  permissions they didn't expect, stop and tell IT. The **Create Word Doc…** dialog
+  says so at its foot too. Google asks each person the first
+  time they use the script, and again only after an update starts using a new service
+  ([Google's guide](https://developers.google.com/apps-script/guides/services/authorization)).
 
 If you get the warning and nobody on the technology team made the change:
 
@@ -402,6 +413,7 @@ stop working.
 | `https://app.nyccsda.org/support.html` | `public/support.html` | The App Store's Support URL |
 | `https://app.nyccsda.org/download` | `public/download.html` | QR codes and download links (#237) |
 | `https://app.nyccsda.org/library/sabbath_encouragement.pdf` | `public/library/sabbath_encouragement.pdf` | The app's Library |
+| `https://app.nyccsda.org/library/sabbath_encouragement_english.pdf` | `public/library/sabbath_encouragement_english.pdf` | The app's Sabbath Encouragement reading page |
 | `https://app.nyccsda.org/` | The browser build of the app | Testing and demos; not an officially supported product |
 
 **How it's published:** every merge to `main` runs **Deploy Website and Tag**, which
@@ -1383,6 +1395,50 @@ When it fails on a release pull request:
 [Bible audio on an Android emulator](../README.md#bible-audio-on-an-android-emulator).
 The script turns off the device's animations while it runs and restores them when it
 exits.
+
+## Announcement notice emulator test
+
+**Workflow:** **Android announcement notices**. It checks the Friday announcements
+notice ([#709](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/709)) on every release pull request into `main`, and it can be run manually.
+It isn't a required check. Feature pull requests into `release-candidate` don't run it;
+to test a notice change before the release, run it manually on your branch. It took 31 minutes on its first full run ([run](https://github.com/CodeSammich/sda-church-app/actions/runs/50723862353)), most of it the build and the
+closed-app case's wait for the phone's alarm: an inexact one, which Android can deliver
+minutes late.
+
+It builds the key-screens debug APK, whose bulletin is the made-up one
+(`services/KeyScreensFixtures.ts`), so no live sheet or member's name is involved.
+It boots an Android emulator and sets its clock to a Friday in New York, so nothing
+waits for a real Friday, and the app has no test hook. The cases, in
+`scripts/e2e/android-announcement-notifications.cjs`:
+
+- **Allowing notifications:** with notifications not yet allowed, the bulletin's
+  **Notify me** switch brings the phone's question. Allowing it posts the week's
+  notice at once, since it's after 9 am, and the switch shows on. Turning the switch
+  off shows it off, and leaves the notice already posted in the shade: only a notice
+  still waiting is taken away.
+- **Denying notifications:** nothing is posted, and the switch stays off.
+- **App closed:** the app is closed at 8:57 am, and the phone's own alarm posts the
+  notice at 9. Tapping it opens the bulletin, and no second notice follows.
+- **Each language:** the notice's title and text are in English, Traditional Chinese
+  and Simplified Chinese.
+- **No notice:** none for a week with no announcements (Brooklyn's made-up week), or
+  with the switch off.
+
+`test/announcement-notifications-e2e.test.ts` checks on every pull request that what
+the cases expect is the app's own text for the made-up bulletin, and that they save
+the member's choices under the keys the app reads. The notice's rules are tested in
+`test/announcement-notifications.test.ts`.
+
+The script needs `adb root`, so it runs on a `google_apis` emulator image, not a
+Google Play one, which most local emulators are.
+
+When it fails:
+
+1. Open the run. The log names the case that failed and why.
+2. Download the `android-announcement-notifications-*` artifact. It has each case's
+   screenshots, such as the phone's question and the shade, and on failure the
+   emulator log and logcat.
+3. A one-off emulator hiccup clears on a rerun.
 
 ## Credentials that need attention
 

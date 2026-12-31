@@ -445,6 +445,9 @@ made himself known") is hard to read, and it has no audio.
 2. CUV (Traditional) - 1919 edition (Public Domain).
 3. CUVS (Simplified) - Public Domain.
 4. RVR09 (Reina-Valera 1909, Spanish Traditional) - Public Domain.
+5. The CUV and the CUVS with English under each word (`cmn_cuv_eng`, `cmn_cu1_eng`), for learning English. They have
+   a section of their own in the picker, and the BSB always shows under each verse, whatever the dual-language setting.
+   See [Word-by-Word English](word_by_word_english.md).
 
 There is no modern Spanish translation in the app.
 

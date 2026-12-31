@@ -1,6 +1,8 @@
 import { CANTONESE_ADVENTIST_AUDIO_URLS } from '@/constants/CantoneseAdventistAudioManifest';
 import { CUV_ADVENTIST_AUDIO_URLS } from '@/constants/CuvAdventistAudioManifest';
 import { RV1909_ADVENTIST_AUDIO_URLS } from '@/constants/Rv1909AdventistAudioManifest';
+import { WORD_BY_WORD_AUDIO_URLS } from '@/constants/WordByWordAudioManifest';
+import { getBibleTextId, getWordByWordEdition } from '@/constants/WordByWordEditions';
 
 /** Maps narrator names to one source URL or an ordered list of fallback URLs. */
 export interface TranslationBookChapterAudioLinks {
@@ -78,10 +80,13 @@ export const BIBLE_AUDIO_READERS_STORAGE_KEY = 'user-bible-audio-readers';
 
 /**
  * The key a listener's narrator choice is saved under. Both CUV editions share
- * their recordings, so a chosen audio language carries between them.
+ * their recordings, so a chosen audio language carries between them. So do the
+ * two word-by-word editions, apart from the CUV: someone who hears the CUV in
+ * Cantonese still hears those word by word.
  */
 export const getAudioReaderPreferenceKey = (translationId: string) =>
-  supportsAudioPowerCuv(translationId) ? 'cuv' : translationId;
+  getWordByWordEdition(translationId)?.narrator ??
+  (supportsAudioPowerCuv(translationId) ? 'cuv' : translationId);
 
 /** HelloAO's copy of a CUV chapter, by its name for the recording (#749). */
 const getHelloAoCuvChapterUrl = (
@@ -211,8 +216,25 @@ export const getCuvChapterAudioLinks = (
   return cantonese.length > 0 ? { ...links, [CANTONESE_CUV_READER]: cantonese } : links;
 };
 
-/** The spoken language of a CUV recording. */
-export type CuvAudioLanguage = 'mandarin' | 'cantonese';
+/** The word-by-word recording's name (#935): the computer voices that read it. */
+export const WORD_BY_WORD_READER = 'Kokoro (AI)';
+
+/**
+ * Where a chapter's word-by-word recording plays from: the church's copy, by
+ * its file name in the recording's release, such as `jhn-03.mp3`. Empty for a
+ * chapter that isn't hosted, which plays the CUV's other recordings of the same
+ * text.
+ */
+export const getWordByWordChapterUrls = (bookId: string, chapter: number): string[] => {
+  const url = WORD_BY_WORD_AUDIO_URLS[`${bookId.toLowerCase()}-${String(chapter).padStart(2, '0')}.mp3`];
+  return url ? [url] : [];
+};
+
+/**
+ * What a CUV recording speaks: Mandarin, Cantonese, or Mandarin with English
+ * after every word.
+ */
+export type CuvAudioLanguage = 'mandarin' | 'cantonese' | 'wordByWord';
 
 /**
  * The CUV recordings differ in spoken language, not just narrator, so the app
@@ -241,6 +263,12 @@ export const CUV_AUDIO_READERS: Readonly<
     traditional: '粵語',
     simplified: '粤语',
     credit: 'WordProject',
+  },
+  [WORD_BY_WORD_READER]: {
+    language: 'wordByWord',
+    traditional: '逐字',
+    simplified: '逐字',
+    credit: WORD_BY_WORD_READER,
   },
 };
 
@@ -281,7 +309,7 @@ export const getRv1909ChapterLinks = (
 
 /** Whether a translation plays recordings the church hosts on Adventist Connect. */
 export const hasChurchHostedAudio = (translationId: string) =>
-  supportsAudioPowerCuv(translationId) || supportsRv1909Audio(translationId);
+  supportsAudioPowerCuv(getBibleTextId(translationId)) || supportsRv1909Audio(translationId);
 
 /** Every narrator for a chapter of a translation with church-hosted audio. */
 export const getChurchHostedAudioLinks = (
@@ -289,6 +317,14 @@ export const getChurchHostedAudioLinks = (
   bookId: string,
   chapter: number,
 ): TranslationBookChapterAudioLinks => {
+  if (getWordByWordEdition(translationId)) {
+    // Its own recording, then the CUV's, which read the same text.
+    const wordByWord = getWordByWordChapterUrls(bookId, chapter);
+    return {
+      ...(wordByWord.length > 0 ? { [WORD_BY_WORD_READER]: wordByWord } : {}),
+      ...getCuvChapterAudioLinks(bookId, chapter),
+    };
+  }
   if (supportsAudioPowerCuv(translationId)) {
     return getCuvChapterAudioLinks(bookId, chapter);
   }
@@ -315,15 +351,17 @@ export const WORDPROJECT_CREDITS: Readonly<
 /**
  * The name of the recording a narrator choice plays, as the verse times
  * (#561) and the downloads for listening offline (#556) name it: `cuv-mandarin`
- * or `cuv-cantonese` for either CUV edition, `rv1909`, and each BSB narrator by
- * HelloAO's name for it, such as `souer`. Null for a narrator the app doesn't
- * know.
+ * or `cuv-cantonese` for either CUV edition, `cuv-word-by-word` for the
+ * word-by-word one, `rv1909`, and each BSB narrator by HelloAO's name for it,
+ * such as `souer`. Null for a narrator the app doesn't know.
  */
 export const getBibleAudioNarrator = (translationId: string, reader: string): string | null => {
   if (translationId === 'BSB') return reader || null;
-  if (supportsAudioPowerCuv(translationId)) {
+  const wordByWord = getWordByWordEdition(translationId);
+  if (wordByWord && reader === WORD_BY_WORD_READER) return wordByWord.narrator;
+  if (supportsAudioPowerCuv(getBibleTextId(translationId))) {
     const language = CUV_AUDIO_READERS[reader]?.language;
-    return language ? `cuv-${language}` : null;
+    return language === 'mandarin' || language === 'cantonese' ? `cuv-${language}` : null;
   }
   if (supportsRv1909Audio(translationId) && reader === RV1909_READER) return 'rv1909';
   return null;

@@ -8,6 +8,7 @@ export default function ExploreStackLayout() {
       <Stack.Screen name="library" />
       <Stack.Screen name="library/[collection]" />
       <Stack.Screen name="sabbath-school" />
+      <Stack.Screen name="sabbath-encouragement" />
     </Stack>
   );
 }

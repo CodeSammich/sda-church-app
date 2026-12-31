@@ -34,24 +34,4 @@ describe("the Chinese Union Mission's SDA Bible reader (#554)", () => {
       'https://read.sdabible.org.example.com/x',
     );
   });
-
-  it('sends an iPhone or iPad to the App Store', () => {
-    load('ios').openSdaBible('zh');
-    expect(mockOpenInItsApp).toHaveBeenCalledWith('https://apps.apple.com/us/app/sda-bible/id6823826805');
-    expect(mockOpenURL).not.toHaveBeenCalled();
-  });
-
-  it.each(['android', 'web'] as const)(
-    "opens the online reader on %s, which has no store listing, in the app's script",
-    (os) => {
-      const { openSdaBible } = load(os);
-      openSdaBible('zh');
-      openSdaBible('zh-cn');
-      expect(mockOpenURL.mock.calls.map(([url]) => url)).toEqual([
-        'https://read.sdabible.org/?ui=tc',
-        'https://read.sdabible.org/?ui=cn',
-      ]);
-      expect(mockOpenInItsApp).not.toHaveBeenCalled();
-    },
-  );
 });

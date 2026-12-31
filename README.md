@@ -78,6 +78,8 @@ one place. Church admins can start at [Operate](#operate).
   - [What the app keeps on the phone](docs/feature_designs/on_device_storage.md): the
     bundled Bible texts, settings, and caches on each platform, what's backed up, and what
     the store policies say
+  - [Word-by-word English (逐字英文)](docs/feature_designs/word_by_word_english.md): the
+    CUV editions with English under each word and word-pair audio, for members learning English (#935)
   - [Children's Sabbath School lessons](docs/feature_designs/sabbath_school_lessons.md):
     where each age group's weekly lesson comes from
 - [Bundled font sources and licenses](assets/fonts/README.md): each font, its source,

@@ -4,5 +4,9 @@
   "description": "clasp, locked for the Deploy Bulletin Apps Script job. Installed with npm ci --ignore-scripts.",
   "dependencies": {
     "@google/clasp": "3.4.1"
+  },
+  "overrides": {
+    "glob": "^14.0.9",
+    "zod": "^4.6.7"
   }
 }

@@ -27,38 +27,46 @@ var STAFF_TRIGGER_HANDLERS = ['runBulletinOpenUpkeep', 'noticeWeeklyDataVersesOn
  * Run once in the staff project's editor, as the account that deploys its web
  * app, right after the first deploy. Running it asks Google for every
  * permission the code uses; until then the new web app answers "authorization
- * required". It checks BULLETIN_SPREADSHEET_ID and logs the names, never the
- * values, of the settings that aren't set yet.
+ * required". It checks the one required setting, BULLETIN_SPREADSHEET_ID, and
+ * whether this account can run setUpStaffTriggers. It also names the optional
+ * settings that are set and those using the built-in default, never values.
  */
 function authorizeStaffProject() {
   var spreadsheet = getBulletinSpreadsheet_();
   var properties = PropertiesService.getScriptProperties();
-  var missing = getStaffSettingNames_().filter(function (name) {
-    return !properties.getProperty(name);
+  var names = getStaffOptionalSettingNames_();
+  var set = names.filter(function (name) {
+    return Boolean(properties.getProperty(name));
   });
-  var lines = ['Authorized. The bulletin sheet is "' + spreadsheet.getName() + '".'];
-  lines.push(
-    missing.length
-      ? 'Not set (copy from the sheet\'s script if it has them): ' + missing.join(', ')
-      : 'Every setting is set.',
-  );
+  var unset = names.filter(function (name) {
+    return set.indexOf(name) === -1;
+  });
+  var lines = [
+    'Authorized. The bulletin sheet is "' + spreadsheet.getName() + '".',
+    isPrintedBulletinAdmin_()
+      ? 'This account can run setUpStaffTriggers.'
+      : 'Before running setUpStaffTriggers, add this account\'s address to the Script Property ' +
+        PRINTED_BULLETIN_CONFIG.adminEmailsProperty +
+        '.',
+    'Optional settings that are set: ' + (set.length ? set.join(', ') : 'none') + '.',
+    'Using the built-in default: ' + (unset.length ? unset.join(', ') : 'none') + '.',
+  ];
   Logger.log(lines.join('\n'));
   return lines;
 }
 
-// The settings the code reads from Script Properties. The fonts and the line
-// height have defaults, so they may be unset.
-function getStaffSettingNames_() {
+// The optional settings: each overrides a built-in default (a font, the Word
+// copy's line height, a Drive folder or image), so none has to be set.
+function getStaffOptionalSettingNames_() {
   var config = PRINTED_BULLETIN_CONFIG;
   return [
-    config.latinFontProperty,
-    config.chineseFontProperty,
-    config.chineseFallbackFontProperty,
-    config.lineHeightProperty,
+    PRINTED_BULLETIN_TYPE.latinFontProperty,
+    PRINTED_BULLETIN_TYPE.chineseFontProperty,
+    PRINTED_BULLETIN_TYPE.chineseFallbackFontProperty,
+    PRINTED_BULLETIN_WORD_COPY.lineHeightProperty,
     config.outputFolderProperty,
     config.queensOutputFolderProperty,
     config.brooklynOutputFolderProperty,
-    config.adminEmailsProperty,
     config.churchSketchImageProperty,
     config.lastSupperImageProperty,
     config.sdaLogoImageProperty,

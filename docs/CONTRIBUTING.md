@@ -297,6 +297,15 @@ GitHub's code scanning default setup and have no workflow file.
   playback with the screen off, and the reader following the verse being read. See
   [Bible audio emulator test](operations/admin-runbook.md#bible-audio-emulator-test).
 
+### `Android announcement notices` (`.github/workflows/android-announcement-notifications.yml`)
+
+- Check: `Announcement notices on an Android emulator`, not required. Runs on the release
+  PR into `main`, and by hand.
+- Sets an Android emulator's clock to a Friday and checks the announcements notice: the
+  phone's question, the notice at 9 am with the app closed, its text in each language,
+  and none when there's nothing to tell. See
+  [Announcement notice emulator test](operations/admin-runbook.md#announcement-notice-emulator-test).
+
 ### `Printed Bulletin Songti Preview` (`.github/workflows/printed-bulletin-songti-preview.yml`)
 
 - Checks: `Wait for the iOS key screens` and `Printed bulletin preview in Songti TC`. Runs

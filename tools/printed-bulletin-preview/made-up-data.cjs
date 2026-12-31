@@ -17,13 +17,15 @@ function regularLocation() {
   return {
     ssChair: person('溫保羅', 'Paul Wen'),
     ssOpeningPrayer: person('何路得', 'Ruth Ho'),
-    sabbathSchoolHymns: ['SDAH 100', 'SDAH 206'],
+    // One typed with its other title in parentheses, which print without them.
+    sabbathSchoolHymns: ['SDAH 100', '436 歡樂安息日 (O Day of Rest and Gladness)'],
     closingPrayer: person('馬大衛', 'David Ma'),
     chairPastoralPrayer: person('張約翰', 'John Zhang'),
     hymnOfPraise: { english: 'SDAH 100', chinese: '' },
     bibleVerses: 'Isaiah 53:5',
     offeringPrayer: person('李撒拉', 'Sarah Li'),
-    specialMusicTitle: '我心堅定於你\nMy Heart Is Steadfast',
+    // Several pieces, which share two lines.
+    specialMusicTitle: '你的信實廣大; Blessed Assurance; 安穩在耶穌手中',
     specialMusic: person('孫雅各', 'James Sun'),
     sermonTitle: { english: 'The Promise of Grace and Hope', chinese: '恩典的應許與盼望' },
     sermon: '林恩典牧師\nPastor Grace Lin',
