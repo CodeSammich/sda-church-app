@@ -8,6 +8,101 @@ Each store and language has its own block of plain text, with no Markdown inside
 GitHub's **Copy** button on a block copies exactly what goes into the store. The notes
 stay outside the blocks.
 
+## 2.1.1 store submission: 2.1.0 → 2.1.1
+
+**First check which version each store shows the public.** These blocks are for members
+on 2.1.0. If a store still shows 2.0.1, because 2.1.0 was never submitted there, submit
+2.1.1 with 2.1.0's blocks from the section below instead: they list what members on
+2.0.1 will notice, and "Other fixes and improvements" covers these two.
+
+- **Home's six cards (#1011)** could turn into six thin columns that stayed until the app
+  was restarted. Don't describe it as a text size problem: it could happen at any size.
+- **The word-by-word Bible (#1012)** no longer offers the regular Mandarin and Cantonese
+  recordings. They're still in the Chinese Union Version itself. As for 2.1.0, never
+  call it a Bible translation or a new Bible version.
+
+### App Store: 2.1.1
+
+Paste each block into App Store Connect's **What's New in This Version** for that
+language.
+
+#### 2.1.1 · App Store · English (U.S.)
+
+```text
+• Home: the six cards always stay two in a row, at every text size.
+• Bible: the Chinese Union Version for learning English now plays only its own word-by-word recording.
+• Other fixes and improvements.
+```
+
+#### 2.1.1 · App Store · Chinese (Simplified)
+
+```text
+• 首页：六张卡片在任何文字大小下，都保持每行两张。
+• 圣经：和合本英文学习版现在只播放专属的逐字朗读录音。
+• 其他修复与改进。
+```
+
+#### 2.1.1 · App Store · Chinese (Traditional)
+
+```text
+• 首頁：六張卡片在任何文字大小下，都保持每行兩張。
+• 聖經：和合本英文學習版現在只播放專屬的逐字朗讀錄音。
+• 其他修正與改進。
+```
+
+#### 2.1.1 · App Store · Spanish (Mexico), and the same text for Spanish (Spain)
+
+```text
+• Inicio: las seis tarjetas siempre aparecen de dos en dos, con cualquier tamaño de texto.
+• Biblia: la Chinese Union Version para aprender inglés ahora reproduce solo su propia grabación, palabra por palabra.
+• Otras correcciones y mejoras.
+```
+
+### Google Play (production): 2.1.1
+
+Replace the testers' notes with these, as for 2.1.0. Every language is under 500
+characters.
+
+#### 2.1.1 · Google Play · all languages (paste as one block)
+
+```text
+<en-US>
+• Home: the six cards always stay two in a row, at every text size.
+• Bible: the Chinese Union Version for learning English now plays only its own word-by-word recording.
+• Other fixes and improvements.
+</en-US>
+
+<zh-TW>
+• 首頁：六張卡片在任何文字大小下，都保持每行兩張。
+• 聖經：和合本英文學習版現在只播放專屬的逐字朗讀錄音。
+• 其他修正與改進。
+</zh-TW>
+
+<zh-HK>
+• 首頁：六張卡片在任何文字大小下，都保持每行兩張。
+• 聖經：和合本英文學習版現在只播放專屬的逐字朗讀錄音。
+• 其他修正與改進。
+</zh-HK>
+
+<zh-CN>
+• 首页：六张卡片在任何文字大小下，都保持每行两张。
+• 圣经：和合本英文学习版现在只播放专属的逐字朗读录音。
+• 其他修复与改进。
+</zh-CN>
+
+<es-US>
+• Inicio: las seis tarjetas siempre aparecen de dos en dos, con cualquier tamaño de texto.
+• Biblia: la Chinese Union Version para aprender inglés ahora reproduce solo su propia grabación, palabra por palabra.
+• Otras correcciones y mejoras.
+</es-US>
+
+<es-419>
+• Inicio: las seis tarjetas siempre aparecen de dos en dos, con cualquier tamaño de texto.
+• Biblia: la Chinese Union Version para aprender inglés ahora reproduce solo su propia grabación, palabra por palabra.
+• Otras correcciones y mejoras.
+</es-419>
+```
+
 ## 2.1.0 store submission: 2.0.1 → 2.1.0
 
 These blocks are for members on 2.0.1. Before pasting, check that each store's public
