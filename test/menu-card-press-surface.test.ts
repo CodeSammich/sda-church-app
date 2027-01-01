@@ -56,13 +56,29 @@ describe('menu card press surfaces', () => {
     expect(getGridMenuCardTitleBlockMinHeight(1.15)).toBe(48);
     expect(getGridMenuCardTitleBlockMinHeight(1.25)).toBe(52);
     expect(getGridMenuCardTitleBlockMinHeight(4)).toBe(164);
+  });
+
+  it('reserves three lines as tall as each phone draws them (#1011)', () => {
+    const pixelRatio = jest.spyOn(ReactNative.PixelRatio, 'get');
+    const platform = jest.replaceProperty(ReactNative.Platform, 'OS', 'android');
+    pixelRatio.mockReturnValue(2);
     expect(getGridMenuCardTitleBlockMinHeight(1, 3)).toBe(60);
     expect(getGridMenuCardTitleBlockMinHeight(1.25, 3)).toBe(75);
-    // On an Android phone at 2.625 pixels a point, 34 points is 89.25 pixels,
-    // drawn as 90, so three lines at 170% take 102.9 points, not 102 (#1011).
-    const pixelRatio = jest.spyOn(ReactNative.PixelRatio, 'get').mockReturnValue(2.625);
+    // At 2.625 pixels a point, 34 points is 89.25 pixels, drawn as 90, so three
+    // lines at 170% take 102.9 points, not 102.
+    pixelRatio.mockReturnValue(2.625);
     expect(getGridMenuCardTitleBlockMinHeight(1.7, 3)).toBe(103);
     expect(getGridMenuCardTitleBlockMinHeight(1.05, 3)).toBe(64);
+
+    // On an iPad, three lines at 120% are 72 points, already whole pixels, and
+    // iOS makes the title 72.5. At 121% they're 72.6, which it makes 73.
+    platform.replaceValue('ios');
+    pixelRatio.mockReturnValue(2);
+    expect(getGridMenuCardTitleBlockMinHeight(1.2, 3)).toBe(73);
+    expect(getGridMenuCardTitleBlockMinHeight(1.21, 3)).toBe(73);
+    pixelRatio.mockReturnValue(3);
+    expect(getGridMenuCardTitleBlockMinHeight(1, 3)).toBe(61);
+    platform.restore();
     pixelRatio.mockRestore();
   });
 

@@ -57,12 +57,18 @@ export const getGridMenuCardTitleBlockMinHeight = (
   // translated grids can opt into three lines so every card reserves enough
   // room for their longest label.
   const unscaledHeight = titleBlockLines === 3 ? 60 : 41;
-  // Android draws each line a whole number of pixels tall, rounded up, so three
-  // lines can be a point or two taller than three times their line height, and
-  // a row with a three-line title stood taller than the others (#1011).
+  // A title stands a little taller than its lines' heights added up, so a row
+  // with a three-line title stood a point taller than the others (#1011).
+  // Android draws each line a whole number of pixels tall, rounded up. iOS
+  // rounds the whole title up, and adds a pixel when it's already whole
+  // (TextMeasurementRounding.h in React Native).
   const pixels = PixelRatio.get();
-  const lineAsDrawn = Math.ceil(scaleTypographyMetric(TITLE_LINE_HEIGHT, safeScale as TextScale) * pixels - 0.001) / pixels;
-  return Math.ceil(Math.max(unscaledHeight * safeScale, titleBlockLines * lineAsDrawn) - 0.001);
+  const lineHeight = scaleTypographyMetric(TITLE_LINE_HEIGHT, safeScale as TextScale);
+  const titleHeight =
+    Platform.OS === 'ios'
+      ? Math.ceil((titleBlockLines * lineHeight + 0.001) * pixels) / pixels
+      : (titleBlockLines * Math.ceil(lineHeight * pixels - 0.001)) / pixels;
+  return Math.ceil(Math.max(unscaledHeight * safeScale, titleHeight) - 0.001);
 };
 
 /**
