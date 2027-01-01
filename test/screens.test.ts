@@ -740,7 +740,7 @@ describe('key-screen groups', () => {
     }
   });
 
-  it('flags a group over 9 minutes of capture, as a reminder to prune its screenshots', () => {
+  it('flags a group over 10 minutes of capture, as a reminder to prune its screenshots', () => {
     // The 6-minute limit is a reminder, not a rule. When a group passes it,
     // first prune: drop variants that repeat what another shot already shows
     // (say, a dark or Chinese copy of a screen whose layout doesn't change),
@@ -756,9 +756,11 @@ describe('key-screen groups', () => {
     // that couldn't load: on the first run with them, 42935088042 on the
     // fork, home's iPhone and iPad shots took 13 minutes, the fastest group,
     // against 22.7 on worship-and-you, which had held them.
+    // Raised to 10 in 2.1.1, when bible-reading, the lightest group, took the
+    // check of Home's cards at every text size (#1011): about 2 minutes.
     for (const group of Object.keys(config.groups)) {
       const seconds = takeGroup(shots, group, config).reduce((sum: number, shot: any) => sum + shotCost(shot), 0);
-      expect({ group, minutes: Math.round(seconds / 6) / 10, over: seconds > 540 }).toMatchObject({ group, over: false });
+      expect({ group, minutes: Math.round(seconds / 6) / 10, over: seconds > 600 }).toMatchObject({ group, over: false });
     }
   });
 
@@ -1222,17 +1224,18 @@ describe('iPad key screens (#324)', () => {
     expect(ipadNames).toEqual(expect.arrayContaining(['bible-cuv-landscape-zh', 'bible-cuvs-landscape-zh-cn', 'bible-spanish-landscape-es']));
   });
 
-  it("flags a group's iPad shots over 8 minutes of capture, the same reminder to prune", () => {
+  it("flags a group's iPad shots over 9 minutes of capture, the same reminder to prune", () => {
     // Measured 20 seconds a shot on the 13-inch iPad, against the iPhone's 14
     // (#324), which shotCost counts. Each runner takes them after its iPhone
     // shots, so the slowest group's total sets the release PR's wait. Raised
     // from 7 minutes to 8, the iPhone's, in #456, when worship-and-you took
     // the bulletin and Sabbath Worship: on 1.8.0's release run, 42843605635,
     // its iPhone and iPad shots took 12.5 minutes, against 18.4 to 20.5 on the
-    // other groups.
+    // other groups. Raised to 9 in 2.1.1, for the check of Home's cards at every
+    // text size (#1011).
     for (const group of Object.keys(config.groups)) {
       const seconds = takeGroup(ipad, group, config).reduce((sum: number, shot: any) => sum + shotCost(shot), 0);
-      expect({ group, minutes: Math.round(seconds / 6) / 10, over: seconds > 480 }).toMatchObject({ group, over: false });
+      expect({ group, minutes: Math.round(seconds / 6) / 10, over: seconds > 540 }).toMatchObject({ group, over: false });
     }
     expect(shotCost(ipad[0])).toBe(shotCost({ ...ipad[0], platform: 'ios' }) + 5);
   });
@@ -1670,8 +1673,8 @@ describe('Android key screens (#372)', () => {
   });
 
   it('keeps every Android group within the same reminder to prune', () => {
-    // 9 minutes, as on the iPhone, since home took Sabbath Worship and the
-    // bulletin that couldn't load (#456).
+    // 9 minutes, since home took Sabbath Worship and the bulletin that couldn't
+    // load (#456). Android checks Home's cards faster than the iPhone does.
     for (const group of Object.keys(config.groups)) {
       const seconds = takeGroup(android, group, config).reduce((sum: number, shot: any) => sum + shotCost(shot), 0);
       expect({ group, over: seconds > 540 }).toEqual({ group, over: false });

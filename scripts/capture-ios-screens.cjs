@@ -226,8 +226,11 @@ const oneOffSet = (config, language, list) => {
 // the screenshot, and 5 more on the iPad, whose larger screenshots, some
 // turned upright, took about 20 seconds a shot to the iPhone's 14 (#324).
 const IPAD_EXTRA = 5;
-const shotCost = (shot) =>
-  shot.wait + (RECORDS[shot.record]?.typical || 0) + (shot.later || 0) + 5 + (shot.platform === 'ipad' ? IPAD_EXTRA : 0);
+const shotCost = (shot) => {
+  const { typical = 0, typicalAndroid = typical } = RECORDS[shot.record] || {};
+  const recording = shot.platform?.startsWith('android') ? typicalAndroid : typical;
+  return shot.wait + recording + (shot.later || 0) + 5 + (shot.platform === 'ipad' ? IPAD_EXTRA : 0);
+};
 
 /**
  * The shots of one group in test/screens/screens.json: related screens

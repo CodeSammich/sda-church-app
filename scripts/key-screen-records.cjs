@@ -171,8 +171,11 @@ const RECORDS = {
   },
   [RECORD_KEYS.cards]: {
     ready: (record) => !!record.done,
-    waitUpTo: 180,
-    typical: 30,
+    // 2,520 layouts took 122 seconds on the iPhone Simulator, 10 of them in the
+    // shot's wait, and 2,040 took 43 on Android's emulator.
+    waitUpTo: 300,
+    typical: 115,
+    typicalAndroid: 35,
     check: checkCards,
   },
 };
