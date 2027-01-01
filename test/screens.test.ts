@@ -128,7 +128,9 @@ describe('key screen list (test/screens/screens.json)', () => {
 
   it('checks Bible audio and Quick Look on the iPhone only, with records the capture knows (#551)', () => {
     const { RECORDS } = require('../scripts/key-screen-records.cjs');
-    const recorded = config.screens.filter((screen: { record?: string }) => screen.record);
+    const recorded = config.screens.filter(
+      (screen: { name: string; record?: string }) => screen.record && screen.name !== 'home-card-sweep',
+    );
     expect(recorded.map((screen: { name: string }) => screen.name).sort()).toEqual([
       'bible-audio-playing',
       'sabbath-school-lesson-viewer',
@@ -144,7 +146,8 @@ describe('key screen list (test/screens/screens.json)', () => {
     }
     const playing = config.screens.find((screen: { name: string }) => screen.name === 'bible-audio-playing');
     expect(playing.path).toMatch(/^bible\?.*&play=1$/);
-    expect(planCaptures(config, 'android').some((shot: { record?: string }) => shot.record)).toBe(false);
+    const onAndroid = planCaptures(config, 'android').filter((shot: { record?: string }) => shot.record);
+    expect(onAndroid.map((shot: { name: string }) => shot.name)).toEqual(['home-card-sweep-default']);
     // Its later shot, and the time it usually takes to start, count in its group's time.
     const shot = shots.find((each: { name: string }) => each.name === 'bible-audio-playing-default');
     expect(shotCost(shot)).toBe(shot.wait + RECORDS[shot.record].typical + 10 + 5);
@@ -152,8 +155,27 @@ describe('key screen list (test/screens/screens.json)', () => {
     expect(shotCost(lesson)).toBe(lesson.wait + RECORDS[lesson.record].typical + 5);
   });
 
+  it("measures Home's six cards at every text size on the iPhone, the iPad, and both Android devices (#1011)", () => {
+    const { RECORDS } = require('../scripts/key-screen-records.cjs');
+    for (const platform of ['ios', 'ipad', 'android', 'android-tablet']) {
+      const sweeps = planCaptures(config, platform).filter((shot: { screen: string }) => shot.screen === 'home-card-sweep');
+      expect({ platform, shots: sweeps.length, record: sweeps[0]?.record }).toEqual({
+        platform,
+        shots: 1,
+        record: 'screenshot-cards',
+      });
+      expect(sweeps[0].url).toBe('sdachurchapp://?state=card-sweep');
+    }
+    expect(RECORDS).toHaveProperty('screenshot-cards');
+    // Android's capture waits for the result and fails on it, as the iPhone's does.
+    const android = repoFile('scripts/capture-android-screens.cjs');
+    expect(android).toContain('await waitForRecord(() => readAppRecord(pkg, workDir, shot.record), recorded)');
+    expect(android).toContain('problems.push(...(await recorded.check({ first: record })).problems)');
+  });
+
   it('asks a screen only for a state or section it knows, from its path (#456)', () => {
     const screenFiles: Record<string, string> = {
+      '': 'app/(tabs)/index.tsx',
       'home/bulletin': 'app/(tabs)/home/bulletin.tsx',
       'home/discover': 'app/(tabs)/home/discover.tsx',
       // The routes show the hymnal page, which reads the path.
@@ -168,6 +190,7 @@ describe('key screen list (test/screens/screens.json)', () => {
       'bulletin-load-failed',
       'bulletin-program',
       'discover-steps',
+      'home-card-sweep',
       'hymnal-hymns',
       'hymnal-scrolled',
       'you-announcements',
@@ -1837,7 +1860,7 @@ describe('Android tablet key screens (#695)', () => {
 
   it('takes the screens the tablet layout changes most, named android-tablet/<screen>-<variant>.png', () => {
     expect([...new Set(tablet.map((shot: { screen: string }) => shot.screen))].sort()).toEqual(
-      ['bible-cuv-cantonese', 'bible-cuvs', 'bible-dual', 'explore', 'home', 'library', 'setup', 'you'],
+      ['bible-cuv-cantonese', 'bible-cuvs', 'bible-dual', 'explore', 'home', 'home-card-sweep', 'library', 'setup', 'you'],
     );
     for (const shot of tablet) expect(shot.file).toBe(`android-tablet/${shot.name}.png`);
     // Each turned to landscape too, where the content column shows, but the

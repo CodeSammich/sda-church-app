@@ -10,6 +10,7 @@ import {
 } from '@/constants/WordByWordEditions';
 import { useWordBeingRead } from '@/hooks/useWordBeingRead';
 import {
+  BIBLE_AUDIO_BOOKS,
   getAudioReaderPreferenceKey,
   getBibleAudioNarrator,
   getChurchHostedAudioLinks,
@@ -170,18 +171,34 @@ describe('word-by-word editions', () => {
 });
 
 describe('the word-by-word recording', () => {
-  it('plays first in its editions, before the CUV’s recordings of the same text', () => {
+  it('is the only recording its editions play, in every chapter (#1012)', () => {
     expect(getBibleAudioNarrator('cmn_cuv_eng', WORD_BY_WORD_READER)).toBe('cuv-word-by-word');
     expect(getBibleAudioNarrator('cmn_cuv', WORD_BY_WORD_READER)).toBeNull();
-    const cuv = getChurchHostedAudioLinks('cmn_cuv', 'JHN', 3);
-    const links = getChurchHostedAudioLinks('cmn_cuv_eng', 'JHN', 3);
-    expect(links).toMatchObject(cuv);
-    expect(getOrderedBibleAudioReaders('cmn_cuv_eng', links)[0]).toEqual([
-      WORD_BY_WORD_READER,
-      [expect.stringMatching(/\/jhn-03\.mp3$/)],
-    ]);
-    // A chapter without its recording plays the CUV's Mandarin first.
-    expect(getOrderedBibleAudioReaders('cmn_cuv_eng', cuv)[0][0]).not.toBe(WORD_BY_WORD_READER);
+    for (const edition of EDITIONS) {
+      for (const [bookId, chapters] of BIBLE_AUDIO_BOOKS) {
+        for (let chapter = 1; chapter <= chapters; chapter += 1) {
+          const readers = getOrderedBibleAudioReaders(edition, getChurchHostedAudioLinks(edition, bookId, chapter));
+          expect([edition, bookId, chapter, readers.map(([reader]) => reader)]).toEqual([
+            edition,
+            bookId,
+            chapter,
+            [WORD_BY_WORD_READER],
+          ]);
+        }
+      }
+    }
+    // The CUV keeps its own Mandarin and Cantonese, and doesn't offer this one.
+    const cuv = getOrderedBibleAudioReaders('cmn_cuv', getChurchHostedAudioLinks('cmn_cuv', 'JHN', 3));
+    expect(cuv).toHaveLength(2);
+    expect(cuv.map(([reader]) => reader)).not.toContain(WORD_BY_WORD_READER);
+  });
+
+  it('has no narrator list in its audio settings (#1012)', () => {
+    const reader = readFileSync('app/(tabs)/bible/index.tsx', 'utf8');
+    const settings = reader.slice(reader.indexOf('testID="bible-audio-settings"'));
+    // The list is the other branch, so a learner's edition never draws it.
+    expect(settings.indexOf('{wordByWordEdition ? (')).toBeGreaterThan(0);
+    expect(settings.indexOf('{wordByWordEdition ? (')).toBeLessThan(settings.indexOf('audioReaderEntries.map('));
   });
 
   it('keeps its own narrator choice, shared by both scripts', () => {

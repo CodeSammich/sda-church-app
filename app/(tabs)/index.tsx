@@ -1,15 +1,9 @@
-import { GridMenuCard } from '@/components/GridMenuCard';
-import {
-  EXTERNAL_BRAND_ASSETS,
-  EXTERNAL_BRAND_ICON_CONTENT_SCALE,
-} from '@/constants/ExternalBrandAssets';
+import { HomeCards } from '@/components/HomeCards';
 import { labelsFitSideBySide, WrappingActionButton } from '@/components/WrappingActionButton';
-import { scaleTypographyMetric } from '@/constants/AppPreferences';
 import {
   CHURCH_BUILDING_IMAGE_URL,
   CHURCH_LATITUDE,
   CHURCH_LONGITUDE,
-  openSabbathStream,
 } from '@/constants/ExternalLinks';
 import { LanguageContext, SupportedLanguage } from '@/constants/LanguageContext';
 import {
@@ -29,15 +23,15 @@ import {
   getTranslationName,
   loadTodaysVerse,
 } from '@/services/VerseOfTheDayText';
+import { getScreenshotState } from '@/services/ScreenshotRoute';
 import { updateVerseOfTheDayWidget } from '@/services/VerseOfTheDayWidget';
-import { openVideoIfOnline } from '@/services/OfflineVideoNotice';
 import { getSunTimes } from '@/services/SunTimesService';
 import { readCachedText, writeCachedText } from '@/services/CacheStore';
 import { createNavigationStyles } from '@/styles/NavigationStyles';
 import { HEADER_MAX_FONT_SCALE } from '@/hooks/useGlobalHeaderHeight';
 import { useHeroUnderStatusBar } from '@/hooks/useHeroUnderStatusBar';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import {
   Platform,
@@ -53,8 +47,15 @@ import { Card, List, Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TabBarSpacer } from '@/constants/BottomTabHeightContext';
 
+// The home-card-sweep key screen: the six cards, laid out on the phone at every
+// text size and checked (#1011). Expo writes EXPO_PUBLIC_KEY_SCREENS into the
+// app when it's built, so a store build leaves it out.
+const HomeCardSweep: (() => React.ReactNode) | null =
+  process.env.EXPO_PUBLIC_KEY_SCREENS === '1' ? require('@/components/HomeCardSweep').HomeCardSweep : null;
+
 export default function HomeScreen() {
   const { language } = useContext(LanguageContext);
+  const { state: paramState } = useLocalSearchParams();
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const { heroUnderStatusBar, onHeroLayout, onScroll } = useHeroUnderStatusBar();
@@ -64,12 +65,7 @@ export default function HomeScreen() {
   const { textScale } = useTextSize();
   const { fontScale, width: windowWidth } = useWindowDimensions();
   const effectiveTextScale = Math.max(1, fontScale * textScale);
-  // Keep the home card grid at two columns at every text zoom level.
-  const useStackedLayout = false;
-  const styles = useMemo(
-    () => createStyles(textScale, effectiveTextScale, useStackedLayout),
-    [effectiveTextScale, textScale, useStackedLayout],
-  );
+  const styles = useMemo(() => createStyles(effectiveTextScale), [effectiveTextScale]);
   const navigationStyles = useMemo(
     () =>
       createNavigationStyles(textScale, {
@@ -85,12 +81,6 @@ export default function HomeScreen() {
       verseOfDay: 'Today’s Verse',
       readVerse: 'Read Verse',
       shareVerse: 'Share Verse',
-      livestream: 'Watch Livestream',
-      discover: 'New Member & Visitor',
-      bulletin: 'Weekly Bulletin',
-      give: 'Tithe & Offering',
-      sabbathSchool: 'This Week’s Lesson',
-      hymnal: 'Hymnal',
       sabbathStarts: 'Sabbath starts in',
       isSabbath: 'Happy Sabbath!',
       // The place the countdown is for, the church's (CHURCH_LATITUDE and
@@ -103,16 +93,6 @@ export default function HomeScreen() {
       verseOfDay: '今日經文',
       readVerse: '查閱經文',
       shareVerse: '分享經文',
-      livestream: '觀看直播',
-      // A zero-width space (\u200b) marks where a card's title may break,
-      // between its words, since Chinese has none between them. The card
-      // keeps each word whole, so its title can grow further before the
-      // widest word fills a card (#797).
-      discover: '新會友／\u200b訪客',
-      bulletin: '每週週報',
-      give: '奉獻',
-      sabbathSchool: '本週\u200b安息日學\u200b課程',
-      hymnal: '詩歌本',
       sabbathStarts: '距離安息日還有',
       isSabbath: '安息日快樂！',
       locationDefault: '紐約',
@@ -122,12 +102,6 @@ export default function HomeScreen() {
       verseOfDay: '今日经文',
       readVerse: '查阅经文',
       shareVerse: '分享经文',
-      livestream: '观看直播',
-      discover: '新会友／\u200b访客',
-      bulletin: '每周周报',
-      give: '奉献',
-      sabbathSchool: '本周\u200b安息日学\u200b课程',
-      hymnal: '诗歌本',
       sabbathStarts: '距离安息日还有',
       isSabbath: '安息日快乐！',
       locationDefault: '纽约',
@@ -137,12 +111,6 @@ export default function HomeScreen() {
       verseOfDay: 'Versículo de hoy',
       readVerse: 'Leer Versículo',
       shareVerse: 'Compartir',
-      livestream: 'Ver Transmisión',
-      discover: 'Nuevo miembro & Visitante',
-      bulletin: 'Boletín Semanal',
-      give: 'Diezmos y Ofrendas',
-      sabbathSchool: 'Lección de esta semana',
-      hymnal: 'Himnario',
       sabbathStarts: 'El Sábado comienza en',
       isSabbath: '¡Feliz Sábado!',
       locationDefault: 'Nueva York, NY',
@@ -156,12 +124,6 @@ export default function HomeScreen() {
   const days = language === 'zh' || language === 'zh-cn' ? '天' : 'd';
   const countdownFontSize =
     getCountdownFontSize(getContentWidth(windowWidth, effectiveTextScale), effectiveTextScale, days) / fontScale;
-  // One size for every card's text: the largest, up to the reader's, at which
-  // the widest word of these titles fits a card, so no word breaks.
-  const gridTitles = useMemo(
-    () => [labels.livestream, labels.bulletin, labels.give, labels.hymnal, labels.sabbathSchool, labels.discover],
-    [labels],
-  );
   // Once the app's and the phone's text sizes add up to 2× or more, the verse
   // card's two buttons each get a full row, so words like "Compartir" are
   // never cut off or broken mid-word (#385). So they do, too, wherever a word
@@ -398,6 +360,8 @@ export default function HomeScreen() {
     } as any);
   };
 
+  if (HomeCardSweep && getScreenshotState(paramState, ['card-sweep'] as const)) return <HomeCardSweep />;
+
   return (
     <>
       <Stack.Screen options={screenOptions as any} />
@@ -532,101 +496,7 @@ export default function HomeScreen() {
             </Card.Content>
           </Card>
 
-          <View style={styles.grid}>
-            <GridMenuCard
-              fitTitles={gridTitles}
-              title={labels.livestream}
-              titleBlockLines={3}
-              subtitle={(labels as any).liveNow}
-              imageSource={EXTERNAL_BRAND_ASSETS.youtubeIcon.light}
-              darkImageSource={EXTERNAL_BRAND_ASSETS.youtubeIcon.dark}
-              imageContentScale={EXTERNAL_BRAND_ICON_CONTENT_SCALE.youtube}
-              color={theme.colors.cardBgColors.livestream}
-              onPress={() => void openVideoIfOnline(openSabbathStream)}
-              style={styles.gridCell}
-              showArrow={false}
-            />
-            <GridMenuCard
-              fitTitles={gridTitles}
-              title={labels.bulletin}
-              titleBlockLines={3}
-              icon="newspaper-variant-outline"
-              color={theme.colors.cardBgColors.bulletin}
-              iconColor={theme.colors.iconColors.bulletin}
-              onPress={() =>
-                router.push({
-                  pathname: '/home/bulletin',
-                  params: { backTo: '/' },
-                } as any)
-              }
-              style={styles.gridCell}
-              showArrow={false}
-            />
-            <GridMenuCard
-              fitTitles={gridTitles}
-              title={labels.give}
-              titleBlockLines={3}
-              icon="hand-heart-outline"
-              color={theme.colors.cardBgColors.tithe}
-              iconColor={theme.colors.iconColors.tithe}
-              onPress={() =>
-                router.push({
-                  pathname: '/home/give',
-                  params: { backTo: '/' },
-                } as any)
-              }
-              style={styles.gridCell}
-              showArrow={false}
-            />
-            <GridMenuCard
-              fitTitles={gridTitles}
-              title={labels.hymnal}
-              titleBlockLines={3}
-              icon="music-note"
-              color={theme.colors.cardBgColors.hymnal}
-              iconColor={theme.colors.iconColors.hymnal}
-              onPress={() =>
-                router.push({
-                  pathname: '/home/hymnal-selection',
-                  params: { backTo: '/' },
-                } as any)
-              }
-              style={styles.gridCell}
-              showArrow={false}
-            />
-            <GridMenuCard
-              fitTitles={gridTitles}
-              title={labels.sabbathSchool}
-              titleBlockLines={3}
-              icon="book-open-page-variant"
-              color={theme.colors.cardBgColors.sabbathSchool}
-              iconColor={theme.colors.iconColors.sabbathSchool}
-              onPress={() =>
-                router.push({
-                  pathname: '/sabbath-school',
-                  params: { backTo: '/' },
-                } as any)
-              }
-              style={styles.gridCell}
-              showArrow={false}
-            />
-            <GridMenuCard
-              fitTitles={gridTitles}
-              title={labels.discover}
-              titleBlockLines={3}
-              icon="compass"
-              color={theme.colors.cardBgColors.discover}
-              iconColor={theme.colors.iconColors.discover}
-              onPress={() =>
-                router.push({
-                  pathname: '/home/discover',
-                  params: { backTo: '/' },
-                } as any)
-              }
-              style={styles.gridCell}
-              showArrow={false}
-            />
-          </View>
+          <HomeCards language={language} />
         </List.Section>
         <TabBarSpacer />
       </ScrollView>
@@ -644,11 +514,7 @@ const HERO_ACTIONS_GAP = 12;
 const getHeroActionsRowWidth = (windowWidth: number, effectiveTextScale: number) =>
   getContentWidth(windowWidth, effectiveTextScale) - 2 * HERO_SIDE_PADDING - 2 * HERO_ACTIONS_PADDING;
 
-const createStyles = (
-  textScale: Parameters<typeof scaleTypographyMetric>[1],
-  effectiveTextScale: number,
-  useStackedLayout: boolean,
-) => StyleSheet.create({
+const createStyles = (effectiveTextScale: number) => StyleSheet.create({
   hero: {
     paddingHorizontal: HERO_SIDE_PADDING,
     alignItems: 'center',
@@ -669,14 +535,13 @@ const createStyles = (
   },
   heroActions: {
     ...contentColumnWithin(HERO_SIDE_PADDING, effectiveTextScale),
-    flexDirection: useStackedLayout ? 'column' : 'row',
+    flexDirection: 'row',
     marginTop: 16,
     gap: HERO_ACTIONS_GAP,
     paddingHorizontal: HERO_ACTIONS_PADDING,
   },
   heroActionButton: {
-    flex: useStackedLayout ? undefined : 1,
-    width: useStackedLayout ? '100%' : undefined,
+    flex: 1,
   },
   heroActionsStacked: {
     flexDirection: 'column',
@@ -701,16 +566,5 @@ const createStyles = (
     fontWeight: '700',
     textAlign: 'center',
     marginVertical: 2,
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 8,
-    borderRadius: 0,
-  },
-  gridCell: {
-    flexBasis: useStackedLayout ? '100%' : '47.5%',
-    flexGrow: 1,
   },
 });

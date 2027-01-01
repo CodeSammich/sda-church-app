@@ -318,12 +318,10 @@ export const getChurchHostedAudioLinks = (
   chapter: number,
 ): TranslationBookChapterAudioLinks => {
   if (getWordByWordEdition(translationId)) {
-    // Its own recording, then the CUV's, which read the same text.
+    // Only its own recording, which says each word with its English. The CUV's
+    // are for the CUV, not for a learner's edition (#1012).
     const wordByWord = getWordByWordChapterUrls(bookId, chapter);
-    return {
-      ...(wordByWord.length > 0 ? { [WORD_BY_WORD_READER]: wordByWord } : {}),
-      ...getCuvChapterAudioLinks(bookId, chapter),
-    };
+    return wordByWord.length > 0 ? { [WORD_BY_WORD_READER]: wordByWord } : {};
   }
   if (supportsAudioPowerCuv(translationId)) {
     return getCuvChapterAudioLinks(bookId, chapter);

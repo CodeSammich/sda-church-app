@@ -100,8 +100,9 @@ editions share all their audio.
   saying only the English of each word, because loose English words in Chinese order teach neither the words nor the
   sentence.
 - **Not built:** previous verse, next verse and repeat verse buttons.
-- **A chapter whose recording isn't hosted** plays the CUV's Mandarin and Cantonese
-  recordings, which read the same text. Those also stay in the audio settings, for listening without the English.
+- **Only this recording plays here.** The audio settings offer no other narrator, only the credit for its computer voices.
+  The CUV's Mandarin and Cantonese recordings don't say the words or their English, so they stay with the CUV and CUVS.
+  Until 2.1.1 the audio settings listed them too (#1012).
 
 ## Data
 
@@ -599,3 +600,5 @@ of asking.
   - the order of work is research, this document, the recording, the automatic checks, then the maintainer's
     listening and the upload. What the checks can't settle is listed in
     [TO_CHECK.md](../../scripts/word-by-word/TO_CHECK.md).
+- **2026-12-31 (maintainer):** the word-by-word editions play only their own recording. Their audio settings no longer
+  offer the CUV's Mandarin and Cantonese ([#1012](https://github.com/New-York-Chinese-Seventh-day-Adventist/sda-church-app/issues/1012)).

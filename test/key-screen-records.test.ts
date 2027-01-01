@@ -6,6 +6,7 @@ import { join } from 'node:path';
 const {
   RECORD_KEYS,
   RECORDS,
+  checkCards,
   checkLesson,
   checkPlayback,
   networkVerdict,
@@ -179,5 +180,25 @@ describe('a children’s lesson after popup=lesson-viewer', () => {
       'opening the lesson failed: Error: boom',
     ]);
     expect((await checkLesson({})).problems[0]).toMatch(/never opened it$/);
+  });
+});
+
+describe('Home’s six cards after state=card-sweep (#1011)', () => {
+  it('passes only when every layout was checked and none failed', async () => {
+    expect(await checkCards({ first: { done: true, checked: 2040, total: 2040, failed: 0, failures: [] } })).toEqual({
+      problems: [],
+    });
+    expect((await checkCards({ first: { done: false, checked: 240, total: 2040 } })).problems).toEqual([
+      'only 240 of 2040 card layouts were checked in time',
+    ]);
+    expect((await checkCards({ first: null })).problems[0]).toMatch(/never started$/);
+  });
+
+  it('names the first layouts that failed', async () => {
+    const failures = Array.from({ length: 12 }, (_, index) => `en ${100 + index}% in 353: card 2 isn't beside its pair`);
+    const { problems } = await checkCards({ first: { done: true, checked: 24, total: 2040, failed: 12, failures } });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(/^12 of the 24 card layouts checked failed: en 100% in 353: card 2 isn't beside its pair; /);
+    expect(problems[0].split(';')).toHaveLength(5);
   });
 });

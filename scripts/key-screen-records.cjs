@@ -2,12 +2,14 @@
  * Checks what a key-screens build did, not only what it showed, for the shots
  * in test/screens/screens.json that start something the Simulator can't be
  * tapped for (#551): Bible audio playing after `play=1`, and a children's
- * lesson opening in Quick Look after `popup=lesson-viewer`. The app saves a
- * record of how each went in its storage (recordForScreenshot in
- * services/ScreenshotRoute.ts), which capture-ios-screens.cjs reads from the
- * same AsyncStorage file it writes the settings to.
+ * lesson opening in Quick Look after `popup=lesson-viewer`. Also for Home's six
+ * cards, measured at every text size after `state=card-sweep` (#1011), on
+ * Android too. The app saves a record of how each went in its storage
+ * (recordForScreenshot in services/ScreenshotRoute.ts), which
+ * capture-ios-screens.cjs and capture-android-screens.cjs read from the same
+ * AsyncStorage file they write the settings to.
  *
- * Both reach the network: the audio streams from its hosts, and the lesson
+ * The first two reach the network: the audio streams from its hosts, and the lesson
  * downloads from Adventech's. When one fails, the check asks those hosts from
  * the runner itself, which the Simulator shares its network with, and says
  * whether the network was the cause.
@@ -18,7 +20,7 @@ const { dirname, join } = require('node:path');
 
 // The keys the app saves its records under (SCREENSHOT_RECORD_KEYS in
 // services/ScreenshotRoute.ts). test/screens.test.ts keeps them in step.
-const RECORD_KEYS = { audio: 'screenshot-audio', lesson: 'screenshot-lesson' };
+const RECORD_KEYS = { audio: 'screenshot-audio', lesson: 'screenshot-lesson', cards: 'screenshot-cards' };
 
 /**
  * A record from the app's AsyncStorage file, or null if it has none yet.
@@ -134,12 +136,23 @@ const checkLesson = async ({ first }, fetcher = fetch) => {
   return { problems: [`opening the lesson failed: ${error || outcome}`] };
 };
 
+/** Home's six cards, two a row at every text size (components/HomeCardSweep.tsx, #1011). */
+const checkCards = async ({ first }) => {
+  if (!first) return { problems: ["the app saved no record of the cards, so state=card-sweep never started"] };
+  const { done, checked, total, failures = [], failed = failures.length } = first;
+  if (!done) return { problems: [`only ${checked} of ${total} card layouts were checked in time`] };
+  if (!failed) return { problems: [] };
+  // The sweep stops once enough have failed to say what's wrong.
+  return { problems: [`${failed} of the ${checked} card layouts checked failed: ${failures.slice(0, 5).join('; ')}`] };
+};
+
 /**
  * Each record a shot can name in screens.json: when it's ready for the shot,
  * how long to wait for that at most, and its check. Audio is ready once it
- * plays or fails, and a lesson once it has opened somewhere. `typical` is how
- * many seconds past the shot's wait it took in the first trial run
- * (41389692195), counted in its group's time (shotCost).
+ * plays or fails, a lesson once it has opened somewhere, and the cards once
+ * every layout is checked. `typical` is how many seconds past the shot's wait
+ * it took in the first trial run (41389692195 for the first two), counted in
+ * its group's time (shotCost).
  */
 const RECORDS = {
   [RECORD_KEYS.audio]: {
@@ -155,6 +168,12 @@ const RECORDS = {
     // With Quick Look's retakes while it draws the PDF.
     typical: 18,
     check: checkLesson,
+  },
+  [RECORD_KEYS.cards]: {
+    ready: (record) => !!record.done,
+    waitUpTo: 180,
+    typical: 30,
+    check: checkCards,
   },
 };
 
@@ -176,5 +195,6 @@ module.exports = {
   networkVerdict,
   checkPlayback,
   checkLesson,
+  checkCards,
   waitForRecord,
 };

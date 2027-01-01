@@ -102,12 +102,14 @@ export const isScreenshotPlay = (value: string | string[] | undefined) =>
 /**
  * Where a key-screens build records how a checked action went, for the capture
  * to read from the app's storage (scripts/key-screen-records.cjs, #551): the
- * Bible player's status after play=1, and how a children's lesson opened. The
- * capture explains a failure with it, such as hosts the network couldn't reach.
+ * Bible player's status after play=1, how a children's lesson opened, and how
+ * Home's cards were laid out at every text size (#1011). The capture explains a
+ * failure with it, such as hosts the network couldn't reach.
  */
 export const SCREENSHOT_RECORD_KEYS = {
   audio: 'screenshot-audio',
   lesson: 'screenshot-lesson',
+  cards: 'screenshot-cards',
 } as const;
 
 /** Saves a record for the capture, in a key-screens build only. */

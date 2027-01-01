@@ -1045,6 +1045,15 @@ The lock screen's 10- and 30-second skips can't be pressed in the Simulator; a u
 test (`test/bible-audio-service.test.ts`) checks the app passes those intervals, and the
 TestFlight check covers the rest.
 
+**Home's six cards.** `home-card-sweep`, in the `bible-reading` group, guards Home's
+two-a-row cards on the iPhone, iPad, Android phone, and Android tablet (#1011). Home's
+`state=card-sweep` (`components/HomeCardSweep.tsx`) lays the real cards out on the device
+at every size the phone's text and the app's make together, in several window widths and
+every language, and measures each layout as drawn. Each one starts badly first, such as
+with no width yet: until 2.1.1 that could leave six thin cards in one row until the app
+restarted. The result is a record too (`screenshot-cards`), which both captures wait for,
+so a failure names the layouts that broke.
+
 **Text checks.** `scripts/check-screens.cjs` then reads each screenshot's text with
 Apple's Vision framework (`scripts/ocr-screens.swift`, built into macOS) and checks what
 every screen must show:

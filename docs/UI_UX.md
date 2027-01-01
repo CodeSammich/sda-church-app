@@ -108,8 +108,19 @@ grid's titles no longer fits a half-width card, then stop there, together. Never
 the cards one per row, never break a word, and never let the icon outgrow the title.
 
 - `components/GridMenuCard.tsx` enforces it (`fitGridMenuCardTextScale`). It measures
-  the grid's words on the device, at the app's text size times the phone's.
-  `test/grid-menu-card-text-scale.test.ts` and the Home key screens check it.
+  the grid's words on the device, at each size it tries until they fit. Never work one size's width
+  out from another's: the iPhone's font is relatively wider at small sizes, so words that fit on
+  paper broke. `test/grid-menu-card-text-scale.test.ts` and the Home key screens check it.
+- **Each pair of cards is its own row** (`components/GridMenuCardGrid.tsx`), so no more than two can
+  ever share one. Never put them in one wrapping row, and never size anything with a percentage
+  `flexBasis`: React Native works it out once and keeps it, whatever the width or text size becomes.
+  Until 2.1.1 that could turn Home into six thin columns that stayed until the app restarted (#1011).
+  Use a percentage `width` or `minWidth` instead. `test/percentage-flex-basis.test.ts` checks the
+  whole app for it.
+- **The `home-card-sweep` key screen** (`components/HomeCardSweep.tsx`) lays the real cards out on the
+  iPhone, iPad, Android phone and tablet, at every size the phone's text and the app's make together, in
+  several window widths and all four languages. Each layout first goes through a bad state, such as no
+  width yet, then is measured as the device drew it.
   New Member & Visitor had such a grid until 1.10.0. Its steps are full-width rows now,
   and its two path choices, I'm visiting and I'm new here, keep the rule: two a row at
   every size, label and icon capped together (`useWordFit`, in

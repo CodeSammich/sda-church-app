@@ -4960,80 +4960,97 @@ export default function BibleScreen() {
       >
         <Divider />
         <PopupScrollView ref={audioSettingsScrollRef}>
-          <Text
-            variant="titleMedium"
-            style={[
-              styles.audioSettingsSectionTitle,
-              { color: theme.colors.onSurface },
-            ]}
-          >
-            {offersAudioLanguages ? labels.audioLanguage : labels.narrator}
-          </Text>
-          {audioReaderEntries.map(([reader]) => {
-            const isSelected = reader === selectedAudioReader;
-            const audioLanguage = CUV_AUDIO_READERS[reader];
-            // Chinese interfaces show the mark alone; others add the name.
-            // Others lead with their language, as Offline Bible Audio
-            // names them: "English – Souer (BSB)" (#556).
-            const readerLabel = audioLanguage
-              ? language === 'zh' || language === 'zh-cn'
-                ? getAudioLanguageMark(audioLanguage)
-                : `${getAudioLanguageMark(audioLanguage)} ${labels[audioLanguage.language]}`
-              : getBibleAudioNarratorName(getBibleAudioNarrator(supportedTranslation.id, reader), language) ??
-                getAudioReaderLabel(reader);
-            const readerCredit = audioLanguage?.credit;
-            return (
-              <TouchableOpacity
-                key={reader}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  readerCredit ? `${readerLabel}, ${readerCredit}` : readerLabel
-                }
-                accessibilityState={{ selected: isSelected }}
-                onPress={() => selectAudioReader(reader)}
-                style={styles.pressRow}
+          {/* A learner's edition has only its own recording, so there's no
+              narrator to choose, only who reads it (#1012). */}
+          {wordByWordEdition ? (
+            <Text
+              style={[
+                styles.pressRowCaption,
+                styles.audioSettingsHelper,
+                styles.audioSettingsCredit,
+                { color: theme.colors.onSurfaceVariant },
+              ]}
+            >
+              {`${labels.wordByWord} · ${WORD_BY_WORD_READER}`}
+            </Text>
+          ) : (
+            <>
+              <Text
+                variant="titleMedium"
+                style={[
+                  styles.audioSettingsSectionTitle,
+                  { color: theme.colors.onSurface },
+                ]}
               >
-                <AppIcon
-                  pointerEvents="none"
-                  name="account-voice"
-                  size={24}
-                  textScale={bibleUiTextScale}
-                  color={theme.colors.onSurface}
-                />
-                <View style={styles.pressRowLabel}>
-                  <Text
-                    style={[
-                      styles.pressRowTitle,
-                      isSelected
-                        ? { color: theme.colors.primary, fontWeight: '700' }
-                        : { color: theme.colors.onSurface },
-                    ]}
+                {offersAudioLanguages ? labels.audioLanguage : labels.narrator}
+              </Text>
+              {audioReaderEntries.map(([reader]) => {
+                const isSelected = reader === selectedAudioReader;
+                const audioLanguage = CUV_AUDIO_READERS[reader];
+                // Chinese interfaces show the mark alone; others add the name.
+                // Others lead with their language, as Offline Bible Audio
+                // names them: "English – Souer (BSB)" (#556).
+                const readerLabel = audioLanguage
+                  ? language === 'zh' || language === 'zh-cn'
+                    ? getAudioLanguageMark(audioLanguage)
+                    : `${getAudioLanguageMark(audioLanguage)} ${labels[audioLanguage.language]}`
+                  : getBibleAudioNarratorName(getBibleAudioNarrator(supportedTranslation.id, reader), language) ??
+                    getAudioReaderLabel(reader);
+                const readerCredit = audioLanguage?.credit;
+                return (
+                  <TouchableOpacity
+                    key={reader}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      readerCredit ? `${readerLabel}, ${readerCredit}` : readerLabel
+                    }
+                    accessibilityState={{ selected: isSelected }}
+                    onPress={() => selectAudioReader(reader)}
+                    style={styles.pressRow}
                   >
-                    {readerLabel}
-                  </Text>
-                  {readerCredit && (
-                    <Text
-                      style={[
-                        styles.pressRowCaption,
-                        { color: theme.colors.onSurfaceVariant },
-                      ]}
-                    >
-                      {readerCredit}
-                    </Text>
-                  )}
-                </View>
-                {isSelected && (
-                  <AppIcon
-                    pointerEvents="none"
-                    name="check"
-                    size={24}
-                    textScale={bibleUiTextScale}
-                    color={theme.colors.primary}
-                  />
-                )}
-              </TouchableOpacity>
-            );
-          })}
+                    <AppIcon
+                      pointerEvents="none"
+                      name="account-voice"
+                      size={24}
+                      textScale={bibleUiTextScale}
+                      color={theme.colors.onSurface}
+                    />
+                    <View style={styles.pressRowLabel}>
+                      <Text
+                        style={[
+                          styles.pressRowTitle,
+                          isSelected
+                            ? { color: theme.colors.primary, fontWeight: '700' }
+                            : { color: theme.colors.onSurface },
+                        ]}
+                      >
+                        {readerLabel}
+                      </Text>
+                      {readerCredit && (
+                        <Text
+                          style={[
+                            styles.pressRowCaption,
+                            { color: theme.colors.onSurfaceVariant },
+                          ]}
+                        >
+                          {readerCredit}
+                        </Text>
+                      )}
+                    </View>
+                    {isSelected && (
+                      <AppIcon
+                        pointerEvents="none"
+                        name="check"
+                        size={24}
+                        textScale={bibleUiTextScale}
+                        color={theme.colors.primary}
+                      />
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </>
+          )}
 
           {wordByWordEdition && selectedAudioReader === WORD_BY_WORD_READER && (
             <SwitchRow
@@ -6323,6 +6340,10 @@ const createStyles = (textScale: TextScale, uiTextScale: TextScale) =>
       paddingBottom: 14,
       fontSize: scaleTypographyMetric(13, uiTextScale),
       lineHeight: scaleTypographyMetric(18, uiTextScale),
+    },
+    // First under the title's divider, with no heading above it.
+    audioSettingsCredit: {
+      paddingTop: 14,
     },
     backgroundAudioGuidanceBody: {
       gap: 16,

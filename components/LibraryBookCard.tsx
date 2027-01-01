@@ -22,8 +22,8 @@ type LibraryBookCardProps = Readonly<{
   listLayout: boolean;
   onPress: () => void;
   title: string;
-  /** A grid card's width, from getLibraryGridCardWidth; without it, half the row. */
-  gridWidth?: number;
+  /** A grid card's width, from getLibraryGridCardWidth. */
+  gridWidth: number;
 }>;
 
 export const shouldUseLibraryListLayout = (
@@ -81,7 +81,7 @@ export function LibraryBookCard({
       onPress={onPress}
       style={[
         styles.card,
-        listLayout ? styles.listCard : gridWidth ? { width: gridWidth } : styles.gridCard,
+        listLayout ? styles.listCard : { width: gridWidth },
         {
           backgroundColor: theme.colors.surface,
           borderColor: theme.colors.outlineVariant,
@@ -130,11 +130,6 @@ const createStyles = (textScale: Parameters<typeof scaleTypographyMetric>[1]) =>
       borderRadius: 14,
       borderWidth: 1,
       overflow: 'hidden',
-    },
-    gridCard: {
-      flexBasis: '47%',
-      flexGrow: 1,
-      maxWidth: '50%',
     },
     listCard: {
       alignItems: 'stretch',

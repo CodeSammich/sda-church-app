@@ -8,6 +8,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import {
   Animated,
   type ImageSourcePropType,
+  PixelRatio,
   Platform,
   StyleSheet,
   Text,
@@ -56,7 +57,12 @@ export const getGridMenuCardTitleBlockMinHeight = (
   // translated grids can opt into three lines so every card reserves enough
   // room for their longest label.
   const unscaledHeight = titleBlockLines === 3 ? 60 : 41;
-  return Math.ceil(unscaledHeight * safeScale);
+  // Android draws each line a whole number of pixels tall, rounded up, so three
+  // lines can be a point or two taller than three times their line height, and
+  // a row with a three-line title stood taller than the others (#1011).
+  const pixels = PixelRatio.get();
+  const lineAsDrawn = Math.ceil(scaleTypographyMetric(TITLE_LINE_HEIGHT, safeScale as TextScale) * pixels - 0.001) / pixels;
+  return Math.ceil(Math.max(unscaledHeight * safeScale, titleBlockLines * lineAsDrawn) - 0.001);
 };
 
 /**
@@ -72,12 +78,19 @@ export const getGridMenuCardTextScale = (textScale: TextScale, fontScale: number
   return (textScale * phoneScale) as TextScale;
 };
 
+/** What the home-card-sweep key screen finds a card and its title by, to measure them. */
+export const GRID_MENU_CARD_ID = 'grid-menu-card';
+export const GRID_MENU_CARD_TITLE_ID = 'grid-menu-card-title';
+
 // The card's padding and border on each side. The title has all the width
 // between them: with 90% of it, as until 1.9.2, it stopped growing sooner.
 const CARD_PADDING = 18;
 const CARD_BORDER = 1;
 const TITLE_FONT_SIZE = 15;
 const TITLE_LINE_HEIGHT = 20;
+const ICON_SIZE = 68;
+// How far the icon reaches into the padding, left and below.
+const ICON_BLEED = 6;
 // Two points spare, since a word exactly as wide as its line broke on Android.
 const SPARE = 2;
 // Where a line of a title may break: a space, or a zero-width space, which
@@ -100,23 +113,32 @@ export const getGridMenuCardTitleWords = (title: string) =>
   keepWordsWhole(title).split(LINE_BREAK).filter(Boolean);
 
 /**
- * The card's scale, for its title, its icon and its height alike, given
- * `widestWord`, the widest word of the grid's titles, in points, at `scale`:
- * the reader's text size, up to the largest at which that word still fits on
- * one line of the card's title. Home's and New Member & Visitor's cards stay
+ * The card's scale, for its title, its icon and its height alike: the reader's
+ * text size, up to the largest at which the widest word of the grid's titles
+ * still fits on one line of the card's title. `widthAt` is that word's width,
+ * in points, as the phone draws it at a scale, or 0 until it's measured there. Home's and New Member & Visitor's cards stay
  * two a row at every size, by design (#387), so past that size a word would
  * break mid-word, as "Compañerismo" and "Denomination" did (#324). The icon and
  * the card stop growing there too, so the title stays in proportion to them;
  * until 1.9.2 they grew on with the text size while the title stayed at 1.25×.
+ *
+ * A word too wide is tried at the size that would fit it in proportion, then
+ * measured there, and so on until it fits. One step isn't enough on the
+ * iPhone, whose font is relatively wider at small sizes: "Livestream" measured
+ * at its largest text, and worked out to fit, still broke (#1011).
  */
 export const fitGridMenuCardTextScale = (
   scale: TextScale,
   cardWidth: number,
-  widestWord: number,
+  widthAt: (scale: number) => number,
 ): TextScale => {
   const room = getGridMenuCardTitleWidth(cardWidth) - SPARE;
-  if (!(cardWidth > 0) || !(widestWord > room)) return scale;
-  return Math.max(GRID_MENU_CARD_TEXT_MIN_SCALE, (scale * room) / widestWord) as TextScale;
+  let fit: number = scale;
+  while (cardWidth > 0 && fit > GRID_MENU_CARD_TEXT_MIN_SCALE && widthAt(fit) > room) {
+    // Rounded down to a whole percent, so each try is smaller than the last.
+    fit = Math.max(GRID_MENU_CARD_TEXT_MIN_SCALE, Math.floor(((fit * room) / widthAt(fit)) * 100) / 100);
+  }
+  return fit as TextScale;
 };
 
 /**
@@ -152,28 +174,36 @@ export const GridMenuCard: React.FC<GridMenuCardProps> = ({
   const { textScale } = useTextSize();
   const { fontScale } = useWindowDimensions();
   const scale = getGridMenuCardTextScale(textScale, fontScale);
-  // The grid's words, each measured on a line of its own at the reader's
-  // size, and the card's width, so the card stops growing where the widest
-  // word fills its title's line.
+  // The grid's words, each measured on a line of its own at the size the card
+  // draws them, and the card's width, so the card stops growing where the
+  // widest word fills its title's line.
   const fitWords = useMemo(
     () => [...new Set((fitTitles ?? [title]).flatMap(getGridMenuCardTitleWords))],
     [fitTitles, title],
   );
   const [cardWidth, setCardWidth] = useState(0);
-  const [measuredWord, setMeasuredWord] = useState(0);
-  const widestWord = measuredWord || measureWebWords(fitWords, scale);
-  const cardTextScale = fitGridMenuCardTextScale(scale, cardWidth, widestWord);
+  // The widest word's width at each size it's been measured at, by the words
+  // and the size, so no width is ever taken for another size's.
+  const [widths, setWidths] = useState<Readonly<Record<string, number>>>({});
+  const words = fitWords.join('\n');
+  const widthKey = (at: number) => `${at}|${words}`;
+  const cardTextScale = fitGridMenuCardTextScale(
+    scale,
+    cardWidth,
+    (at) => widths[widthKey(at)] ?? measureWebWords(fitWords, at),
+  );
+  const measureKey = widthKey(cardTextScale);
   const styles = useMemo(
     () => createStyles(textScale, cardTextScale, titleBlockLines),
     [cardTextScale, textScale, titleBlockLines],
   );
   const measureTextStyle = useMemo(
     () => ({
-      fontSize: scaleTypographyMetric(TITLE_FONT_SIZE, scale),
+      fontSize: scaleTypographyMetric(TITLE_FONT_SIZE, cardTextScale),
       fontWeight: '700' as const,
-      lineHeight: scaleTypographyMetric(TITLE_LINE_HEIGHT, scale),
+      lineHeight: scaleTypographyMetric(TITLE_LINE_HEIGHT, cardTextScale),
     }),
-    [scale],
+    [cardTextScale],
   );
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
@@ -200,8 +230,9 @@ export const GridMenuCard: React.FC<GridMenuCardProps> = ({
   // Read aloud without the marks between a Chinese title's words.
   const spokenTitle = title.replace(/\u200b/gu, '');
   return (
-    <Animated.View style={[{ transform: [{ scale: scaleAnim }] }, style]}>
+    <Animated.View style={[{ flexGrow: 1, transform: [{ scale: scaleAnim }] }, style]}>
       <TouchableOpacity
+        nativeID={GRID_MENU_CARD_ID}
         accessibilityLabel={subtitle ? `${spokenTitle}. ${subtitle}` : spokenTitle}
         accessibilityRole={onPress ? 'button' : undefined}
         disabled={!onPress}
@@ -224,19 +255,22 @@ export const GridMenuCard: React.FC<GridMenuCardProps> = ({
           style={styles.measure}
         >
           <Text
+            key={measureKey}
             allowFontScaling={false}
-            onTextLayout={(event) =>
-              setMeasuredWord(Math.max(0, ...event.nativeEvent.lines.map((line) => line.width)))
-            }
+            onTextLayout={(event) => {
+              const width = Math.max(0, ...event.nativeEvent.lines.map((line) => line.width));
+              setWidths((current) => (current[measureKey] === width ? current : { ...current, [measureKey]: width }));
+            }}
             style={measureTextStyle}
             testID="grid-menu-card-word-measure"
           >
-            {fitWords.join('\n')}
+            {words}
           </Text>
         </View>
         {/* Title block — top left */}
         <View pointerEvents="none" style={styles.titleBlock}>
             <Text
+              nativeID={GRID_MENU_CARD_TITLE_ID}
               allowFontScaling={false}
               style={[styles.title, { color: theme.colors.onSurface }]}
             >
@@ -260,7 +294,7 @@ export const GridMenuCard: React.FC<GridMenuCardProps> = ({
               <ExternalBrandIcon
                 source={imageSource}
                 darkSource={darkImageSource}
-                size={68}
+                size={ICON_SIZE}
                 contentScale={imageContentScale}
                 style={styles.decorIcon}
                 textScale={cardTextScale}
@@ -268,7 +302,7 @@ export const GridMenuCard: React.FC<GridMenuCardProps> = ({
             ) : icon ? (
               <AppIcon
                 name={icon}
-                size={68}
+                size={ICON_SIZE}
                 color={resolvedIconColor}
                 style={styles.decorIcon}
                 textScale={cardTextScale}
@@ -310,9 +344,11 @@ const createStyles = (
   cardTextScale: TextScale,
   titleBlockLines: 2 | 3,
 ) => StyleSheet.create({
+  // As tall as its row, so the two cards side by side always match.
   card: {
     borderRadius: 20,
     borderWidth: CARD_BORDER,
+    flexGrow: 1,
     padding: CARD_PADDING,
     minHeight: 148 + Math.round(Math.max(0, cardTextScale - 1) * 64),
     justifyContent: 'space-between',
@@ -353,10 +389,13 @@ const createStyles = (
   },
   decorIcon: {
     // Offset slightly so it bleeds toward the edge for a richer look
-    marginLeft: -6,
-    marginBottom: -6,
+    marginLeft: -ICON_BLEED,
+    marginBottom: -ICON_BLEED,
   },
+  // One height for every icon: Android draws an icon font's up to three pixels
+  // taller than its size, and a picture exactly, so the rows would differ.
   decorIconContainer: {
+    height: scaleTypographyMetric(ICON_SIZE, cardTextScale) - ICON_BLEED,
     position: 'relative',
   },
   decorIconBackground: {

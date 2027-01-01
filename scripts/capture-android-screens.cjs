@@ -59,6 +59,7 @@ const {
   takeGroup,
   writeOpaqueCopy,
 } = require('./capture-ios-screens.cjs');
+const { RECORDS, waitForRecord } = require('./key-screen-records.cjs');
 
 const ADB = process.env.ADB || 'adb';
 
@@ -145,6 +146,20 @@ const pullStorage = (pkg, dir) => {
     const remote = `/data/data/${pkg}/databases/${STORAGE_DATABASE}${suffix}`;
     const result = spawnSync(ADB, ['exec-out', `cat ${remote} 2>/dev/null`], { maxBuffer: 64 * 1024 * 1024 });
     if (result.status === 0 && result.stdout.length) writeFileSync(join(dir, `${STORAGE_DATABASE}${suffix}`), result.stdout);
+  }
+};
+
+/** The record a shot's screen saved of what it did (key-screen-records.cjs), or null if none yet. */
+const readAppRecord = (pkg, workDir, key) => {
+  const pulled = mkdtempSync(join(workDir, 'record-'));
+  try {
+    pullStorage(pkg, pulled);
+    return JSON.parse(readStorageValue(pulled, key));
+  } catch {
+    // Not there yet, or copied while the app was writing it.
+    return null;
+  } finally {
+    rmSync(pulled, { recursive: true, force: true });
   }
 };
 
@@ -354,6 +369,8 @@ const capture = async (outDir, { group, store, split, tablet }) => {
         samples.push({ seconds, file: sample });
       }
       await sleepUntil(launched + shot.wait * 1000);
+      const recorded = shot.record && RECORDS[shot.record];
+      const record = recorded ? await waitForRecord(() => readAppRecord(pkg, workDir, shot.record), recorded) : null;
 
       const file = join(shotDir, shot.file);
       mkdirSync(dirname(file), { recursive: true });
@@ -377,6 +394,8 @@ const capture = async (outDir, { group, store, split, tablet }) => {
           problems.push(`couldn't read the app's storage back (${error.message})`);
         }
       }
+      if (shot.record && !recorded) problems.push(`unknown record "${shot.record}"`);
+      if (recorded) problems.push(...(await recorded.check({ first: record })).problems);
       if (await looksBlank(file)) problems.push('the screen is blank');
       else if (await looksLikeSplash(file)) problems.push('the app still shows its splash screen');
       const turned = shot.settings.orientation && (await orientationOf(file));

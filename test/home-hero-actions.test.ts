@@ -69,7 +69,7 @@ describe("the Sabbath countdown's card (#593)", () => {
   const home = readFileSync('app/(tabs)/index.tsx', 'utf8');
 
   it('shows three lines, what it counts to, the timer, and the place, with no date', () => {
-    const card = home.slice(home.indexOf('{/* Sabbath Countdown Widget */}'), home.indexOf('<View style={styles.grid}>'));
+    const card = home.slice(home.indexOf('{/* Sabbath Countdown Widget */}'), home.indexOf('<HomeCards '));
     expect(card.indexOf('labels.isSabbath : labels.sabbathStarts')).toBeLessThan(card.indexOf("countdown || '--:--:--'"));
     expect(card.indexOf("countdown.includes(days)")).toBeLessThan(card.indexOf('labels.locationDefault'));
     expect(card.indexOf("countdown || '--:--:--'")).toBeLessThan(card.indexOf('labels.locationDefault'));
@@ -79,7 +79,7 @@ describe("the Sabbath countdown's card (#593)", () => {
   });
 
   it('centres its three lines, like a clock', () => {
-    const card = home.slice(home.indexOf('{/* Sabbath Countdown Widget */}'), home.indexOf('<View style={styles.grid}>'));
+    const card = home.slice(home.indexOf('{/* Sabbath Countdown Widget */}'), home.indexOf('<HomeCards '));
     expect(card.match(/textAlign: 'center'/g)).toHaveLength(2);
     expect(home).toMatch(/timerValueSubtle: \{[^}]*textAlign: 'center',/);
     expect(card).toContain('fontSize: countdownFontSize,');
@@ -119,7 +119,7 @@ describe("the Sabbath countdown's card (#593)", () => {
   });
 
   it("draws 天 as the days' unit: smaller, lighter and grey, set off from the number", () => {
-    const card = home.slice(home.indexOf('{/* Sabbath Countdown Widget */}'), home.indexOf('<View style={styles.grid}>'));
+    const card = home.slice(home.indexOf('{/* Sabbath Countdown Widget */}'), home.indexOf('<HomeCards '));
     expect(COUNTDOWN_DAY_SCALE).toBeLessThanOrEqual(0.7);
     expect(card).toContain("{days === '天' && countdown.includes(days) ? (");
     const unit = card.slice(card.indexOf('<NativeText'), card.indexOf('</NativeText>'));

@@ -507,8 +507,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
   },
+  // Two a row. A minWidth, not a flexBasis, which React Native keeps from a
+  // narrower layout (GridMenuCardGrid).
   twoColumnChoiceButton: {
-    flexBasis: '45%',
+    minWidth: '45%',
   },
   choiceGroup: {
     alignItems: 'stretch',

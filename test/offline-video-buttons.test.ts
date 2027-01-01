@@ -16,7 +16,11 @@ jest.mock('expo-network', () => ({
   getNetworkStateAsync: jest.fn(),
   addNetworkStateListener: jest.fn(() => ({ remove: jest.fn() })),
 }));
-jest.mock('expo-router', () => ({ router: { push: jest.fn() }, Stack: { Screen: () => null } }));
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn() },
+  Stack: { Screen: () => null },
+  useLocalSearchParams: () => ({}),
+}));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn() }));
 
 const OFFLINE = { isConnected: false, isInternetReachable: false } as NetworkState;

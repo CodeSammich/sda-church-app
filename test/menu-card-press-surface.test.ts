@@ -58,6 +58,12 @@ describe('menu card press surfaces', () => {
     expect(getGridMenuCardTitleBlockMinHeight(4)).toBe(164);
     expect(getGridMenuCardTitleBlockMinHeight(1, 3)).toBe(60);
     expect(getGridMenuCardTitleBlockMinHeight(1.25, 3)).toBe(75);
+    // On an Android phone at 2.625 pixels a point, 34 points is 89.25 pixels,
+    // drawn as 90, so three lines at 170% take 102.9 points, not 102 (#1011).
+    const pixelRatio = jest.spyOn(ReactNative.PixelRatio, 'get').mockReturnValue(2.625);
+    expect(getGridMenuCardTitleBlockMinHeight(1.7, 3)).toBe(103);
+    expect(getGridMenuCardTitleBlockMinHeight(1.05, 3)).toBe(64);
+    pixelRatio.mockRestore();
   });
 
   beforeEach(() => {
